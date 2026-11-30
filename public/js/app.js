@@ -73,4 +73,6 @@ function setUserChip() {
   const user = getUser();
   document.querySelectorAll('[data-user-name]').forEach((el) => { el.textContent = user ? (user.name || user.username) : ''; });
   document.querySelectorAll('[data-user-role]').forEach((el) => { el.textContent = user ? user.role : ''; });
+  document.querySelectorAll('[data-user-email]').forEach((el) => { el.textContent = user ? (user.email || '') : ''; });
+  document.querySelectorAll('[data-user-ref]').forEach((el) => { el.textContent = user ? (user.ref_id || '') : ''; });
 }

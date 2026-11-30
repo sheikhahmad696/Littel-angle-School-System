@@ -1,5 +1,30 @@
 # CHANGES.md — v2.0 rebuild (Vercel + Neon Postgres)
 
+## Fix 2026-11-30 — original dashboard UI restored, School Website 404 fixed
+
+- **School Website 404:** the portal hub linked to `/school/index.html`, but
+  `vercel.json` only served `public/**/*`, so `/school/` 404'd. Fixed in
+  `vercel.json`: `School/**/*` is now also built as static, with routes
+  `/school` → `/School/index.html` and `/school/(.*)` → `/School/$1`.
+  The original `School/` folder at the repo root is untouched.
+- **Original dashboard UI restored:** the Admin, Teacher and Student
+  dashboards and the admin Students / Teachers / Fees / Attendance / Classes
+  pages are now the ORIGINAL pages from the old commit
+  `3b87953e` (same sidebar, colours, cards, tables, Bootstrap/ApexCharts
+  styling), with only the demo data replaced: stats, tables, notifications
+  and charts now come from the real API (`/api/dashboard/summary`,
+  `/api/students`, `/api/teachers`, `/api/fees`, `/api/attendance`, …)
+  with `Authorization: Bearer`, redirect to login on 401, and empty states
+  when nothing has been added yet. No demo logins, no `DEMO`/`checkLocalDemo`,
+  no `password123`. Two bugs in the original students list were also fixed:
+  it declared `API_BASE_URL` and `currentPage` twice (a SyntaxError), and
+  the original teachers list file was truncated with no closing tags.
+- Pages still in the new minimal style (not in the original set, or with no
+  real backend): announcements, study material, syllabus, teacher leave,
+  salary slips, timetable, exams, subjects, payroll, settings, academic
+  year — listed in the original "not wired" list below.
+
+
 ## Confirmation recorded
 
 Sofia gave SPECIFIC confirmation on 2026-11-30 at 14:11 PKT, by tapping

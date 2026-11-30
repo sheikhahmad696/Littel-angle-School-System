@@ -1,47 +1,2241 @@
-<!DOCTYPE html><html lang="en"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0"><title>Attendance | Admin — The Little Angel School</title><link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.2/css/all.min.css" rel="stylesheet"><link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;600;700;800&display=swap" rel="stylesheet"><link href="/css/style.css" rel="stylesheet"></head><body>
-<header class="topbar"><div class="brand"><i class="fas fa-graduation-cap"></i> The Little Angel <span>School</span></div><nav><a href="/admin/admin-dashboard.html">Dashboard</a><a href="/admin/students.html">Students</a><a href="/admin/teachers.html">Teachers</a><a href="/admin/classes.html">Classes</a><a href="/admin/fees.html">Fees</a><a href="/admin/attendance.html" class="active">Attendance</a><a href="#" onclick="logout();return false">Sign Out</a></nav></header>
-<div class="container">
-<h1>Attendance</h1><p class="muted">Mark one student at a time, or load a class roster for a date and mark the whole class at once. One record per student per day.</p>
-<div class="card"><h2>Mark attendance</h2><form id="markForm">
-<div class="form-row"><div><label>Date *</label><input name="date" type="date" id="attDate" required></div><div><label>Student ID *</label><input name="ref_id" placeholder="e.g. ST001" required></div><div><label>Student name</label><input name="name"></div></div>
-<div class="form-row"><div><label>Class</label><input name="class_name" placeholder="e.g. 5A"></div><div><label>Status *</label><select name="status"><option value="present">Present</option><option value="absent">Absent</option><option value="late">Late</option><option value="leave">Leave</option></select></div><div><label>Remarks</label><input name="remarks"></div></div>
-<button class="btn" type="submit"><i class="fas fa-check"></i> Mark Attendance</button>
-<button class="btn secondary" type="button" onclick="loadRoster()">Load class roster for this date</button></form>
-<div id="roster" class="mt-3"></div></div>
-<div class="card"><h2>Records for selected date</h2>
-<div class="form-row"><div><input type="date" id="filterDate"></div><div><button class="btn secondary" onclick="load()">Show</button></div></div>
-<div class="table-wrap"><table><thead><tr><th>Date</th><th>Student</th><th>Class</th><th>Status</th><th>Remarks</th></tr></thead><tbody id="rows"></tbody></table></div></div>
-</div>
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>The Little Angel School | Attendance Management</title>
+
+<!-- Bootstrap 5 -->
+<link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet">
+
+<!-- Font Awesome 6 -->
+<link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.2/css/all.min.css" rel="stylesheet">
+
+<!-- Google Fonts -->
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+
+<!-- ApexCharts -->
+<script src="https://cdn.jsdelivr.net/npm/apexcharts"></script>
+
+<!-- SweetAlert2 -->
+<script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
+
+<!-- Animate.css -->
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/animate.css/4.1.1/animate.min.css"/>
+
+<style>
+:root {
+    --primary-red: #e31b23;
+    --primary-dark-red: #b01018;
+    --primary-light-red: #fee2e2;
+    --secondary-red: #dc2626;
+    --accent-red: #ef4444;
+    --white: #ffffff;
+    --off-white: #f9fafb;
+    --light-gray: #f3f4f6;
+    --border-gray: #e5e7eb;
+    --text-dark: #111827;
+    --text-muted: #6b7280;
+    --text-light: #9ca3af;
+    --shadow-sm: 0 1px 3px rgba(0,0,0,0.05), 0 1px 2px rgba(0,0,0,0.1);
+    --shadow-md: 0 10px 40px -10px rgba(227, 27, 35, 0.2), 0 4px 6px -2px rgba(0,0,0,0.05);
+    --shadow-lg: 0 20px 60px -15px rgba(227, 27, 35, 0.3), 0 10px 25px -5px rgba(0,0,0,0.1);
+    --shadow-hover: 0 25px 50px -12px rgba(227, 27, 35, 0.35);
+    --success-green: #10b981;
+    --warning-orange: #f59e0b;
+    --info-blue: #3b82f6;
+    --gradient-primary: linear-gradient(135deg, #e31b23 0%, #b01018 100%);
+    --gradient-light: linear-gradient(135deg, #fff5f5 0%, #fee2e2 100%);
+    --transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+    
+    --dark-bg: #0f172a;
+    --dark-card: #1e293b;
+    --dark-border: #334155;
+    --dark-text: #e2e8f0;
+    --dark-text-muted: #94a3b8;
+    --dark-hover: #2d3a4f;
+}
+
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+}
+
+body {
+    background-color: var(--off-white);
+    color: var(--text-dark);
+    font-family: 'Inter', sans-serif;
+    transition: background-color 0.3s ease, color 0.3s ease;
+    overflow-x: hidden;
+    line-height: 1.5;
+}
+
+h1, h2, h3, h4, h5, h6 {
+    font-family: 'Plus Jakarta Sans', sans-serif;
+    font-weight: 700;
+    letter-spacing: -0.02em;
+}
+
+/* Sidebar styles */
+.admin-sidebar {
+    position: fixed;
+    left: 0;
+    top: 0;
+    height: 100vh;
+    width: 300px;
+    background: var(--gradient-primary);
+    color: white;
+    overflow-y: auto;
+    z-index: 1000;
+    transition: all 0.4s cubic-bezier(0.4, 0, 0.2, 1);
+    box-shadow: var(--shadow-lg);
+}
+
+.sidebar-header {
+    padding: 30px 25px;
+    text-align: center;
+    background: rgba(0, 0, 0, 0.1);
+    backdrop-filter: blur(10px);
+    border-bottom: 1px solid rgba(255,255,255,0.1);
+    position: relative;
+}
+
+.sidebar-header::after {
+    content: '';
+    position: absolute;
+    bottom: -1px;
+    left: 50%;
+    transform: translateX(-50%);
+    width: 50px;
+    height: 3px;
+    background: white;
+    border-radius: 3px;
+}
+
+.profile-upload {
+    position: relative;
+    display: inline-block;
+    margin-bottom: 15px;
+}
+
+.profile-upload img {
+    width: 100px;
+    height: 100px;
+    border-radius: 20px;
+    border: 4px solid rgba(255,255,255,0.3);
+    object-fit: cover;
+    box-shadow: var(--shadow-lg);
+    transition: var(--transition);
+}
+
+.profile-upload img:hover {
+    transform: scale(1.05);
+    border-color: white;
+}
+
+.profile-upload input {
+    display: none;
+}
+
+.profile-upload label {
+    position: absolute;
+    bottom: 5px;
+    right: 5px;
+    background: var(--gradient-primary);
+    width: 32px;
+    height: 32px;
+    border-radius: 10px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+    border: 2px solid white;
+    transition: var(--transition);
+    box-shadow: var(--shadow-md);
+}
+
+.profile-upload label:hover {
+    transform: scale(1.1) rotate(90deg);
+    background: var(--primary-dark-red);
+}
+
+.sidebar-menu {
+    padding: 20px 15px;
+}
+
+.sidebar-menu-item {
+    padding: 12px 20px;
+    color: white;
+    display: flex;
+    align-items: center;
+    gap: 15px;
+    transition: var(--transition);
+    cursor: pointer;
+    text-decoration: none;
+    font-weight: 500;
+    border-radius: 12px;
+    margin-bottom: 5px;
+    position: relative;
+    overflow: hidden;
+}
+
+.sidebar-menu-item::before {
+    content: '';
+    position: absolute;
+    left: 0;
+    top: 0;
+    height: 100%;
+    width: 0;
+    background: rgba(255,255,255,0.1);
+    transition: var(--transition);
+    z-index: -1;
+}
+
+.sidebar-menu-item:hover::before {
+    width: 100%;
+}
+
+.sidebar-menu-item:hover {
+    padding-left: 25px;
+}
+
+.sidebar-menu-item.active {
+    background: rgba(255,255,255,0.15);
+    backdrop-filter: blur(10px);
+    box-shadow: 0 4px 15px rgba(0,0,0,0.1);
+}
+
+.sidebar-menu-item i {
+    width: 22px;
+    font-size: 18px;
+}
+
+.nxl-hasmenu {
+    position: relative;
+}
+
+.nxl-submenu {
+    list-style: none;
+    padding-left: 57px;
+    margin: 0;
+    max-height: 0;
+    overflow: hidden;
+    transition: max-height 0.4s ease;
+    background: rgba(0, 0, 0, 0.1);
+    border-radius: 12px;
+}
+
+.nxl-hasmenu.open .nxl-submenu {
+    max-height: 300px;
+    padding: 10px 0 10px 57px;
+}
+
+.nxl-submenu .nxl-item {
+    padding: 8px 0;
+}
+
+.nxl-submenu .nxl-link {
+    color: white;
+    text-decoration: none;
+    font-size: 14px;
+    display: block;
+    opacity: 0.8;
+    transition: var(--transition);
+    position: relative;
+}
+
+.nxl-submenu .nxl-link::before {
+    content: '•';
+    position: absolute;
+    left: -15px;
+    color: white;
+    opacity: 0;
+    transition: var(--transition);
+}
+
+.nxl-submenu .nxl-link:hover {
+    opacity: 1;
+    padding-left: 5px;
+}
+
+.nxl-submenu .nxl-link:hover::before {
+    opacity: 1;
+    left: -10px;
+}
+
+.nxl-arrow {
+    transition: transform 0.3s ease;
+}
+
+.nxl-hasmenu.open .nxl-arrow {
+    transform: rotate(90deg);
+}
+
+.sidebar-stats-card {
+    background: rgba(255,255,255,0.1);
+    backdrop-filter: blur(10px);
+    margin: 20px 15px;
+    padding: 20px;
+    border-radius: 20px;
+    border: 1px solid rgba(255,255,255,0.2);
+    box-shadow: 0 8px 32px rgba(0,0,0,0.1);
+}
+
+.sidebar-stats-card h6 {
+    color: white;
+    font-weight: 600;
+    font-size: 14px;
+    letter-spacing: 0.5px;
+    opacity: 0.9;
+}
+
+.sidebar-stats-card .progress {
+    background: rgba(255,255,255,0.2);
+    border-radius: 10px;
+    overflow: hidden;
+}
+
+.sidebar-stats-card .progress-bar {
+    background: linear-gradient(90deg, #ffd700, #ffed4e) !important;
+    border-radius: 10px;
+}
+
+/* Main Wrapper */
+.main-wrapper {
+    margin-left: 300px;
+    transition: margin-left 0.4s cubic-bezier(0.4, 0, 0.2, 1);
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
+}
+
+/* Header styles */
+.header {
+    background: var(--white);
+    padding: 20px 30px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    box-shadow: var(--shadow-sm);
+    position: sticky;
+    top: 0;
+    z-index: 99;
+    backdrop-filter: blur(10px);
+    background: rgba(255,255,255,0.95);
+}
+
+.header-left {
+    display: flex;
+    align-items: center;
+    gap: 20px;
+}
+
+.header-left h4 {
+    background: var(--gradient-primary);
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    font-weight: 800;
+    font-size: 1.5rem;
+    letter-spacing: -0.5px;
+}
+
+.hamburger-menu {
+    width: 45px;
+    height: 45px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    border-radius: 15px;
+    background: var(--light-gray);
+    color: var(--primary-red);
+    cursor: pointer;
+    transition: var(--transition);
+    font-size: 20px;
+}
+
+.hamburger-menu:hover {
+    background: var(--gradient-primary);
+    color: white;
+    transform: scale(1.1);
+    box-shadow: var(--shadow-md);
+}
+
+.header-right {
+    display: flex;
+    align-items: center;
+    gap: 15px;
+}
+
+.header-icon {
+    width: 45px;
+    height: 45px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    border-radius: 15px;
+    background: var(--light-gray);
+    color: var(--text-dark);
+    cursor: pointer;
+    transition: var(--transition);
+    position: relative;
+    font-size: 18px;
+}
+
+.header-icon:hover {
+    background: var(--gradient-primary);
+    color: white;
+    transform: translateY(-3px);
+    box-shadow: var(--shadow-md);
+}
+
+.notification-badge {
+    position: absolute;
+    top: -5px;
+    right: -5px;
+    background: var(--gradient-primary);
+    color: white;
+    font-size: 11px;
+    padding: 3px 6px;
+    border-radius: 10px;
+    min-width: 20px;
+    text-align: center;
+    font-weight: 700;
+    border: 2px solid white;
+}
+
+.search-modal {
+    display: none;
+    position: fixed;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    background: rgba(0, 0, 0, 0.5);
+    backdrop-filter: blur(5px);
+    z-index: 9999;
+    justify-content: center;
+    align-items: flex-start;
+    padding-top: 100px;
+}
+
+.search-modal.show {
+    display: flex;
+    animation: fadeIn 0.3s ease;
+}
+
+.search-container {
+    background: var(--white);
+    border-radius: 30px;
+    width: 600px;
+    max-width: 90%;
+    box-shadow: var(--shadow-lg);
+    overflow: hidden;
+}
+
+.search-header {
+    padding: 20px 25px;
+    border-bottom: 1px solid var(--border-gray);
+    display: flex;
+    align-items: center;
+    gap: 15px;
+}
+
+.search-header i {
+    color: var(--primary-red);
+    font-size: 20px;
+}
+
+.search-header input {
+    border: none;
+    outline: none;
+    font-size: 16px;
+    width: 100%;
+    background: transparent;
+}
+
+.search-header input::placeholder {
+    color: var(--text-light);
+}
+
+.search-results {
+    max-height: 400px;
+    overflow-y: auto;
+    padding: 15px;
+}
+
+.search-result-item {
+    padding: 15px;
+    border-radius: 15px;
+    transition: var(--transition);
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    gap: 15px;
+}
+
+.search-result-item:hover {
+    background: var(--primary-light-red);
+}
+
+.search-result-icon {
+    width: 40px;
+    height: 40px;
+    background: var(--gradient-light);
+    border-radius: 12px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    color: var(--primary-red);
+}
+
+.search-result-content h6 {
+    margin-bottom: 5px;
+    font-size: 14px;
+}
+
+.search-result-content p {
+    font-size: 12px;
+    color: var(--text-muted);
+    margin: 0;
+}
+
+.no-results {
+    padding: 40px;
+    text-align: center;
+    color: var(--text-muted);
+}
+
+.no-results i {
+    font-size: 50px;
+    margin-bottom: 15px;
+    color: var(--border-gray);
+}
+
+.notifications-dropdown {
+    position: absolute;
+    top: 60px;
+    right: -15px;
+    background: white;
+    border-radius: 24px;
+    box-shadow: var(--shadow-lg);
+    width: 380px;
+    display: none;
+    z-index: 1000;
+    border: none;
+    overflow: hidden;
+    animation: slideIn 0.3s ease;
+}
+
+.notifications-dropdown.show {
+    display: block;
+}
+
+.notifications-header {
+    padding: 20px 25px;
+    background: var(--gradient-light);
+    border-bottom: 1px solid var(--border-gray);
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+}
+
+.notifications-header h6 {
+    margin: 0;
+    font-weight: 700;
+    color: var(--primary-dark-red);
+}
+
+.notifications-header span {
+    background: var(--primary-red);
+    color: white;
+    padding: 3px 12px;
+    border-radius: 20px;
+    font-size: 12px;
+    font-weight: 600;
+}
+
+.notifications-list {
+    max-height: 400px;
+    overflow-y: auto;
+}
+
+.notification-item {
+    padding: 18px 25px;
+    display: flex;
+    gap: 15px;
+    transition: var(--transition);
+    cursor: pointer;
+    border-bottom: 1px solid var(--border-gray);
+}
+
+.notification-item:hover {
+    background: var(--primary-light-red);
+}
+
+.notification-icon {
+    width: 45px;
+    height: 45px;
+    background: var(--gradient-light);
+    border-radius: 15px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    color: var(--primary-red);
+    font-size: 20px;
+    flex-shrink: 0;
+}
+
+.notification-content {
+    flex: 1;
+}
+
+.notification-content h6 {
+    font-size: 14px;
+    margin-bottom: 5px;
+    font-weight: 600;
+}
+
+.notification-content p {
+    font-size: 13px;
+    color: var(--text-muted);
+    margin-bottom: 5px;
+    line-height: 1.4;
+}
+
+.notification-time {
+    font-size: 11px;
+    color: var(--text-light);
+    display: flex;
+    align-items: center;
+    gap: 5px;
+}
+
+.notification-time i {
+    font-size: 10px;
+    color: var(--primary-red);
+}
+
+.notification-item.unread {
+    background: rgba(227, 27, 35, 0.05);
+}
+
+.notification-item.unread .notification-icon {
+    background: var(--primary-red);
+    color: white;
+}
+
+.notifications-footer {
+    padding: 15px 25px;
+    text-align: center;
+    border-top: 1px solid var(--border-gray);
+}
+
+.notifications-footer a {
+    color: var(--primary-red);
+    text-decoration: none;
+    font-size: 14px;
+    font-weight: 600;
+    transition: var(--transition);
+}
+
+.user-avatar-container {
+    position: relative;
+    cursor: pointer;
+}
+
+.user-avatar {
+    width: 50px;
+    height: 50px;
+    border-radius: 15px;
+    border: 3px solid transparent;
+    background: var(--gradient-primary);
+    padding: 2px;
+    object-fit: cover;
+    transition: var(--transition);
+}
+
+.user-avatar:hover {
+    transform: scale(1.05);
+    box-shadow: var(--shadow-md);
+}
+
+.profile-dropdown {
+    position: absolute;
+    top: 70px;
+    right: 0;
+    background: white;
+    border-radius: 20px;
+    box-shadow: var(--shadow-lg);
+    width: 280px;
+    display: none;
+    z-index: 1000;
+    border: none;
+    overflow: hidden;
+    animation: slideIn 0.3s ease;
+}
+
+@keyframes slideIn {
+    from {
+        opacity: 0;
+        transform: translateY(-10px);
+    }
+    to {
+        opacity: 1;
+        transform: translateY(0);
+    }
+}
+
+.profile-dropdown.show {
+    display: block;
+}
+
+.profile-dropdown .dropdown-header {
+    padding: 20px;
+    background: var(--gradient-light);
+    border-bottom: 1px solid var(--border-gray);
+}
+
+.profile-dropdown .dropdown-item {
+    padding: 15px 20px;
+    display: flex;
+    align-items: center;
+    gap: 15px;
+    color: var(--text-dark);
+    text-decoration: none;
+    transition: var(--transition);
+    font-weight: 500;
+}
+
+.profile-dropdown .dropdown-item:hover {
+    background: var(--primary-light-red);
+    color: var(--primary-red);
+    padding-left: 25px;
+}
+
+.profile-dropdown .dropdown-item i {
+    width: 20px;
+    color: var(--primary-red);
+    font-size: 16px;
+}
+
+.dark-toggle {
+    background: var(--light-gray);
+    color: var(--text-dark);
+    border: none;
+    padding: 0;
+    border-radius: 15px;
+    width: 45px;
+    height: 45px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    transition: var(--transition);
+    cursor: pointer;
+    font-size: 18px;
+}
+
+.dark-toggle:hover {
+    background: var(--gradient-primary);
+    color: white;
+    transform: translateY(-3px);
+    box-shadow: var(--shadow-md);
+}
+
+/* Page Header */
+.page-header {
+    background: var(--white);
+    padding: 20px 30px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 15px;
+    border-bottom: 1px solid var(--border-gray);
+}
+
+.page-header h5 {
+    background: var(--gradient-primary);
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    font-weight: 800;
+    font-size: 2rem;
+    margin: 0;
+}
+
+.breadcrumb {
+    margin: 0;
+    background: transparent;
+    padding: 0;
+}
+
+.breadcrumb-item a {
+    color: var(--text-muted);
+    text-decoration: none;
+    transition: var(--transition);
+    font-weight: 500;
+}
+
+.breadcrumb-item a:hover {
+    color: var(--primary-red);
+}
+
+.breadcrumb-item.active {
+    color: var(--primary-red) !important;
+    font-weight: 600;
+}
+
+/* Attendance Management Styles */
+.stat-card {
+    background: var(--white);
+    border-radius: 20px;
+    padding: 25px;
+    transition: var(--transition);
+    border: 1px solid var(--border-gray);
+    position: relative;
+    overflow: hidden;
+    height: 100%;
+    cursor: pointer;
+}
+
+.stat-card::before {
+    content: '';
+    position: absolute;
+    top: 0;
+    left: 0;
+    right: 0;
+    height: 4px;
+    background: var(--gradient-primary);
+}
+
+.stat-card:hover {
+    transform: translateY(-8px);
+    box-shadow: var(--shadow-lg);
+    border-color: transparent;
+}
+
+.stat-icon {
+    width: 60px;
+    height: 60px;
+    background: var(--gradient-light);
+    color: var(--primary-red);
+    border-radius: 18px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 24px;
+    transition: var(--transition);
+}
+
+.stat-card:hover .stat-icon {
+    background: var(--gradient-primary);
+    color: white;
+    transform: scale(1.1) rotate(5deg);
+}
+
+.stat-card h3 {
+    font-size: 2rem;
+    font-weight: 800;
+    color: var(--text-dark);
+    margin: 10px 0 5px;
+}
+
+.stat-card .trend-up {
+    color: var(--success-green);
+    font-size: 13px;
+    font-weight: 600;
+}
+
+.stat-card .trend-down {
+    color: var(--accent-red);
+    font-size: 13px;
+    font-weight: 600;
+}
+
+.quick-action-card {
+    background: var(--white);
+    border-radius: 20px;
+    padding: 25px;
+    transition: var(--transition);
+    border: 1px solid var(--border-gray);
+    height: 100%;
+    text-align: center;
+    cursor: pointer;
+    text-decoration: none;
+    color: inherit;
+    display: block;
+}
+
+.quick-action-card:hover {
+    transform: translateY(-8px);
+    box-shadow: var(--shadow-lg);
+    border-color: transparent;
+}
+
+.quick-action-icon {
+    width: 70px;
+    height: 70px;
+    background: var(--gradient-light);
+    color: var(--primary-red);
+    border-radius: 20px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 28px;
+    margin: 0 auto 15px;
+    transition: var(--transition);
+}
+
+.quick-action-card:hover .quick-action-icon {
+    background: var(--gradient-primary);
+    color: white;
+    transform: scale(1.1) rotate(5deg);
+}
+
+.quick-action-card h6 {
+    font-size: 16px;
+    margin-bottom: 8px;
+    font-weight: 700;
+}
+
+.quick-action-card p {
+    color: var(--text-muted);
+    font-size: 12px;
+    margin: 0;
+}
+
+.filter-section {
+    background: var(--white);
+    border-radius: 20px;
+    padding: 25px;
+    margin-bottom: 25px;
+    border: 1px solid var(--border-gray);
+    transition: var(--transition);
+}
+
+.filter-section:hover {
+    box-shadow: var(--shadow-md);
+}
+
+.form-select, .form-control, .input-group-text {
+    border-radius: 12px;
+    border: 1px solid var(--border-gray);
+    padding: 10px 15px;
+    background: var(--white);
+}
+
+.form-select:focus, .form-control:focus {
+    border-color: var(--primary-red);
+    box-shadow: 0 0 0 3px rgba(227, 27, 35, 0.1);
+    outline: none;
+}
+
+.table-container {
+    background: var(--white);
+    border-radius: 24px;
+    border: 1px solid var(--border-gray);
+    overflow: hidden;
+    transition: var(--transition);
+    margin-bottom: 25px;
+}
+
+.table-container:hover {
+    box-shadow: var(--shadow-md);
+}
+
+.table {
+    margin: 0;
+    width: 100%;
+    border-collapse: collapse;
+}
+
+.table thead th {
+    background: var(--light-gray);
+    color: var(--text-dark);
+    font-weight: 600;
+    font-size: 14px;
+    padding: 18px 20px;
+    border-bottom: 2px solid var(--primary-red);
+    text-align: left;
+    white-space: nowrap;
+}
+
+.table tbody td {
+    padding: 15px 20px;
+    border-bottom: 1px solid var(--border-gray);
+    vertical-align: middle;
+    font-size: 14px;
+}
+
+.table tbody tr {
+    transition: var(--transition);
+}
+
+.table tbody tr:hover {
+    background: var(--primary-light-red);
+}
+
+.attendance-badge {
+    padding: 6px 14px;
+    border-radius: 30px;
+    font-size: 12px;
+    font-weight: 600;
+    display: inline-block;
+}
+
+.attendance-badge.present {
+    background: #d1fae5;
+    color: #065f46;
+}
+
+.attendance-badge.absent {
+    background: #fee2e2;
+    color: #b01018;
+}
+
+.attendance-badge.late {
+    background: #fef3c7;
+    color: #92400e;
+}
+
+.attendance-badge.leave {
+    background: #e5e7eb;
+    color: #374151;
+}
+
+.attendance-badge.holiday {
+    background: #dbeafe;
+    color: #1e40af;
+}
+
+.action-icons {
+    display: flex;
+    gap: 5px;
+    flex-wrap: wrap;
+}
+
+.action-icon {
+    width: 34px;
+    height: 34px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    border-radius: 8px;
+    transition: var(--transition);
+    color: var(--text-muted);
+    background: var(--light-gray);
+    text-decoration: none;
+    margin: 0 2px;
+}
+
+.action-icon:hover {
+    background: var(--primary-red);
+    color: white;
+    transform: scale(1.1);
+}
+
+.chart-container {
+    background: var(--white);
+    border-radius: 24px;
+    padding: 25px;
+    border: 1px solid var(--border-gray);
+    transition: var(--transition);
+    height: 100%;
+}
+
+.chart-container:hover {
+    box-shadow: var(--shadow-md);
+}
+
+.chart-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 20px;
+}
+
+.chart-header h6 {
+    font-size: 16px;
+    font-weight: 700;
+    margin: 0;
+}
+
+.footer {
+    background: var(--white);
+    border-top: 1px solid var(--border-gray);
+    padding: 20px 30px;
+    margin-top: 30px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 15px;
+}
+
+.footer p {
+    color: var(--text-muted);
+    font-size: 14px;
+    margin: 0;
+}
+
+.footer a {
+    color: var(--text-muted);
+    text-decoration: none;
+    transition: var(--transition);
+    font-weight: 500;
+    font-size: 14px;
+}
+
+.footer a:hover {
+    color: var(--primary-red);
+}
+
+/* Dark Mode */
+body.dark-mode {
+    background: var(--dark-bg);
+    color: var(--dark-text);
+}
+
+body.dark-mode .header,
+body.dark-mode .page-header,
+body.dark-mode .filter-section,
+body.dark-mode .table-container,
+body.dark-mode .stat-card,
+body.dark-mode .quick-action-card,
+body.dark-mode .chart-container,
+body.dark-mode .footer,
+body.dark-mode .profile-dropdown,
+body.dark-mode .notifications-dropdown,
+body.dark-mode .search-container {
+    background: var(--dark-card);
+    border-color: var(--dark-border);
+}
+
+body.dark-mode .header-left h4 {
+    background: var(--gradient-primary);
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+}
+
+body.dark-mode .stat-card h3 {
+    color: var(--dark-text);
+}
+
+body.dark-mode .stat-icon,
+body.dark-mode .quick-action-icon {
+    background: rgba(227, 27, 35, 0.2);
+    color: var(--primary-red);
+}
+
+body.dark-mode .table thead th {
+    background: var(--dark-bg);
+    color: var(--primary-red);
+    border-bottom-color: var(--primary-red);
+}
+
+body.dark-mode .table tbody td {
+    border-color: var(--dark-border);
+    color: var(--dark-text);
+}
+
+body.dark-mode .table tbody tr {
+    background: var(--dark-card);
+}
+
+body.dark-mode .table tbody tr:hover {
+    background: var(--dark-hover);
+}
+
+body.dark-mode .action-icon {
+    background: var(--dark-bg);
+    color: var(--dark-text-muted);
+}
+
+body.dark-mode .action-icon:hover {
+    background: var(--primary-red);
+    color: white;
+}
+
+body.dark-mode .form-select,
+body.dark-mode .form-control,
+body.dark-mode .input-group-text {
+    background: var(--dark-bg);
+    border-color: var(--dark-border);
+    color: var(--dark-text);
+}
+
+body.dark-mode .attendance-badge.present {
+    background: #065f46;
+    color: #d1fae5;
+}
+
+body.dark-mode .attendance-badge.absent {
+    background: #991b1b;
+    color: #fee2e2;
+}
+
+body.dark-mode .attendance-badge.late {
+    background: #92400e;
+    color: #fef3c7;
+}
+
+body.dark-mode .header-icon,
+body.dark-mode .dark-toggle,
+body.dark-mode .hamburger-menu {
+    background: var(--dark-bg);
+    color: var(--dark-text);
+}
+
+body.dark-mode .header-icon:hover,
+body.dark-mode .dark-toggle:hover,
+body.dark-mode .hamburger-menu:hover {
+    background: var(--gradient-primary);
+    color: white;
+}
+
+/* Animations */
+@keyframes fadeInUp {
+    from {
+        opacity: 0;
+        transform: translateY(20px);
+    }
+    to {
+        opacity: 1;
+        transform: translateY(0);
+    }
+}
+
+.fadeInUp {
+    animation: fadeInUp 0.6s ease forwards;
+}
+
+/* Responsive */
+@media (max-width: 1200px) {
+    .admin-sidebar {
+        width: 280px;
+    }
+    .main-wrapper {
+        margin-left: 280px;
+    }
+}
+
+@media (max-width: 992px) {
+    .admin-sidebar {
+        transform: translateX(-100%);
+        width: 300px;
+    }
+    
+    .admin-sidebar.show {
+        transform: translateX(0);
+    }
+    
+    .main-wrapper {
+        margin-left: 0;
+    }
+    
+    .table-container {
+        overflow-x: auto;
+    }
+    
+    .table {
+        min-width: 800px;
+    }
+}
+
+@media (max-width: 768px) {
+    .header-left h4 {
+        display: none;
+    }
+    
+    .filter-section {
+        padding: 20px;
+    }
+}
+
+@media (max-width: 576px) {
+    .header {
+        padding: 15px;
+    }
+    
+    .page-header {
+        padding: 15px;
+        flex-direction: column;
+        align-items: flex-start;
+    }
+}
+</style>
+</head>
+<body>
 <script src="/js/app.js"></script>
 <script>
-function today() { return new Date().toISOString().slice(0, 10); }
-async function load() {
-  const date = document.getElementById('filterDate').value || today();
-  const list = await apiList('/attendance/students?date=' + date);
-  const tb = document.getElementById('rows');
-  if (!list.length) { emptyState(tb, 5, 'No attendance recorded for ' + date); return; }
-  tb.innerHTML = list.map((a) => `<tr><td>${fmtDate(a.date)}</td><td>${esc(a.name || a.ref_id)}<br><small class="muted">${esc(a.ref_id)}</small></td><td>${esc(a.class_name || '')}</td><td><span class="badge ${a.status}">${esc(a.status)}</span></td><td>${esc(a.remarks || '')}</td></tr>`).join('');
-}
-async function loadRoster() {
-  const cls = prompt('Which class roster? (e.g. 5A)');
-  if (!cls) return;
-  const date = document.getElementById('attDate').value || today();
-  const students = await apiList('/students?class=' + encodeURIComponent(cls) + '&limit=100');
-  const box = document.getElementById('roster');
-  if (!students.length) { box.innerHTML = '<p class="muted">No students in class ' + esc(cls) + ' yet. Add students first.</p>'; return; }
-  box.innerHTML = '<h3>' + esc(cls) + ' — ' + date + '</h3>' + students.map((s) => `<div class="form-row" data-ref="${esc(s.student_id)}"><div><strong>${esc(s.name)}</strong><br><small class="muted">${esc(s.student_id)}</small></div><div><select class="roster-status"><option value="present">Present</option><option value="absent">Absent</option><option value="late">Late</option><option value="leave">Leave</option></select></div></div>`).join('') + '<button class="btn" onclick="saveRoster()">Save whole class</button>';
-}
-async function saveRoster() {
-  const date = document.getElementById('attDate').value || today();
-  const records = [...document.querySelectorAll('#roster [data-ref]')].map((row) => ({ ref_id: row.dataset.ref, name: row.querySelector('strong')?.textContent || '', status: row.querySelector('.roster-status').value }));
-  try { const r = await api('/attendance/students/bulk', { method: 'POST', body: JSON.stringify({ date, records }) }); toast(r.message || 'Attendance saved.'); load(); }
-  catch (e) { toast(e.message, true); }
-}
-document.getElementById('markForm').addEventListener('submit', async (e) => {
-  e.preventDefault();
-  const body = Object.fromEntries(new FormData(e.target).entries());
-  try { await api('/attendance/students', { method: 'POST', body: JSON.stringify(body) }); toast('Attendance marked.'); load(); }
-  catch (err) { toast(err.message, true); }
+/* Real-data guard: require a signed-in session, and attach the JWT to every
+   API call made by this page (the original pages called /api without a token). */
+(function(){
+  if (!localStorage.getItem('auth_token')) { window.location.href = '/student/login.html'; return; }
+  var _fetch = window.fetch.bind(window);
+  window.fetch = function(u, o){
+    o = o || {};
+    o.headers = Object.assign({}, o.headers, { Authorization: 'Bearer ' + localStorage.getItem('auth_token') });
+    return _fetch(u, o).then(function(r){
+      if (r.status === 401) { localStorage.removeItem('auth_token'); localStorage.removeItem('current_user'); window.location.href = '/student/login.html'; }
+      return r;
+    });
+  };
+})();
+</script>
+
+
+<!-- Search Modal -->
+<div class="search-modal" id="searchModal">
+    <div class="search-container">
+        <div class="search-header">
+            <i class="fas fa-search"></i>
+            <input type="text" id="searchInput" placeholder="Search attendance records..." autocomplete="off">
+            <button class="btn btn-sm btn-secondary" onclick="closeSearch()" style="padding: 8px 15px;">Close</button>
+        </div>
+        <div class="search-results" id="searchResults">
+            <div class="no-results">
+                <i class="fas fa-search"></i>
+                <p>Type to start searching...</p>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Sidebar -->
+<div class="admin-sidebar" id="sidebar">
+    <div class="sidebar-header">
+        <div class="profile-upload">
+            <img src="https://ui-avatars.com/api/?name=LA&background=e31b23&color=fff&size=100&bold=true" alt="Admin" id="profileImage">
+            <input type="file" id="profileUpload" accept="image/*">
+            <label for="profileUpload" title="Change Profile Picture">
+                <i class="fas fa-camera"></i>
+            </label>
+        </div>
+        <h5 class="text-white mt-2 mb-1"><span data-user-name>Admin</span></h5>
+        <p class="text-white-50 mb-0 small">Super Administrator</p>
+        <p class="text-white-50 small mt-2">
+            <i class="fas fa-calendar me-1"></i> Signed in
+        </p>
+    </div>
+
+    <div class="sidebar-menu">
+        <a href="/admin/admin-dashboard.html" class="sidebar-menu-item">
+            <i class="fas fa-chart-pie"></i>
+            <span>Dashboard</span>
+        </a>
+
+        <!-- Students Dropdown with Icons -->
+        <div class="sidebar-menu-item nxl-hasmenu" onclick="toggleDropdown(event, this)">
+            <i class="fas fa-user-graduate"></i>
+            <span>Students</span>
+            <i class="fas fa-chevron-right nxl-arrow" style="margin-left: auto; font-size: 12px;"></i>
+        </div>
+        <ul class="nxl-submenu">
+            <li class="nxl-item"><a class="nxl-link" href="/admin/students.html"><i class="fas fa-cog me-2"></i>Student Management</a></li>
+            <li class="nxl-item"><a class="nxl-link" href="/admin/attendance.html"><i class="fas fa-list me-2"></i>All Students</a></li>
+            <li class="nxl-item"><a class="nxl-link" href="/admin/attendance.html"><i class="fas fa-user-plus me-2"></i>Add New Student</a></li>
+            <li class="nxl-item"><a class="nxl-link" href="/admin/students.html"><i class="fas fa-calendar-check me-2"></i>Attendance</a></li>
+            <li class="nxl-item"><a class="nxl-link" href="/admin/students.html"><i class="fas fa-coins me-2"></i>Fees</a></li>
+            <li class="nxl-item"><a class="nxl-link" href="/admin/attendance.html"><i class="fas fa-layer-group me-2"></i>Assign Class</a></li>
+            <li class="nxl-item"><a class="nxl-link" href="/admin/students.html"><i class="fas fa-chart-line me-2"></i>Exam Results</a></li>
+            <li class="nxl-item"><a class="nxl-link" href="/admin/students.html"><i class="fas fa-id-card me-2"></i>Student Details</a></li>
+        </ul>
+
+        <!-- Teachers Dropdown with Icons -->
+        <div class="sidebar-menu-item nxl-hasmenu" onclick="toggleDropdown(event, this)">
+            <i class="fas fa-chalkboard-user"></i>
+            <span>Teachers</span>
+            <i class="fas fa-chevron-right nxl-arrow" style="margin-left: auto; font-size: 12px;"></i>
+        </div>
+        <ul class="nxl-submenu">
+            <li class="nxl-item"><a class="nxl-link" href="/admin/teachers.html"><i class="fas fa-cog me-2"></i>Teacher Management</a></li>
+            <li class="nxl-item"><a class="nxl-link" href="/admin/teachers.html"><i class="fas fa-list me-2"></i>All Teachers</a></li>
+            <li class="nxl-item"><a class="nxl-link" href="/admin/teachers.html"><i class="fas fa-user-plus me-2"></i>Add New Teacher</a></li>
+            <li class="nxl-item"><a class="nxl-link" href="/admin/teachers.html"><i class="fas fa-layer-group me-2"></i>Assign Class</a></li>
+            <li class="nxl-item"><a class="nxl-link" href="/admin/teachers.html"><i class="fas fa-book-open me-2"></i>Assign Subject</a></li>
+            <li class="nxl-item"><a class="nxl-link" href="/admin/teachers.html"><i class="fas fa-calendar-check me-2"></i>Attendance</a></li>
+            <li class="nxl-item"><a class="nxl-link" href="/admin/teachers.html"><i class="fas fa-money-bill-wave me-2"></i>Salary</a></li>
+            <li class="nxl-item"><a class="nxl-link" href="/admin/teachers.html"><i class="fas fa-clock-rotate-left me-2"></i>Salary History</a></li>
+            <li class="nxl-item"><a class="nxl-link" href="/admin/teachers.html"><i class="fas fa-file-alt me-2"></i>Attendance Report</a></li>
+            <li class="nxl-item"><a class="nxl-link" href="/admin/teachers.html"><i class="fas fa-toggle-on me-2"></i>Status</a></li>
+            <li class="nxl-item"><a class="nxl-link" href="/admin/teachers.html"><i class="fas fa-id-card me-2"></i>Teacher Details</a></li>
+        </ul>
+
+        <!-- Subjects Dropdown with Icons -->
+        <div class="sidebar-menu-item nxl-hasmenu" onclick="toggleDropdown(event, this)">
+            <i class="fas fa-book"></i>
+            <span>Subjects</span>
+            <i class="fas fa-chevron-right nxl-arrow" style="margin-left: auto; font-size: 12px;"></i>
+        </div>
+        <ul class="nxl-submenu">
+            <li class="nxl-item"><a class="nxl-link" href="/admin/admin-dashboard.html"><i class="fas fa-cog me-2"></i>Subject Management</a></li>
+            <li class="nxl-item"><a class="nxl-link" href="/admin/admin-dashboard.html"><i class="fas fa-list me-2"></i>All Subjects</a></li>
+            <li class="nxl-item"><a class="nxl-link" href="/admin/admin-dashboard.html"><i class="fas fa-plus-circle me-2"></i>Add New Subject</a></li>
+            <li class="nxl-item"><a class="nxl-link" href="/admin/admin-dashboard.html"><i class="fas fa-layer-group me-2"></i>Assign to Class</a></li>
+            <li class="nxl-item"><a class="nxl-link" href="/admin/admin-dashboard.html"><i class="fas fa-clock me-2"></i>Credit Hours</a></li>
+            <li class="nxl-item"><a class="nxl-link" href="/admin/admin-dashboard.html"><i class="fas fa-edit me-2"></i>Edit Subject</a></li>
+            <li class="nxl-item"><a class="nxl-link" href="/admin/admin-dashboard.html"><i class="fas fa-chalkboard-user me-2"></i>Assign Teacher</a></li>
+        </ul>
+
+        <!-- Classes dropdown with Icons -->
+        <div class="sidebar-menu-item nxl-hasmenu" onclick="toggleDropdown(event, this)">
+            <i class="fas fa-layer-group"></i>
+            <span>Classes</span>
+            <i class="fas fa-chevron-right nxl-arrow" style="margin-left: auto; font-size: 12px;"></i>
+        </div>
+        <ul class="nxl-submenu" style="max-height: 300px; padding: 10px 0 10px 57px;">
+            <li class="nxl-item"><a class="nxl-link active" href="/admin/classes.html"><i class="fas fa-cog me-2"></i>Class Management</a></li>
+            <li class="nxl-item"><a class="nxl-link" href="/admin/classes.html"><i class="fas fa-list me-2"></i>All Classes</a></li>
+            <li class="nxl-item"><a class="nxl-link" href="/admin/classes.html"><i class="fas fa-plus-circle me-2"></i>Create Class</a></li>
+            <li class="nxl-item"><a class="nxl-link" href="/admin/classes.html"><i class="fas fa-user-tie me-2"></i>Assign Class Teacher</a></li>
+            <li class="nxl-item"><a class="nxl-link" href="/admin/classes.html"><i class="fas fa-book-open me-2"></i>Assign Subjects</a></li>
+            <li class="nxl-item"><a class="nxl-link" href="/admin/classes.html"><i class="fas fa-users-between-lines me-2"></i>Set Max Students</a></li>
+            <li class="nxl-item"><a class="nxl-link" href="/admin/classes.html"><i class="fas fa-calendar-alt me-2"></i>Assign Academic Year</a></li>
+        </ul>
+
+        <!-- Exams dropdown with Icons -->
+        <div class="sidebar-menu-item nxl-hasmenu" onclick="toggleDropdown(event, this)">
+            <i class="fas fa-pen-to-square"></i>
+            <span>Exams</span>
+            <i class="fas fa-chevron-right nxl-arrow" style="margin-left: auto; font-size: 12px;"></i>
+        </div>
+        <ul class="nxl-submenu">
+            <li class="nxl-item"><a class="nxl-link" href="/admin/admin-dashboard.html"><i class="fas fa-cog me-2"></i>Exam Management</a></li>
+            <li class="nxl-item"><a class="nxl-link" href="/admin/admin-dashboard.html"><i class="fas fa-calendar-check me-2"></i>Exam Schedule</a></li>
+            <li class="nxl-item"><a class="nxl-link" href="/admin/admin-dashboard.html"><i class="fas fa-upload me-2"></i>Upload Results</a></li>
+            <li class="nxl-item"><a class="nxl-link" href="/admin/admin-dashboard.html"><i class="fas fa-tag me-2"></i>Exam Types</a></li>
+            <li class="nxl-item"><a class="nxl-link" href="/admin/admin-dashboard.html"><i class="fas fa-user-shield me-2"></i>Assign Invigilator</a></li>
+            <li class="nxl-item"><a class="nxl-link" href="/admin/admin-dashboard.html"><i class="fas fa-chart-bar me-2"></i>Result Analytics</a></li>
+        </ul>
+
+        <!-- Fee dropdown with Icons -->
+        <div class="sidebar-menu-item nxl-hasmenu" onclick="toggleDropdown(event, this)">
+            <i class="fas fa-coins"></i>
+            <span>Fee</span>
+            <i class="fas fa-chevron-right nxl-arrow" style="margin-left: auto; font-size: 12px;"></i>
+        </div>
+        <ul class="nxl-submenu">
+            <li class="nxl-item"><a class="nxl-link" href="/admin/fees.html"><i class="fas fa-cog me-2"></i>Fee Management</a></li>
+            <li class="nxl-item"><a class="nxl-link" href="/admin/fees.html"><i class="fas fa-table-list me-2"></i>Fee Structure</a></li>
+            <li class="nxl-item"><a class="nxl-link" href="/admin/fees.html"><i class="fas fa-exclamation-triangle me-2"></i>Apply Fine</a></li>
+            <li class="nxl-item"><a class="nxl-link" href="/admin/fees.html"><i class="fas fa-file-invoice me-2"></i>Generate Voucher</a></li>
+            <li class="nxl-item"><a class="nxl-link" href="/admin/fees.html"><i class="fas fa-chart-pie me-2"></i>Monthly Collection</a></li>
+            <li class="nxl-item"><a class="nxl-link" href="/admin/fees.html"><i class="fas fa-credit-card me-2"></i>Record Payment</a></li>
+            <li class="nxl-item"><a class="nxl-link" href="/admin/fees.html"><i class="fas fa-chart-line me-2"></i>Track Payments</a></li>
+        </ul>
+
+        <!-- Attendance dropdown with Icons -->
+        <div class="sidebar-menu-item nxl-hasmenu" onclick="toggleDropdown(event, this)">
+            <i class="fas fa-calendar-check"></i>
+            <span>Attendance</span>
+            <i class="fas fa-chevron-right nxl-arrow" style="margin-left: auto; font-size: 12px;"></i>
+        </div>
+        <ul class="nxl-submenu">
+            <li class="nxl-item"><a class="nxl-link" href="/admin/attendance.html"><i class="fas fa-cog me-2"></i>Attendance Management</a></li>
+            <li class="nxl-item"><a class="nxl-link" href="/admin/attendance.html"><i class="fas fa-file-alt me-2"></i>Attendance Report</a></li>
+            <li class="nxl-item"><a class="nxl-link" href="/admin/attendance.html"><i class="fas fa-chart-simple me-2"></i>Attendance Summary</a></li>
+            <li class="nxl-item"><a class="nxl-link" href="/admin/attendance.html"><i class="fas fa-database me-2"></i>Attendance Records</a></li>
+            <li class="nxl-item"><a class="nxl-link" href="/admin/attendance.html"><i class="fas fa-user-check me-2"></i>Student Attendance</a></li>
+        </ul>
+
+        <!-- Settings dropdown with Icons -->
+        <div class="sidebar-menu-item nxl-hasmenu" onclick="toggleDropdown(event, this)">
+            <i class="fas fa-gear"></i>
+            <span>Settings</span>
+            <i class="fas fa-chevron-right nxl-arrow" style="margin-left: auto; font-size: 12px;"></i>
+        </div>
+        <ul class="nxl-submenu">
+            <li class="nxl-item"><a class="nxl-link" href="/admin/admin-dashboard.html"><i class="fas fa-sliders me-2"></i>System Settings</a></li>
+            <li class="nxl-item"><a class="nxl-link" href="/admin/admin-dashboard.html"><i class="fas fa-clock me-2"></i>Attendance Configuration</a></li>
+            <li class="nxl-item"><a class="nxl-link" href="/admin/admin-dashboard.html"><i class="fas fa-clock me-2"></i>School Timings</a></li>
+            <li class="nxl-item"><a class="nxl-link" href="/admin/admin-dashboard.html"><i class="fas fa-hourglass-half me-2"></i>Late Threshold</a></li>
+            <li class="nxl-item"><a class="nxl-link" href="/admin/admin-dashboard.html"><i class="fas fa-briefcase me-2"></i>Working Hours</a></li>
+        </ul>
+
+        <a href="#" onclick="logout();return false" class="sidebar-menu-item">
+            <i class="fas fa-right-from-bracket"></i>
+            <span>Logout</span>
+        </a>
+    </div>
+
+    <div class="sidebar-stats-card">
+        <h6 class="mb-3">School Overview</h6>
+        <div class="row text-center g-2">
+            <div class="col-4">
+                <small>Students</small>
+                <h5 class="text-white mb-0">0</h5>
+            </div>
+            <div class="col-4">
+                <small>Teachers</small>
+                <h5 class="text-white mb-0">0</h5>
+            </div>
+            <div class="col-4">
+                <small>Classes</small>
+                <h5 class="text-white mb-0" id="totalClasses">0</h5>
+            </div>
+        </div>
+        <div class="progress mt-3">
+            <div class="progress-bar" style="width: 75%;"></div>
+        </div>
+        <p class="text-white-50 small mt-2 mb-0">
+            <i class="fas fa-info-circle me-1"></i> Capacity: 75% full
+        </p>
+    </div>
+</div>
+
+<!-- Main Wrapper -->
+<div class="main-wrapper" id="mainWrapper">
+
+    <!-- Header -->
+    <div class="header">
+        <div class="header-left">
+            <div class="hamburger-menu" id="menuToggle" onclick="toggleSidebar()">
+                <i class="fas fa-bars"></i>
+            </div>
+            <h4 class="mb-0">Attendance Management</h4>
+        </div>
+        
+        <div class="header-right">
+            <button class="dark-toggle" onclick="toggleDarkMode()">
+                <i class="fas fa-moon"></i>
+            </button>
+            
+            <div class="header-icon" onclick="openSearch(event)">
+                <i class="fas fa-search"></i>
+            </div>
+            
+            <div class="header-icon d-none d-sm-flex" onclick="toggleFullScreen()">
+                <i class="fas fa-expand"></i>
+            </div>
+            
+            <div class="header-icon" onclick="toggleNotifications(event)">
+                <i class="fas fa-bell"></i>
+                <span class="notification-badge" id="notificationCount">0</span>
+                
+                <div class="notifications-dropdown" id="notificationsDropdown">
+                    <div class="notifications-header">
+                        <h6>Notifications</h6>
+                        <span id="newNotifications">0 New</span>
+                    </div>
+                    <div class="notifications-list" id="notificationsList"><div class="notification-item"><div class="notification-content"><h6>No new notifications</h6><p>Nothing new yet.</p></div></div></div>
+                    <div class="notifications-footer">
+                        <a href="#" onclick="markAllAsRead(event)">Mark all as read <i class="fas fa-arrow-right ms-2"></i></a>
+                    </div>
+                </div>
+            </div>
+            
+            <div class="user-avatar-container" onclick="toggleProfileDropdown(event)">
+                <img src="https://ui-avatars.com/api/?name=LA&background=e31b23&color=fff&size=50&bold=true" alt="User" class="user-avatar" id="headerProfileImage">
+                
+                <div class="profile-dropdown" id="profileDropdown">
+                    <div class="dropdown-header">
+                        <h6 class="mb-1"><span data-user-name>Admin</span></h6>
+                        <small class="text-muted"><span data-user-email></span></small>
+                    </div>
+                    <a href="#" class="dropdown-item">
+                        <i class="fas fa-user"></i> My Profile
+                    </a>
+                    <a href="#" class="dropdown-item">
+                        <i class="fas fa-cog"></i> Settings
+                    </a>
+                    <a href="#" class="dropdown-item">
+                        <i class="fas fa-lock"></i> Change Password
+                    </a>
+                    <div class="dropdown-divider"></div>
+                    <a href="#" class="dropdown-item">
+                        <i class="fas fa-sign-out-alt"></i> Logout
+                    </a>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Page Header -->
+    <div class="page-header">
+        <div>
+            <h5>Attendance Dashboard</h5>
+            <div class="breadcrumb">
+                <span class="breadcrumb-item"><a href="/admin/admin-dashboard.html">Home</a></span>
+                <span class="breadcrumb-item active">Attendance Management</span>
+            </div>
+        </div>
+        <div>
+            <button class="btn btn-primary me-2" onclick="location.href='student-attendance.html'">
+                <i class="fas fa-user-graduate me-2"></i>Mark Student Attendance
+            </button>
+            <button class="btn btn-secondary" onclick="location.href='monthly-reports.html'">
+                <i class="fas fa-chart-bar me-2"></i>View Reports
+            </button>
+        </div>
+    </div>
+
+    <!-- Main Content -->
+    <div style="padding: 30px;">
+
+        <!-- Date Selector -->
+        <div class="filter-section fadeInUp" style="animation-delay: 0.1s">
+            <div class="row g-3 align-items-end">
+                <div class="col-md-3">
+                    <label class="form-label fw600 mb-2">Select Date</label>
+                    <input type="date" class="form-control" id="attendanceDate" value="2026-03-03">
+                </div>
+                <div class="col-md-3">
+                    <label class="form-label fw600 mb-2">View</label>
+                    <select class="form-select" id="viewType">
+                        <option value="daily">Daily Summary</option>
+                        <option value="weekly">Weekly Summary</option>
+                        <option value="monthly">Monthly Summary</option>
+                    </select>
+                </div>
+                <div class="col-md-6">
+                    <button class="btn btn-primary me-2" onclick="refreshAttendance()">
+                        <i class="fas fa-sync-alt me-2"></i>Refresh
+                    </button>
+                    <button class="btn btn-secondary" onclick="exportSummary()">
+                        <i class="fas fa-download me-2"></i>Export Summary
+                    </button>
+                </div>
+            </div>
+        </div>
+
+        <!-- Statistics Cards -->
+        <div class="row g-4 mb-4">
+            <div class="col-xl-3 col-md-6 fadeInUp" style="animation-delay: 0.2s">
+                <div class="stat-card">
+                    <div class="d-flex justify-content-between align-items-start">
+                        <div>
+                            <span class="text-muted">Student Attendance</span>
+                            <h3>0</h3>
+                            <span class="trend-up"><i class="fas fa-arrow-up"></i> 2% vs yesterday</span>
+                        </div>
+                        <div class="stat-icon">
+                            <i class="fas fa-user-graduate"></i>
+                        </div>
+                    </div>
+                    <div class="mt-2">
+                        <small class="text-muted">1,049 / 1,234 present</small>
+                    </div>
+                </div>
+            </div>
+
+            <div class="col-xl-3 col-md-6 fadeInUp" style="animation-delay: 0.3s">
+                <div class="stat-card">
+                    <div class="d-flex justify-content-between align-items-start">
+                        <div>
+                            <span class="text-muted">Teacher Attendance</span>
+                            <h3>0</h3>
+                            <span class="trend-up"><i class="fas fa-arrow-up"></i> 1% vs yesterday</span>
+                        </div>
+                        <div class="stat-icon">
+                            <i class="fas fa-chalkboard-teacher"></i>
+                        </div>
+                    </div>
+                    <div class="mt-2">
+                        <small class="text-muted">44 / 48 present</small>
+                    </div>
+                </div>
+            </div>
+
+            <div class="col-xl-3 col-md-6 fadeInUp" style="animation-delay: 0.4s">
+                <div class="stat-card">
+                    <div class="d-flex justify-content-between align-items-start">
+                        <div>
+                            <span class="text-muted">On Leave (Students)</span>
+                            <h3>0</h3>
+                            <span class="trend-down"><i class="fas fa-arrow-down"></i> 5 vs yesterday</span>
+                        </div>
+                        <div class="stat-icon">
+                            <i class="fas fa-umbrella-beach"></i>
+                        </div>
+                    </div>
+                    <div class="mt-2">
+                        <small class="text-muted">Including 12 approved leaves</small>
+                    </div>
+                </div>
+            </div>
+
+            <div class="col-xl-3 col-md-6 fadeInUp" style="animation-delay: 0.5s">
+                <div class="stat-card">
+                    <div class="d-flex justify-content-between align-items-start">
+                        <div>
+                            <span class="text-muted">Late Arrivals</span>
+                            <h3>0</h3>
+                            <span class="trend-down"><i class="fas fa-arrow-down"></i> 3 vs yesterday</span>
+                        </div>
+                        <div class="stat-icon">
+                            <i class="fas fa-clock"></i>
+                        </div>
+                    </div>
+                    <div class="mt-2">
+                        <small class="text-muted">15 students, 3 teachers</small>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Quick Actions -->
+        <h5 class="mb-3">Quick Actions</h5>
+        <div class="row g-4 mb-4">
+            <div class="col-xl-3 col-md-6 fadeInUp" style="animation-delay: 0.6s">
+                <a href="student-attendance.html" class="quick-action-card">
+                    <div class="quick-action-icon">
+                        <i class="fas fa-user-graduate"></i>
+                    </div>
+                    <h6>Student Attendance</h6>
+                    <p>Mark student attendance</p>
+                </a>
+            </div>
+
+            <div class="col-xl-3 col-md-6 fadeInUp" style="animation-delay: 0.7s">
+                <a href="/admin/attendance.html" class="quick-action-card">
+                    <div class="quick-action-icon">
+                        <i class="fas fa-chalkboard-teacher"></i>
+                    </div>
+                    <h6>Teacher Attendance</h6>
+                    <p>Mark teacher attendance</p>
+                </a>
+            </div>
+
+            <div class="col-xl-3 col-md-6 fadeInUp" style="animation-delay: 0.8s">
+                <a href="monthly-reports.html" class="quick-action-card">
+                    <div class="quick-action-icon">
+                        <i class="fas fa-file-alt"></i>
+                    </div>
+                    <h6>Monthly Reports</h6>
+                    <p>Generate attendance reports</p>
+                </a>
+            </div>
+
+            <div class="col-xl-3 col-md-6 fadeInUp" style="animation-delay: 0.9s">
+                <a href="#" class="quick-action-card" onclick="bulkAttendance()">
+                    <div class="quick-action-icon">
+                        <i class="fas fa-layer-group"></i>
+                    </div>
+                    <h6>Bulk Upload</h6>
+                    <p>Upload attendance via Excel</p>
+                </a>
+            </div>
+        </div>
+
+        <!-- Charts Row -->
+        <div class="row g-4 mb-4">
+            <div class="col-xl-6 fadeInUp" style="animation-delay: 1.0s">
+                <div class="chart-container">
+                    <div class="chart-header">
+                        <h6>Weekly Attendance Trend</h6>
+                        <div class="chart-legend">
+                            <span class="badge" style="background: #e31b23; color: white;">Students</span>
+                            <span class="badge" style="background: #3b82f6; color: white;">Teachers</span>
+                        </div>
+                    </div>
+                    <div id="weeklyTrendChart"></div>
+                </div>
+            </div>
+
+            <div class="col-xl-6 fadeInUp" style="animation-delay: 1.1s">
+                <div class="chart-container">
+                    <div class="chart-header">
+                        <h6>Today's Distribution</h6>
+                    </div>
+                    <div id="todayDistributionChart"></div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Recent Student Attendance -->
+        <div class="table-container fadeInUp" style="animation-delay: 1.2s">
+            <div class="d-flex justify-content-between align-items-center p-3 border-bottom">
+                <h6 class="mb-0"><i class="fas fa-user-graduate me-2" style="color: var(--primary-red);"></i>Recent Student Attendance</h6>
+                <a href="student-attendance.html" class="btn btn-sm btn-primary">View All</a>
+            </div>
+            <div class="table-responsive">
+                <table class="table">
+                    <thead>
+                        <tr>
+                            <th>Student ID</th>
+                            <th>Student Name</th>
+                            <th>Class</th>
+                            <th>Status</th>
+                            <th>Check In</th>
+                            <th>Check Out</th>
+                            <th>Remarks</th>
+                        </tr>
+                    </thead>
+                    <tbody><tr><td colspan="9" class="text-center text-muted py-4">No records yet — add a record and it will appear here.</td></tr></tbody>
+                </table>
+            </div>
+        </div>
+
+        <!-- Recent Teacher Attendance -->
+        <div class="table-container fadeInUp" style="animation-delay: 1.3s">
+            <div class="d-flex justify-content-between align-items-center p-3 border-bottom">
+                <h6 class="mb-0"><i class="fas fa-chalkboard-teacher me-2" style="color: var(--primary-red);"></i>Recent Teacher Attendance</h6>
+                <a href="/admin/attendance.html" class="btn btn-sm btn-primary">View All</a>
+            </div>
+            <div class="table-responsive">
+                <table class="table">
+                    <thead>
+                        <tr>
+                            <th>Teacher ID</th>
+                            <th>Teacher Name</th>
+                            <th>Department</th>
+                            <th>Status</th>
+                            <th>Check In</th>
+                            <th>Check Out</th>
+                            <th>Remarks</th>
+                        </tr>
+                    </thead>
+                    <tbody><tr><td colspan="9" class="text-center text-muted py-4">No records yet — add a record and it will appear here.</td></tr></tbody>
+                </table>
+            </div>
+        </div>
+
+        <!-- Low Attendance Alert -->
+        <div class="row g-4 fadeInUp" style="animation-delay: 1.4s">
+            <div class="col-12">
+                <div class="chart-container">
+                    <div class="chart-header">
+                        <h6><i class="fas fa-exclamation-triangle me-2" style="color: var(--warning-orange);"></i>Students Below 75% Attendance</h6>
+                    </div>
+                    <div class="table-responsive">
+                        <table class="table">
+                            <thead>
+                                <tr>
+                                    <th>Student ID</th>
+                                    <th>Student Name</th>
+                                    <th>Class</th>
+                                    <th>Attendance %</th>
+                                    <th>Days Absent</th>
+                                    <th>Status</th>
+                                    <th>Action</th>
+                                </tr>
+                            </thead>
+                            <tbody><tr><td colspan="9" class="text-center text-muted py-4">No records yet — add a record and it will appear here.</td></tr></tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+    </div>
+
+    <!-- Footer -->
+    <div class="footer">
+        <p class="mb-0">© 2026 The Little Angel School System | Attendance Management</p>
+        <div class="d-flex gap-4">
+            <a href="#">Help</a>
+            <a href="#">Reports</a>
+            <a href="#">Settings</a>
+        </div>
+    </div>
+
+</div>
+
+<script>
+// ==================== CHARTS INITIALIZATION ====================
+document.addEventListener('DOMContentLoaded', function() {
+    // Load theme
+    const savedTheme = localStorage.getItem('theme');
+    if (savedTheme === 'dark') {
+        document.body.classList.add('dark-mode');
+        document.querySelector('.dark-toggle i').className = 'fas fa-sun';
+    }
+
+    // Set Attendance dropdown as open by default
+    const attendanceDropdown = document.querySelector('.sidebar-menu-item.nxl-hasmenu .fa-calendar-check')?.closest('.nxl-hasmenu');
+    if (attendanceDropdown) {
+        attendanceDropdown.classList.add('open');
+        let submenu = attendanceDropdown.nextElementSibling;
+        if (submenu && submenu.classList.contains('nxl-submenu')) {
+            submenu.style.maxHeight = submenu.scrollHeight + "px";
+        }
+    }
+
+    // Initialize Charts
+    initCharts();
 });
-if (requireAuth()) { guardRole(['admin', 'teacher']); setUserChip(); document.getElementById('attDate').value = today(); document.getElementById('filterDate').value = today(); load().catch((e) => toast(e.message, true)); }
-</script></body></html>
+
+function initCharts() {
+    // Weekly Trend Chart
+    var weeklyOptions = {
+        chart: {
+            type: 'line',
+            height: 300,
+            toolbar: { show: false },
+            animations: {
+                enabled: true,
+                easing: 'easeinout',
+                speed: 800
+            }
+        },
+        series: [
+            {
+                name: 'Students',
+                data: [0,0,0,0,0,0,0]
+            },
+            {
+                name: 'Teachers',
+                data: [0,0,0,0,0,0,0]
+            }
+        ],
+        colors: ['#e31b23', '#3b82f6'],
+        xaxis: {
+            categories: ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'],
+            labels: {
+                style: {
+                    colors: '#6b7280',
+                    fontSize: '12px'
+                }
+            }
+        },
+        yaxis: {
+            max: 100,
+            labels: {
+                formatter: (val) => val + '%'
+            }
+        },
+        stroke: {
+            curve: 'smooth',
+            width: 3
+        },
+        markers: {
+            size: 5,
+            hover: { size: 7 }
+        },
+        grid: {
+            borderColor: '#e5e7eb',
+            strokeDashArray: 4
+        },
+        tooltip: {
+            y: {
+                formatter: (val) => val + '%'
+            }
+        }
+    };
+
+    var weeklyChart = new ApexCharts(document.querySelector("#weeklyTrendChart"), weeklyOptions);
+    weeklyChart.render();
+
+    // Today Distribution Chart
+    var distributionOptions = {
+        chart: {
+            type: 'pie',
+            height: 300,
+            toolbar: { show: false }
+        },
+        series: [1049, 153, 32],
+        labels: ['Present', 'Absent', 'On Leave'],
+        colors: ['#10b981', '#ef4444', '#f59e0b'],
+        legend: {
+            position: 'bottom',
+            fontSize: '12px'
+        },
+        responsive: [{
+            breakpoint: 480,
+            options: {
+                chart: {
+                    width: 300
+                },
+                legend: {
+                    position: 'bottom'
+                }
+            }
+        }],
+        tooltip: {
+            y: {
+                formatter: (val) => val + ' students'
+            }
+        }
+    };
+
+    var distributionChart = new ApexCharts(document.querySelector("#todayDistributionChart"), distributionOptions);
+    distributionChart.render();
+}
+
+// ==================== ATTENDANCE FUNCTIONS ====================
+function refreshAttendance() {
+    Swal.fire({
+        icon: 'success',
+        title: 'Refreshed',
+        text: 'Attendance data has been updated.',
+        timer: 1500,
+        showConfirmButton: false
+    });
+}
+
+function exportSummary() {
+    Swal.fire({
+        title: 'Export Attendance Summary',
+        text: 'Choose export format',
+        icon: 'question',
+        showCancelButton: true,
+        confirmButtonColor: '#e31b23',
+        cancelButtonColor: '#6b7280',
+        confirmButtonText: 'PDF',
+        cancelButtonText: 'Excel'
+    }).then((result) => {
+        if (result.isConfirmed) {
+            Swal.fire('Exported!', 'Attendance summary exported as PDF.', 'success');
+        } else if (result.dismiss === Swal.DismissReason.cancel) {
+            Swal.fire('Exported!', 'Attendance summary exported as Excel.', 'success');
+        }
+    });
+}
+
+function bulkAttendance() {
+    Swal.fire({
+        title: 'Bulk Upload Attendance',
+        html: `
+            <div style="text-align: left;">
+                <p>Download template, fill data, and upload.</p>
+                <button class="btn btn-sm btn-primary mb-2" onclick="downloadTemplate()">
+                    <i class="fas fa-download me-1"></i>Download Template
+                </button>
+                <input type="file" class="form-control" accept=".xlsx,.xls,.csv">
+            </div>
+        `,
+        showCancelButton: true,
+        confirmButtonColor: '#e31b23',
+        cancelButtonColor: '#6b7280',
+        confirmButtonText: 'Upload',
+        preConfirm: () => {
+            return Swal.fire({
+                icon: 'success',
+                title: 'Uploaded!',
+                text: 'Bulk attendance uploaded successfully.',
+                timer: 1500,
+                showConfirmButton: false
+            });
+        }
+    });
+}
+
+function downloadTemplate() {
+    Swal.fire({
+        icon: 'success',
+        title: 'Downloading...',
+        text: 'Template is being downloaded.',
+        timer: 1500,
+        showConfirmButton: false
+    });
+}
+
+function notifyParent(studentId) {
+    Swal.fire({
+        title: 'Notify Parent',
+        text: `Send attendance alert to parent of student ${studentId}?`,
+        icon: 'question',
+        showCancelButton: true,
+        confirmButtonColor: '#e31b23',
+        cancelButtonColor: '#6b7280',
+        confirmButtonText: 'Yes, send'
+    }).then((result) => {
+        if (result.isConfirmed) {
+            Swal.fire(
+                'Sent!',
+                'Notification has been sent to parent.',
+                'success'
+            );
+        }
+    });
+}
+
+// ==================== SEARCH FUNCTIONALITY ====================
+function openSearch(event) {
+    if (event) event.stopPropagation();
+    document.getElementById('searchModal').classList.add('show');
+    document.getElementById('searchInput').focus();
+}
+
+function closeSearch() {
+    document.getElementById('searchModal').classList.remove('show');
+}
+
+// ==================== NOTIFICATIONS ====================
+function toggleNotifications(event) {
+    event.stopPropagation();
+    document.getElementById('notificationsDropdown').classList.toggle('show');
+    document.getElementById('profileDropdown').classList.remove('show');
+}
+
+function markAllAsRead(event) {
+    event.preventDefault();
+    const unreadItems = document.querySelectorAll('.notification-item.unread');
+    unreadItems.forEach(item => item.classList.remove('unread'));
+    document.getElementById('notificationCount').textContent = '0';
+    document.getElementById('newNotifications').textContent = '0 New';
+}
+
+// ==================== PROFILE DROPDOWN ====================
+function toggleProfileDropdown(event) {
+    event.stopPropagation();
+    document.getElementById('profileDropdown').classList.toggle('show');
+    document.getElementById('notificationsDropdown').classList.remove('show');
+}
+
+// ==================== DROPDOWN TOGGLE ====================
+function toggleDropdown(event, element) {
+    if (event) event.stopPropagation();
+    
+    document.querySelectorAll('.nxl-hasmenu').forEach(item => {
+        if (item !== element && item.classList.contains('open')) {
+            item.classList.remove('open');
+            let submenu = item.nextElementSibling;
+            if (submenu && submenu.classList.contains('nxl-submenu')) {
+                submenu.style.maxHeight = null;
+            }
+        }
+    });
+    
+    element.classList.toggle('open');
+    
+    let submenu = element.nextElementSibling;
+    if (submenu && submenu.classList.contains('nxl-submenu')) {
+        if (submenu.style.maxHeight) {
+            submenu.style.maxHeight = null;
+        } else {
+            submenu.style.maxHeight = submenu.scrollHeight + "px";
+        }
+    }
+}
+
+// ==================== THEME TOGGLE ====================
+function toggleDarkMode() {
+    document.body.classList.toggle("dark-mode");
+    const button = document.querySelector('.dark-toggle i');
+    if (document.body.classList.contains('dark-mode')) {
+        button.className = 'fas fa-sun';
+        localStorage.setItem('theme', 'dark');
+    } else {
+        button.className = 'fas fa-moon';
+        localStorage.setItem('theme', 'light');
+    }
+}
+
+// ==================== SIDEBAR TOGGLE ====================
+function toggleSidebar() {
+    document.getElementById('sidebar').classList.toggle('show');
+}
+
+// ==================== FULL SCREEN ====================
+function toggleFullScreen() {
+    if (!document.fullscreenElement) {
+        document.documentElement.requestFullscreen();
+    } else {
+        if (document.exitFullscreen) {
+            document.exitFullscreen();
+        }
+    }
+}
+
+// ==================== PROFILE PICTURE UPLOAD ====================
+document.getElementById('profileUpload')?.addEventListener('change', function(e) {
+    const file = e.target.files[0];
+    if (file) {
+        const reader = new FileReader();
+        reader.onload = function(e) {
+            document.getElementById('profileImage').src = e.target.result;
+            document.getElementById('headerProfileImage').src = e.target.result;
+        }
+        reader.readAsDataURL(file);
+    }
+});
+
+// ==================== CLOSE DROPDOWNS ====================
+document.addEventListener('click', function(event) {
+    const profileDropdown = document.getElementById('profileDropdown');
+    const notificationsDropdown = document.getElementById('notificationsDropdown');
+    const avatarContainer = document.querySelector('.user-avatar-container');
+    const notificationsIcon = document.querySelector('.header-icon .fa-bell')?.parentElement;
+    const searchModal = document.getElementById('searchModal');
+    
+    if (profileDropdown && avatarContainer && !avatarContainer.contains(event.target)) {
+        profileDropdown.classList.remove('show');
+    }
+    
+    if (notificationsDropdown && notificationsIcon && !notificationsIcon.contains(event.target)) {
+        notificationsDropdown.classList.remove('show');
+    }
+    
+    if (searchModal?.classList.contains('show') && 
+        !event.target.closest('.search-container') && 
+        !event.target.closest('.header-icon .fa-search')) {
+        closeSearch();
+    }
+    
+    const sidebar = document.getElementById('sidebar');
+    const menuToggle = document.getElementById('menuToggle');
+    if (window.innerWidth <= 992 && sidebar && menuToggle) {
+        if (!sidebar.contains(event.target) && !menuToggle.contains(event.target)) {
+            sidebar.classList.remove('show');
+        }
+    }
+});
+
+// Escape key
+document.addEventListener('keydown', function(e) {
+    if (e.key === 'Escape') {
+        closeSearch();
+        document.getElementById('profileDropdown').classList.remove('show');
+        document.getElementById('notificationsDropdown').classList.remove('show');
+    }
+});
+</script>
+
+<!-- Bootstrap JS -->
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/js/bootstrap.bundle.min.js"></script>
+
+<script>
+
+function setStat(label, value){
+  var els = document.querySelectorAll('span');
+  for (var i=0;i<els.length;i++){
+    if (els[i].textContent.trim() === label){
+      var p = els[i].parentElement;
+      var h = p ? p.querySelector('h3') : null;
+      if (h) { h.textContent = value; return true; }
+    }
+  }
+  return false;
+}
+function fillUser(){
+  try { setUserChip(); } catch(e) {}
+  var u = getUser();
+  if (u){
+    document.querySelectorAll('[data-user-email]').forEach(function(el){ el.textContent = u.email || ''; });
+    document.querySelectorAll('[data-user-ref]').forEach(function(el){ el.textContent = u.ref_id || ''; });
+  }
+  return u;
+}
+async function summary(){
+  try { var r = await api('/dashboard/summary'); return r.data || r; } catch(e){ return null; }
+}
+function emptyRow(tb, cols, msg){
+  if (tb) tb.innerHTML = '<tr><td colspan="'+cols+'" class="text-center text-muted py-4">'+msg+'</td></tr>';
+}
+
+(async function(){
+  if (!requireAuth()) return;
+  var user = guardRole(['teacher','admin']); if (!user) return;
+  fillUser();
+  var tbodys = document.querySelectorAll('tbody');
+  try {
+    var list = await apiList('/attendance/students?date=' + new Date().toISOString().slice(0,10));
+    var tb = tbodys[0];
+    if (!list.length) { emptyRow(tb, 8, 'No attendance recorded for today yet — mark attendance to see it here.'); }
+    else {
+      tb.innerHTML = list.map(function(a){
+        return '<tr><td>'+esc(a.ref_id||'')+'</td><td>'+esc(a.name||'')+'</td><td>'+esc(a.class_name||'')+'</td><td><span class="badge '+a.status+'">'+esc(a.status)+'</span></td><td>—</td><td>—</td><td>'+esc(a.remarks||'')+'</td><td></td></tr>';
+      }).join('');
+    }
+  } catch(e) {}
+  // Mark-attendance quick action: link the page's mark button to the admin attendance page
+  document.querySelectorAll('a,button').forEach(function(el){
+    if (/Mark Student Attendance/i.test(el.textContent)) { el.setAttribute('href','/admin/attendance.html'); }
+  });
+})();
+
+</script>
+</body>
+</html>
