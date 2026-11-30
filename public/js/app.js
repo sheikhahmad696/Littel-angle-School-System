@@ -18,7 +18,7 @@ function requireAuth() {
   if (!getToken()) { window.location.href = '/student/login.html'; return false; }
   return true;
 }
-function logout() { clearSession(); window.location.href = '/student/login.html'; }
+function logout() { clearSession(); window.location.href = '/'; }
 
 async function api(path, options = {}) {
   const res = await fetch(API_URL + path, {
@@ -75,4 +75,28 @@ function setUserChip() {
   document.querySelectorAll('[data-user-role]').forEach((el) => { el.textContent = user ? user.role : ''; });
   document.querySelectorAll('[data-user-email]').forEach((el) => { el.textContent = user ? (user.email || '') : ''; });
   document.querySelectorAll('[data-user-ref]').forEach((el) => { el.textContent = user ? (user.ref_id || '') : ''; });
+}
+
+function genPassword() {
+  var chars = 'abcdefghjkmnpqrstuvwxyzABCDEFGHJKMNPQRSTUVWXYZ23456789!@#';
+  var s = '';
+  var cryptoObj = window.crypto || window.msCrypto;
+  var arr = new Uint32Array(12);
+  if (cryptoObj && cryptoObj.getRandomValues) { cryptoObj.getRandomValues(arr); for (var i=0;i<12;i++) s += chars[arr[i] % chars.length]; }
+  else { for (var j=0;j<12;j++) s += chars[Math.floor(Math.random()*chars.length)]; }
+  return s;
+}
+function showCredentials(el, username, password, note) {
+  if (!el) { alert('Login created.\nUsername: ' + username + '\nPassword: ' + password + '\n' + (note||'')); return; }
+  el.style.display = 'block';
+  el.innerHTML = '<strong>Login created — share these with the user:</strong><br>Username: <strong>' + esc(username) + '</strong><br>Password: <strong>' + esc(password) + '</strong><br><small class="text-muted">' + esc(note || 'They must change this password on first sign-in.') + '</small>';
+}
+async function resetUserPassword(username, label) {
+  var pw = prompt('New temporary password for ' + (label || username) + ' (min 8 characters):', genPassword());
+  if (!pw) return;
+  if (pw.length < 8) { toast('Password must be at least 8 characters.', true); return; }
+  try {
+    await api('/auth/reset-password', { method:'POST', body: JSON.stringify({ username: username, temporaryPassword: pw }) });
+    alert('Temporary password set for ' + username + ':\n' + pw + '\nThey must change it on first sign-in.');
+  } catch(e){ toast(e.message, true); }
 }

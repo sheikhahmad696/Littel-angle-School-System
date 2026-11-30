@@ -1,5 +1,13 @@
 # CHANGES.md — v2.0 rebuild (Vercel + Neon Postgres)
 
+## Fix 2026-11-30 — all paths work, student/teacher login credentials, logout to portal hub
+- Every internal link audited: all broken relative links (add.html, list.html, fee-structure.html, generate-voucher.html, record-payment.html, track-payments.html, monthly-collection.html, monthly-reports.html, apply-fine.html, attendance-report.html, exam-results.html, academic-year.html, assign-teacher.html, assign-subjects.html, assign-class.html, create-class.html, class-management.html, student-management.html, student-details.html, student-attendance.html, set-capacity.html) now point to real pages.
+- New pages in the original design, wired to real APIs with empty states: Admin subjects, exams, payroll, settings, academic year; Teacher classes, exams, subjects, salary, attendance (mark a class roster), materials, leave, profile; Student subjects, materials, exams, fees, attendance, announcements, profile.
+- Admin/Teacher/Student sidebar menus and Quick Actions / View All links now go to those real pages. Pages with no backend yet (study material, teacher leave, announcements) show a clean empty state instead of a 404.
+- Student creation: Add Student form now has Email and a Password field with Generate. After the student record is created, a portal login is created automatically — username is the student ID (e.g. ST001), and the admin sees the credentials panel to share. Same for teachers (login username is their email). Reset Password actions added on both lists (temporary password, must change on first sign-in).
+- Logout: every logout link now clears the session and goes to the portal hub at / instead of the login page. All protected pages still require a login (requireAuth on every page).
+- Removed remaining placeholder demo content: Upcoming Events / Upcoming Exams on the admin dashboard and Latest Announcements on the student dashboard now show proper empty states; the fake search suggestions were cleared.
+
 ## Fix 2026-11-30 — original dashboard UI restored, School Website 404 fixed
 
 - **School Website 404:** the portal hub linked to `/school/index.html`, but

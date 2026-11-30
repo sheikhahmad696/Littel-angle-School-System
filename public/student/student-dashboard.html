@@ -1058,47 +1058,47 @@
             <img src="https://ui-avatars.com/api/?name=LA&background=e31b23&color=fff&size=100&bold=true" alt="Student" class="student-avatar">
             <div class="student-info">
                 <h5><span data-user-name>Student</span></h5>
-                <p><i class="fas fa-id-card me-2"></i> Roll No: 2024-001</p>
+                <p><i class="fas fa-id-card me-2"></i> Roll No: <span data-user-ref>—</span></p>
                 <p><i class="fas fa-layer-group me-2"></i> Class: 10-A</p>
                 <span class="student-badge"><i class="fas fa-star me-1"></i> Active Student</span>
             </div>
         </div>
 
         <div class="sidebar-menu">
-            <a href="#" class="sidebar-menu-item active">
+            <a href="/student/student-dashboard.html" class="sidebar-menu-item active">
                 <i class="fas fa-chart-pie"></i>
                 <span>Dashboard</span>
             </a>
-            <a href="#" class="sidebar-menu-item">
+            <a href="/student/subjects.html" class="sidebar-menu-item">
                 <i class="fas fa-book"></i>
                 <span>My Subjects</span>
             </a>
-            <a href="#" class="sidebar-menu-item">
+            <a href="/student/materials.html" class="sidebar-menu-item">
                 <i class="fas fa-book-open"></i>
                 <span>Study Material</span>
             </a>
-            <a href="#" class="sidebar-menu-item">
+            <a href="/student/exams.html" class="sidebar-menu-item">
                 <i class="fas fa-pen-to-square"></i>
                 <span>Exams & Results</span>
             </a>
-            <a href="#" class="sidebar-menu-item">
+            <a href="/student/fees.html" class="sidebar-menu-item">
                 <i class="fas fa-coins"></i>
                 <span>Fee Management</span>
             </a>
-            <a href="#" class="sidebar-menu-item">
+            <a href="/student/attendance.html" class="sidebar-menu-item">
                 <i class="fas fa-calendar-check"></i>
                 <span>Attendance</span>
             </a>
-            <a href="#" class="sidebar-menu-item">
+            <a href="/student/announcements.html" class="sidebar-menu-item">
                 <i class="fas fa-bullhorn"></i>
                 <span>Announcements</span>
             </a>
-            <a href="#" class="sidebar-menu-item">
+            <a href="/student/profile.html" class="sidebar-menu-item">
                 <i class="fas fa-user"></i>
                 <span>My Profile</span>
             </a>
             <div style="margin-top: 30px; padding-top: 20px; border-top: 1px solid rgba(255,255,255,0.1);">
-                <a href="#" class="sidebar-menu-item">
+                <a href="#" onclick="logout();return false" class="sidebar-menu-item">
                     <i class="fas fa-sign-out-alt"></i>
                     <span>Logout</span>
                 </a>
@@ -1134,9 +1134,9 @@
                     <div class="profile-dropdown" id="profileDropdown">
                         <div class="dropdown-header">
                             <h6 class="mb-1"><span data-user-name>Student</span></h6>
-                            <small class="text-muted">Class 10-A | Roll No: 2024-001</small>
+                            <small class="text-muted">Class 10-A | Roll No: <span data-user-ref>—</span></small>
                         </div>
-                        <a href="#" class="dropdown-item">
+                        <a href="/student/profile.html" class="dropdown-item">
                             <i class="fas fa-user"></i> My Profile
                         </a>
                         <a href="#" class="dropdown-item">
@@ -1146,9 +1146,7 @@
                             <i class="fas fa-lock"></i> Change Password
                         </a>
                         <div class="dropdown-divider"></div>
-                        <a href="#" class="dropdown-item">
-                            <i class="fas fa-sign-out-alt"></i> Logout
-                        </a>
+                        <a href="#" onclick="logout();return false" class="dropdown-item"><i class="fas fa-sign-out-alt"></i> Logout</a>
                     </div>
                 </div>
             </div>
@@ -1247,7 +1245,7 @@
                                 <i class="fas fa-book me-2"></i>
                                 <h5 class="mb-0 text-white d-inline">My Subjects</h5>
                             </div>
-                            <a href="#" class="text-white" style="font-size: 14px;">View All <i class="fas fa-arrow-right ms-2"></i></a>
+                            <a href="/student/subjects.html" class="text-white" style="font-size: 14px;">View All <i class="fas fa-arrow-right ms-2"></i></a>
                         </div>
                         <div class="card-body">
                             <div class="subjects-grid">
@@ -1296,7 +1294,7 @@
                                 <i class="fas fa-pen-to-square me-2"></i>
                                 <h5 class="mb-0 text-white d-inline">Upcoming Exams</h5>
                             </div>
-                            <a href="#" class="text-white" style="font-size: 14px;">View All <i class="fas fa-arrow-right ms-2"></i></a>
+                            <a href="/student/exams.html" class="text-white" style="font-size: 14px;">View All <i class="fas fa-arrow-right ms-2"></i></a>
                         </div>
                         <div class="card-body">
                             <div class="exam-item">
@@ -1354,7 +1352,7 @@
                                 <i class="fas fa-coins me-2"></i>
                                 <h5 class="mb-0 text-white d-inline">Fee Status</h5>
                             </div>
-                            <a href="#" class="text-white" style="font-size: 14px;">View All <i class="fas fa-arrow-right ms-2"></i></a>
+                            <a href="/student/fees.html" class="text-white" style="font-size: 14px;">View All <i class="fas fa-arrow-right ms-2"></i></a>
                         </div>
                         <div class="card-body">
                             <div class="fee-card">
@@ -1398,7 +1396,7 @@
                                 <i class="fas fa-calendar-check me-2"></i>
                                 <h5 class="mb-0 text-white d-inline">Attendance Overview</h5>
                             </div>
-                            <a href="#" class="text-white" style="font-size: 14px;">View Full <i class="fas fa-arrow-right ms-2"></i></a>
+                            <a href="/student/attendance.html" class="text-white" style="font-size: 14px;">View Full <i class="fas fa-arrow-right ms-2"></i></a>
                         </div>
                         <div class="card-body">
                             <div class="attendance-stats">
@@ -1471,36 +1469,9 @@
                                 <i class="fas fa-bullhorn me-2"></i>
                                 <h5 class="mb-0 text-white d-inline">Latest Announcements</h5>
                             </div>
-                            <a href="#" class="text-white" style="font-size: 14px;">View All <i class="fas fa-arrow-right ms-2"></i></a>
+                            <a href="/student/announcements.html" class="text-white" style="font-size: 14px;">View All <i class="fas fa-arrow-right ms-2"></i></a>
                         </div>
-                        <div class="card-body">
-                            <div class="announcement-card">
-                                <span class="announcement-badge">Important</span>
-                                <h6 class="announcement-title">School Reopening After Spring Break</h6>
-                                <div class="announcement-meta">
-                                    <span><i class="fas fa-calendar me-1"></i> Mar 1, 2026</span>
-                                    <span><i class="fas fa-user me-1"></i> Principal's Office</span>
-                                </div>
-                                <p class="text-muted mb-0">School will reopen on March 15th, 2026 after spring break.</p>
-                            </div>
-                            <div class="announcement-card">
-                                <span class="announcement-badge">Exam</span>
-                                <h6 class="announcement-title">Mid-Term Examination Schedule</h6>
-                                <div class="announcement-meta">
-                                    <span><i class="fas fa-calendar me-1"></i> Feb 28, 2026</span>
-                                    <span><i class="fas fa-user me-1"></i> Examination Department</span>
-                                </div>
-                                <p class="text-muted mb-0">Mid-term examinations will start from March 5th.</p>
-                            </div>
-                            <div class="announcement-card">
-                                <span class="announcement-badge">Fee</span>
-                                <h6 class="announcement-title">Fee Submission Deadline</h6>
-                                <div class="announcement-meta">
-                                    <span><i class="fas fa-calendar me-1"></i> Feb 25, 2026</span>
-                                    <span><i class="fas fa-user me-1"></i> Accounts Department</span>
-                                </div>
-                                <p class="text-muted mb-0">Last date for fee submission without fine is March 10th, 2026.</p>
-                            </div>
+                        <div class="card-body"><p class="text-muted py-3 mb-0">No announcements yet.</p></div>
                         </div>
                     </div>
                 </div>
@@ -1533,9 +1504,9 @@
         <div class="footer">
             <p>© 2026 The Little Angel School System | Student Portal</p>
             <div class="d-flex gap-4">
-                <a href="#">Help</a>
-                <a href="#">Privacy</a>
-                <a href="#">Contact</a>
+                <a href="/school/index.html">Help</a>
+                <a href="/school/index.html">Privacy</a>
+                <a href="/school/index.html">Contact</a>
             </div>
         </div>
     </div>

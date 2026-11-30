@@ -1578,15 +1578,15 @@ body.dark-mode .admin-sidebar h5 {
         <i class="fas fa-chevron-right nxl-arrow" style="margin-left: auto; font-size: 12px;"></i>
     </div>
     <ul class="nxl-submenu">
-        <li class="nxl-item"><a class="nxl-link" href="student-management.html"><i class="fas fa-cog me-2"></i>Student Management</a></li>
-        <li class="nxl-item"><a class="nxl-link" href="list.html"><i class="fas fa-list me-2"></i>All Students</a></li>
-        <li class="nxl-item"><a class="nxl-link" href="add.html"><i class="fas fa-user-plus me-2"></i>Add New Student</a></li>
-        <li class="nxl-item"><a class="nxl-link" href="attendance.html"><i class="fas fa-calendar-check me-2"></i>Attendance</a></li>
-        <li class="nxl-item"><a class="nxl-link" href="attendance-report.html"><i class="fas fa-file-alt me-2"></i>Attendance Report</a></li>
-        <li class="nxl-item"><a class="nxl-link" href="fees.html"><i class="fas fa-coins me-2"></i>Fees</a></li>
-        <li class="nxl-item"><a class="nxl-link" href="assign-class.html"><i class="fas fa-layer-group me-2"></i>Assign Class</a></li>
-        <li class="nxl-item"><a class="nxl-link" href="exam-results.html"><i class="fas fa-chart-line me-2"></i>Exam Results</a></li>
-        <li class="nxl-item"><a class="nxl-link" href="student-details.html"><i class="fas fa-id-card me-2"></i>Student Details</a></li>
+        <li class="nxl-item"><a class="nxl-link" href="/admin/students.html"><i class="fas fa-cog me-2"></i>Student Management</a></li>
+        <li class="nxl-item"><a class="nxl-link" href="/admin/students.html"><i class="fas fa-list me-2"></i>All Students</a></li>
+        <li class="nxl-item"><a class="nxl-link" href="/admin/students.html"><i class="fas fa-user-plus me-2"></i>Add New Student</a></li>
+        <li class="nxl-item"><a class="nxl-link" href="/admin/attendance.html"><i class="fas fa-calendar-check me-2"></i>Attendance</a></li>
+        <li class="nxl-item"><a class="nxl-link" href="/admin/attendance.html"><i class="fas fa-file-alt me-2"></i>Attendance Report</a></li>
+        <li class="nxl-item"><a class="nxl-link" href="/admin/fees.html"><i class="fas fa-coins me-2"></i>Fees</a></li>
+        <li class="nxl-item"><a class="nxl-link" href="/admin/classes.html"><i class="fas fa-layer-group me-2"></i>Assign Class</a></li>
+        <li class="nxl-item"><a class="nxl-link" href="/admin/exams.html"><i class="fas fa-chart-line me-2"></i>Exam Results</a></li>
+        <li class="nxl-item"><a class="nxl-link" href="/admin/students.html"><i class="fas fa-id-card me-2"></i>Student Details</a></li>
     </ul>
 
         <!-- Teachers Dropdown with Icons -->
@@ -1803,7 +1803,7 @@ body.dark-mode .admin-sidebar h5 {
         <div>
             <h5>All Students</h5>
             <div class="breadcrumb">
-                <span class="breadcrumb-item"><a href="../index.html">Home</a></span>
+                <span class="breadcrumb-item"><a href="/">Home</a></span>
                 <span class="breadcrumb-item"><a href="/admin/students.html">Student Management</a></span>
                 <span class="breadcrumb-item active">All Students</span>
             </div>
@@ -1894,9 +1894,9 @@ body.dark-mode .admin-sidebar h5 {
     <div class="footer">
         <p class="mb-0">© 2026 The Little Angel School System</p>
         <div class="d-flex gap-4">
-            <a href="#">Help</a>
-            <a href="#">Terms</a>
-            <a href="#">Privacy</a>
+            <a href="/school/index.html">Help</a>
+            <a href="/school/index.html">Terms</a>
+            <a href="/school/index.html">Privacy</a>
         </div>
     </div>
 
@@ -1939,6 +1939,18 @@ body.dark-mode .admin-sidebar h5 {
                             <label class="form-label">Contact Number *</label>
                             <input type="text" class="form-control" id="contactNumber" required>
                         </div>
+                        <div class="col-md-6">
+                            <label class="form-label">Email (optional — used for login if given)</label>
+                            <input type="email" class="form-control" id="studentEmail" placeholder="student@example.com">
+                        </div>
+                        <div class="col-md-6">
+                            <label class="form-label">Portal Password * <small class="text-muted">(min 8 characters — the student signs in with their roll number)</small></label>
+                            <div class="input-group">
+                                <input type="text" class="form-control" id="studentPassword" required minlength="8" placeholder="Set a password">
+                                <button type="button" class="btn btn-outline-secondary" onclick="document.getElementById('studentPassword').value = genPassword()">Generate</button>
+                            </div>
+                        </div>
+                        <div class="col-12"><div id="studentCreds" class="alert alert-success" style="display:none"></div></div>
                         <div class="col-md-6">
                             <label class="form-label">Status</label>
                             <select class="form-select" id="studentStatus">
@@ -2017,6 +2029,7 @@ function displayStudents() {
                         <a href="#" class="action-icon" onclick="viewStudent('${student.id}')" title="View"><i class="fas fa-eye"></i></a>
                         <a href="#" class="action-icon" onclick="editStudent('${student.id}')" title="Edit"><i class="fas fa-edit"></i></a>
                         <a href="#" class="action-icon" onclick="deleteStudent('${student.id}')" title="Delete"><i class="fas fa-trash"></i></a>
+                        <a href="#" class="action-icon" onclick="resetStudentPassword('${student.student_id || student.id}')" title="Reset login password"><i class="fas fa-key"></i></a>
                         <a href="#" class="action-icon" onclick="toggleStatus('${student.id}')" title="Toggle Status">
                             <i class="fas fa-${student.status === 'active' ? 'toggle-on' : 'toggle-off'}"></i>
                         </a>
@@ -2878,16 +2891,31 @@ window.saveStudent = async function(){
   var roll = document.getElementById('rollNumber').value.trim();
   var parent = document.getElementById('parentName').value.trim();
   var contact = document.getElementById('contactNumber').value.trim();
+  var email = (document.getElementById('studentEmail')||{}).value || '';
+  var pw = (document.getElementById('studentPassword')||{}).value || '';
   var status = (document.getElementById('studentStatus')||{}).value || 'active';
   if (!name || !cls || !roll || !parent || !contact) { toast('Please fill all required fields.', true); return; }
+  if (!pw || pw.length < 8) { toast('Set a portal password of at least 8 characters.', true); return; }
   try {
-    await api('/students', { method:'POST', body: JSON.stringify({ name:name, class:cls, roll_no:roll, parent_name:parent, contact:contact, status:status }) });
-    toast('Student added.');
+    var r = await api('/students', { method:'POST', body: JSON.stringify({ name:name, class:cls, roll_no:roll, parent_name:parent, contact:contact, email:email||undefined, status:status }) });
+    var created = r.data || r;
+    var sid = created.student_id || created.studentId || '';
+    // Create the student portal login: username = student_id (e.g. ST001)
+    try {
+      var loginEmail = (email || (sid ? sid.toLowerCase() + '@student.littleangel.school' : ''));
+      await api('/auth/users', { method:'POST', body: JSON.stringify({ username: sid, email: loginEmail, password: pw, role: 'student', name: name, ref_id: sid }) });
+      showCredentials(document.getElementById('studentCreds'), sid, pw, 'Student signs in at /student/login.html with username ' + sid + '. They must change this password on first sign-in.');
+      toast('Student added and portal login created.');
+    } catch(e2) {
+      toast('Student added, but portal login failed: ' + e2.message, true);
+      showCredentials(document.getElementById('studentCreds'), sid, pw, 'Portal login was NOT created: ' + e2.message);
+    }
     var m = document.getElementById('addStudentModal');
-    if (m && window.bootstrap) bootstrap.Modal.getInstance(m).hide();
+    if (m && window.bootstrap) { /* keep modal open so the credentials panel can be read */ }
     if (typeof displayStudents === 'function') displayStudents();
   } catch(e){ toast(e.message, true); }
 };
+window.resetStudentPassword = async function(username){ await resetUserPassword(username, 'student ' + username); };
 window.deleteStudent = async function(id){
   if (!confirm('Delete this student? This cannot be undone.')) return;
   try { await api('/students/'+encodeURIComponent(id), { method:'DELETE' }); toast('Student deleted.'); if (typeof displayStudents==='function') displayStudents(); } catch(e){ toast(e.message, true); }

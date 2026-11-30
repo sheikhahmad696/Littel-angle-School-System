@@ -1723,7 +1723,7 @@ body.dark-mode .profile-dropdown .dropdown-item:hover {
     <div>
         <h5>All Teachers</h5>
         <div class="breadcrumb">
-            <span class="breadcrumb-item"><a href="../index.html">Home</a></span>
+            <span class="breadcrumb-item"><a href="/">Home</a></span>
             <span class="breadcrumb-item"><a href="/teacher/teacher-dashboard.html">Teacher Management</a></span>
             <span class="breadcrumb-item active">All Teachers</span>
         </div>
@@ -1834,7 +1834,7 @@ function emptyRow(tb, cols, msg){
     var list = await apiList('/teachers?limit=50');
     if (!list.length) { emptyRow(tb, 9, 'No teachers yet — add your first teacher.'); return; }
     tb.innerHTML = list.map(function(t){
-      return '<tr><td><strong>#T'+t.teacher_id+'</strong></td><td>'+esc(t.name)+'<br><small class="text-muted">'+esc(t.email||'')+'</small></td><td>'+esc(t.department||'General')+'</td><td>'+esc(t.specialization||'—')+'</td><td>—</td><td>—</td><td>'+money(t.salary||0)+'</td><td><span class="badge '+(t.status||'active')+'">'+esc(t.status||'')+'</span></td><td><button class="btn btn-sm btn-danger" onclick="delTeacher('+t.teacher_id+')">Delete</button></td></tr>';
+      return '<tr><td><strong>#T'+t.teacher_id+'</strong></td><td>'+esc(t.name)+'<br><small class="text-muted">'+esc(t.email||'')+'</small></td><td>'+esc(t.department||'General')+'</td><td>'+esc(t.specialization||'—')+'</td><td>—</td><td>—</td><td>'+money(t.salary||0)+'</td><td><span class="badge '+(t.status||'active')+'">'+esc(t.status||'')+'</span></td><td><button class="btn btn-sm btn-warning" data-email="'+t.email+'" onclick="resetTeacherPassword(this.dataset.email)">Reset Password</button> <button class="btn btn-sm btn-danger" onclick="delTeacher('+t.teacher_id+')">Delete</button></td></tr>';
     }).join('');
   } catch(e){ emptyRow(tb, 9, 'Could not load teachers.'); }
 })();
@@ -1846,10 +1846,23 @@ window.delTeacher = async function(id){
 
 window.addTeacherPrompt = async function(){
   var name = prompt('Teacher full name:'); if (!name) return;
-  var email = prompt('Teacher email:'); if (!email) return;
+  var email = prompt('Teacher email (this is their login username):'); if (!email) return;
   var phone = prompt('Teacher phone:'); if (!phone) return;
-  try { await api('/teachers', { method:'POST', body: JSON.stringify({ name:name, email:email, phone:phone }) }); toast('Teacher added.'); location.reload(); } catch(e){ toast(e.message, true); }
+  var pw = prompt('Portal password for this teacher (min 8 characters). Leave blank to auto-generate:', genPassword());
+  if (!pw) pw = genPassword();
+  if (pw.length < 8) { toast('Password must be at least 8 characters.', true); return; }
+  try {
+    var r = await api('/teachers', { method:'POST', body: JSON.stringify({ name:name, email:email, phone:phone }) });
+    var created = r.data || r;
+    var tid = created.teacher_id || '';
+    try {
+      await api('/auth/users', { method:'POST', body: JSON.stringify({ username: email, email: email, password: pw, role: 'teacher', name: name, ref_id: tid ? ('T' + tid) : null }) });
+      alert('Teacher added and portal login created.\nUsername (email): ' + email + '\nPassword: ' + pw + '\nThey must change this password on first sign-in.');
+    } catch(e2) { toast('Teacher added, but portal login failed: ' + e2.message, true); }
+    location.reload();
+  } catch(e){ toast(e.message, true); }
 };
+window.resetTeacherPassword = async function(email){ await resetUserPassword(email, 'teacher ' + email); };
 </script>
 </body>
 </html>
