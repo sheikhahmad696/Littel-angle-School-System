@@ -1,0 +1,1670 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>The Little Angel School | Study Material</title>
+
+    <!-- Bootstrap 5 -->
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet">
+
+    <!-- Font Awesome 6 -->
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.2/css/all.min.css" rel="stylesheet">
+
+    <!-- Google Fonts -->
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+
+    <!-- SweetAlert2 -->
+    <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
+
+    <!-- AOS Animation -->
+    <link href="https://unpkg.com/aos@2.3.1/dist/aos.css" rel="stylesheet">
+
+    <style>
+        :root {
+            --primary-red: #e31b23;
+            --primary-dark-red: #b01018;
+            --primary-light-red: #fee2e2;
+            --secondary-red: #dc2626;
+            --accent-red: #ef4444;
+            --white: #ffffff;
+            --off-white: #f9fafb;
+            --light-gray: #f3f4f6;
+            --border-gray: #e5e7eb;
+            --text-dark: #111827;
+            --text-muted: #6b7280;
+            --text-light: #9ca3af;
+            --shadow-sm: 0 1px 3px rgba(0,0,0,0.05), 0 1px 2px rgba(0,0,0,0.1);
+            --shadow-md: 0 10px 40px -10px rgba(227, 27, 35, 0.2), 0 4px 6px -2px rgba(0,0,0,0.05);
+            --shadow-lg: 0 20px 60px -15px rgba(227, 27, 35, 0.3), 0 10px 25px -5px rgba(0,0,0,0.1);
+            --shadow-hover: 0 25px 50px -12px rgba(227, 27, 35, 0.35);
+            --success-green: #10b981;
+            --warning-orange: #f59e0b;
+            --info-blue: #3b82f6;
+            --gradient-primary: linear-gradient(135deg, #e31b23 0%, #b01018 100%);
+            --gradient-light: linear-gradient(135deg, #fff5f5 0%, #fee2e2 100%);
+            --transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            background-color: var(--off-white);
+            color: var(--text-dark);
+            font-family: 'Inter', sans-serif;
+            overflow-x: hidden;
+        }
+
+        /* ==================== STUDENT SIDEBAR ==================== */
+        .student-sidebar {
+            position: fixed;
+            left: 0;
+            top: 0;
+            height: 100vh;
+            width: 300px;
+            background: var(--gradient-primary);
+            color: white;
+            overflow-y: auto;
+            z-index: 1000;
+            transition: all 0.4s cubic-bezier(0.4, 0, 0.2, 1);
+            box-shadow: var(--shadow-lg);
+        }
+
+        .sidebar-header {
+            padding: 30px 25px;
+            text-align: center;
+            background: rgba(0, 0, 0, 0.1);
+            backdrop-filter: blur(10px);
+            border-bottom: 1px solid rgba(255,255,255,0.1);
+            position: relative;
+        }
+
+        .sidebar-header::after {
+            content: '';
+            position: absolute;
+            bottom: -1px;
+            left: 50%;
+            transform: translateX(-50%);
+            width: 50px;
+            height: 3px;
+            background: white;
+            border-radius: 3px;
+        }
+
+        .student-avatar {
+            width: 100px;
+            height: 100px;
+            border-radius: 20px;
+            border: 4px solid rgba(255,255,255,0.3);
+            object-fit: cover;
+            margin-bottom: 15px;
+            box-shadow: var(--shadow-lg);
+        }
+
+        .student-info h5 {
+            color: white;
+            font-weight: 700;
+            margin-bottom: 5px;
+        }
+
+        .student-info p {
+            color: rgba(255,255,255,0.8);
+            font-size: 13px;
+            margin-bottom: 5px;
+        }
+
+        .student-badge {
+            background: rgba(255,255,255,0.2);
+            padding: 5px 15px;
+            border-radius: 30px;
+            font-size: 12px;
+            font-weight: 600;
+            display: inline-block;
+            margin-top: 10px;
+        }
+
+        .sidebar-menu {
+            padding: 20px 15px;
+        }
+
+        .sidebar-menu-item {
+            padding: 12px 20px;
+            color: white;
+            display: flex;
+            align-items: center;
+            gap: 15px;
+            transition: var(--transition);
+            cursor: pointer;
+            text-decoration: none;
+            font-weight: 500;
+            border-radius: 12px;
+            margin-bottom: 5px;
+        }
+
+        .sidebar-menu-item:hover {
+            background: rgba(255,255,255,0.1);
+            padding-left: 25px;
+        }
+
+        .sidebar-menu-item.active {
+            background: rgba(255,255,255,0.15);
+            backdrop-filter: blur(10px);
+        }
+
+        .sidebar-menu-item i {
+            width: 22px;
+            font-size: 18px;
+        }
+
+        /* ==================== MAIN WRAPPER ==================== */
+        .main-wrapper {
+            margin-left: 300px;
+            transition: margin-left 0.4s cubic-bezier(0.4, 0, 0.2, 1);
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+        }
+
+        /* ==================== HEADER ==================== */
+        .header {
+            background: var(--white);
+            padding: 20px 30px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            box-shadow: var(--shadow-sm);
+            position: sticky;
+            top: 0;
+            z-index: 99;
+            backdrop-filter: blur(10px);
+            background: rgba(255,255,255,0.95);
+        }
+
+        .header-left {
+            display: flex;
+            align-items: center;
+            gap: 20px;
+        }
+
+        .header-left h4 {
+            background: var(--gradient-primary);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            font-weight: 800;
+            font-size: 1.5rem;
+            letter-spacing: -0.5px;
+        }
+
+        .hamburger-menu {
+            width: 45px;
+            height: 45px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            border-radius: 15px;
+            background: var(--light-gray);
+            color: var(--primary-red);
+            cursor: pointer;
+            transition: var(--transition);
+            font-size: 20px;
+        }
+
+        .hamburger-menu:hover {
+            background: var(--gradient-primary);
+            color: white;
+            transform: scale(1.1);
+            box-shadow: var(--shadow-md);
+        }
+
+        .header-right {
+            display: flex;
+            align-items: center;
+            gap: 15px;
+        }
+
+        .header-icon {
+            width: 45px;
+            height: 45px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            border-radius: 15px;
+            background: var(--light-gray);
+            color: var(--text-dark);
+            cursor: pointer;
+            transition: var(--transition);
+            position: relative;
+            font-size: 18px;
+        }
+
+        .header-icon:hover {
+            background: var(--gradient-primary);
+            color: white;
+            transform: translateY(-3px);
+            box-shadow: var(--shadow-md);
+        }
+
+        .notification-badge {
+            position: absolute;
+            top: -5px;
+            right: -5px;
+            background: var(--gradient-primary);
+            color: white;
+            font-size: 11px;
+            padding: 3px 6px;
+            border-radius: 10px;
+            min-width: 20px;
+            text-align: center;
+            font-weight: 700;
+            border: 2px solid white;
+        }
+
+        .user-avatar-container {
+            position: relative;
+            cursor: pointer;
+        }
+
+        .user-avatar {
+            width: 50px;
+            height: 50px;
+            border-radius: 15px;
+            border: 3px solid transparent;
+            background: var(--gradient-primary);
+            padding: 2px;
+            object-fit: cover;
+            transition: var(--transition);
+        }
+
+        .profile-dropdown {
+            position: absolute;
+            top: 70px;
+            right: 0;
+            background: white;
+            border-radius: 20px;
+            box-shadow: var(--shadow-lg);
+            width: 280px;
+            display: none;
+            z-index: 1000;
+            overflow: hidden;
+            animation: slideIn 0.3s ease;
+        }
+
+        .profile-dropdown.show {
+            display: block;
+        }
+
+        .profile-dropdown .dropdown-header {
+            padding: 20px;
+            background: var(--gradient-light);
+            border-bottom: 1px solid var(--border-gray);
+        }
+
+        .profile-dropdown .dropdown-item {
+            padding: 15px 20px;
+            display: flex;
+            align-items: center;
+            gap: 15px;
+            color: var(--text-dark);
+            text-decoration: none;
+            transition: var(--transition);
+            font-weight: 500;
+        }
+
+        .profile-dropdown .dropdown-item:hover {
+            background: var(--primary-light-red);
+            color: var(--primary-red);
+            padding-left: 25px;
+        }
+
+        /* ==================== PAGE HEADER ==================== */
+        .page-header {
+            background: var(--white);
+            padding: 20px 30px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 15px;
+            border-bottom: 1px solid var(--border-gray);
+        }
+
+        .page-header h5 {
+            background: var(--gradient-primary);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            font-weight: 800;
+            font-size: 2rem;
+            margin: 0;
+        }
+
+        .breadcrumb {
+            margin: 0;
+            background: transparent;
+            padding: 0;
+        }
+
+        .breadcrumb-item a {
+            color: var(--text-muted);
+            text-decoration: none;
+            transition: var(--transition);
+            font-weight: 500;
+        }
+
+        .breadcrumb-item a:hover {
+            color: var(--primary-red);
+        }
+
+        .breadcrumb-item.active {
+            color: var(--primary-red) !important;
+            font-weight: 600;
+        }
+
+        /* ==================== STUDY MATERIAL STYLES ==================== */
+
+        /* Stats Cards */
+        .stats-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+            gap: 1.5rem;
+            margin-bottom: 2rem;
+        }
+
+        .stat-card {
+            background: var(--white);
+            border-radius: 20px;
+            padding: 20px;
+            transition: var(--transition);
+            border: 1px solid var(--border-gray);
+            position: relative;
+            overflow: hidden;
+            box-shadow: var(--shadow-sm);
+        }
+
+        .stat-card::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            height: 4px;
+            background: var(--gradient-primary);
+        }
+
+        .stat-card:hover {
+            transform: translateY(-5px);
+            box-shadow: var(--shadow-lg);
+            border-color: transparent;
+        }
+
+        .stat-icon {
+            width: 50px;
+            height: 50px;
+            background: var(--gradient-light);
+            color: var(--primary-red);
+            border-radius: 15px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 22px;
+            transition: var(--transition);
+            margin-bottom: 15px;
+        }
+
+        .stat-card:hover .stat-icon {
+            background: var(--gradient-primary);
+            color: white;
+            transform: scale(1.1) rotate(5deg);
+        }
+
+        .stat-card h3 {
+            font-size: 1.8rem;
+            font-weight: 800;
+            color: var(--text-dark);
+            margin: 5px 0 0;
+        }
+
+        /* Filter Section */
+        .filter-section {
+            background: var(--white);
+            border-radius: 16px;
+            padding: 20px;
+            margin-bottom: 25px;
+            border: 1px solid var(--border-gray);
+            box-shadow: var(--shadow-sm);
+        }
+
+        .search-box {
+            position: relative;
+        }
+
+        .search-box i {
+            position: absolute;
+            left: 15px;
+            top: 50%;
+            transform: translateY(-50%);
+            color: var(--text-muted);
+        }
+
+        .search-box input {
+            padding-left: 45px;
+            border-radius: 12px;
+            border: 2px solid var(--border-gray);
+            height: 48px;
+            width: 100%;
+            transition: var(--transition);
+        }
+
+        .search-box input:focus {
+            border-color: var(--primary-red);
+            box-shadow: 0 0 0 4px rgba(227, 27, 35, 0.1);
+            outline: none;
+        }
+
+        /* Subject Tabs */
+        .subject-tabs {
+            display: flex;
+            gap: 10px;
+            margin-bottom: 25px;
+            overflow-x: auto;
+            padding: 5px;
+        }
+
+        .subject-tab {
+            padding: 12px 25px;
+            background: var(--white);
+            border: 1px solid var(--border-gray);
+            border-radius: 40px;
+            font-weight: 600;
+            color: var(--text-dark);
+            cursor: pointer;
+            transition: var(--transition);
+            white-space: nowrap;
+        }
+
+        .subject-tab:hover {
+            border-color: var(--primary-red);
+            color: var(--primary-red);
+        }
+
+        .subject-tab.active {
+            background: var(--gradient-primary);
+            color: white;
+            border-color: transparent;
+        }
+
+        /* Materials Grid */
+        .materials-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(350px, 1fr));
+            gap: 1.5rem;
+            margin-bottom: 2rem;
+        }
+
+        .material-card {
+            background: var(--white);
+            border-radius: 20px;
+            border: 1px solid var(--border-gray);
+            overflow: hidden;
+            transition: var(--transition);
+            box-shadow: var(--shadow-sm);
+        }
+
+        .material-card:hover {
+            transform: translateY(-5px);
+            box-shadow: var(--shadow-hover);
+            border-color: transparent;
+        }
+
+        .material-header {
+            padding: 20px;
+            background: var(--gradient-light);
+            border-bottom: 1px solid var(--border-gray);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .material-icon {
+            width: 50px;
+            height: 50px;
+            background: var(--gradient-primary);
+            color: white;
+            border-radius: 15px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 24px;
+        }
+
+        .material-subject {
+            background: var(--white);
+            padding: 5px 15px;
+            border-radius: 30px;
+            font-size: 12px;
+            font-weight: 600;
+            color: var(--primary-red);
+        }
+
+        .material-body {
+            padding: 20px;
+        }
+
+        .material-title {
+            font-size: 1.2rem;
+            font-weight: 700;
+            margin-bottom: 10px;
+        }
+
+        .material-teacher {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            margin-bottom: 15px;
+            padding-bottom: 15px;
+            border-bottom: 1px dashed var(--border-gray);
+        }
+
+        .teacher-avatar {
+            width: 35px;
+            height: 35px;
+            background: var(--gradient-light);
+            border-radius: 10px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: var(--primary-red);
+        }
+
+        .teacher-info {
+            flex: 1;
+        }
+
+        .teacher-name {
+            font-weight: 600;
+            font-size: 0.95rem;
+        }
+
+        .teacher-subject {
+            font-size: 11px;
+            color: var(--text-muted);
+        }
+
+        /* Material Items */
+        .material-item {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            padding: 10px;
+            background: var(--light-gray);
+            border-radius: 12px;
+            margin-bottom: 8px;
+            transition: var(--transition);
+            cursor: pointer;
+        }
+
+        .material-item:hover {
+            background: var(--gradient-light);
+            transform: translateX(5px);
+        }
+
+        .item-icon {
+            width: 40px;
+            height: 40px;
+            background: var(--white);
+            border-radius: 10px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: var(--primary-red);
+            font-size: 18px;
+        }
+
+        .item-info {
+            flex: 1;
+        }
+
+        .item-name {
+            font-weight: 600;
+            font-size: 0.95rem;
+            margin-bottom: 3px;
+        }
+
+        .item-meta {
+            display: flex;
+            gap: 15px;
+            font-size: 11px;
+            color: var(--text-muted);
+        }
+
+        .item-action {
+            width: 35px;
+            height: 35px;
+            border-radius: 10px;
+            background: var(--white);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: var(--text-muted);
+            transition: var(--transition);
+        }
+
+        .material-item:hover .item-action {
+            background: var(--gradient-primary);
+            color: white;
+        }
+
+        /* Assignment Instructions */
+        .assignment-badge {
+            background: var(--warning-orange);
+            color: white;
+            padding: 3px 10px;
+            border-radius: 30px;
+            font-size: 10px;
+            font-weight: 600;
+            margin-left: 10px;
+        }
+
+        .due-date {
+            font-size: 11px;
+            color: var(--primary-red);
+            font-weight: 600;
+        }
+
+        /* View More Button */
+        .view-more {
+            text-align: center;
+            margin-top: 10px;
+            color: var(--primary-red);
+            font-weight: 600;
+            cursor: pointer;
+            transition: var(--transition);
+        }
+
+        .view-more:hover {
+            color: var(--primary-dark-red);
+        }
+
+        /* Pagination */
+        .pagination {
+            display: flex;
+            justify-content: center;
+            gap: 8px;
+            margin-top: 30px;
+        }
+
+        .page-item {
+            width: 40px;
+            height: 40px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            border-radius: 12px;
+            background: var(--white);
+            border: 1px solid var(--border-gray);
+            color: var(--text-dark);
+            font-weight: 600;
+            transition: var(--transition);
+            cursor: pointer;
+        }
+
+        .page-item:hover {
+            background: var(--gradient-light);
+            color: var(--primary-red);
+            border-color: var(--primary-red);
+        }
+
+        .page-item.active {
+            background: var(--gradient-primary);
+            color: white;
+            border-color: transparent;
+        }
+
+        /* Footer */
+        .footer {
+            background: var(--white);
+            border-top: 1px solid var(--border-gray);
+            padding: 20px 30px;
+            margin-top: auto;
+        }
+
+        /* Animations */
+        @keyframes slideIn {
+            from {
+                opacity: 0;
+                transform: translateY(-10px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        .fadeInUp {
+            animation: fadeInUp 0.6s ease forwards;
+        }
+
+        @keyframes fadeInUp {
+            from {
+                opacity: 0;
+                transform: translateY(20px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        /* Responsive */
+        @media (max-width: 992px) {
+            .student-sidebar {
+                transform: translateX(-100%);
+                width: 300px;
+            }
+            
+            .student-sidebar.show {
+                transform: translateX(0);
+            }
+            
+            .main-wrapper {
+                margin-left: 0;
+            }
+
+            .materials-grid {
+                grid-template-columns: 1fr;
+            }
+        }
+    </style>
+</head>
+<body>
+
+    <!-- ==================== STUDENT SIDEBAR ==================== -->
+    <div class="student-sidebar" id="sidebar">
+        <div class="sidebar-header">
+            <img src="https://ui-avatars.com/api/?name=Ali+Khan&background=e31b23&color=fff&size=100&bold=true" alt="Student" class="student-avatar">
+            <div class="student-info">
+                <h5>Ali Khan</h5>
+                <p><i class="fas fa-id-card me-2"></i> Roll No: 2024-001</p>
+                <p><i class="fas fa-layer-group me-2"></i> Class: 10-A</p>
+                <span class="student-badge"><i class="fas fa-star me-1"></i> Active Student</span>
+            </div>
+        </div>
+
+        <div class="sidebar-menu">
+            <a href="student-dashboard.html" class="sidebar-menu-item">
+                <i class="fas fa-chart-pie"></i>
+                <span>Dashboard</span>
+            </a>
+
+            <a href="my-subjects.html" class="sidebar-menu-item">
+                <i class="fas fa-book"></i>
+                <span>My Subjects</span>
+            </a>
+
+             <a href="study-material.html" class="sidebar-menu-item active">
+                <i class="fas fa-folder-open"></i>
+                <span>Study Material</span>
+            </a>
+            
+            <a href="my-exams.html" class="sidebar-menu-item">
+                <i class="fas fa-pen-to-square"></i>
+                <span>Exams & Results</span>
+            </a>
+
+            <a href="my-fees.html" class="sidebar-menu-item">
+                <i class="fas fa-coins"></i>
+                <span>Fee Management</span>
+            </a>
+
+            <a href="attendance.html" class="sidebar-menu-item">
+                <i class="fas fa-calendar-check"></i>
+                <span>Attendance</span>
+            </a>
+
+            <a href="announcements.html" class="sidebar-menu-item">
+                <i class="fas fa-bullhorn"></i>
+                <span>Announcements</span>
+            </a>
+
+            <a href="profile.html" class="sidebar-menu-item">
+                <i class="fas fa-user"></i>
+                <span>My Profile</span>
+            </a>
+
+            <div style="margin-top: 30px; padding-top: 20px; border-top: 1px solid rgba(255,255,255,0.1);">
+                <a href="#" class="sidebar-menu-item">
+                    <i class="fas fa-sign-out-alt"></i>
+                    <span>Logout</span>
+                </a>
+            </div>
+        </div>
+    </div>
+
+    <!-- ==================== MAIN WRAPPER ==================== -->
+    <div class="main-wrapper" id="mainWrapper">
+
+        <!-- Header -->
+        <div class="header">
+            <div class="header-left">
+                <div class="hamburger-menu" onclick="toggleSidebar()">
+                    <i class="fas fa-bars"></i>
+                </div>
+                <h4>Study Material</h4>
+            </div>
+            
+            <div class="header-right">
+                <div class="header-icon">
+                    <i class="fas fa-bell"></i>
+                    <span class="notification-badge">5</span>
+                </div>
+                
+                <div class="user-avatar-container" onclick="toggleProfileDropdown(event)">
+                    <img src="https://ui-avatars.com/api/?name=Ali+Khan&background=e31b23&color=fff&size=50&bold=true" alt="Student" class="user-avatar">
+                    
+                    <div class="profile-dropdown" id="profileDropdown">
+                        <div class="dropdown-header">
+                            <h6 class="mb-1">Ali Khan</h6>
+                            <small class="text-muted">Class 10-A | Roll No: 2024-001</small>
+                        </div>
+                        <a href="profile.html" class="dropdown-item">
+                            <i class="fas fa-user"></i> My Profile
+                        </a>
+                        <a href="#" class="dropdown-item">
+                            <i class="fas fa-cog"></i> Settings
+                        </a>
+                        <a href="#" class="dropdown-item">
+                            <i class="fas fa-lock"></i> Change Password
+                        </a>
+                        <div class="dropdown-divider"></div>
+                        <a href="#" class="dropdown-item">
+                            <i class="fas fa-sign-out-alt"></i> Logout
+                        </a>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Page Header -->
+        <div class="page-header">
+            <div>
+                <h5>Study Material</h5>
+                <div class="breadcrumb">
+                    <span class="breadcrumb-item"><a href="student-dashboard.html">Dashboard</a></span>
+                    <span class="breadcrumb-item active">Study Material</span>
+                </div>
+            </div>
+            <div>
+                <span class="badge" style="background: var(--gradient-light); color: var(--primary-red); padding: 10px 20px; border-radius: 12px;">
+                    <i class="fas fa-file-alt me-2"></i>Total Files: 24
+                </span>
+            </div>
+        </div>
+
+        <!-- Main Content -->
+        <div style="padding: 25px;">
+
+            <!-- Statistics Cards -->
+            <div class="stats-grid">
+                <div class="stat-card" data-aos="fade-up">
+                    <div class="stat-icon">
+                        <i class="fas fa-file-pdf"></i>
+                    </div>
+                    <span class="text-muted">PDF Notes</span>
+                    <h3>15</h3>
+                </div>
+
+                <div class="stat-card" data-aos="fade-up" data-aos-delay="100">
+                    <div class="stat-icon">
+                        <i class="fas fa-file-video"></i>
+                    </div>
+                    <span class="text-muted">Video Lectures</span>
+                    <h3>8</h3>
+                </div>
+
+                <div class="stat-card" data-aos="fade-up" data-aos-delay="200">
+                    <div class="stat-icon">
+                        <i class="fas fa-tasks"></i>
+                    </div>
+                    <span class="text-muted">Assignments</span>
+                    <h3>12</h3>
+                </div>
+
+                <div class="stat-card" data-aos="fade-up" data-aos-delay="300">
+                    <div class="stat-icon">
+                        <i class="fas fa-download"></i>
+                    </div>
+                    <span class="text-muted">Downloads</span>
+                    <h3>156</h3>
+                </div>
+            </div>
+
+            <!-- Filter Section -->
+            <div class="filter-section" data-aos="fade-up">
+                <div class="row g-3">
+                    <div class="col-md-4">
+                        <div class="search-box">
+                            <i class="fas fa-search"></i>
+                            <input type="text" id="searchMaterial" class="form-control" placeholder="Search materials..." onkeyup="searchMaterials()">
+                        </div>
+                    </div>
+                    <div class="col-md-3">
+                        <select class="form-select" id="typeFilter" onchange="filterMaterials()">
+                            <option value="">All Types</option>
+                            <option value="pdf">PDF Notes</option>
+                            <option value="video">Video Lectures</option>
+                            <option value="assignment">Assignments</option>
+                            <option value="presentation">Presentations</option>
+                        </select>
+                    </div>
+                    <div class="col-md-3">
+                        <select class="form-select" id="subjectFilter" onchange="filterMaterials()">
+                            <option value="">All Subjects</option>
+                            <option value="mathematics">Mathematics</option>
+                            <option value="science">Science</option>
+                            <option value="english">English</option>
+                            <option value="urdu">Urdu</option>
+                            <option value="islamiat">Islamiat</option>
+                        </select>
+                    </div>
+                    <div class="col-md-2">
+                        <button class="btn btn-primary w-100" onclick="resetFilters()">
+                            <i class="fas fa-redo-alt me-2"></i>Reset
+                        </button>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Subject Tabs -->
+            <div class="subject-tabs" data-aos="fade-up">
+                <span class="subject-tab active" onclick="filterBySubject('all')">All Subjects</span>
+                <span class="subject-tab" onclick="filterBySubject('mathematics')">Mathematics</span>
+                <span class="subject-tab" onclick="filterBySubject('science')">Science</span>
+                <span class="subject-tab" onclick="filterBySubject('english')">English</span>
+                <span class="subject-tab" onclick="filterBySubject('urdu')">Urdu</span>
+                <span class="subject-tab" onclick="filterBySubject('islamiat')">Islamiat</span>
+                <span class="subject-tab" onclick="filterBySubject('computer')">Computer</span>
+            </div>
+
+            <!-- Materials Grid -->
+            <div class="materials-grid" id="materialsContainer">
+
+                <!-- Mathematics Card -->
+                <div class="material-card" data-aos="fade-up" data-subject="mathematics">
+                    <div class="material-header">
+                        <div class="material-icon">
+                            <i class="fas fa-calculator"></i>
+                        </div>
+                        <span class="material-subject">Mathematics</span>
+                    </div>
+                    <div class="material-body">
+                        <h4 class="material-title">Chapter 5: Quadratic Equations</h4>
+                        
+                        <div class="material-teacher">
+                            <div class="teacher-avatar">
+                                <i class="fas fa-chalkboard-teacher"></i>
+                            </div>
+                            <div class="teacher-info">
+                                <div class="teacher-name">Mr. Ahmed Khan</div>
+                                <div class="teacher-subject">Mathematics Teacher</div>
+                            </div>
+                        </div>
+
+                        <!-- PDF Notes -->
+                        <div class="material-item" onclick="downloadFile('quadratic_equations_notes.pdf')">
+                            <div class="item-icon">
+                                <i class="fas fa-file-pdf"></i>
+                            </div>
+                            <div class="item-info">
+                                <div class="item-name">Quadratic Equations - Complete Notes</div>
+                                <div class="item-meta">
+                                    <span><i class="fas fa-file"></i> PDF</span>
+                                    <span><i class="fas fa-database"></i> 2.5 MB</span>
+                                    <span><i class="fas fa-calendar"></i> Mar 1, 2026</span>
+                                </div>
+                            </div>
+                            <div class="item-action">
+                                <i class="fas fa-download"></i>
+                            </div>
+                        </div>
+
+                        <!-- Video Lecture -->
+                        <div class="material-item" onclick="playVideo('quadratic_equations_video')">
+                            <div class="item-icon">
+                                <i class="fas fa-play-circle"></i>
+                            </div>
+                            <div class="item-info">
+                                <div class="item-name">Video Lecture: Solving Quadratic Equations</div>
+                                <div class="item-meta">
+                                    <span><i class="fas fa-video"></i> MP4</span>
+                                    <span><i class="fas fa-clock"></i> 25 min</span>
+                                    <span><i class="fas fa-calendar"></i> Feb 28, 2026</span>
+                                </div>
+                            </div>
+                            <div class="item-action">
+                                <i class="fas fa-play"></i>
+                            </div>
+                        </div>
+
+                        <!-- Assignment -->
+                        <div class="material-item" onclick="viewAssignment('quadratic_assignment')">
+                            <div class="item-icon">
+                                <i class="fas fa-tasks"></i>
+                            </div>
+                            <div class="item-info">
+                                <div class="item-name">
+                                    Practice Assignment - Quadratic Equations
+                                    <span class="assignment-badge">Due: Mar 10</span>
+                                </div>
+                                <div class="item-meta">
+                                    <span><i class="fas fa-file-word"></i> DOCX</span>
+                                    <span><i class="fas fa-database"></i> 1.2 MB</span>
+                                    <span class="due-date">Due in 5 days</span>
+                                </div>
+                            </div>
+                            <div class="item-action">
+                                <i class="fas fa-download"></i>
+                            </div>
+                        </div>
+
+                        <div class="view-more" onclick="viewAllMaterials('Mathematics')">
+                            View All Mathematics Materials (8) <i class="fas fa-arrow-right ms-2"></i>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Science Card -->
+                <div class="material-card" data-aos="fade-up" data-aos-delay="50" data-subject="science">
+                    <div class="material-header">
+                        <div class="material-icon">
+                            <i class="fas fa-flask"></i>
+                        </div>
+                        <span class="material-subject">Science</span>
+                    </div>
+                    <div class="material-body">
+                        <h4 class="material-title">Physics: Laws of Motion</h4>
+                        
+                        <div class="material-teacher">
+                            <div class="teacher-avatar">
+                                <i class="fas fa-chalkboard-teacher"></i>
+                            </div>
+                            <div class="teacher-info">
+                                <div class="teacher-name">Ms. Fatima Ali</div>
+                                <div class="teacher-subject">Science Teacher</div>
+                            </div>
+                        </div>
+
+                        <!-- PDF Notes -->
+                        <div class="material-item" onclick="downloadFile('laws_of_motion_notes.pdf')">
+                            <div class="item-icon">
+                                <i class="fas fa-file-pdf"></i>
+                            </div>
+                            <div class="item-info">
+                                <div class="item-name">Laws of Motion - Complete Notes</div>
+                                <div class="item-meta">
+                                    <span><i class="fas fa-file"></i> PDF</span>
+                                    <span><i class="fas fa-database"></i> 3.1 MB</span>
+                                    <span><i class="fas fa-calendar"></i> Feb 25, 2026</span>
+                                </div>
+                            </div>
+                            <div class="item-action">
+                                <i class="fas fa-download"></i>
+                            </div>
+                        </div>
+
+                        <!-- Video Lecture -->
+                        <div class="material-item" onclick="playVideo('newtons_laws_video')">
+                            <div class="item-icon">
+                                <i class="fas fa-play-circle"></i>
+                            </div>
+                            <div class="item-info">
+                                <div class="item-name">Video: Newton's Laws Explained</div>
+                                <div class="item-meta">
+                                    <span><i class="fas fa-video"></i> MP4</span>
+                                    <span><i class="fas fa-clock"></i> 18 min</span>
+                                    <span><i class="fas fa-calendar"></i> Feb 24, 2026</span>
+                                </div>
+                            </div>
+                            <div class="item-action">
+                                <i class="fas fa-play"></i>
+                            </div>
+                        </div>
+
+                        <!-- Lab Manual -->
+                        <div class="material-item" onclick="downloadFile('physics_lab_manual.pdf')">
+                            <div class="item-icon">
+                                <i class="fas fa-flask"></i>
+                            </div>
+                            <div class="item-info">
+                                <div class="item-name">Physics Lab Manual - Experiments</div>
+                                <div class="item-meta">
+                                    <span><i class="fas fa-file"></i> PDF</span>
+                                    <span><i class="fas fa-database"></i> 4.2 MB</span>
+                                    <span><i class="fas fa-calendar"></i> Feb 20, 2026</span>
+                                </div>
+                            </div>
+                            <div class="item-action">
+                                <i class="fas fa-download"></i>
+                            </div>
+                        </div>
+
+                        <div class="view-more" onclick="viewAllMaterials('Science')">
+                            View All Science Materials (6) <i class="fas fa-arrow-right ms-2"></i>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- English Card -->
+                <div class="material-card" data-aos="fade-up" data-aos-delay="100" data-subject="english">
+                    <div class="material-header">
+                        <div class="material-icon">
+                            <i class="fas fa-language"></i>
+                        </div>
+                        <span class="material-subject">English</span>
+                    </div>
+                    <div class="material-body">
+                        <h4 class="material-title">Grammar & Composition</h4>
+                        
+                        <div class="material-teacher">
+                            <div class="teacher-avatar">
+                                <i class="fas fa-chalkboard-teacher"></i>
+                            </div>
+                            <div class="teacher-info">
+                                <div class="teacher-name">Mr. John Smith</div>
+                                <div class="teacher-subject">English Teacher</div>
+                            </div>
+                        </div>
+
+                        <!-- PDF Notes -->
+                        <div class="material-item" onclick="downloadFile('english_grammar.pdf')">
+                            <div class="item-icon">
+                                <i class="fas fa-file-pdf"></i>
+                            </div>
+                            <div class="item-info">
+                                <div class="item-name">Complete English Grammar Guide</div>
+                                <div class="item-meta">
+                                    <span><i class="fas fa-file"></i> PDF</span>
+                                    <span><i class="fas fa-database"></i> 5.5 MB</span>
+                                    <span><i class="fas fa-calendar"></i> Mar 2, 2026</span>
+                                </div>
+                            </div>
+                            <div class="item-action">
+                                <i class="fas fa-download"></i>
+                            </div>
+                        </div>
+
+                        <!-- Assignment -->
+                        <div class="material-item" onclick="viewAssignment('essay_assignment')">
+                            <div class="item-icon">
+                                <i class="fas fa-tasks"></i>
+                            </div>
+                            <div class="item-info">
+                                <div class="item-name">
+                                    Essay Writing Assignment
+                                    <span class="assignment-badge">Due: Mar 12</span>
+                                </div>
+                                <div class="item-meta">
+                                    <span><i class="fas fa-file-word"></i> DOCX</span>
+                                    <span><i class="fas fa-database"></i> 800 KB</span>
+                                    <span class="due-date">Due in 7 days</span>
+                                </div>
+                            </div>
+                            <div class="item-action">
+                                <i class="fas fa-download"></i>
+                            </div>
+                        </div>
+
+                        <!-- Presentation -->
+                        <div class="material-item" onclick="downloadFile('parts_of_speech.pptx')">
+                            <div class="item-icon">
+                                <i class="fas fa-file-powerpoint"></i>
+                            </div>
+                            <div class="item-info">
+                                <div class="item-name">Parts of Speech - Presentation</div>
+                                <div class="item-meta">
+                                    <span><i class="fas fa-file"></i> PPTX</span>
+                                    <span><i class="fas fa-database"></i> 2.8 MB</span>
+                                    <span><i class="fas fa-calendar"></i> Feb 28, 2026</span>
+                                </div>
+                            </div>
+                            <div class="item-action">
+                                <i class="fas fa-download"></i>
+                            </div>
+                        </div>
+
+                        <div class="view-more" onclick="viewAllMaterials('English')">
+                            View All English Materials (5) <i class="fas fa-arrow-right ms-2"></i>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Urdu Card -->
+                <div class="material-card" data-aos="fade-up" data-aos-delay="150" data-subject="urdu">
+                    <div class="material-header">
+                        <div class="material-icon">
+                            <i class="fas fa-feather"></i>
+                        </div>
+                        <span class="material-subject">Urdu</span>
+                    </div>
+                    <div class="material-body">
+                        <h4 class="material-title">اردو ادب - نظم و نثر</h4>
+                        
+                        <div class="material-teacher">
+                            <div class="teacher-avatar">
+                                <i class="fas fa-chalkboard-teacher"></i>
+                            </div>
+                            <div class="teacher-info">
+                                <div class="teacher-name">Mr. Muhammad Ali</div>
+                                <div class="teacher-subject">Urdu Teacher</div>
+                            </div>
+                        </div>
+
+                        <!-- PDF Notes -->
+                        <div class="material-item" onclick="downloadFile('urdu_poetry_notes.pdf')">
+                            <div class="item-icon">
+                                <i class="fas fa-file-pdf"></i>
+                            </div>
+                            <div class="item-info">
+                                <div class="item-name">اردو شاعری - تشریح</div>
+                                <div class="item-meta">
+                                    <span><i class="fas fa-file"></i> PDF</span>
+                                    <span><i class="fas fa-database"></i> 2.1 MB</span>
+                                    <span><i class="fas fa-calendar"></i> Mar 1, 2026</span>
+                                </div>
+                            </div>
+                            <div class="item-action">
+                                <i class="fas fa-download"></i>
+                            </div>
+                        </div>
+
+                        <!-- Assignment -->
+                        <div class="material-item" onclick="viewAssignment('urdu_essay')">
+                            <div class="item-icon">
+                                <i class="fas fa-tasks"></i>
+                            </div>
+                            <div class="item-info">
+                                <div class="item-name">
+                                    مضمون نویسی - میرے والدین
+                                    <span class="assignment-badge">Due: Mar 15</span>
+                                </div>
+                                <div class="item-meta">
+                                    <span><i class="fas fa-file-word"></i> DOCX</span>
+                                    <span><i class="fas fa-database"></i> 500 KB</span>
+                                    <span class="due-date">Due in 10 days</span>
+                                </div>
+                            </div>
+                            <div class="item-action">
+                                <i class="fas fa-download"></i>
+                            </div>
+                        </div>
+
+                        <div class="view-more" onclick="viewAllMaterials('Urdu')">
+                            View All Urdu Materials (4) <i class="fas fa-arrow-right ms-2"></i>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Islamiat Card -->
+                <div class="material-card" data-aos="fade-up" data-aos-delay="200" data-subject="islamiat">
+                    <div class="material-header">
+                        <div class="material-icon">
+                            <i class="fas fa-mosque"></i>
+                        </div>
+                        <span class="material-subject">Islamiat</span>
+                    </div>
+                    <div class="material-body">
+                        <h4 class="material-title">Quran & Hadith Studies</h4>
+                        
+                        <div class="material-teacher">
+                            <div class="teacher-avatar">
+                                <i class="fas fa-chalkboard-teacher"></i>
+                            </div>
+                            <div class="teacher-info">
+                                <div class="teacher-name">Mr. Hafiz Abdullah</div>
+                                <div class="teacher-subject">Islamiat Teacher</div>
+                            </div>
+                        </div>
+
+                        <!-- PDF Notes -->
+                        <div class="material-item" onclick="downloadFile('surah_notes.pdf')">
+                            <div class="item-icon">
+                                <i class="fas fa-file-pdf"></i>
+                            </div>
+                            <div class="item-info">
+                                <div class="item-name">Surah Yaseen - Translation & Tafseer</div>
+                                <div class="item-meta">
+                                    <span><i class="fas fa-file"></i> PDF</span>
+                                    <span><i class="fas fa-database"></i> 3.5 MB</span>
+                                    <span><i class="fas fa-calendar"></i> Feb 27, 2026</span>
+                                </div>
+                            </div>
+                            <div class="item-action">
+                                <i class="fas fa-download"></i>
+                            </div>
+                        </div>
+
+                        <!-- Video Lecture -->
+                        <div class="material-item" onclick="playVideo('hadith_video')">
+                            <div class="item-icon">
+                                <i class="fas fa-play-circle"></i>
+                            </div>
+                            <div class="item-info">
+                                <div class="item-name">Video: Importance of Hadith</div>
+                                <div class="item-meta">
+                                    <span><i class="fas fa-video"></i> MP4</span>
+                                    <span><i class="fas fa-clock"></i> 15 min</span>
+                                    <span><i class="fas fa-calendar"></i> Feb 25, 2026</span>
+                                </div>
+                            </div>
+                            <div class="item-action">
+                                <i class="fas fa-play"></i>
+                            </div>
+                        </div>
+
+                        <div class="view-more" onclick="viewAllMaterials('Islamiat')">
+                            View All Islamiat Materials (3) <i class="fas fa-arrow-right ms-2"></i>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Computer Science Card -->
+                <div class="material-card" data-aos="fade-up" data-aos-delay="250" data-subject="computer">
+                    <div class="material-header">
+                        <div class="material-icon">
+                            <i class="fas fa-laptop-code"></i>
+                        </div>
+                        <span class="material-subject">Computer Science</span>
+                    </div>
+                    <div class="material-body">
+                        <h4 class="material-title">Programming Fundamentals</h4>
+                        
+                        <div class="material-teacher">
+                            <div class="teacher-avatar">
+                                <i class="fas fa-chalkboard-teacher"></i>
+                            </div>
+                            <div class="teacher-info">
+                                <div class="teacher-name">Ms. Sara Khan</div>
+                                <div class="teacher-subject">CS Teacher</div>
+                            </div>
+                        </div>
+
+                        <!-- PDF Notes -->
+                        <div class="material-item" onclick="downloadFile('python_basics.pdf')">
+                            <div class="item-icon">
+                                <i class="fas fa-file-pdf"></i>
+                            </div>
+                            <div class="item-info">
+                                <div class="item-name">Python Programming Basics</div>
+                                <div class="item-meta">
+                                    <span><i class="fas fa-file"></i> PDF</span>
+                                    <span><i class="fas fa-database"></i> 4.8 MB</span>
+                                    <span><i class="fas fa-calendar"></i> Mar 3, 2026</span>
+                                </div>
+                            </div>
+                            <div class="item-action">
+                                <i class="fas fa-download"></i>
+                            </div>
+                        </div>
+
+                        <!-- Assignment -->
+                        <div class="material-item" onclick="viewAssignment('python_assignment')">
+                            <div class="item-icon">
+                                <i class="fas fa-tasks"></i>
+                            </div>
+                            <div class="item-info">
+                                <div class="item-name">
+                                    Python Programming Assignment
+                                    <span class="assignment-badge">Due: Mar 18</span>
+                                </div>
+                                <div class="item-meta">
+                                    <span><i class="fas fa-file-code"></i> PY</span>
+                                    <span><i class="fas fa-database"></i> 200 KB</span>
+                                    <span class="due-date">Due in 13 days</span>
+                                </div>
+                            </div>
+                            <div class="item-action">
+                                <i class="fas fa-download"></i>
+                            </div>
+                        </div>
+
+                        <!-- Code Files -->
+                        <div class="material-item" onclick="downloadFile('sample_code.zip')">
+                            <div class="item-icon">
+                                <i class="fas fa-file-archive"></i>
+                            </div>
+                            <div class="item-info">
+                                <div class="item-name">Sample Code Files - Chapter 1-3</div>
+                                <div class="item-meta">
+                                    <span><i class="fas fa-file"></i> ZIP</span>
+                                    <span><i class="fas fa-database"></i> 1.5 MB</span>
+                                    <span><i class="fas fa-calendar"></i> Mar 1, 2026</span>
+                                </div>
+                            </div>
+                            <div class="item-action">
+                                <i class="fas fa-download"></i>
+                            </div>
+                        </div>
+
+                        <div class="view-more" onclick="viewAllMaterials('Computer Science')">
+                            View All CS Materials (7) <i class="fas fa-arrow-right ms-2"></i>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Pagination -->
+            <div class="pagination">
+                <div class="page-item active">1</div>
+                <div class="page-item">2</div>
+                <div class="page-item">3</div>
+                <div class="page-item">4</div>
+                <div class="page-item">5</div>
+            </div>
+
+        </div>
+
+        <!-- Footer -->
+        <div class="footer">
+            <p class="mb-0 small">© 2026 The Little Angel School System | Student Portal</p>
+            <div class="d-flex gap-4">
+                <a href="#" class="small">Help</a>
+                <a href="#" class="small">Privacy</a>
+                <a href="#" class="small">Contact</a>
+            </div>
+        </div>
+
+    </div>
+
+    <script src="https://unpkg.com/aos@2.3.1/dist/aos.js"></script>
+    
+    <script>
+        // Initialize AOS
+        AOS.init({
+            duration: 600,
+            once: true
+        });
+
+        // Sidebar Toggle
+        function toggleSidebar() {
+            document.getElementById('sidebar').classList.toggle('show');
+        }
+
+        // Profile Dropdown
+        function toggleProfileDropdown(event) {
+            event.stopPropagation();
+            document.getElementById('profileDropdown').classList.toggle('show');
+        }
+
+        // Close dropdowns on click outside
+        document.addEventListener('click', function(event) {
+            const profileDropdown = document.getElementById('profileDropdown');
+            const avatarContainer = document.querySelector('.user-avatar-container');
+            
+            if (profileDropdown && avatarContainer && !avatarContainer.contains(event.target)) {
+                profileDropdown.classList.remove('show');
+            }
+
+            const sidebar = document.getElementById('sidebar');
+            const menuToggle = document.querySelector('.hamburger-menu');
+            if (window.innerWidth <= 992 && sidebar && menuToggle) {
+                if (!sidebar.contains(event.target) && !menuToggle.contains(event.target)) {
+                    sidebar.classList.remove('show');
+                }
+            }
+        });
+
+        // Search Materials
+        function searchMaterials() {
+            const searchTerm = document.getElementById('searchMaterial').value.toLowerCase();
+            const materialCards = document.querySelectorAll('.material-card');
+            
+            materialCards.forEach(card => {
+                const title = card.querySelector('.material-title').textContent.toLowerCase();
+                const teacher = card.querySelector('.teacher-name').textContent.toLowerCase();
+                
+                if (title.includes(searchTerm) || teacher.includes(searchTerm)) {
+                    card.style.display = 'block';
+                } else {
+                    card.style.display = 'none';
+                }
+            });
+        }
+
+        // Filter Materials
+        function filterMaterials() {
+            const typeFilter = document.getElementById('typeFilter').value;
+            const subjectFilter = document.getElementById('subjectFilter').value;
+            const materialCards = document.querySelectorAll('.material-card');
+            
+            materialCards.forEach(card => {
+                let showBySubject = true;
+                
+                if (subjectFilter) {
+                    const subject = card.getAttribute('data-subject');
+                    showBySubject = subject === subjectFilter;
+                }
+                
+                card.style.display = showBySubject ? 'block' : 'none';
+            });
+        }
+
+        // Filter by Subject (from tabs)
+        function filterBySubject(subject) {
+            // Update active tab
+            document.querySelectorAll('.subject-tab').forEach(tab => {
+                tab.classList.remove('active');
+            });
+            event.target.classList.add('active');
+            
+            // Filter cards
+            const materialCards = document.querySelectorAll('.material-card');
+            
+            materialCards.forEach(card => {
+                if (subject === 'all') {
+                    card.style.display = 'block';
+                } else {
+                    const cardSubject = card.getAttribute('data-subject');
+                    card.style.display = cardSubject === subject ? 'block' : 'none';
+                }
+            });
+        }
+
+        // Reset Filters
+        function resetFilters() {
+            document.getElementById('searchMaterial').value = '';
+            document.getElementById('typeFilter').value = '';
+            document.getElementById('subjectFilter').value = '';
+            
+            document.querySelectorAll('.material-card').forEach(card => {
+                card.style.display = 'block';
+            });
+            
+            document.querySelectorAll('.subject-tab').forEach(tab => {
+                tab.classList.remove('active');
+            });
+            document.querySelector('.subject-tab:first-child').classList.add('active');
+        }
+
+        // Download File
+        function downloadFile(filename) {
+            Swal.fire({
+                title: 'Downloading...',
+                text: `Preparing ${filename}`,
+                icon: 'info',
+                timer: 1500,
+                showConfirmButton: false
+            });
+        }
+
+        // Play Video
+        function playVideo(videoId) {
+            Swal.fire({
+                title: 'Video Lecture',
+                html: `
+                    <div class="text-center">
+                        <i class="fas fa-play-circle fa-4x mb-3" style="color: var(--primary-red);"></i>
+                        <p>Video player would open here</p>
+                        <p class="text-muted">Duration: 25 minutes</p>
+                    </div>
+                `,
+                confirmButtonColor: '#e31b23',
+                confirmButtonText: 'Play Video'
+            });
+        }
+
+        // View Assignment
+        function viewAssignment(assignmentId) {
+            Swal.fire({
+                title: 'Assignment Instructions',
+                html: `
+                    <div style="text-align: left;">
+                        <h6>Instructions:</h6>
+                        <ol class="text-start">
+                            <li>Read Chapter 5 carefully</li>
+                            <li>Solve all questions from exercise 5.1 to 5.3</li>
+                            <li>Submit handwritten work</li>
+                            <li>Deadline: March 10, 2026</li>
+                        </ol>
+                        <p><strong>Total Marks:</strong> 20</p>
+                        <p><strong>Uploaded by:</strong> Mr. Ahmed Khan</p>
+                    </div>
+                `,
+                icon: 'info',
+                confirmButtonColor: '#e31b23',
+                confirmButtonText: 'Download Assignment'
+            }).then((result) => {
+                if (result.isConfirmed) {
+                    downloadFile('assignment_' + assignmentId + '.pdf');
+                }
+            });
+        }
+
+        // View All Materials
+        function viewAllMaterials(subject) {
+            Swal.fire({
+                title: `${subject} - All Materials`,
+                html: `
+                    <div style="text-align: left; max-height: 300px; overflow-y: auto;">
+                        <p><i class="fas fa-file-pdf me-2" style="color: #e31b23;"></i> Chapter 1 Notes.pdf</p>
+                        <p><i class="fas fa-file-pdf me-2" style="color: #e31b23;"></i> Chapter 2 Notes.pdf</p>
+                        <p><i class="fas fa-play-circle me-2" style="color: #e31b23;"></i> Video Lecture 1.mp4</p>
+                        <p><i class="fas fa-tasks me-2" style="color: #e31b23;"></i> Assignment 1.docx</p>
+                        <p><i class="fas fa-file-powerpoint me-2" style="color: #e31b23;"></i> Presentation.pptx</p>
+                    </div>
+                `,
+                confirmButtonColor: '#e31b23',
+                confirmButtonText: 'Close'
+            });
+        }
+
+        // Close on escape key
+        document.addEventListener('keydown', function(e) {
+            if (e.key === 'Escape') {
+                document.getElementById('profileDropdown').classList.remove('show');
+            }
+        });
+    </script>
+</body>
+</html>

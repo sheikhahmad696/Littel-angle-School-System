@@ -1,0 +1,1821 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>The Little Angel School | Teacher Management</title>
+
+<!-- Bootstrap 5 -->
+<link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet">
+
+<!-- Font Awesome 6 -->
+<link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.2/css/all.min.css" rel="stylesheet">
+
+<!-- Google Fonts -->
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+
+<!-- ApexCharts -->
+<script src="https://cdn.jsdelivr.net/npm/apexcharts"></script>
+
+<!-- Animate.css -->
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/animate.css/4.1.1/animate.min.css"/>
+
+<style>
+:root {
+    --primary-red: #e31b23;
+    --primary-dark-red: #b01018;
+    --primary-light-red: #fee2e2;
+    --secondary-red: #dc2626;
+    --accent-red: #ef4444;
+    --white: #ffffff;
+    --off-white: #f9fafb;
+    --light-gray: #f3f4f6;
+    --border-gray: #e5e7eb;
+    --text-dark: #111827;
+    --text-muted: #6b7280;
+    --text-light: #9ca3af;
+    --shadow-sm: 0 1px 3px rgba(0,0,0,0.05), 0 1px 2px rgba(0,0,0,0.1);
+    --shadow-md: 0 10px 40px -10px rgba(227, 27, 35, 0.2), 0 4px 6px -2px rgba(0,0,0,0.05);
+    --shadow-lg: 0 20px 60px -15px rgba(227, 27, 35, 0.3), 0 10px 25px -5px rgba(0,0,0,0.1);
+    --shadow-hover: 0 25px 50px -12px rgba(227, 27, 35, 0.35);
+    --success-green: #10b981;
+    --warning-orange: #f59e0b;
+    --info-blue: #3b82f6;
+    --gradient-primary: linear-gradient(135deg, #e31b23 0%, #b01018 100%);
+    --gradient-light: linear-gradient(135deg, #fff5f5 0%, #fee2e2 100%);
+    --transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+    
+    --dark-bg: #0f172a;
+    --dark-card: #1e293b;
+    --dark-border: #334155;
+    --dark-text: #e2e8f0;
+    --dark-text-muted: #94a3b8;
+    --dark-hover: #2d3a4f;
+}
+
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+}
+
+body {
+    background-color: var(--off-white);
+    color: var(--text-dark);
+    font-family: 'Inter', sans-serif;
+    transition: background-color 0.3s ease, color 0.3s ease;
+    overflow-x: hidden;
+    line-height: 1.5;
+}
+
+h1, h2, h3, h4, h5, h6 {
+    font-family: 'Plus Jakarta Sans', sans-serif;
+    font-weight: 700;
+    letter-spacing: -0.02em;
+}
+
+/* ==================== SIDEBAR ==================== */
+.admin-sidebar {
+    position: fixed;
+    left: 0;
+    top: 0;
+    height: 100vh;
+    width: 300px;
+    background: var(--gradient-primary);
+    color: white;
+    overflow-y: auto;
+    z-index: 1000;
+    transition: all 0.4s cubic-bezier(0.4, 0, 0.2, 1);
+    box-shadow: var(--shadow-lg);
+}
+
+.sidebar-header {
+    padding: 30px 25px;
+    text-align: center;
+    background: rgba(0, 0, 0, 0.1);
+    backdrop-filter: blur(10px);
+    border-bottom: 1px solid rgba(255,255,255,0.1);
+    position: relative;
+}
+
+.sidebar-header::after {
+    content: '';
+    position: absolute;
+    bottom: -1px;
+    left: 50%;
+    transform: translateX(-50%);
+    width: 50px;
+    height: 3px;
+    background: white;
+    border-radius: 3px;
+}
+
+.profile-upload {
+    position: relative;
+    display: inline-block;
+    margin-bottom: 15px;
+}
+
+.profile-upload img {
+    width: 100px;
+    height: 100px;
+    border-radius: 20px;
+    border: 4px solid rgba(255,255,255,0.3);
+    object-fit: cover;
+    box-shadow: var(--shadow-lg);
+    transition: var(--transition);
+}
+
+.profile-upload img:hover {
+    transform: scale(1.05);
+    border-color: white;
+}
+
+.profile-upload input {
+    display: none;
+}
+
+.profile-upload label {
+    position: absolute;
+    bottom: 5px;
+    right: 5px;
+    background: var(--gradient-primary);
+    width: 32px;
+    height: 32px;
+    border-radius: 10px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+    border: 2px solid white;
+    transition: var(--transition);
+    box-shadow: var(--shadow-md);
+}
+
+.profile-upload label:hover {
+    transform: scale(1.1) rotate(90deg);
+    background: var(--primary-dark-red);
+}
+
+.sidebar-menu {
+    padding: 20px 15px;
+}
+
+.sidebar-menu-item {
+    padding: 12px 20px;
+    color: white;
+    display: flex;
+    align-items: center;
+    gap: 15px;
+    transition: var(--transition);
+    cursor: pointer;
+    text-decoration: none;
+    font-weight: 500;
+    border-radius: 12px;
+    margin-bottom: 5px;
+    position: relative;
+    overflow: hidden;
+}
+
+.sidebar-menu-item::before {
+    content: '';
+    position: absolute;
+    left: 0;
+    top: 0;
+    height: 100%;
+    width: 0;
+    background: rgba(255,255,255,0.1);
+    transition: var(--transition);
+    z-index: -1;
+}
+
+.sidebar-menu-item:hover::before {
+    width: 100%;
+}
+
+.sidebar-menu-item:hover {
+    padding-left: 25px;
+}
+
+.sidebar-menu-item.active {
+    background: rgba(255,255,255,0.15);
+    backdrop-filter: blur(10px);
+    box-shadow: 0 4px 15px rgba(0,0,0,0.1);
+}
+
+.sidebar-menu-item i {
+    width: 22px;
+    font-size: 18px;
+}
+
+.nxl-hasmenu {
+    position: relative;
+}
+
+.nxl-submenu {
+    list-style: none;
+    padding-left: 57px;
+    margin: 0;
+    max-height: 0;
+    overflow: hidden;
+    transition: max-height 0.4s ease;
+    background: rgba(0, 0, 0, 0.1);
+    border-radius: 12px;
+}
+
+.nxl-hasmenu.open .nxl-submenu {
+    max-height: 300px;
+    padding: 10px 0 10px 57px;
+}
+
+.nxl-submenu .nxl-item {
+    padding: 8px 0;
+}
+
+.nxl-submenu .nxl-link {
+    color: white;
+    text-decoration: none;
+    font-size: 14px;
+    display: block;
+    opacity: 0.8;
+    transition: var(--transition);
+    position: relative;
+}
+
+.nxl-submenu .nxl-link::before {
+    content: '•';
+    position: absolute;
+    left: -15px;
+    color: white;
+    opacity: 0;
+    transition: var(--transition);
+}
+
+.nxl-submenu .nxl-link:hover {
+    opacity: 1;
+    padding-left: 5px;
+}
+
+.nxl-submenu .nxl-link:hover::before {
+    opacity: 1;
+    left: -10px;
+}
+
+.sidebar-stats-card {
+    background: rgba(255,255,255,0.1);
+    backdrop-filter: blur(10px);
+    margin: 20px 15px;
+    padding: 20px;
+    border-radius: 20px;
+    border: 1px solid rgba(255,255,255,0.2);
+    box-shadow: 0 8px 32px rgba(0,0,0,0.1);
+}
+
+.sidebar-stats-card h6 {
+    color: white;
+    font-weight: 600;
+    font-size: 14px;
+    letter-spacing: 0.5px;
+    opacity: 0.9;
+}
+
+.sidebar-stats-card .progress {
+    background: rgba(255,255,255,0.2);
+    border-radius: 10px;
+    overflow: hidden;
+}
+
+.sidebar-stats-card .progress-bar {
+    background: linear-gradient(90deg, #ffd700, #ffed4e) !important;
+    border-radius: 10px;
+}
+
+/* ==================== MAIN WRAPPER ==================== */
+.main-wrapper {
+    margin-left: 300px;
+    transition: margin-left 0.4s cubic-bezier(0.4, 0, 0.2, 1);
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
+}
+
+/* ==================== HEADER ==================== */
+.header {
+    background: var(--white);
+    padding: 20px 30px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    box-shadow: var(--shadow-sm);
+    position: sticky;
+    top: 0;
+    z-index: 99;
+    backdrop-filter: blur(10px);
+    background: rgba(255,255,255,0.95);
+}
+
+.header-left {
+    display: flex;
+    align-items: center;
+    gap: 20px;
+}
+
+.header-left h4 {
+    background: var(--gradient-primary);
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    font-weight: 800;
+    font-size: 1.5rem;
+    letter-spacing: -0.5px;
+}
+
+.hamburger-menu {
+    width: 45px;
+    height: 45px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    border-radius: 15px;
+    background: var(--light-gray);
+    color: var(--primary-red);
+    cursor: pointer;
+    transition: var(--transition);
+    font-size: 20px;
+}
+
+.hamburger-menu:hover {
+    background: var(--gradient-primary);
+    color: white;
+    transform: scale(1.1);
+    box-shadow: var(--shadow-md);
+}
+
+.header-right {
+    display: flex;
+    align-items: center;
+    gap: 15px;
+}
+
+.header-icon {
+    width: 45px;
+    height: 45px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    border-radius: 15px;
+    background: var(--light-gray);
+    color: var(--text-dark);
+    cursor: pointer;
+    transition: var(--transition);
+    position: relative;
+    font-size: 18px;
+}
+
+.header-icon:hover {
+    background: var(--gradient-primary);
+    color: white;
+    transform: translateY(-3px);
+    box-shadow: var(--shadow-md);
+}
+
+.notification-badge {
+    position: absolute;
+    top: -5px;
+    right: -5px;
+    background: var(--gradient-primary);
+    color: white;
+    font-size: 11px;
+    padding: 3px 6px;
+    border-radius: 10px;
+    min-width: 20px;
+    text-align: center;
+    font-weight: 700;
+    border: 2px solid white;
+}
+
+/* Search Modal */
+.search-modal {
+    display: none;
+    position: fixed;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    background: rgba(0, 0, 0, 0.5);
+    backdrop-filter: blur(5px);
+    z-index: 9999;
+    justify-content: center;
+    align-items: flex-start;
+    padding-top: 100px;
+}
+
+.search-modal.show {
+    display: flex;
+    animation: fadeIn 0.3s ease;
+}
+
+.search-container {
+    background: var(--white);
+    border-radius: 30px;
+    width: 600px;
+    max-width: 90%;
+    box-shadow: var(--shadow-lg);
+    overflow: hidden;
+}
+
+.search-header {
+    padding: 20px 25px;
+    border-bottom: 1px solid var(--border-gray);
+    display: flex;
+    align-items: center;
+    gap: 15px;
+}
+
+.search-header i {
+    color: var(--primary-red);
+    font-size: 20px;
+}
+
+.search-header input {
+    border: none;
+    outline: none;
+    font-size: 16px;
+    width: 100%;
+    background: transparent;
+}
+
+.search-header input::placeholder {
+    color: var(--text-light);
+}
+
+.search-results {
+    max-height: 400px;
+    overflow-y: auto;
+    padding: 15px;
+}
+
+.search-result-item {
+    padding: 15px;
+    border-radius: 15px;
+    transition: var(--transition);
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    gap: 15px;
+}
+
+.search-result-item:hover {
+    background: var(--primary-light-red);
+}
+
+.search-result-icon {
+    width: 40px;
+    height: 40px;
+    background: var(--gradient-light);
+    border-radius: 12px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    color: var(--primary-red);
+}
+
+.search-result-content h6 {
+    margin-bottom: 5px;
+    font-size: 14px;
+}
+
+.search-result-content p {
+    font-size: 12px;
+    color: var(--text-muted);
+    margin: 0;
+}
+
+/* Notifications Dropdown */
+.notifications-dropdown {
+    position: absolute;
+    top: 60px;
+    right: -15px;
+    background: white;
+    border-radius: 24px;
+    box-shadow: var(--shadow-lg);
+    width: 380px;
+    display: none;
+    z-index: 1000;
+    border: none;
+    overflow: hidden;
+    animation: slideIn 0.3s ease;
+}
+
+.notifications-dropdown.show {
+    display: block;
+}
+
+.notifications-header {
+    padding: 20px 25px;
+    background: var(--gradient-light);
+    border-bottom: 1px solid var(--border-gray);
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+}
+
+.notifications-header h6 {
+    margin: 0;
+    font-weight: 700;
+    color: var(--primary-dark-red);
+}
+
+.notifications-header span {
+    background: var(--primary-red);
+    color: white;
+    padding: 3px 12px;
+    border-radius: 20px;
+    font-size: 12px;
+    font-weight: 600;
+}
+
+.notifications-list {
+    max-height: 400px;
+    overflow-y: auto;
+}
+
+.notification-item {
+    padding: 18px 25px;
+    display: flex;
+    gap: 15px;
+    transition: var(--transition);
+    cursor: pointer;
+    border-bottom: 1px solid var(--border-gray);
+}
+
+.notification-item:hover {
+    background: var(--primary-light-red);
+}
+
+.notification-icon {
+    width: 45px;
+    height: 45px;
+    background: var(--gradient-light);
+    border-radius: 15px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    color: var(--primary-red);
+    font-size: 20px;
+    flex-shrink: 0;
+}
+
+.notification-content {
+    flex: 1;
+}
+
+.notification-content h6 {
+    font-size: 14px;
+    margin-bottom: 5px;
+    font-weight: 600;
+}
+
+.notification-content p {
+    font-size: 13px;
+    color: var(--text-muted);
+    margin-bottom: 5px;
+    line-height: 1.4;
+}
+
+.notification-time {
+    font-size: 11px;
+    color: var(--text-light);
+    display: flex;
+    align-items: center;
+    gap: 5px;
+}
+
+.notification-time i {
+    font-size: 10px;
+    color: var(--primary-red);
+}
+
+.notification-item.unread {
+    background: rgba(227, 27, 35, 0.05);
+}
+
+.notification-item.unread .notification-icon {
+    background: var(--primary-red);
+    color: white;
+}
+
+/* User Avatar */
+.user-avatar-container {
+    position: relative;
+    cursor: pointer;
+}
+
+.user-avatar {
+    width: 50px;
+    height: 50px;
+    border-radius: 15px;
+    border: 3px solid transparent;
+    background: var(--gradient-primary);
+    padding: 2px;
+    object-fit: cover;
+    transition: var(--transition);
+}
+
+.user-avatar:hover {
+    transform: scale(1.05);
+    box-shadow: var(--shadow-md);
+}
+
+/* Profile Dropdown */
+.profile-dropdown {
+    position: absolute;
+    top: 70px;
+    right: 0;
+    background: white;
+    border-radius: 20px;
+    box-shadow: var(--shadow-lg);
+    width: 280px;
+    display: none;
+    z-index: 1000;
+    border: none;
+    overflow: hidden;
+    animation: slideIn 0.3s ease;
+}
+
+@keyframes slideIn {
+    from {
+        opacity: 0;
+        transform: translateY(-10px);
+    }
+    to {
+        opacity: 1;
+        transform: translateY(0);
+    }
+}
+
+.profile-dropdown.show {
+    display: block;
+}
+
+.profile-dropdown .dropdown-header {
+    padding: 20px;
+    background: var(--gradient-light);
+    border-bottom: 1px solid var(--border-gray);
+}
+
+.profile-dropdown .dropdown-item {
+    padding: 15px 20px;
+    display: flex;
+    align-items: center;
+    gap: 15px;
+    color: var(--text-dark);
+    text-decoration: none;
+    transition: var(--transition);
+    font-weight: 500;
+}
+
+.profile-dropdown .dropdown-item:hover {
+    background: var(--primary-light-red);
+    color: var(--primary-red);
+    padding-left: 25px;
+}
+
+.profile-dropdown .dropdown-item i {
+    width: 20px;
+    color: var(--primary-red);
+    font-size: 16px;
+}
+
+/* Dark Mode Toggle */
+.dark-toggle {
+    background: var(--light-gray);
+    color: var(--text-dark);
+    border: none;
+    padding: 0;
+    border-radius: 15px;
+    width: 45px;
+    height: 45px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    transition: var(--transition);
+    cursor: pointer;
+    font-size: 18px;
+}
+
+.dark-toggle:hover {
+    background: var(--gradient-primary);
+    color: white;
+    transform: translateY(-3px);
+    box-shadow: var(--shadow-md);
+}
+
+/* Page Header */
+.page-header {
+    background: var(--white);
+    padding: 20px 30px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 15px;
+    border-bottom: 1px solid var(--border-gray);
+}
+
+.page-header h5 {
+    background: var(--gradient-primary);
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    font-weight: 800;
+    font-size: 2rem;
+    margin: 0;
+}
+
+.breadcrumb {
+    margin: 0;
+    background: transparent;
+    padding: 0;
+}
+
+.breadcrumb-item a {
+    color: var(--text-muted);
+    text-decoration: none;
+    transition: var(--transition);
+    font-weight: 500;
+}
+
+.breadcrumb-item a:hover {
+    color: var(--primary-red);
+}
+
+.breadcrumb-item.active {
+    color: var(--primary-red) !important;
+    font-weight: 600;
+}
+
+/* ==================== TEACHER MANAGEMENT STYLES ==================== */
+.teacher-stat-card {
+    background: var(--white);
+    border-radius: 20px;
+    padding: 25px;
+    transition: var(--transition);
+    border: 1px solid var(--border-gray);
+    position: relative;
+    overflow: hidden;
+    height: 100%;
+    cursor: pointer;
+}
+
+.teacher-stat-card:hover {
+    transform: translateY(-8px);
+    box-shadow: var(--shadow-lg);
+    border-color: transparent;
+}
+
+.teacher-stat-icon {
+    width: 60px;
+    height: 60px;
+    background: var(--gradient-light);
+    color: var(--primary-red);
+    border-radius: 18px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 24px;
+    transition: var(--transition);
+}
+
+.teacher-stat-card:hover .teacher-stat-icon {
+    background: var(--gradient-primary);
+    color: white;
+    transform: scale(1.1) rotate(5deg);
+}
+
+.management-card {
+    background: var(--white);
+    border-radius: 20px;
+    padding: 20px;
+    transition: var(--transition);
+    border: 1px solid var(--border-gray);
+    height: 100%;
+    text-align: center;
+    cursor: pointer;
+    text-decoration: none;
+    color: inherit;
+    display: block;
+}
+
+.management-card:hover {
+    transform: translateY(-8px);
+    box-shadow: var(--shadow-lg);
+    border-color: transparent;
+}
+
+.management-icon {
+    width: 60px;
+    height: 60px;
+    background: var(--gradient-light);
+    color: var(--primary-red);
+    border-radius: 18px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 24px;
+    margin: 0 auto 15px;
+    transition: var(--transition);
+}
+
+.management-card:hover .management-icon {
+    background: var(--gradient-primary);
+    color: white;
+    transform: scale(1.1) rotate(5deg);
+}
+
+.management-card h6 {
+    font-size: 16px;
+    margin-bottom: 5px;
+    font-weight: 700;
+}
+
+.management-card p {
+    color: var(--text-muted);
+    font-size: 12px;
+    margin: 0;
+}
+
+.filter-section {
+    background: var(--white);
+    border-radius: 20px;
+    padding: 25px;
+    margin-bottom: 25px;
+    border: 1px solid var(--border-gray);
+    transition: var(--transition);
+}
+
+.filter-section:hover {
+    box-shadow: var(--shadow-md);
+}
+
+.form-select, .form-control, .input-group-text {
+    border-radius: 12px;
+    border: 1px solid var(--border-gray);
+    padding: 10px 15px;
+    background: var(--white);
+}
+
+.form-select:focus, .form-control:focus {
+    border-color: var(--primary-red);
+    box-shadow: 0 0 0 3px rgba(227, 27, 35, 0.1);
+    outline: none;
+}
+
+.table-container {
+    background: var(--white);
+    border-radius: 24px;
+    border: 1px solid var(--border-gray);
+    overflow: hidden;
+    transition: var(--transition);
+    margin-bottom: 25px;
+}
+
+.table-container:hover {
+    box-shadow: var(--shadow-md);
+}
+
+.table {
+    margin: 0;
+    width: 100%;
+    border-collapse: collapse;
+}
+
+.table thead th {
+    background: var(--light-gray);
+    color: var(--text-dark);
+    font-weight: 600;
+    font-size: 14px;
+    padding: 18px 20px;
+    border-bottom: 2px solid var(--primary-red);
+    text-align: left;
+    white-space: nowrap;
+}
+
+.table tbody td {
+    padding: 18px 20px;
+    border-bottom: 1px solid var(--border-gray);
+    vertical-align: middle;
+    font-size: 14px;
+}
+
+.table tbody tr {
+    transition: var(--transition);
+}
+
+.table tbody tr:hover {
+    background: var(--primary-light-red);
+}
+
+.teacher-info {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+}
+
+.teacher-avatar {
+    width: 48px;
+    height: 48px;
+    border-radius: 12px;
+    background: var(--gradient-light);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    color: var(--primary-red);
+    font-weight: 700;
+    font-size: 18px;
+    flex-shrink: 0;
+}
+
+.teacher-details {
+    flex: 1;
+}
+
+.teacher-name {
+    font-weight: 700;
+    color: var(--text-dark);
+    margin-bottom: 4px;
+    font-size: 15px;
+}
+
+.teacher-id {
+    font-size: 12px;
+    color: var(--text-muted);
+}
+
+.subject-tag {
+    background: var(--gradient-light);
+    color: var(--primary-red);
+    padding: 4px 10px;
+    border-radius: 20px;
+    font-size: 12px;
+    font-weight: 600;
+    display: inline-block;
+    margin: 2px;
+}
+
+.status-badge {
+    padding: 6px 14px;
+    border-radius: 30px;
+    font-size: 12px;
+    font-weight: 600;
+    display: inline-block;
+    white-space: nowrap;
+}
+
+.status-badge.active {
+    background: #d1fae5;
+    color: #065f46;
+}
+
+.status-badge.inactive {
+    background: #fee2e2;
+    color: #b01018;
+}
+
+.status-badge.on-leave {
+    background: #fef3c7;
+    color: #92400e;
+}
+
+.attendance-cell {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    min-width: 100px;
+}
+
+.attendance-percent {
+    font-weight: 600;
+    min-width: 40px;
+}
+
+.attendance-progress {
+    width: 60px;
+    height: 6px;
+    background: var(--light-gray);
+    border-radius: 3px;
+    overflow: hidden;
+}
+
+.attendance-progress-bar {
+    height: 100%;
+    border-radius: 3px;
+}
+
+.attendance-progress-bar.high {
+    background: #10b981;
+}
+
+.attendance-progress-bar.medium {
+    background: #f59e0b;
+}
+
+.attendance-progress-bar.low {
+    background: #ef4444;
+}
+
+.action-icons {
+    display: flex;
+    gap: 5px;
+    flex-wrap: wrap;
+}
+
+.action-icon {
+    width: 34px;
+    height: 34px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    border-radius: 8px;
+    transition: var(--transition);
+    color: var(--text-muted);
+    background: var(--light-gray);
+    text-decoration: none;
+}
+
+.action-icon:hover {
+    background: var(--primary-red);
+    color: white;
+    transform: scale(1.1);
+}
+
+.salary-info {
+    background: var(--gradient-light);
+    padding: 8px 12px;
+    border-radius: 30px;
+    font-weight: 600;
+    font-size: 13px;
+    color: var(--primary-red);
+    display: inline-block;
+}
+
+.pagination-container {
+    background: var(--white);
+    border-radius: 20px;
+    padding: 15px 25px;
+    border: 1px solid var(--border-gray);
+}
+
+.pagination {
+    margin: 0;
+    gap: 5px;
+}
+
+.pagination .page-link {
+    border: none;
+    color: var(--text-muted);
+    border-radius: 10px;
+    padding: 8px 14px;
+    font-weight: 500;
+    transition: var(--transition);
+    background: transparent;
+}
+
+.pagination .page-item.active .page-link {
+    background: var(--gradient-primary);
+    color: white;
+}
+
+.pagination .page-link:hover {
+    background: var(--primary-light-red);
+    color: var(--primary-red);
+}
+
+.pagination .page-item.disabled .page-link {
+    opacity: 0.5;
+    pointer-events: none;
+}
+
+.footer {
+    background: var(--white);
+    border-top: 1px solid var(--border-gray);
+    padding: 20px 30px;
+    margin-top: 30px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 15px;
+}
+
+.footer p {
+    color: var(--text-muted);
+    font-size: 14px;
+    margin: 0;
+}
+
+.footer a {
+    color: var(--text-muted);
+    text-decoration: none;
+    transition: var(--transition);
+    font-weight: 500;
+    font-size: 14px;
+}
+
+.footer a:hover {
+    color: var(--primary-red);
+}
+
+/* ==================== DARK MODE ==================== */
+body.dark-mode {
+    background: var(--dark-bg);
+    color: var(--dark-text);
+}
+
+body.dark-mode .header,
+body.dark-mode .page-header,
+body.dark-mode .filter-section,
+body.dark-mode .table-container,
+body.dark-mode .pagination-container,
+body.dark-mode .management-card,
+body.dark-mode .teacher-stat-card,
+body.dark-mode .footer,
+body.dark-mode .profile-dropdown,
+body.dark-mode .notifications-dropdown,
+body.dark-mode .search-container {
+    background: var(--dark-card);
+    border-color: var(--dark-border);
+}
+
+body.dark-mode .header-left h4 {
+    background: var(--gradient-primary);
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+}
+
+body.dark-mode .teacher-stat-card h3 {
+    color: var(--dark-text);
+}
+
+body.dark-mode .teacher-stat-card p {
+    color: var(--dark-text-muted);
+}
+
+body.dark-mode .teacher-stat-icon {
+    background: rgba(227, 27, 35, 0.2);
+    color: var(--primary-red);
+}
+
+body.dark-mode .table thead th {
+    background: var(--dark-bg);
+    color: var(--primary-red);
+    border-bottom-color: var(--primary-red);
+}
+
+body.dark-mode .table tbody td {
+    border-color: var(--dark-border);
+    color: var(--dark-text);
+}
+
+body.dark-mode .table tbody tr {
+    background: var(--dark-card);
+}
+
+body.dark-mode .table tbody tr:hover {
+    background: var(--dark-hover);
+}
+
+body.dark-mode .teacher-name {
+    color: var(--dark-text);
+}
+
+body.dark-mode .teacher-id {
+    color: var(--dark-text-muted);
+}
+
+body.dark-mode .teacher-avatar {
+    background: rgba(227, 27, 35, 0.2);
+    color: var(--primary-red);
+}
+
+body.dark-mode .form-select,
+body.dark-mode .form-control,
+body.dark-mode .input-group-text {
+    background: var(--dark-bg);
+    border-color: var(--dark-border);
+    color: var(--dark-text);
+}
+
+body.dark-mode .form-select option {
+    background: var(--dark-card);
+    color: var(--dark-text);
+}
+
+body.dark-mode .status-badge.active {
+    background: #065f46;
+    color: #d1fae5;
+}
+
+body.dark-mode .status-badge.inactive {
+    background: #991b1b;
+    color: #fee2e2;
+}
+
+body.dark-mode .status-badge.on-leave {
+    background: #92400e;
+    color: #fef3c7;
+}
+
+body.dark-mode .subject-tag {
+    background: rgba(227, 27, 35, 0.2);
+    color: var(--primary-red);
+}
+
+body.dark-mode .salary-info {
+    background: rgba(227, 27, 35, 0.2);
+    color: var(--primary-red);
+}
+
+body.dark-mode .action-icon {
+    background: var(--dark-bg);
+    color: var(--dark-text-muted);
+}
+
+body.dark-mode .action-icon:hover {
+    background: var(--primary-red);
+    color: white;
+}
+
+body.dark-mode .management-card h6 {
+    color: var(--dark-text);
+}
+
+body.dark-mode .management-card p {
+    color: var(--dark-text-muted);
+}
+
+body.dark-mode .management-icon {
+    background: rgba(227, 27, 35, 0.2);
+    color: var(--primary-red);
+}
+
+body.dark-mode .pagination .page-link {
+    color: var(--dark-text-muted);
+    background: transparent;
+}
+
+body.dark-mode .pagination .page-item.active .page-link {
+    background: var(--gradient-primary);
+    color: white;
+}
+
+body.dark-mode .pagination .page-link:hover {
+    background: var(--dark-hover);
+    color: var(--primary-red);
+}
+
+body.dark-mode .header-icon,
+body.dark-mode .dark-toggle,
+body.dark-mode .hamburger-menu {
+    background: var(--dark-bg);
+    color: var(--dark-text);
+}
+
+body.dark-mode .header-icon:hover,
+body.dark-mode .dark-toggle:hover,
+body.dark-mode .hamburger-menu:hover {
+    background: var(--gradient-primary);
+    color: white;
+}
+
+body.dark-mode .search-header {
+    border-bottom-color: var(--dark-border);
+}
+
+body.dark-mode .search-header input {
+    color: var(--dark-text);
+}
+
+body.dark-mode .search-header input::placeholder {
+    color: var(--dark-text-muted);
+}
+
+body.dark-mode .search-result-item:hover {
+    background: var(--dark-hover);
+}
+
+body.dark-mode .notification-item {
+    border-bottom-color: var(--dark-border);
+}
+
+body.dark-mode .notification-item:hover {
+    background: var(--dark-hover);
+}
+
+body.dark-mode .notification-content h6 {
+    color: var(--dark-text);
+}
+
+body.dark-mode .notification-content p {
+    color: var(--dark-text-muted);
+}
+
+body.dark-mode .notification-item.unread {
+    background: rgba(227, 27, 35, 0.15);
+}
+
+body.dark-mode .profile-dropdown .dropdown-header {
+    background: rgba(227, 27, 35, 0.2);
+    border-bottom-color: var(--dark-border);
+}
+
+body.dark-mode .profile-dropdown .dropdown-item {
+    color: var(--dark-text);
+}
+
+body.dark-mode .profile-dropdown .dropdown-item:hover {
+    background: var(--dark-hover);
+    color: var(--primary-red);
+}
+
+/* Animations */
+@keyframes fadeInUp {
+    from {
+        opacity: 0;
+        transform: translateY(20px);
+    }
+    to {
+        opacity: 1;
+        transform: translateY(0);
+    }
+}
+
+@keyframes fadeIn {
+    from {
+        opacity: 0;
+    }
+    to {
+        opacity: 1;
+    }
+}
+
+.fadeInUp {
+    animation: fadeInUp 0.6s ease forwards;
+}
+
+/* Responsive */
+@media (max-width: 1200px) {
+    .admin-sidebar {
+        width: 280px;
+    }
+    .main-wrapper {
+        margin-left: 280px;
+    }
+}
+
+@media (max-width: 992px) {
+    .admin-sidebar {
+        transform: translateX(-100%);
+        width: 300px;
+    }
+    
+    .admin-sidebar.show {
+        transform: translateX(0);
+    }
+    
+    .main-wrapper {
+        margin-left: 0;
+    }
+    
+    .table-container {
+        overflow-x: auto;
+    }
+    
+    .table {
+        min-width: 1200px;
+    }
+}
+
+@media (max-width: 768px) {
+    .header-left h4 {
+        display: none;
+    }
+    
+    .filter-section {
+        padding: 20px;
+    }
+    
+    .management-card {
+        padding: 15px;
+    }
+    
+    .footer {
+        flex-direction: column;
+        text-align: center;
+    }
+}
+
+@media (max-width: 576px) {
+    .header {
+        padding: 15px;
+    }
+    
+    .page-header {
+        padding: 15px;
+        flex-direction: column;
+        align-items: flex-start;
+    }
+    
+    .filter-section .row {
+        gap: 10px;
+    }
+}
+</style>
+</head>
+<body>
+
+<!-- Search Modal -->
+<div class="search-modal" id="searchModal">
+    <div class="search-container">
+        <div class="search-header">
+            <i class="fas fa-search"></i>
+            <input type="text" id="searchInput" placeholder="Search teachers..." autocomplete="off">
+            <button class="btn btn-sm btn-secondary" onclick="closeSearch()" style="padding: 8px 15px;">Close</button>
+        </div>
+        <div class="search-results" id="searchResults">
+            <div class="no-results">
+                <i class="fas fa-search"></i>
+                <p>Type to start searching...</p>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Sidebar -->
+<div class="admin-sidebar" id="sidebar">
+    <div class="sidebar-header">
+        <div class="profile-upload">
+            <img src="https://ui-avatars.com/api/?name=Admin+User&background=e31b23&color=fff&size=100&bold=true" alt="Admin" id="profileImage">
+            <input type="file" id="profileUpload" accept="image/*">
+            <label for="profileUpload" title="Change Profile Picture">
+                <i class="fas fa-camera"></i>
+            </label>
+        </div>
+        <h5 class="text-white mt-2 mb-1">Admin User</h5>
+        <p class="text-white-50 mb-0 small">Super Administrator</p>
+        <p class="text-white-50 small mt-2">
+            <i class="fas fa-calendar me-1"></i> Last Login: Today 9:30 AM
+        </p>
+    </div>
+
+    <div class="sidebar-menu">
+        <a href="../admin-dashboard.html" class="sidebar-menu-item">
+            <i class="fas fa-chart-pie"></i>
+            <span>Dashboard</span>
+        </a>
+
+        <!-- Students Dropdown with Icons -->
+        <div class="sidebar-menu-item nxl-hasmenu" onclick="toggleDropdown(event, this)">
+            <i class="fas fa-user-graduate"></i>
+            <span>Students</span>
+            <i class="fas fa-chevron-right nxl-arrow" style="margin-left: auto; font-size: 12px;"></i>
+        </div>
+        <ul class="nxl-submenu">
+            <li class="nxl-item"><a class="nxl-link" href="../students/student-management.html"><i class="fas fa-cog me-2"></i>Student Management</a></li>
+            <li class="nxl-item"><a class="nxl-link" href="../teachers/list.html"><i class="fas fa-list me-2"></i>All Students</a></li>
+            <li class="nxl-item"><a class="nxl-link" href="../teachers/add.html"><i class="fas fa-user-plus me-2"></i>Add New Student</a></li>
+            <li class="nxl-item"><a class="nxl-link" href="../students/attendance.html"><i class="fas fa-calendar-check me-2"></i>Attendance</a></li>
+            <li class="nxl-item"><a class="nxl-link" href="../students/fees.html"><i class="fas fa-coins me-2"></i>Fees</a></li>
+            <li class="nxl-item"><a class="nxl-link" href="../teachers/assign-class.html"><i class="fas fa-layer-group me-2"></i>Assign Class</a></li>
+            <li class="nxl-item"><a class="nxl-link" href="../students/exam-results.html"><i class="fas fa-chart-line me-2"></i>Exam Results</a></li>
+            <li class="nxl-item"><a class="nxl-link" href="../students/student-details.html"><i class="fas fa-id-card me-2"></i>Student Details</a></li>
+        </ul>
+
+        <!-- Teachers Dropdown with Icons -->
+        <div class="sidebar-menu-item nxl-hasmenu" onclick="toggleDropdown(event, this)">
+            <i class="fas fa-chalkboard-user"></i>
+            <span>Teachers</span>
+            <i class="fas fa-chevron-right nxl-arrow" style="margin-left: auto; font-size: 12px;"></i>
+        </div>
+        <ul class="nxl-submenu">
+            <li class="nxl-item"><a class="nxl-link" href="../teachers/teacher-management.html"><i class="fas fa-cog me-2"></i>Teacher Management</a></li>
+            <li class="nxl-item"><a class="nxl-link" href="../teachers/list.html"><i class="fas fa-list me-2"></i>All Teachers</a></li>
+            <li class="nxl-item"><a class="nxl-link" href="../teachers/add.html"><i class="fas fa-user-plus me-2"></i>Add New Teacher</a></li>
+            <li class="nxl-item"><a class="nxl-link" href="../teachers/assign-class.html"><i class="fas fa-layer-group me-2"></i>Assign Class</a></li>
+            <li class="nxl-item"><a class="nxl-link" href="../teachers/assign-subject.html"><i class="fas fa-book-open me-2"></i>Assign Subject</a></li>
+            <li class="nxl-item"><a class="nxl-link" href="../teachers/attendance.html"><i class="fas fa-calendar-check me-2"></i>Attendance</a></li>
+            <li class="nxl-item"><a class="nxl-link" href="../teachers/salary.html"><i class="fas fa-money-bill-wave me-2"></i>Salary</a></li>
+            <li class="nxl-item"><a class="nxl-link" href="../teachers/salary-history.html"><i class="fas fa-clock-rotate-left me-2"></i>Salary History</a></li>
+            <li class="nxl-item"><a class="nxl-link" href="../teachers/attendance-report.html"><i class="fas fa-file-alt me-2"></i>Attendance Report</a></li>
+            <li class="nxl-item"><a class="nxl-link" href="../teachers/status.html"><i class="fas fa-toggle-on me-2"></i>Status</a></li>
+            <li class="nxl-item"><a class="nxl-link" href="../teachers/teacher-details.html"><i class="fas fa-id-card me-2"></i>Teacher Details</a></li>
+        </ul>
+
+        <!-- Subjects Dropdown with Icons -->
+        <div class="sidebar-menu-item nxl-hasmenu" onclick="toggleDropdown(event, this)">
+            <i class="fas fa-book"></i>
+            <span>Subjects</span>
+            <i class="fas fa-chevron-right nxl-arrow" style="margin-left: auto; font-size: 12px;"></i>
+        </div>
+        <ul class="nxl-submenu">
+            <li class="nxl-item"><a class="nxl-link" href="../subjects/subject-management.html"><i class="fas fa-cog me-2"></i>Subject Management</a></li>
+            <li class="nxl-item"><a class="nxl-link" href="../subjects/list.html"><i class="fas fa-list me-2"></i>All Subjects</a></li>
+            <li class="nxl-item"><a class="nxl-link" href="../subjects/add.html"><i class="fas fa-plus-circle me-2"></i>Add New Subject</a></li>
+            <li class="nxl-item"><a class="nxl-link" href="../subjects/assign-class.html"><i class="fas fa-layer-group me-2"></i>Assign to Class</a></li>
+            <li class="nxl-item"><a class="nxl-link" href="../subjects/credit-hours.html"><i class="fas fa-clock me-2"></i>Credit Hours</a></li>
+            <li class="nxl-item"><a class="nxl-link" href="../subjects/edit.html"><i class="fas fa-edit me-2"></i>Edit Subject</a></li>
+            <li class="nxl-item"><a class="nxl-link" href="../subjects/assign-teacher.html"><i class="fas fa-chalkboard-user me-2"></i>Assign Teacher</a></li>
+        </ul>
+
+        <!-- Classes dropdown with Icons -->
+        <div class="sidebar-menu-item nxl-hasmenu" onclick="toggleDropdown(event, this)">
+            <i class="fas fa-layer-group"></i>
+            <span>Classes</span>
+            <i class="fas fa-chevron-right nxl-arrow" style="margin-left: auto; font-size: 12px;"></i>
+        </div>
+        <ul class="nxl-submenu" style="max-height: 300px; padding: 10px 0 10px 57px;">
+            <li class="nxl-item"><a class="nxl-link" href="../classes/class-management.html"><i class="fas fa-cog me-2"></i>Class Management</a></li>
+            <li class="nxl-item"><a class="nxl-link" href="../classes/list.html"><i class="fas fa-list me-2"></i>All Classes</a></li>
+            <li class="nxl-item"><a class="nxl-link" href="../classes/create-class.html"><i class="fas fa-plus-circle me-2"></i>Create Class</a></li>
+            <li class="nxl-item"><a class="nxl-link" href="../classes/assign-teacher.html"><i class="fas fa-user-tie me-2"></i>Assign Class Teacher</a></li>
+            <li class="nxl-item"><a class="nxl-link" href="../classes/assign-subjects.html"><i class="fas fa-book-open me-2"></i>Assign Subjects</a></li>
+            <li class="nxl-item"><a class="nxl-link" href="../classes/set-capacity.html"><i class="fas fa-users-between-lines me-2"></i>Set Max Students</a></li>
+            <li class="nxl-item"><a class="nxl-link" href="../classes/academic-year.html"><i class="fas fa-calendar-alt me-2"></i>Assign Academic Year</a></li>
+        </ul>
+
+        <!-- Exams dropdown with Icons -->
+        <div class="sidebar-menu-item nxl-hasmenu" onclick="toggleDropdown(event, this)">
+            <i class="fas fa-pen-to-square"></i>
+            <span>Exams</span>
+            <i class="fas fa-chevron-right nxl-arrow" style="margin-left: auto; font-size: 12px;"></i>
+        </div>
+        <ul class="nxl-submenu">
+            <li class="nxl-item"><a class="nxl-link" href="../exams/exam-management.html"><i class="fas fa-cog me-2"></i>Exam Management</a></li>
+            <li class="nxl-item"><a class="nxl-link" href="../exams/schedule-exam.html"><i class="fas fa-calendar-check me-2"></i>Exam Schedule</a></li>
+            <li class="nxl-item"><a class="nxl-link" href="../exams/upload-results.html"><i class="fas fa-upload me-2"></i>Upload Results</a></li>
+            <li class="nxl-item"><a class="nxl-link" href="../exams/exam-types.html"><i class="fas fa-tag me-2"></i>Exam Types</a></li>
+            <li class="nxl-item"><a class="nxl-link" href="../exams/assign-invigilator.html"><i class="fas fa-user-shield me-2"></i>Assign Invigilator</a></li>
+            <li class="nxl-item"><a class="nxl-link" href="../exams/result-analytics.html"><i class="fas fa-chart-bar me-2"></i>Result Analytics</a></li>
+        </ul>
+
+        <!-- Fee dropdown with Icons -->
+        <div class="sidebar-menu-item nxl-hasmenu" onclick="toggleDropdown(event, this)">
+            <i class="fas fa-coins"></i>
+            <span>Fee</span>
+            <i class="fas fa-chevron-right nxl-arrow" style="margin-left: auto; font-size: 12px;"></i>
+        </div>
+        <ul class="nxl-submenu">
+            <li class="nxl-item"><a class="nxl-link" href="../fees/fee-management.html"><i class="fas fa-cog me-2"></i>Fee Management</a></li>
+            <li class="nxl-item"><a class="nxl-link" href="../fees/fee-structure.html"><i class="fas fa-table-list me-2"></i>Fee Structure</a></li>
+            <li class="nxl-item"><a class="nxl-link" href="../fees/apply-fine.html"><i class="fas fa-exclamation-triangle me-2"></i>Apply Fine</a></li>
+            <li class="nxl-item"><a class="nxl-link" href="../fees/generate-voucher.html"><i class="fas fa-file-invoice me-2"></i>Generate Voucher</a></li>
+            <li class="nxl-item"><a class="nxl-link" href="../fees/monthly-collection.html"><i class="fas fa-chart-pie me-2"></i>Monthly Collection</a></li>
+            <li class="nxl-item"><a class="nxl-link" href="../fees/record-payment.html"><i class="fas fa-credit-card me-2"></i>Record Payment</a></li>
+            <li class="nxl-item"><a class="nxl-link" href="../fees/track-payments.html"><i class="fas fa-chart-line me-2"></i>Track Payments</a></li>
+        </ul>
+
+        <!-- Attendance dropdown with Icons -->
+        <div class="sidebar-menu-item nxl-hasmenu" onclick="toggleDropdown(event, this)">
+            <i class="fas fa-calendar-check"></i>
+            <span>Attendance</span>
+            <i class="fas fa-chevron-right nxl-arrow" style="margin-left: auto; font-size: 12px;"></i>
+        </div>
+        <ul class="nxl-submenu">
+            <li class="nxl-item"><a class="nxl-link" href="../attendance/attendance-management.html"><i class="fas fa-cog me-2"></i>Attendance Management</a></li>
+            <li class="nxl-item"><a class="nxl-link" href="../attendance/attendance-report.html"><i class="fas fa-file-alt me-2"></i>Attendance Report</a></li>
+            <li class="nxl-item"><a class="nxl-link" href="../attendance/attendance-summary.html"><i class="fas fa-chart-simple me-2"></i>Attendance Summary</a></li>
+            <li class="nxl-item"><a class="nxl-link" href="../attendance/attendance-records.html"><i class="fas fa-database me-2"></i>Attendance Records</a></li>
+            <li class="nxl-item"><a class="nxl-link" href="../attendance/student-attendance.html"><i class="fas fa-user-check me-2"></i>Student Attendance</a></li>
+        </ul>
+
+        <!-- Settings dropdown with Icons -->
+        <div class="sidebar-menu-item nxl-hasmenu" onclick="toggleDropdown(event, this)">
+            <i class="fas fa-gear"></i>
+            <span>Settings</span>
+            <i class="fas fa-chevron-right nxl-arrow" style="margin-left: auto; font-size: 12px;"></i>
+        </div>
+        <ul class="nxl-submenu">
+            <li class="nxl-item"><a class="nxl-link" href="../settings/system-settings.html"><i class="fas fa-sliders me-2"></i>System Settings</a></li>
+            <li class="nxl-item"><a class="nxl-link" href="../settings/attendance-config.html"><i class="fas fa-clock me-2"></i>Attendance Configuration</a></li>
+            <li class="nxl-item"><a class="nxl-link" href="../settings/school-timings.html"><i class="fas fa-clock me-2"></i>School Timings</a></li>
+            <li class="nxl-item"><a class="nxl-link" href="../settings/late-threshold.html"><i class="fas fa-hourglass-half me-2"></i>Late Threshold</a></li>
+            <li class="nxl-item"><a class="nxl-link" href="../settings/working-hours.html"><i class="fas fa-briefcase me-2"></i>Working Hours</a></li>
+        </ul>
+
+        <a href="../logout.html" class="sidebar-menu-item">
+            <i class="fas fa-right-from-bracket"></i>
+            <span>Logout</span>
+        </a>
+    </div>
+
+    <div class="sidebar-stats-card">
+        <h6 class="mb-3">School Overview</h6>
+        <div class="row text-center g-2">
+            <div class="col-4">
+                <small>Students</small>
+                <h5 class="text-white mb-0">1,239</h5>
+            </div>
+            <div class="col-4">
+                <small>Teachers</small>
+                <h5 class="text-white mb-0">48</h5>
+            </div>
+            <div class="col-4">
+                <small>Classes</small>
+                <h5 class="text-white mb-0" id="totalClasses">25</h5>
+            </div>
+        </div>
+        <div class="progress mt-3">
+            <div class="progress-bar" style="width: 75%;"></div>
+        </div>
+        <p class="text-white-50 small mt-2 mb-0">
+            <i class="fas fa-info-circle me-1"></i> Capacity: 75% full
+        </p>
+    </div>
+</div>
+
+<!-- Main Wrapper -->
+<div class="main-wrapper" id="mainWrapper">
+
+    <!-- Header -->
+    <div class="header">
+        <div class="header-left">
+            <div class="hamburger-menu" id="menuToggle" onclick="toggleSidebar()">
+                <i class="fas fa-bars"></i>
+            </div>
+            <h4 class="mb-0">Teacher Management</h4>
+        </div>
+        
+        <div class="header-right">
+            <button class="dark-toggle" onclick="toggleDarkMode()">
+                <i class="fas fa-moon"></i>
+            </button>
+            
+            <div class="header-icon" onclick="openSearch(event)">
+                <i class="fas fa-search"></i>
+            </div>
+            
+            <div class="header-icon d-none d-sm-flex" onclick="toggleFullScreen()">
+                <i class="fas fa-expand"></i>
+            </div>
+            
+            <div class="header-icon" onclick="toggleNotifications(event)">
+                <i class="fas fa-bell"></i>
+                <span class="notification-badge" id="notificationCount">4</span>
+                
+                <div class="notifications-dropdown" id="notificationsDropdown">
+                    <div class="notifications-header">
+                        <h6>Notifications</h6>
+                        <span id="newNotifications">4 New</span>
+                    </div>
+                    <div class="notifications-list" id="notificationsList">
+                        <div class="notification-item unread">
+                            <div class="notification-icon">
+                                <i class="fas fa-chalkboard-teacher"></i>
+                            </div>
+                            <div class="notification-content">
+                                <h6>New Teacher Added</h6>
+                                <p>Sarah Ahmed joined as Math teacher</p>
+                                <div class="notification-time">
+                                    <i class="fas fa-clock"></i> 10 minutes ago
+                                </div>
+                            </div>
+                        </div>
+                        
+                        <div class="notification-item unread">
+                            <div class="notification-icon">
+                                <i class="fas fa-calendar-check"></i>
+                            </div>
+                            <div class="notification-content">
+                                <h6>Leave Request</h6>
+                                <p>John Smith requested leave for tomorrow</p>
+                                <div class="notification-time">
+                                    <i class="fas fa-clock"></i> 1 hour ago
+                                </div>
+                            </div>
+                        </div>
+                        
+                        <div class="notification-item unread">
+                            <div class="notification-icon">
+                                <i class="fas fa-dollar-sign"></i>
+                            </div>
+                            <div class="notification-content">
+                                <h6>Salary Processed</h6>
+                                <p>February salaries for 45 teachers</p>
+                                <div class="notification-time">
+                                    <i class="fas fa-clock"></i> 3 hours ago
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="notifications-footer">
+                        <a href="#" onclick="markAllAsRead(event)">Mark all as read <i class="fas fa-arrow-right ms-2"></i></a>
+                    </div>
+                </div>
+            </div>
+            
+            <div class="user-avatar-container" onclick="toggleProfileDropdown(event)">
+                <img src="https://ui-avatars.com/api/?name=Admin+User&background=e31b23&color=fff&size=50&bold=true" alt="User" class="user-avatar" id="headerProfileImage">
+                
+                <div class="profile-dropdown" id="profileDropdown">
+                    <div class="dropdown-header">
+                        <h6 class="mb-1">Admin User</h6>
+                        <small class="text-muted">admin@littleangel.edu</small>
+                    </div>
+                    <a href="#" class="dropdown-item">
+                        <i class="fas fa-user"></i> My Profile
+                    </a>
+                    <a href="#" class="dropdown-item">
+                        <i class="fas fa-cog"></i> Settings
+                    </a>
+                    <a href="#" class="dropdown-item">
+                        <i class="fas fa-lock"></i> Change Password
+                    </a>
+                    <div class="dropdown-divider"></div>
+                    <a href="#" class="dropdown-item">
+                        <i class="fas fa-sign-out-alt"></i> Logout
+                    </a>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Same head, sidebar, header as teacher-management.html -->
+
+<!-- Page Header -->
+<div class="page-header">
+    <div>
+        <h5>All Teachers</h5>
+        <div class="breadcrumb">
+            <span class="breadcrumb-item"><a href="../index.html">Home</a></span>
+            <span class="breadcrumb-item"><a href="teacher-management.html">Teacher Management</a></span>
+            <span class="breadcrumb-item active">All Teachers</span>
+        </div>
+    </div>
+    <div>
+        <a href="teacher-add.html" class="btn btn-primary me-2">
+            <i class="fas fa-plus-circle me-2"></i>Add New
+        </a>
+        <button class="btn btn-secondary" onclick="exportTeachers()">
+            <i class="fas fa-download me-2"></i>Export
+        </button>
+    </div>
+</div>
+
+<!-- Main Content -->
+<div style="padding: 30px;">
+
+    <!-- Filter Section -->
+    <div class="filter-section fadeInUp">
+        <div class="row g-3">
+            <div class="col-md-3">
+                <select class="form-select" id="deptFilter">
+                    <option>All Departments</option>
+                    <option>Mathematics</option>
+                    <option>Science</option>
+                    <option>Languages</option>
+                </select>
+            </div>
+            <div class="col-md-3">
+                <select class="form-select" id="statusFilter">
+                    <option>All Status</option>
+                    <option>Active</option>
+                    <option>Inactive</option>
+                    <option>On Leave</option>
+                </select>
+            </div>
+            <div class="col-md-6">
+                <div class="input-group">
+                    <span class="input-group-text"><i class="fas fa-search"></i></span>
+                    <input type="text" class="form-control" placeholder="Search by name, ID, email...">
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Teachers Table -->
+    <div class="table-container">
+        <div class="table-responsive">
+            <table class="table">
+                <thead>
+                    <tr>
+                        <th>ID</th>
+                        <th>Teacher</th>
+                        <th>Department</th>
+                        <th>Subjects</th>
+                        <th>Classes</th>
+                        <th>Attendance</th>
+                        <th>Salary</th>
+                        <th>Status</th>
+                        <th>Actions</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <!-- Teacher rows will be here -->
+                </tbody>
+            </table>
+        </div>
+    </div>
+
+    <!-- Pagination -->
+    <div class="pagination-container">
+        <!-- Pagination -->
+    </div>
+</div>

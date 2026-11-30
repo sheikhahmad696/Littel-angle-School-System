@@ -1,0 +1,2040 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>The Little Angel School | My Fees</title>
+
+    <!-- Bootstrap 5 -->
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet">
+
+    <!-- Font Awesome 6 -->
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.2/css/all.min.css" rel="stylesheet">
+
+    <!-- Google Fonts -->
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+
+    <!-- SweetAlert2 -->
+    <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
+
+    <!-- AOS Animation -->
+    <link href="https://unpkg.com/aos@2.3.1/dist/aos.css" rel="stylesheet">
+
+    <!-- DataTables -->
+    <link rel="stylesheet" href="https://cdn.datatables.net/1.13.6/css/dataTables.bootstrap5.min.css">
+    <script src="https://code.jquery.com/jquery-3.7.0.min.js"></script>
+    <script src="https://cdn.datatables.net/1.13.6/js/jquery.dataTables.min.js"></script>
+    <script src="https://cdn.datatables.net/1.13.6/js/dataTables.bootstrap5.min.js"></script>
+
+    <style>
+        :root {
+            --primary-red: #e31b23;
+            --primary-dark-red: #b01018;
+            --primary-light-red: #fee2e2;
+            --secondary-red: #dc2626;
+            --accent-red: #ef4444;
+            --white: #ffffff;
+            --off-white: #f9fafb;
+            --light-gray: #f3f4f6;
+            --border-gray: #e5e7eb;
+            --text-dark: #111827;
+            --text-muted: #6b7280;
+            --text-light: #9ca3af;
+            --shadow-sm: 0 1px 3px rgba(0,0,0,0.05), 0 1px 2px rgba(0,0,0,0.1);
+            --shadow-md: 0 10px 40px -10px rgba(227, 27, 35, 0.2), 0 4px 6px -2px rgba(0,0,0,0.05);
+            --shadow-lg: 0 20px 60px -15px rgba(227, 27, 35, 0.3), 0 10px 25px -5px rgba(0,0,0,0.1);
+            --shadow-hover: 0 25px 50px -12px rgba(227, 27, 35, 0.35);
+            --success-green: #10b981;
+            --warning-orange: #f59e0b;
+            --info-blue: #3b82f6;
+            --gradient-primary: linear-gradient(135deg, #e31b23 0%, #b01018 100%);
+            --gradient-light: linear-gradient(135deg, #fff5f5 0%, #fee2e2 100%);
+            --transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            background-color: var(--off-white);
+            color: var(--text-dark);
+            font-family: 'Inter', sans-serif;
+            overflow-x: hidden;
+        }
+
+        /* ==================== STUDENT SIDEBAR ==================== */
+        .student-sidebar {
+            position: fixed;
+            left: 0;
+            top: 0;
+            height: 100vh;
+            width: 300px;
+            background: var(--gradient-primary);
+            color: white;
+            overflow-y: auto;
+            z-index: 1000;
+            transition: all 0.4s cubic-bezier(0.4, 0, 0.2, 1);
+            box-shadow: var(--shadow-lg);
+        }
+
+        .sidebar-header {
+            padding: 30px 25px;
+            text-align: center;
+            background: rgba(0, 0, 0, 0.1);
+            backdrop-filter: blur(10px);
+            border-bottom: 1px solid rgba(255,255,255,0.1);
+            position: relative;
+        }
+
+        .sidebar-header::after {
+            content: '';
+            position: absolute;
+            bottom: -1px;
+            left: 50%;
+            transform: translateX(-50%);
+            width: 50px;
+            height: 3px;
+            background: white;
+            border-radius: 3px;
+        }
+
+        .student-avatar {
+            width: 100px;
+            height: 100px;
+            border-radius: 20px;
+            border: 4px solid rgba(255,255,255,0.3);
+            object-fit: cover;
+            margin-bottom: 15px;
+            box-shadow: var(--shadow-lg);
+        }
+
+        .student-info h5 {
+            color: white;
+            font-weight: 700;
+            margin-bottom: 5px;
+        }
+
+        .student-info p {
+            color: rgba(255,255,255,0.8);
+            font-size: 13px;
+            margin-bottom: 5px;
+        }
+
+        .student-badge {
+            background: rgba(255,255,255,0.2);
+            padding: 5px 15px;
+            border-radius: 30px;
+            font-size: 12px;
+            font-weight: 600;
+            display: inline-block;
+            margin-top: 10px;
+        }
+
+        .sidebar-menu {
+            padding: 20px 15px;
+        }
+
+        .sidebar-menu-item {
+            padding: 12px 20px;
+            color: white;
+            display: flex;
+            align-items: center;
+            gap: 15px;
+            transition: var(--transition);
+            cursor: pointer;
+            text-decoration: none;
+            font-weight: 500;
+            border-radius: 12px;
+            margin-bottom: 5px;
+        }
+
+        .sidebar-menu-item:hover {
+            background: rgba(255,255,255,0.1);
+            padding-left: 25px;
+        }
+
+        .sidebar-menu-item.active {
+            background: rgba(255,255,255,0.15);
+            backdrop-filter: blur(10px);
+        }
+
+        .sidebar-menu-item i {
+            width: 22px;
+            font-size: 18px;
+        }
+
+        /* ==================== MAIN WRAPPER ==================== */
+        .main-wrapper {
+            margin-left: 300px;
+            transition: margin-left 0.4s cubic-bezier(0.4, 0, 0.2, 1);
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+        }
+
+        /* ==================== HEADER ==================== */
+        .header {
+            background: var(--white);
+            padding: 20px 30px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            box-shadow: var(--shadow-sm);
+            position: sticky;
+            top: 0;
+            z-index: 99;
+            backdrop-filter: blur(10px);
+            background: rgba(255,255,255,0.95);
+        }
+
+        .header-left {
+            display: flex;
+            align-items: center;
+            gap: 20px;
+        }
+
+        .header-left h4 {
+            background: var(--gradient-primary);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            font-weight: 800;
+            font-size: 1.5rem;
+            letter-spacing: -0.5px;
+        }
+
+        .hamburger-menu {
+            width: 45px;
+            height: 45px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            border-radius: 15px;
+            background: var(--light-gray);
+            color: var(--primary-red);
+            cursor: pointer;
+            transition: var(--transition);
+            font-size: 20px;
+        }
+
+        .hamburger-menu:hover {
+            background: var(--gradient-primary);
+            color: white;
+            transform: scale(1.1);
+            box-shadow: var(--shadow-md);
+        }
+
+        .header-right {
+            display: flex;
+            align-items: center;
+            gap: 15px;
+        }
+
+        .header-icon {
+            width: 45px;
+            height: 45px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            border-radius: 15px;
+            background: var(--light-gray);
+            color: var(--text-dark);
+            cursor: pointer;
+            transition: var(--transition);
+            position: relative;
+            font-size: 18px;
+        }
+
+        .header-icon:hover {
+            background: var(--gradient-primary);
+            color: white;
+            transform: translateY(-3px);
+            box-shadow: var(--shadow-md);
+        }
+
+        .notification-badge {
+            position: absolute;
+            top: -5px;
+            right: -5px;
+            background: var(--gradient-primary);
+            color: white;
+            font-size: 11px;
+            padding: 3px 6px;
+            border-radius: 10px;
+            min-width: 20px;
+            text-align: center;
+            font-weight: 700;
+            border: 2px solid white;
+        }
+
+        .user-avatar-container {
+            position: relative;
+            cursor: pointer;
+        }
+
+        .user-avatar {
+            width: 50px;
+            height: 50px;
+            border-radius: 15px;
+            border: 3px solid transparent;
+            background: var(--gradient-primary);
+            padding: 2px;
+            object-fit: cover;
+            transition: var(--transition);
+        }
+
+        .profile-dropdown {
+            position: absolute;
+            top: 70px;
+            right: 0;
+            background: white;
+            border-radius: 20px;
+            box-shadow: var(--shadow-lg);
+            width: 280px;
+            display: none;
+            z-index: 1000;
+            overflow: hidden;
+            animation: slideIn 0.3s ease;
+        }
+
+        .profile-dropdown.show {
+            display: block;
+        }
+
+        .profile-dropdown .dropdown-header {
+            padding: 20px;
+            background: var(--gradient-light);
+            border-bottom: 1px solid var(--border-gray);
+        }
+
+        .profile-dropdown .dropdown-item {
+            padding: 15px 20px;
+            display: flex;
+            align-items: center;
+            gap: 15px;
+            color: var(--text-dark);
+            text-decoration: none;
+            transition: var(--transition);
+            font-weight: 500;
+        }
+
+        .profile-dropdown .dropdown-item:hover {
+            background: var(--primary-light-red);
+            color: var(--primary-red);
+            padding-left: 25px;
+        }
+
+        /* ==================== PAGE HEADER ==================== */
+        .page-header {
+            background: var(--white);
+            padding: 20px 30px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 15px;
+            border-bottom: 1px solid var(--border-gray);
+        }
+
+        .page-header h5 {
+            background: var(--gradient-primary);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            font-weight: 800;
+            font-size: 2rem;
+            margin: 0;
+        }
+
+        .breadcrumb {
+            margin: 0;
+            background: transparent;
+            padding: 0;
+        }
+
+        .breadcrumb-item a {
+            color: var(--text-muted);
+            text-decoration: none;
+            transition: var(--transition);
+            font-weight: 500;
+        }
+
+        .breadcrumb-item a:hover {
+            color: var(--primary-red);
+        }
+
+        .breadcrumb-item.active {
+            color: var(--primary-red) !important;
+            font-weight: 600;
+        }
+
+        /* ==================== FEE PAGE SPECIFIC STYLES ==================== */
+
+        /* Stats Cards */
+        .stats-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 1.5rem;
+            margin-bottom: 2rem;
+        }
+
+        .stat-card {
+            background: var(--white);
+            border-radius: 20px;
+            padding: 20px;
+            transition: var(--transition);
+            border: 1px solid var(--border-gray);
+            position: relative;
+            overflow: hidden;
+            box-shadow: var(--shadow-sm);
+        }
+
+        .stat-card::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            height: 4px;
+            background: var(--gradient-primary);
+        }
+
+        .stat-card:hover {
+            transform: translateY(-5px);
+            box-shadow: var(--shadow-lg);
+            border-color: transparent;
+        }
+
+        .stat-icon {
+            width: 50px;
+            height: 50px;
+            background: var(--gradient-light);
+            color: var(--primary-red);
+            border-radius: 15px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 22px;
+            transition: var(--transition);
+            margin-bottom: 15px;
+        }
+
+        .stat-card:hover .stat-icon {
+            background: var(--gradient-primary);
+            color: white;
+            transform: scale(1.1) rotate(5deg);
+        }
+
+        .stat-card h3 {
+            font-size: 1.8rem;
+            font-weight: 800;
+            color: var(--text-dark);
+            margin: 5px 0 0;
+        }
+
+        /* Due Date Alert */
+        .due-alert {
+            background: var(--gradient-light);
+            border-left: 5px solid var(--primary-red);
+            border-radius: 16px;
+            padding: 20px 25px;
+            margin-bottom: 25px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 15px;
+            box-shadow: var(--shadow-sm);
+        }
+
+        .due-info h4 {
+            font-weight: 700;
+            margin-bottom: 5px;
+        }
+
+        .due-amount {
+            font-size: 2rem;
+            font-weight: 800;
+            color: var(--primary-red);
+        }
+
+        .fine-info {
+            background: var(--warning-orange);
+            color: white;
+            padding: 8px 20px;
+            border-radius: 40px;
+            font-weight: 600;
+        }
+
+        .pay-now-btn {
+            background: var(--gradient-primary);
+            color: white;
+            border: none;
+            padding: 15px 40px;
+            border-radius: 50px;
+            font-weight: 700;
+            font-size: 1.1rem;
+            transition: var(--transition);
+            box-shadow: var(--shadow-md);
+        }
+
+        .pay-now-btn:hover {
+            transform: translateY(-3px);
+            box-shadow: var(--shadow-hover);
+        }
+
+        /* Tab Navigation */
+        .fee-tabs {
+            display: flex;
+            gap: 10px;
+            margin-bottom: 25px;
+            background: var(--white);
+            padding: 10px;
+            border-radius: 50px;
+            border: 1px solid var(--border-gray);
+            box-shadow: var(--shadow-sm);
+        }
+
+        .fee-tab {
+            flex: 1;
+            padding: 12px 20px;
+            border: none;
+            border-radius: 40px;
+            font-weight: 600;
+            transition: var(--transition);
+            cursor: pointer;
+            background: transparent;
+            color: var(--text-muted);
+        }
+
+        .fee-tab.active {
+            background: var(--gradient-primary);
+            color: white;
+            box-shadow: var(--shadow-md);
+        }
+
+        .fee-tab i {
+            margin-right: 8px;
+        }
+
+        /* Payment Methods */
+        .payment-methods {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 1.5rem;
+            margin-bottom: 2rem;
+        }
+
+        .payment-card {
+            background: var(--white);
+            border-radius: 20px;
+            padding: 25px;
+            border: 2px solid var(--border-gray);
+            transition: var(--transition);
+            cursor: pointer;
+            text-align: center;
+        }
+
+        .payment-card:hover {
+            border-color: var(--primary-red);
+            transform: translateY(-5px);
+            box-shadow: var(--shadow-lg);
+        }
+
+        .payment-card.selected {
+            border-color: var(--primary-red);
+            background: var(--primary-light-red);
+        }
+
+        .payment-icon {
+            width: 80px;
+            height: 80px;
+            background: var(--gradient-light);
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 36px;
+            color: var(--primary-red);
+            margin: 0 auto 20px;
+            transition: var(--transition);
+        }
+
+        .payment-card:hover .payment-icon {
+            background: var(--gradient-primary);
+            color: white;
+        }
+
+        .payment-title {
+            font-weight: 700;
+            font-size: 1.2rem;
+            margin-bottom: 10px;
+        }
+
+        .payment-desc {
+            color: var(--text-muted);
+            font-size: 0.9rem;
+        }
+
+        .payment-badge {
+            background: var(--success-green);
+            color: white;
+            padding: 5px 15px;
+            border-radius: 30px;
+            font-size: 12px;
+            font-weight: 600;
+            display: inline-block;
+            margin-top: 15px;
+        }
+
+        /* Payment Form */
+        .payment-form-container {
+            background: var(--white);
+            border-radius: 24px;
+            padding: 30px;
+            border: 1px solid var(--border-gray);
+            box-shadow: var(--shadow-lg);
+            margin-bottom: 2rem;
+        }
+
+        .form-title {
+            font-size: 1.3rem;
+            font-weight: 700;
+            margin-bottom: 25px;
+            color: var(--primary-red);
+            border-bottom: 2px solid var(--border-gray);
+            padding-bottom: 15px;
+        }
+
+        .form-label {
+            font-weight: 600;
+            color: var(--text-dark);
+            margin-bottom: 8px;
+        }
+
+        .form-control, .form-select {
+            border: 2px solid var(--border-gray);
+            border-radius: 12px;
+            padding: 12px 15px;
+            transition: var(--transition);
+        }
+
+        .form-control:focus, .form-select:focus {
+            border-color: var(--primary-red);
+            box-shadow: 0 0 0 4px rgba(227, 27, 35, 0.1);
+            outline: none;
+        }
+
+        .input-group-text {
+            background: var(--gradient-light);
+            border: 2px solid var(--border-gray);
+            border-right: none;
+            border-radius: 12px 0 0 12px;
+            color: var(--primary-red);
+        }
+
+        .input-group .form-control {
+            border-left: none;
+            border-radius: 0 12px 12px 0;
+        }
+
+        .payment-summary {
+            background: var(--light-gray);
+            border-radius: 16px;
+            padding: 20px;
+            margin: 20px 0;
+        }
+
+        .summary-row {
+            display: flex;
+            justify-content: space-between;
+            padding: 10px 0;
+            border-bottom: 1px solid var(--border-gray);
+        }
+
+        .summary-row:last-child {
+            border-bottom: none;
+        }
+
+        .summary-label {
+            color: var(--text-muted);
+        }
+
+        .summary-value {
+            font-weight: 700;
+        }
+
+        .total-amount {
+            font-size: 1.5rem;
+            font-weight: 800;
+            color: var(--primary-red);
+        }
+
+        .pay-button {
+            background: var(--gradient-primary);
+            color: white;
+            border: none;
+            border-radius: 15px;
+            padding: 15px;
+            font-weight: 700;
+            font-size: 1.1rem;
+            width: 100%;
+            transition: var(--transition);
+        }
+
+        .pay-button:hover {
+            transform: translateY(-3px);
+            box-shadow: var(--shadow-lg);
+        }
+
+        /* Fee History Table */
+        .table-container {
+            background: var(--white);
+            border-radius: 24px;
+            border: 1px solid var(--border-gray);
+            padding: 20px;
+            box-shadow: var(--shadow-sm);
+            overflow-x: auto;
+        }
+
+        .fee-table {
+            width: 100%;
+            border-collapse: collapse;
+        }
+
+        .fee-table thead th {
+            background: var(--gradient-primary);
+            color: white;
+            font-weight: 600;
+            padding: 15px;
+            font-size: 0.9rem;
+            white-space: nowrap;
+        }
+
+        .fee-table tbody td {
+            padding: 15px;
+            border-bottom: 1px solid var(--border-gray);
+            vertical-align: middle;
+        }
+
+        .status-badge {
+            padding: 5px 15px;
+            border-radius: 30px;
+            font-size: 12px;
+            font-weight: 600;
+            display: inline-block;
+        }
+
+        .status-paid {
+            background: #d1fae5;
+            color: #065f46;
+        }
+
+        .status-pending {
+            background: #fee2e2;
+            color: #b01018;
+        }
+
+        .status-partial {
+            background: #fef3c7;
+            color: #92400e;
+        }
+
+        .status-overdue {
+            background: #e2e3e5;
+            color: #383d41;
+        }
+
+        .action-btn {
+            width: 35px;
+            height: 35px;
+            border-radius: 10px;
+            border: none;
+            background: var(--light-gray);
+            color: var(--text-muted);
+            transition: var(--transition);
+            margin: 0 3px;
+        }
+
+        .action-btn:hover {
+            background: var(--gradient-primary);
+            color: white;
+        }
+
+        /* Fine Calculation Card */
+        .fine-card {
+            background: var(--gradient-light);
+            border-radius: 20px;
+            padding: 20px;
+            margin-top: 20px;
+        }
+
+        .fine-header {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            margin-bottom: 15px;
+        }
+
+        .fine-header i {
+            font-size: 24px;
+            color: var(--primary-red);
+        }
+
+        .fine-title {
+            font-weight: 700;
+            font-size: 1.1rem;
+        }
+
+        .fine-row {
+            display: flex;
+            justify-content: space-between;
+            padding: 8px 0;
+            border-bottom: 1px dashed rgba(0,0,0,0.1);
+        }
+
+        .fine-total {
+            font-size: 1.3rem;
+            font-weight: 800;
+            color: var(--primary-red);
+            margin-top: 10px;
+            padding-top: 10px;
+            border-top: 2px solid var(--primary-red);
+        }
+
+        /* Receipt Modal */
+        .receipt-container {
+            background: var(--white);
+            border-radius: 30px;
+            padding: 30px;
+            max-width: 600px;
+            margin: 0 auto;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .receipt-header {
+            text-align: center;
+            margin-bottom: 30px;
+            padding-bottom: 20px;
+            border-bottom: 2px dashed var(--border-gray);
+        }
+
+        .receipt-school {
+            font-size: 2rem;
+            font-weight: 800;
+            background: var(--gradient-primary);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            margin-bottom: 10px;
+        }
+
+        .receipt-title {
+            font-size: 1.2rem;
+            color: var(--text-muted);
+        }
+
+        .receipt-body {
+            margin-bottom: 30px;
+        }
+
+        .receipt-row {
+            display: flex;
+            justify-content: space-between;
+            padding: 12px 0;
+            border-bottom: 1px solid var(--border-gray);
+        }
+
+        .receipt-label {
+            font-weight: 600;
+            color: var(--text-muted);
+        }
+
+        .receipt-value {
+            font-weight: 700;
+        }
+
+        .receipt-total {
+            font-size: 1.4rem;
+            font-weight: 800;
+            color: var(--primary-red);
+            text-align: right;
+            margin-top: 20px;
+        }
+
+        .receipt-footer {
+            text-align: center;
+            padding-top: 20px;
+            border-top: 2px dashed var(--border-gray);
+            color: var(--text-muted);
+            font-size: 0.9rem;
+        }
+
+        .receipt-stamp {
+            position: absolute;
+            bottom: 30px;
+            right: 30px;
+            font-size: 3rem;
+            opacity: 0.1;
+            transform: rotate(-15deg);
+            color: var(--primary-red);
+        }
+
+        /* Filter Section */
+        .filter-section {
+            background: var(--white);
+            border-radius: 16px;
+            padding: 20px;
+            margin-bottom: 25px;
+            border: 1px solid var(--border-gray);
+            box-shadow: var(--shadow-sm);
+        }
+
+        .search-box {
+            position: relative;
+        }
+
+        .search-box i {
+            position: absolute;
+            left: 15px;
+            top: 50%;
+            transform: translateY(-50%);
+            color: var(--text-muted);
+        }
+
+        .search-box input {
+            padding-left: 45px;
+            border-radius: 12px;
+            border: 2px solid var(--border-gray);
+            height: 48px;
+            width: 100%;
+            transition: var(--transition);
+        }
+
+        .search-box input:focus {
+            border-color: var(--primary-red);
+            box-shadow: 0 0 0 4px rgba(227, 27, 35, 0.1);
+            outline: none;
+        }
+
+        /* Payment Tracking */
+        .tracking-steps {
+            display: flex;
+            justify-content: space-between;
+            margin: 30px 0;
+            position: relative;
+        }
+
+        .tracking-steps::before {
+            content: '';
+            position: absolute;
+            top: 25px;
+            left: 0;
+            right: 0;
+            height: 4px;
+            background: var(--border-gray);
+            z-index: 1;
+        }
+
+        .step {
+            position: relative;
+            z-index: 2;
+            background: var(--white);
+            width: 60px;
+            height: 60px;
+            border-radius: 50%;
+            border: 4px solid var(--border-gray);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: 700;
+            color: var(--text-muted);
+        }
+
+        .step.completed {
+            border-color: var(--success-green);
+            background: var(--success-green);
+            color: white;
+        }
+
+        .step.active {
+            border-color: var(--primary-red);
+            background: var(--primary-red);
+            color: white;
+        }
+
+        .step-label {
+            position: absolute;
+            top: 70px;
+            left: 50%;
+            transform: translateX(-50%);
+            white-space: nowrap;
+            font-size: 12px;
+            color: var(--text-muted);
+        }
+
+        /* Footer */
+        .footer {
+            background: var(--white);
+            border-top: 1px solid var(--border-gray);
+            padding: 20px 30px;
+            margin-top: auto;
+        }
+
+        /* Animations */
+        @keyframes slideIn {
+            from {
+                opacity: 0;
+                transform: translateY(-10px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        .fadeInUp {
+            animation: fadeInUp 0.6s ease forwards;
+        }
+
+        @keyframes fadeInUp {
+            from {
+                opacity: 0;
+                transform: translateY(20px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        /* Responsive */
+        @media (max-width: 992px) {
+            .student-sidebar {
+                transform: translateX(-100%);
+                width: 300px;
+            }
+            
+            .student-sidebar.show {
+                transform: translateX(0);
+            }
+            
+            .main-wrapper {
+                margin-left: 0;
+            }
+
+            .due-alert {
+                flex-direction: column;
+                text-align: center;
+            }
+        }
+    </style>
+</head>
+<body>
+
+    <!-- ==================== STUDENT SIDEBAR ==================== -->
+    <div class="student-sidebar" id="sidebar">
+        <div class="sidebar-header">
+            <img src="https://ui-avatars.com/api/?name=Ali+Khan&background=e31b23&color=fff&size=100&bold=true" alt="Student" class="student-avatar">
+            <div class="student-info">
+                <h5>Ali Khan</h5>
+                <p><i class="fas fa-id-card me-2"></i> Roll No: 2024-001</p>
+                <p><i class="fas fa-layer-group me-2"></i> Class: 10-A</p>
+                <span class="student-badge"><i class="fas fa-star me-1"></i> Active Student</span>
+            </div>
+        </div>
+
+        <div class="sidebar-menu">
+            <a href="student-dashboard.html" class="sidebar-menu-item">
+                <i class="fas fa-chart-pie"></i>
+                <span>Dashboard</span>
+            </a>
+
+            <a href="my-subjects.html" class="sidebar-menu-item">
+                <i class="fas fa-book"></i>
+                <span>My Subjects</span>
+            </a>
+
+             <a href="study-material.html" class="sidebar-menu-item">
+                <i class="fas fa-folder-open"></i>
+                <span>Study Material</span>
+            </a>
+
+            <a href="my-exams.html" class="sidebar-menu-item">
+                <i class="fas fa-pen-to-square"></i>
+                <span>Exams & Results</span>
+            </a>
+
+            <a href="my-fees.html" class="sidebar-menu-item active">
+                <i class="fas fa-coins"></i>
+                <span>Fee Management</span>
+            </a>
+
+            <a href="attendance.html" class="sidebar-menu-item">
+                <i class="fas fa-calendar-check"></i>
+                <span>Attendance</span>
+            </a>
+
+            <a href="announcements.html" class="sidebar-menu-item">
+                <i class="fas fa-bullhorn"></i>
+                <span>Announcements</span>
+            </a>
+
+            <a href="profile.html" class="sidebar-menu-item">
+                <i class="fas fa-user"></i>
+                <span>My Profile</span>
+            </a>
+
+            <div style="margin-top: 30px; padding-top: 20px; border-top: 1px solid rgba(255,255,255,0.1);">
+                <a href="#" class="sidebar-menu-item">
+                    <i class="fas fa-sign-out-alt"></i>
+                    <span>Logout</span>
+                </a>
+            </div>
+        </div>
+    </div>
+
+    <!-- ==================== MAIN WRAPPER ==================== -->
+    <div class="main-wrapper" id="mainWrapper">
+
+        <!-- Header -->
+        <div class="header">
+            <div class="header-left">
+                <div class="hamburger-menu" onclick="toggleSidebar()">
+                    <i class="fas fa-bars"></i>
+                </div>
+                <h4>Fee Management</h4>
+            </div>
+            
+            <div class="header-right">
+                <div class="header-icon">
+                    <i class="fas fa-bell"></i>
+                    <span class="notification-badge">5</span>
+                </div>
+                
+                <div class="user-avatar-container" onclick="toggleProfileDropdown(event)">
+                    <img src="https://ui-avatars.com/api/?name=Ali+Khan&background=e31b23&color=fff&size=50&bold=true" alt="Student" class="user-avatar">
+                    
+                    <div class="profile-dropdown" id="profileDropdown">
+                        <div class="dropdown-header">
+                            <h6 class="mb-1">Ali Khan</h6>
+                            <small class="text-muted">Class 10-A | Roll No: 2024-001</small>
+                        </div>
+                        <a href="profile.html" class="dropdown-item">
+                            <i class="fas fa-user"></i> My Profile
+                        </a>
+                        <a href="#" class="dropdown-item">
+                            <i class="fas fa-cog"></i> Settings
+                        </a>
+                        <a href="#" class="dropdown-item">
+                            <i class="fas fa-lock"></i> Change Password
+                        </a>
+                        <div class="dropdown-divider"></div>
+                        <a href="#" class="dropdown-item">
+                            <i class="fas fa-sign-out-alt"></i> Logout
+                        </a>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Page Header -->
+        <div class="page-header">
+            <div>
+                <h5>Fee Management</h5>
+                <div class="breadcrumb">
+                    <span class="breadcrumb-item"><a href="student-dashboard.html">Dashboard</a></span>
+                    <span class="breadcrumb-item active">Fee Management</span>
+                </div>
+            </div>
+            <div>
+                <span class="badge" style="background: var(--gradient-light); color: var(--primary-red); padding: 10px 20px; border-radius: 12px;">
+                    <i class="fas fa-calendar-alt me-2"></i>Academic Year: 2025-2026
+                </span>
+            </div>
+        </div>
+
+        <!-- Main Content -->
+        <div style="padding: 25px;">
+
+            <!-- Statistics Cards -->
+            <div class="stats-grid">
+                <div class="stat-card" data-aos="fade-up">
+                    <div class="stat-icon">
+                        <i class="fas fa-wallet"></i>
+                    </div>
+                    <span class="text-muted">Total Paid</span>
+                    <h3>₹45,000</h3>
+                </div>
+
+                <div class="stat-card" data-aos="fade-up" data-aos-delay="100">
+                    <div class="stat-icon">
+                        <i class="fas fa-clock"></i>
+                    </div>
+                    <span class="text-muted">Pending</span>
+                    <h3>₹5,000</h3>
+                </div>
+
+                <div class="stat-card" data-aos="fade-up" data-aos-delay="200">
+                    <div class="stat-icon">
+                        <i class="fas fa-exclamation-triangle"></i>
+                    </div>
+                    <span class="text-muted">Fine</span>
+                    <h3>₹50</h3>
+                </div>
+
+                <div class="stat-card" data-aos="fade-up" data-aos-delay="300">
+                    <div class="stat-icon">
+                        <i class="fas fa-check-circle"></i>
+                    </div>
+                    <span class="text-muted">Receipts</span>
+                    <h3>12</h3>
+                </div>
+            </div>
+
+            <!-- Due Date Alert -->
+            <div class="due-alert" data-aos="fade-up">
+                <div class="due-info">
+                    <h4>March 2026 Fee Due</h4>
+                    <p class="text-muted mb-2">Last date: March 10, 2026</p>
+                    <div class="due-amount">₹5,000</div>
+                </div>
+                <div class="fine-info">
+                    <i class="fas fa-exclamation-circle me-2"></i>
+                    Late fine: ₹50/day after due date
+                </div>
+                <button class="pay-now-btn" onclick="showPaymentSection()">
+                    <i class="fas fa-credit-card me-2"></i>Pay Now
+                </button>
+            </div>
+
+            <!-- Tab Navigation -->
+            <div class="fee-tabs" data-aos="fade-up">
+                <button class="fee-tab active" onclick="switchFeeTab('history')" id="tabHistory">
+                    <i class="fas fa-history"></i> Fee History
+                </button>
+                <button class="fee-tab" onclick="switchFeeTab('pay')" id="tabPay">
+                    <i class="fas fa-credit-card"></i> Pay Online
+                </button>
+                <button class="fee-tab" onclick="switchFeeTab('track')" id="tabTrack">
+                    <i class="fas fa-chart-line"></i> Payment Tracking
+                </button>
+            </div>
+
+            <!-- Fee History Section (Visible by default) -->
+            <div id="historySection">
+                <!-- Filter Section -->
+                <div class="filter-section" data-aos="fade-up">
+                    <div class="row g-3">
+                        <div class="col-md-3">
+                            <select class="form-select" id="yearFilter" onchange="filterFeeHistory()">
+                                <option value="">All Years</option>
+                                <option value="2026">2026</option>
+                                <option value="2025">2025</option>
+                                <option value="2024">2024</option>
+                            </select>
+                        </div>
+                        <div class="col-md-3">
+                            <select class="form-select" id="statusFilter" onchange="filterFeeHistory()">
+                                <option value="">All Status</option>
+                                <option value="paid">Paid</option>
+                                <option value="pending">Pending</option>
+                                <option value="partial">Partial</option>
+                                <option value="overdue">Overdue</option>
+                            </select>
+                        </div>
+                        <div class="col-md-4">
+                            <div class="search-box">
+                                <i class="fas fa-search"></i>
+                                <input type="text" id="searchFee" class="form-control" placeholder="Search by month or receipt..." onkeyup="filterFeeHistory()">
+                            </div>
+                        </div>
+                        <div class="col-md-2">
+                            <button class="btn btn-primary w-100" onclick="exportFeeHistory()">
+                                <i class="fas fa-download me-2"></i>Export
+                            </button>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Fee History Table -->
+                <div class="table-container" data-aos="fade-up">
+                    <table class="fee-table" id="feeHistoryTable">
+                        <thead>
+                            <tr>
+                                <th>Receipt No.</th>
+                                <th>Month/Year</th>
+                                <th>Description</th>
+                                <th>Amount</th>
+                                <th>Fine</th>
+                                <th>Total</th>
+                                <th>Payment Date</th>
+                                <th>Payment Method</th>
+                                <th>Status</th>
+                                <th>Actions</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <tr>
+                                <td><strong>#REC001</strong></td>
+                                <td>March 2026</td>
+                                <td>Monthly Tuition Fee</td>
+                                <td>₹5,000</td>
+                                <td>₹0</td>
+                                <td>₹5,000</td>
+                                <td>-</td>
+                                <td>-</td>
+                                <td><span class="status-badge status-pending">Pending</span></td>
+                                <td>
+                                    <button class="action-btn" onclick="payNow('March 2026')" title="Pay Now">
+                                        <i class="fas fa-credit-card"></i>
+                                    </button>
+                                    <button class="action-btn" onclick="calculateFine('March 2026')" title="Calculate Fine">
+                                        <i class="fas fa-calculator"></i>
+                                    </button>
+                                </td>
+                            </tr>
+                            <tr>
+                                <td><strong>#REC002</strong></td>
+                                <td>February 2026</td>
+                                <td>Monthly Tuition Fee</td>
+                                <td>₹5,000</td>
+                                <td>₹0</td>
+                                <td>₹5,000</td>
+                                <td>Feb 5, 2026</td>
+                                <td>Credit Card</td>
+                                <td><span class="status-badge status-paid">Paid</span></td>
+                                <td>
+                                    <button class="action-btn" onclick="viewReceipt('REC002')" title="View Receipt">
+                                        <i class="fas fa-file-invoice"></i>
+                                    </button>
+                                    <button class="action-btn" onclick="downloadReceipt('REC002')" title="Download">
+                                        <i class="fas fa-download"></i>
+                                    </button>
+                                </td>
+                            </tr>
+                            <tr>
+                                <td><strong>#REC003</strong></td>
+                                <td>January 2026</td>
+                                <td>Monthly Tuition Fee</td>
+                                <td>₹5,000</td>
+                                <td>₹0</td>
+                                <td>₹5,000</td>
+                                <td>Jan 8, 2026</td>
+                                <td>Bank Transfer</td>
+                                <td><span class="status-badge status-paid">Paid</span></td>
+                                <td>
+                                    <button class="action-btn" onclick="viewReceipt('REC003')" title="View Receipt">
+                                        <i class="fas fa-file-invoice"></i>
+                                    </button>
+                                    <button class="action-btn" onclick="downloadReceipt('REC003')" title="Download">
+                                        <i class="fas fa-download"></i>
+                                    </button>
+                                </td>
+                            </tr>
+                            <tr>
+                                <td><strong>#REC004</strong></td>
+                                <td>December 2025</td>
+                                <td>Monthly Tuition Fee</td>
+                                <td>₹5,000</td>
+                                <td>₹0</td>
+                                <td>₹5,000</td>
+                                <td>Dec 10, 2025</td>
+                                <td>Cash</td>
+                                <td><span class="status-badge status-paid">Paid</span></td>
+                                <td>
+                                    <button class="action-btn" onclick="viewReceipt('REC004')" title="View Receipt">
+                                        <i class="fas fa-file-invoice"></i>
+                                    </button>
+                                    <button class="action-btn" onclick="downloadReceipt('REC004')" title="Download">
+                                        <i class="fas fa-download"></i>
+                                    </button>
+                                </td>
+                            </tr>
+                            <tr>
+                                <td><strong>#REC005</strong></td>
+                                <td>November 2025</td>
+                                <td>Monthly Tuition Fee</td>
+                                <td>₹5,000</td>
+                                <td>₹0</td>
+                                <td>₹5,000</td>
+                                <td>Nov 7, 2025</td>
+                                <td>JazzCash</td>
+                                <td><span class="status-badge status-paid">Paid</span></td>
+                                <td>
+                                    <button class="action-btn" onclick="viewReceipt('REC005')" title="View Receipt">
+                                        <i class="fas fa-file-invoice"></i>
+                                    </button>
+                                    <button class="action-btn" onclick="downloadReceipt('REC005')" title="Download">
+                                        <i class="fas fa-download"></i>
+                                    </button>
+                                </td>
+                            </tr>
+                            <tr>
+                                <td><strong>#REC006</strong></td>
+                                <td>October 2025</td>
+                                <td>Monthly Tuition Fee</td>
+                                <td>₹5,000</td>
+                                <td>₹200</td>
+                                <td>₹5,200</td>
+                                <td>Oct 15, 2025</td>
+                                <td>Credit Card</td>
+                                <td><span class="status-badge status-paid">Paid (with fine)</span></td>
+                                <td>
+                                    <button class="action-btn" onclick="viewReceipt('REC006')" title="View Receipt">
+                                        <i class="fas fa-file-invoice"></i>
+                                    </button>
+                                    <button class="action-btn" onclick="downloadReceipt('REC006')" title="Download">
+                                        <i class="fas fa-download"></i>
+                                    </button>
+                                </td>
+                            </tr>
+                            <tr>
+                                <td><strong>#REC007</strong></td>
+                                <td>September 2025</td>
+                                <td>Monthly Tuition Fee</td>
+                                <td>₹5,000</td>
+                                <td>₹0</td>
+                                <td>₹5,000</td>
+                                <td>Sep 9, 2025</td>
+                                <td>Bank Transfer</td>
+                                <td><span class="status-badge status-paid">Paid</span></td>
+                                <td>
+                                    <button class="action-btn" onclick="viewReceipt('REC007')" title="View Receipt">
+                                        <i class="fas fa-file-invoice"></i>
+                                    </button>
+                                    <button class="action-btn" onclick="downloadReceipt('REC007')" title="Download">
+                                        <i class="fas fa-download"></i>
+                                    </button>
+                                </td>
+                            </tr>
+                            <tr>
+                                <td><strong>#REC008</strong></td>
+                                <td>August 2025</td>
+                                <td>Monthly Tuition Fee</td>
+                                <td>₹5,000</td>
+                                <td>₹0</td>
+                                <td>₹5,000</td>
+                                <td>Aug 5, 2025</td>
+                                <td>JazzCash</td>
+                                <td><span class="status-badge status-paid">Paid</span></td>
+                                <td>
+                                    <button class="action-btn" onclick="viewReceipt('REC008')" title="View Receipt">
+                                        <i class="fas fa-file-invoice"></i>
+                                    </button>
+                                    <button class="action-btn" onclick="downloadReceipt('REC008')" title="Download">
+                                        <i class="fas fa-download"></i>
+                                    </button>
+                                </td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+
+                <!-- Fine Calculation Card -->
+                <div class="fine-card" data-aos="fade-up">
+                    <div class="fine-header">
+                        <i class="fas fa-exclamation-triangle"></i>
+                        <div class="fine-title">Fine Calculation for March 2026</div>
+                    </div>
+                    <div class="fine-row">
+                        <span>Due Date:</span>
+                        <span class="fw600">March 10, 2026</span>
+                    </div>
+                    <div class="fine-row">
+                        <span>Today's Date:</span>
+                        <span class="fw600">March 5, 2026</span>
+                    </div>
+                    <div class="fine-row">
+                        <span>Days Overdue:</span>
+                        <span class="fw600 text-danger">0 days</span>
+                    </div>
+                    <div class="fine-row">
+                        <span>Fine per day:</span>
+                        <span class="fw600">₹50</span>
+                    </div>
+                    <div class="fine-total">
+                        Total Fine: ₹0 (if paid today)
+                    </div>
+                </div>
+            </div>
+
+            <!-- Pay Online Section (Hidden by default) -->
+            <div id="paySection" style="display: none;">
+                <!-- Payment Methods -->
+                <div class="payment-methods" data-aos="fade-up">
+                    <div class="payment-card selected" onclick="selectPaymentMethod('card')" id="methodCard">
+                        <div class="payment-icon">
+                            <i class="fas fa-credit-card"></i>
+                        </div>
+                        <h4 class="payment-title">Credit / Debit Card</h4>
+                        <p class="payment-desc">Pay using Visa, Mastercard, or American Express</p>
+                        <span class="payment-badge">Instant</span>
+                    </div>
+
+                    <div class="payment-card" onclick="selectPaymentMethod('bank')" id="methodBank">
+                        <div class="payment-icon">
+                            <i class="fas fa-university"></i>
+                        </div>
+                        <h4 class="payment-title">Bank Transfer</h4>
+                        <p class="payment-desc">Direct transfer from your bank account</p>
+                        <span class="payment-badge">2-3 days</span>
+                    </div>
+
+                    <div class="payment-card" onclick="selectPaymentMethod('jazzcash')" id="methodJazzcash">
+                        <div class="payment-icon">
+                            <i class="fas fa-mobile-alt"></i>
+                        </div>
+                        <h4 class="payment-title">JazzCash / Easypaisa</h4>
+                        <p class="payment-desc">Pay using mobile wallet</p>
+                        <span class="payment-badge">Instant</span>
+                    </div>
+
+                    <div class="payment-card" onclick="selectPaymentMethod('cash')" id="methodCash">
+                        <div class="payment-icon">
+                            <i class="fas fa-money-bill-wave"></i>
+                        </div>
+                        <h4 class="payment-title">Cash</h4>
+                        <p class="payment-desc">Pay at school accounts office</p>
+                        <span class="payment-badge">Office</span>
+                    </div>
+                </div>
+
+                <!-- Payment Form -->
+                <div class="payment-form-container" data-aos="fade-up" data-aos-delay="100">
+                    <h5 class="form-title">
+                        <i class="fas fa-credit-card me-2"></i>Payment Details
+                    </h5>
+
+                    <form id="paymentForm">
+                        <div class="row g-4">
+                            <div class="col-md-6">
+                                <label class="form-label">Select Month</label>
+                                <select class="form-select" id="paymentMonth" required>
+                                    <option value="">Choose month</option>
+                                    <option value="March 2026" selected>March 2026</option>
+                                    <option value="April 2026">April 2026</option>
+                                    <option value="May 2026">May 2026</option>
+                                </select>
+                            </div>
+
+                            <div class="col-md-6">
+                                <label class="form-label">Fee Type</label>
+                                <select class="form-select" id="feeType">
+                                    <option value="tuition">Tuition Fee</option>
+                                    <option value="transport">Transport Fee</option>
+                                    <option value="library">Library Fee</option>
+                                    <option value="sports">Sports Fee</option>
+                                </select>
+                            </div>
+
+                            <div class="col-md-6">
+                                <label class="form-label">Amount (₹)</label>
+                                <div class="input-group">
+                                    <span class="input-group-text">₹</span>
+                                    <input type="number" class="form-control" id="paymentAmount" value="5000" readonly>
+                                </div>
+                            </div>
+
+                            <div class="col-md-6">
+                                <label class="form-label">Late Fine</label>
+                                <div class="input-group">
+                                    <span class="input-group-text">₹</span>
+                                    <input type="text" class="form-control" id="fineAmount" value="0" readonly>
+                                </div>
+                            </div>
+
+                            <!-- Card Details (shown only for card payment) -->
+                            <div class="col-12" id="cardDetails" style="display: block;">
+                                <div class="row g-3">
+                                    <div class="col-md-6">
+                                        <label class="form-label">Card Number</label>
+                                        <input type="text" class="form-control" placeholder="1234 5678 9012 3456" id="cardNumber">
+                                    </div>
+                                    <div class="col-md-2">
+                                        <label class="form-label">Expiry</label>
+                                        <input type="text" class="form-control" placeholder="MM/YY" id="expiry">
+                                    </div>
+                                    <div class="col-md-2">
+                                        <label class="form-label">CVV</label>
+                                        <input type="text" class="form-control" placeholder="123" id="cvv">
+                                    </div>
+                                    <div class="col-md-2">
+                                        <label class="form-label">PIN</label>
+                                        <input type="password" class="form-control" placeholder="****" id="pin">
+                                    </div>
+                                </div>
+                            </div>
+
+                            <!-- Bank Details (shown only for bank transfer) -->
+                            <div class="col-12" id="bankDetails" style="display: none;">
+                                <div class="alert alert-info">
+                                    <h6>Bank Transfer Instructions:</h6>
+                                    <p class="mb-1">Bank: HBL Bank</p>
+                                    <p class="mb-1">Account Title: The Little Angel School</p>
+                                    <p class="mb-1">Account Number: 1234-5678-9012-3456</p>
+                                    <p class="mb-1">IBAN: PK36HBLB1234567890123456</p>
+                                    <hr>
+                                    <p class="mb-0">After transfer, please upload the receipt below:</p>
+                                </div>
+                                <input type="file" class="form-control" accept="image/*,.pdf">
+                            </div>
+
+                            <!-- Mobile Wallet Details -->
+                            <div class="col-12" id="mobileDetails" style="display: none;">
+                                <div class="alert alert-success">
+                                    <h6>JazzCash / Easypaisa Instructions:</h6>
+                                    <p class="mb-1">1. Open your JazzCash/Easypaisa app</p>
+                                    <p class="mb-1">2. Select "Pay Merchant"</p>
+                                    <p class="mb-1">3. Enter Merchant ID: 123456</p>
+                                    <p class="mb-1">4. Enter amount: ₹5,000</p>
+                                    <p class="mb-1">5. Enter your PIN to confirm</p>
+                                </div>
+                            </div>
+
+                            <!-- Payment Summary -->
+                            <div class="col-12">
+                                <div class="payment-summary">
+                                    <div class="summary-row">
+                                        <span class="summary-label">Tuition Fee:</span>
+                                        <span class="summary-value">₹5,000</span>
+                                    </div>
+                                    <div class="summary-row">
+                                        <span class="summary-label">Late Fine:</span>
+                                        <span class="summary-value">₹0</span>
+                                    </div>
+                                    <div class="summary-row">
+                                        <span class="summary-label">Tax (0%):</span>
+                                        <span class="summary-value">₹0</span>
+                                    </div>
+                                    <div class="summary-row total-amount">
+                                        <span>Total Amount:</span>
+                                        <span>₹5,000</span>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <div class="col-12">
+                                <div class="form-check">
+                                    <input class="form-check-input" type="checkbox" id="termsCheck" required>
+                                    <label class="form-check-label" for="termsCheck">
+                                        I confirm that the payment information is correct and I agree to the terms and conditions.
+                                    </label>
+                                </div>
+                            </div>
+
+                            <div class="col-12">
+                                <button type="button" class="pay-button" onclick="processPayment()">
+                                    <i class="fas fa-lock me-2"></i>Pay ₹5,000 Securely
+                                </button>
+                            </div>
+                        </div>
+                    </form>
+                </div>
+            </div>
+
+            <!-- Payment Tracking Section (Hidden by default) -->
+            <div id="trackSection" style="display: none;">
+                <!-- Tracking Steps -->
+                <div class="payment-form-container" data-aos="fade-up">
+                    <h5 class="form-title">
+                        <i class="fas fa-chart-line me-2"></i>Payment Tracking - March 2026
+                    </h5>
+
+                    <div class="tracking-steps">
+                        <div class="step completed">
+                            <i class="fas fa-check"></i>
+                            <span class="step-label">Initiated</span>
+                        </div>
+                        <div class="step active">
+                            <i class="fas fa-hourglass-half"></i>
+                            <span class="step-label">Processing</span>
+                        </div>
+                        <div class="step">
+                            <i class="fas fa-credit-card"></i>
+                            <span class="step-label">Completed</span>
+                        </div>
+                    </div>
+
+                    <div class="text-center mt-4">
+                        <p class="text-muted">Your payment is being processed. You will receive a confirmation soon.</p>
+                        <div class="spinner-border text-danger mt-3" role="status">
+                            <span class="visually-hidden">Loading...</span>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Payment History Tracking -->
+                <div class="table-container mt-4" data-aos="fade-up">
+                    <h5 class="mb-4">Payment History</h5>
+                    <table class="fee-table">
+                        <thead>
+                            <tr>
+                                <th>Date</th>
+                                <th>Description</th>
+                                <th>Amount</th>
+                                <th>Method</th>
+                                <th>Status</th>
+                                <th>Transaction ID</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <tr>
+                                <td>Feb 5, 2026</td>
+                                <td>February Fee Payment</td>
+                                <td>₹5,000</td>
+                                <td>Credit Card</td>
+                                <td><span class="status-badge status-paid">Completed</span></td>
+                                <td>TXN123456</td>
+                            </tr>
+                            <tr>
+                                <td>Jan 8, 2026</td>
+                                <td>January Fee Payment</td>
+                                <td>₹5,000</td>
+                                <td>Bank Transfer</td>
+                                <td><span class="status-badge status-paid">Completed</span></td>
+                                <td>TXN123457</td>
+                            </tr>
+                            <tr>
+                                <td>Oct 15, 2025</td>
+                                <td>October Fee Payment</td>
+                                <td>₹5,200</td>
+                                <td>Credit Card</td>
+                                <td><span class="status-badge status-paid">Completed (with fine)</span></td>
+                                <td>TXN123458</td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+
+        </div>
+
+        <!-- Footer -->
+        <div class="footer">
+            <p class="mb-0 small">© 2026 The Little Angel School System | Student Portal</p>
+            <div class="d-flex gap-4">
+                <a href="#" class="small">Help</a>
+                <a href="#" class="small">Privacy</a>
+                <a href="#" class="small">Contact</a>
+            </div>
+        </div>
+
+    </div>
+
+    <script src="https://unpkg.com/aos@2.3.1/dist/aos.js"></script>
+    
+    <script>
+        // Initialize AOS
+        AOS.init({
+            duration: 600,
+            once: true
+        });
+
+        // Sidebar Toggle
+        function toggleSidebar() {
+            document.getElementById('sidebar').classList.toggle('show');
+        }
+
+        // Profile Dropdown
+        function toggleProfileDropdown(event) {
+            event.stopPropagation();
+            document.getElementById('profileDropdown').classList.toggle('show');
+        }
+
+        // Close dropdowns on click outside
+        document.addEventListener('click', function(event) {
+            const profileDropdown = document.getElementById('profileDropdown');
+            const avatarContainer = document.querySelector('.user-avatar-container');
+            
+            if (profileDropdown && avatarContainer && !avatarContainer.contains(event.target)) {
+                profileDropdown.classList.remove('show');
+            }
+
+            const sidebar = document.getElementById('sidebar');
+            const menuToggle = document.querySelector('.hamburger-menu');
+            if (window.innerWidth <= 992 && sidebar && menuToggle) {
+                if (!sidebar.contains(event.target) && !menuToggle.contains(event.target)) {
+                    sidebar.classList.remove('show');
+                }
+            }
+        });
+
+        // Tab Switching
+        function switchFeeTab(tab) {
+            // Update tab buttons
+            document.getElementById('tabHistory').classList.remove('active');
+            document.getElementById('tabPay').classList.remove('active');
+            document.getElementById('tabTrack').classList.remove('active');
+            
+            // Hide all sections
+            document.getElementById('historySection').style.display = 'none';
+            document.getElementById('paySection').style.display = 'none';
+            document.getElementById('trackSection').style.display = 'none';
+            
+            // Show selected section and activate tab
+            if (tab === 'history') {
+                document.getElementById('tabHistory').classList.add('active');
+                document.getElementById('historySection').style.display = 'block';
+            } else if (tab === 'pay') {
+                document.getElementById('tabPay').classList.add('active');
+                document.getElementById('paySection').style.display = 'block';
+            } else if (tab === 'track') {
+                document.getElementById('tabTrack').classList.add('active');
+                document.getElementById('trackSection').style.display = 'block';
+            }
+        }
+
+        // Show Payment Section (from Pay Now button)
+        function showPaymentSection() {
+            switchFeeTab('pay');
+        }
+
+        // Select Payment Method
+        function selectPaymentMethod(method) {
+            // Remove selected class from all
+            document.querySelectorAll('.payment-card').forEach(card => {
+                card.classList.remove('selected');
+            });
+            
+            // Add selected class to clicked
+            document.getElementById(`method${method.charAt(0).toUpperCase() + method.slice(1)}`).classList.add('selected');
+            
+            // Show/hide relevant details
+            document.getElementById('cardDetails').style.display = 'none';
+            document.getElementById('bankDetails').style.display = 'none';
+            document.getElementById('mobileDetails').style.display = 'none';
+            
+            if (method === 'card') {
+                document.getElementById('cardDetails').style.display = 'block';
+            } else if (method === 'bank') {
+                document.getElementById('bankDetails').style.display = 'block';
+            } else if (method === 'jazzcash') {
+                document.getElementById('mobileDetails').style.display = 'block';
+            }
+        }
+
+        // Filter Fee History
+        function filterFeeHistory() {
+            const year = document.getElementById('yearFilter').value;
+            const status = document.getElementById('statusFilter').value;
+            const search = document.getElementById('searchFee').value.toLowerCase();
+            
+            // DataTable handles filtering automatically if initialized
+            if ($.fn.DataTable.isDataTable('#feeHistoryTable')) {
+                $('#feeHistoryTable').DataTable().draw();
+            }
+        }
+
+        // Initialize DataTable
+        $(document).ready(function() {
+            $('#feeHistoryTable').DataTable({
+                pageLength: 10,
+                ordering: true,
+                searching: true,
+                dom: 'rtip'
+            });
+        });
+
+        // Pay Now (from table)
+        function payNow(month) {
+            Swal.fire({
+                title: 'Pay Fee',
+                text: `Proceed to pay for ${month}?`,
+                icon: 'question',
+                showCancelButton: true,
+                confirmButtonText: 'Yes, Pay Now',
+                confirmButtonColor: '#e31b23'
+            }).then((result) => {
+                if (result.isConfirmed) {
+                    showPaymentSection();
+                }
+            });
+        }
+
+        // Calculate Fine
+        function calculateFine(month) {
+            Swal.fire({
+                title: 'Fine Calculation',
+                html: `
+                    <div style="text-align: left;">
+                        <p><strong>Month:</strong> ${month}</p>
+                        <p><strong>Due Date:</strong> March 10, 2026</p>
+                        <p><strong>Today:</strong> March 5, 2026</p>
+                        <p><strong>Days Overdue:</strong> 0 days</p>
+                        <p><strong>Fine per day:</strong> ₹50</p>
+                        <hr>
+                        <h4 style="color: #e31b23;">Total Fine: ₹0</h4>
+                    </div>
+                `,
+                icon: 'info',
+                confirmButtonColor: '#e31b23'
+            });
+        }
+
+        // View Receipt
+        function viewReceipt(receiptNo) {
+            Swal.fire({
+                title: 'Payment Receipt',
+                html: generateReceiptHTML(receiptNo),
+                showCancelButton: true,
+                confirmButtonText: 'Download PDF',
+                cancelButtonText: 'Close',
+                confirmButtonColor: '#e31b23',
+                width: '700px'
+            });
+        }
+
+        // Generate Receipt HTML
+        function generateReceiptHTML(receiptNo) {
+            return `
+                <div class="receipt-container">
+                    <div class="receipt-stamp">
+                        <i class="fas fa-check-circle"></i>
+                    </div>
+                    <div class="receipt-header">
+                        <div class="receipt-school">The Little Angel School</div>
+                        <div class="receipt-title">Payment Receipt</div>
+                    </div>
+                    <div class="receipt-body">
+                        <div class="receipt-row">
+                            <span class="receipt-label">Receipt No:</span>
+                            <span class="receipt-value">${receiptNo}</span>
+                        </div>
+                        <div class="receipt-row">
+                            <span class="receipt-label">Date:</span>
+                            <span class="receipt-value">February 5, 2026</span>
+                        </div>
+                        <div class="receipt-row">
+                            <span class="receipt-label">Student Name:</span>
+                            <span class="receipt-value">Ali Khan</span>
+                        </div>
+                        <div class="receipt-row">
+                            <span class="receipt-label">Class:</span>
+                            <span class="receipt-value">10-A</span>
+                        </div>
+                        <div class="receipt-row">
+                            <span class="receipt-label">Roll No:</span>
+                            <span class="receipt-value">2024-001</span>
+                        </div>
+                        <div class="receipt-row">
+                            <span class="receipt-label">Month:</span>
+                            <span class="receipt-value">February 2026</span>
+                        </div>
+                        <div class="receipt-row">
+                            <span class="receipt-label">Description:</span>
+                            <span class="receipt-value">Monthly Tuition Fee</span>
+                        </div>
+                        <div class="receipt-row">
+                            <span class="receipt-label">Payment Method:</span>
+                            <span class="receipt-value">Credit Card</span>
+                        </div>
+                        <div class="receipt-row">
+                            <span class="receipt-label">Transaction ID:</span>
+                            <span class="receipt-value">TXN123456</span>
+                        </div>
+                        <div class="receipt-row">
+                            <span class="receipt-label">Amount:</span>
+                            <span class="receipt-value">₹5,000</span>
+                        </div>
+                        <div class="receipt-row">
+                            <span class="receipt-label">Fine:</span>
+                            <span class="receipt-value">₹0</span>
+                        </div>
+                        <div class="receipt-total">
+                            Total: ₹5,000
+                        </div>
+                    </div>
+                    <div class="receipt-footer">
+                        <p>This is a computer generated receipt. No signature required.</p>
+                        <p>Thank you for your payment!</p>
+                    </div>
+                </div>
+            `;
+        }
+
+        // Download Receipt
+        function downloadReceipt(receiptNo) {
+            Swal.fire({
+                title: 'Downloading...',
+                text: `Receipt ${receiptNo}`,
+                icon: 'success',
+                timer: 1500,
+                showConfirmButton: false
+            });
+        }
+
+        // Process Payment
+        function processPayment() {
+            const paymentMonth = document.getElementById('paymentMonth').value;
+            const termsCheck = document.getElementById('termsCheck').checked;
+            const paymentMethod = document.querySelector('.payment-card.selected .payment-title').textContent;
+
+            if (!paymentMonth) {
+                Swal.fire('Error!', 'Please select a month', 'error');
+                return;
+            }
+
+            if (!termsCheck) {
+                Swal.fire('Error!', 'Please accept the terms and conditions', 'error');
+                return;
+            }
+
+            Swal.fire({
+                title: 'Processing Payment...',
+                text: 'Please wait while we process your payment',
+                allowOutsideClick: false,
+                didOpen: () => {
+                    Swal.showLoading();
+                }
+            });
+
+            setTimeout(() => {
+                Swal.fire({
+                    title: 'Payment Successful!',
+                    html: `
+                        <div style="text-align: left;">
+                            <p><i class="fas fa-check-circle text-success me-2"></i> Amount: ₹5,000</p>
+                            <p><i class="fas fa-check-circle text-success me-2"></i> Method: ${paymentMethod}</p>
+                            <p><i class="fas fa-check-circle text-success me-2"></i> Transaction ID: TXN${Math.floor(Math.random() * 1000000)}</p>
+                        </div>
+                    `,
+                    icon: 'success',
+                    confirmButtonColor: '#e31b23',
+                    confirmButtonText: 'View Receipt'
+                }).then((result) => {
+                    if (result.isConfirmed) {
+                        viewReceipt('REC' + Math.floor(Math.random() * 1000));
+                    }
+                    switchFeeTab('history');
+                });
+            }, 2000);
+        }
+
+        // Export Fee History
+        function exportFeeHistory() {
+            Swal.fire({
+                title: 'Export Fee History',
+                text: 'Choose format',
+                icon: 'question',
+                showCancelButton: true,
+                confirmButtonText: 'PDF',
+                cancelButtonText: 'Excel',
+                confirmButtonColor: '#e31b23'
+            }).then((result) => {
+                if (result.isConfirmed || result.dismiss === Swal.DismissReason.cancel) {
+                    Swal.fire('Success!', 'Fee history exported successfully', 'success');
+                }
+            });
+        }
+
+        // Close on escape key
+        document.addEventListener('keydown', function(e) {
+            if (e.key === 'Escape') {
+                document.getElementById('profileDropdown').classList.remove('show');
+            }
+        });
+    </script>
+</body>
+</html>

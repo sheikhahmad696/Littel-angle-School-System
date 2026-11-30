@@ -1,0 +1,25 @@
+{
+  "name": "the-little-angel-school-system",
+  "version": "1.0.0",
+  "description": "Enterprise School Management System with Complete Admin, Teacher, Student Portals and REST API",
+  "main": "backend/server.js",
+  "scripts": {
+    "start": "node backend/server.js",
+    "dev": "nodemon backend/server.js",
+    "setup-db": "node backend/setup-db.js",
+    "test": "node test_all_routes.js"
+  },
+  "dependencies": {
+    "bcryptjs": "^2.4.3",
+    "cors": "^2.8.6",
+    "dotenv": "^16.6.1",
+    "express": "^4.22.1",
+    "jsonwebtoken": "^9.0.3",
+    "mysql2": "^3.22.3"
+  },
+  "devDependencies": {
+    "nodemon": "^3.0.1"
+  },
+  "author": "The Little Angel School",
+  "license": "ISC"
+}

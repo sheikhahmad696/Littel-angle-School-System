@@ -1,0 +1,93 @@
+body {
+  margin: 0;
+  font-family: Arial;
+  display: flex;
+  background: #f5f5f5;
+}
+
+/* Sidebar */
+.sidebar {
+  width: 220px;
+  background: #a80000;
+  color: white;
+  height: 100vh;
+  padding: 20px;
+}
+
+.sidebar a {
+  display: block;
+  color: white;
+  text-decoration: none;
+  padding: 10px;
+  margin: 5px 0;
+}
+
+.sidebar a:hover {
+  background: #7a0000;
+}
+
+/* Main */
+.main {
+  flex: 1;
+  padding: 20px;
+}
+
+/* Cards */
+.cards {
+  display: flex;
+  gap: 20px;
+}
+
+.card {
+  background: white;
+  padding: 20px;
+  border-radius: 10px;
+  flex: 1;
+  box-shadow: 0 2px 5px rgba(0,0,0,0.1);
+}
+
+/* Forms */
+input {
+  padding: 8px;
+  margin: 5px;
+}
+
+button {
+  background: #a80000;
+  color: white;
+  border: none;
+  padding: 8px 12px;
+  cursor: pointer;
+}
+
+/* Table */
+table {
+  width: 100%;
+  border-collapse: collapse;
+  background: white;
+}
+
+th {
+  background: #a80000;
+  color: white;
+}
+
+th, td {
+  padding: 10px;
+  border: 1px solid #ddd;
+}
+
+/* Dark Mode */
+.dark {
+  background: #222;
+  color: white;
+}
+
+.dark .card,
+.dark table {
+  background: #333;
+}
+
+.dark .sidebar {
+  background: #111;
+}

@@ -1,0 +1,1768 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>The Little Angel School | Class Management</title>
+
+    <!-- Bootstrap 5 -->
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet">
+
+    <!-- Font Awesome 6 -->
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.2/css/all.min.css" rel="stylesheet">
+
+    <!-- Google Fonts -->
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+
+    <!-- SweetAlert2 -->
+    <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
+
+    <!-- Chart.js -->
+    <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"></script>
+
+    <!-- DataTables -->
+    <link rel="stylesheet" href="https://cdn.datatables.net/1.13.6/css/dataTables.bootstrap5.min.css">
+    <script src="https://code.jquery.com/jquery-3.7.0.min.js"></script>
+    <script src="https://cdn.datatables.net/1.13.6/js/jquery.dataTables.min.js"></script>
+    <script src="https://cdn.datatables.net/1.13.6/js/dataTables.bootstrap5.min.js"></script>
+
+    <!-- AOS Animation -->
+    <link href="https://unpkg.com/aos@2.3.1/dist/aos.css" rel="stylesheet">
+
+    <style>
+        :root {
+            --primary-red: #e31b23;
+            --primary-dark-red: #b01018;
+            --primary-light-red: #fee2e2;
+            --secondary-red: #dc2626;
+            --accent-red: #ef4444;
+            --white: #ffffff;
+            --off-white: #f9fafb;
+            --light-gray: #f3f4f6;
+            --border-gray: #e5e7eb;
+            --text-dark: #111827;
+            --text-muted: #6b7280;
+            --text-light: #9ca3af;
+            --shadow-sm: 0 1px 3px rgba(0,0,0,0.05), 0 1px 2px rgba(0,0,0,0.1);
+            --shadow-md: 0 10px 40px -10px rgba(227, 27, 35, 0.2), 0 4px 6px -2px rgba(0,0,0,0.05);
+            --shadow-lg: 0 20px 60px -15px rgba(227, 27, 35, 0.3), 0 10px 25px -5px rgba(0,0,0,0.1);
+            --shadow-hover: 0 25px 50px -12px rgba(227, 27, 35, 0.35);
+            --success-green: #10b981;
+            --warning-orange: #f59e0b;
+            --info-blue: #3b82f6;
+            --gradient-primary: linear-gradient(135deg, #e31b23 0%, #b01018 100%);
+            --gradient-light: linear-gradient(135deg, #fff5f5 0%, #fee2e2 100%);
+            --transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            background-color: var(--off-white);
+            color: var(--text-dark);
+            font-family: 'Inter', sans-serif;
+            overflow-x: hidden;
+        }
+
+        /* ==================== TEACHER SIDEBAR ==================== */
+        .teacher-sidebar {
+            position: fixed;
+            left: 0;
+            top: 0;
+            height: 100vh;
+            width: 300px;
+            background: var(--gradient-primary);
+            color: white;
+            overflow-y: auto;
+            z-index: 1000;
+            transition: all 0.4s cubic-bezier(0.4, 0, 0.2, 1);
+            box-shadow: var(--shadow-lg);
+        }
+
+        .sidebar-header {
+            padding: 30px 25px;
+            text-align: center;
+            background: rgba(0, 0, 0, 0.1);
+            backdrop-filter: blur(10px);
+            border-bottom: 1px solid rgba(255,255,255,0.1);
+            position: relative;
+        }
+
+        .sidebar-header::after {
+            content: '';
+            position: absolute;
+            bottom: -1px;
+            left: 50%;
+            transform: translateX(-50%);
+            width: 50px;
+            height: 3px;
+            background: white;
+            border-radius: 3px;
+        }
+
+        .teacher-avatar {
+            width: 100px;
+            height: 100px;
+            border-radius: 20px;
+            border: 4px solid rgba(255,255,255,0.3);
+            object-fit: cover;
+            margin-bottom: 15px;
+            box-shadow: var(--shadow-lg);
+        }
+
+        .teacher-info h5 {
+            color: white;
+            font-weight: 700;
+            margin-bottom: 5px;
+        }
+
+        .teacher-info p {
+            color: rgba(255,255,255,0.8);
+            font-size: 13px;
+            margin-bottom: 5px;
+        }
+
+        .teacher-badge {
+            background: rgba(255,255,255,0.2);
+            padding: 5px 15px;
+            border-radius: 30px;
+            font-size: 12px;
+            font-weight: 600;
+            display: inline-block;
+            margin-top: 10px;
+        }
+
+        .sidebar-menu {
+            padding: 20px 15px;
+        }
+
+        .sidebar-menu-item {
+            padding: 12px 20px;
+            color: white;
+            display: flex;
+            align-items: center;
+            gap: 15px;
+            transition: var(--transition);
+            cursor: pointer;
+            text-decoration: none;
+            font-weight: 500;
+            border-radius: 12px;
+            margin-bottom: 5px;
+        }
+
+        .sidebar-menu-item:hover {
+            background: rgba(255,255,255,0.1);
+            padding-left: 25px;
+        }
+
+        .sidebar-menu-item.active {
+            background: rgba(255,255,255,0.15);
+            backdrop-filter: blur(10px);
+        }
+
+        .sidebar-menu-item i {
+            width: 22px;
+            font-size: 18px;
+        }
+
+        .nxl-hasmenu {
+            position: relative;
+        }
+
+        .nxl-submenu {
+            list-style: none;
+            padding-left: 57px;
+            margin: 0;
+            max-height: 0;
+            overflow: hidden;
+            transition: max-height 0.4s ease;
+            background: rgba(0, 0, 0, 0.1);
+            border-radius: 12px;
+        }
+
+        .nxl-hasmenu.open .nxl-submenu {
+            max-height: 300px;
+            padding: 10px 0 10px 57px;
+        }
+
+        .nxl-submenu .nxl-item {
+            padding: 8px 0;
+        }
+
+        .nxl-submenu .nxl-link {
+            color: white;
+            text-decoration: none;
+            font-size: 14px;
+            display: block;
+            opacity: 0.8;
+            transition: var(--transition);
+        }
+
+        .nxl-submenu .nxl-link:hover {
+            opacity: 1;
+            padding-left: 5px;
+        }
+
+        /* ==================== MAIN WRAPPER ==================== */
+        .main-wrapper {
+            margin-left: 300px;
+            transition: margin-left 0.4s cubic-bezier(0.4, 0, 0.2, 1);
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+        }
+
+        /* ==================== HEADER ==================== */
+        .header {
+            background: var(--white);
+            padding: 20px 30px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            box-shadow: var(--shadow-sm);
+            position: sticky;
+            top: 0;
+            z-index: 99;
+            backdrop-filter: blur(10px);
+            background: rgba(255,255,255,0.95);
+        }
+
+        .header-left {
+            display: flex;
+            align-items: center;
+            gap: 20px;
+        }
+
+        .header-left h4 {
+            background: var(--gradient-primary);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            font-weight: 800;
+            font-size: 1.5rem;
+            letter-spacing: -0.5px;
+        }
+
+        .hamburger-menu {
+            width: 45px;
+            height: 45px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            border-radius: 15px;
+            background: var(--light-gray);
+            color: var(--primary-red);
+            cursor: pointer;
+            transition: var(--transition);
+            font-size: 20px;
+        }
+
+        .hamburger-menu:hover {
+            background: var(--gradient-primary);
+            color: white;
+            transform: scale(1.1);
+            box-shadow: var(--shadow-md);
+        }
+
+        .header-right {
+            display: flex;
+            align-items: center;
+            gap: 15px;
+        }
+
+        .header-icon {
+            width: 45px;
+            height: 45px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            border-radius: 15px;
+            background: var(--light-gray);
+            color: var(--text-dark);
+            cursor: pointer;
+            transition: var(--transition);
+            position: relative;
+            font-size: 18px;
+        }
+
+        .header-icon:hover {
+            background: var(--gradient-primary);
+            color: white;
+            transform: translateY(-3px);
+            box-shadow: var(--shadow-md);
+        }
+
+        .notification-badge {
+            position: absolute;
+            top: -5px;
+            right: -5px;
+            background: var(--gradient-primary);
+            color: white;
+            font-size: 11px;
+            padding: 3px 6px;
+            border-radius: 10px;
+            min-width: 20px;
+            text-align: center;
+            font-weight: 700;
+            border: 2px solid white;
+        }
+
+        .user-avatar-container {
+            position: relative;
+            cursor: pointer;
+        }
+
+        .user-avatar {
+            width: 50px;
+            height: 50px;
+            border-radius: 15px;
+            border: 3px solid transparent;
+            background: var(--gradient-primary);
+            padding: 2px;
+            object-fit: cover;
+            transition: var(--transition);
+        }
+
+        .profile-dropdown {
+            position: absolute;
+            top: 70px;
+            right: 0;
+            background: white;
+            border-radius: 20px;
+            box-shadow: var(--shadow-lg);
+            width: 280px;
+            display: none;
+            z-index: 1000;
+            overflow: hidden;
+            animation: slideIn 0.3s ease;
+        }
+
+        .profile-dropdown.show {
+            display: block;
+        }
+
+        .profile-dropdown .dropdown-header {
+            padding: 20px;
+            background: var(--gradient-light);
+            border-bottom: 1px solid var(--border-gray);
+        }
+
+        .profile-dropdown .dropdown-item {
+            padding: 15px 20px;
+            display: flex;
+            align-items: center;
+            gap: 15px;
+            color: var(--text-dark);
+            text-decoration: none;
+            transition: var(--transition);
+            font-weight: 500;
+        }
+
+        .profile-dropdown .dropdown-item:hover {
+            background: var(--primary-light-red);
+            color: var(--primary-red);
+            padding-left: 25px;
+        }
+
+        /* ==================== PAGE HEADER ==================== */
+        .page-header {
+            background: var(--white);
+            padding: 20px 30px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 15px;
+            border-bottom: 1px solid var(--border-gray);
+        }
+
+        .page-header h5 {
+            background: var(--gradient-primary);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            font-weight: 800;
+            font-size: 2rem;
+            margin: 0;
+        }
+
+        .breadcrumb {
+            margin: 0;
+            background: transparent;
+            padding: 0;
+        }
+
+        .breadcrumb-item a {
+            color: var(--text-muted);
+            text-decoration: none;
+            transition: var(--transition);
+            font-weight: 500;
+        }
+
+        .breadcrumb-item a:hover {
+            color: var(--primary-red);
+        }
+
+        .breadcrumb-item.active {
+            color: var(--primary-red) !important;
+            font-weight: 600;
+        }
+
+        .academic-year-badge {
+            background: var(--gradient-light);
+            color: var(--primary-red);
+            padding: 12px 25px;
+            border-radius: 15px;
+            font-weight: 600;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        /* ==================== CLASS MANAGEMENT STYLES ==================== */
+
+        /* Stats Cards */
+        .stats-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 1.5rem;
+            padding: 30px 30px 0 30px;
+        }
+
+        .stat-card {
+            background: var(--white);
+            border-radius: 24px;
+            padding: 25px;
+            transition: var(--transition);
+            border: 1px solid var(--border-gray);
+            position: relative;
+            overflow: hidden;
+            box-shadow: var(--shadow-sm);
+            cursor: pointer;
+        }
+
+        .stat-card::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            height: 4px;
+            background: var(--gradient-primary);
+        }
+
+        .stat-card:hover {
+            transform: translateY(-8px);
+            box-shadow: var(--shadow-hover);
+            border-color: transparent;
+        }
+
+        .stat-icon {
+            width: 60px;
+            height: 60px;
+            background: var(--gradient-light);
+            color: var(--primary-red);
+            border-radius: 18px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 28px;
+            transition: var(--transition);
+            margin-bottom: 20px;
+        }
+
+        .stat-card:hover .stat-icon {
+            background: var(--gradient-primary);
+            color: white;
+            transform: scale(1.1) rotate(5deg);
+        }
+
+        .stat-label {
+            color: var(--text-muted);
+            font-size: 0.9rem;
+            font-weight: 500;
+            margin-bottom: 5px;
+        }
+
+        .stat-value {
+            font-size: 2.2rem;
+            font-weight: 800;
+            color: var(--text-dark);
+            margin-bottom: 5px;
+        }
+
+        .stat-footer {
+            margin-top: 15px;
+            font-size: 0.85rem;
+            color: var(--text-muted);
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        /* Class Cards Grid */
+        .classes-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(350px, 1fr));
+            gap: 1.5rem;
+            padding: 30px;
+        }
+
+        .class-card {
+            background: var(--white);
+            border-radius: 30px;
+            border: 1px solid var(--border-gray);
+            overflow: hidden;
+            transition: var(--transition);
+            box-shadow: var(--shadow-sm);
+            cursor: pointer;
+            position: relative;
+        }
+
+        .class-card:hover {
+            transform: translateY(-10px);
+            box-shadow: var(--shadow-hover);
+            border-color: transparent;
+        }
+
+        .class-header {
+            padding: 25px;
+            background: var(--gradient-primary);
+            position: relative;
+            overflow: hidden;
+        }
+
+        .class-header::after {
+            content: '';
+            position: absolute;
+            top: -30px;
+            right: -30px;
+            width: 150px;
+            height: 150px;
+            background: rgba(255,255,255,0.1);
+            border-radius: 50%;
+        }
+
+        .class-name {
+            color: white;
+            font-size: 2rem;
+            font-weight: 800;
+            margin-bottom: 5px;
+            position: relative;
+            z-index: 1;
+        }
+
+        .class-section {
+            color: rgba(255,255,255,0.9);
+            font-size: 1rem;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            position: relative;
+            z-index: 1;
+        }
+
+        .class-body {
+            padding: 25px;
+        }
+
+        .class-info-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 20px;
+            margin-bottom: 20px;
+        }
+
+        .class-info-item {
+            text-align: center;
+            padding: 15px;
+            background: var(--light-gray);
+            border-radius: 20px;
+            transition: var(--transition);
+        }
+
+        .class-info-item:hover {
+            background: var(--primary-light-red);
+            transform: translateY(-3px);
+        }
+
+        .info-value {
+            font-size: 1.8rem;
+            font-weight: 800;
+            color: var(--primary-red);
+        }
+
+        .info-label {
+            color: var(--text-muted);
+            font-size: 0.85rem;
+            margin-top: 5px;
+        }
+
+        .class-progress {
+            margin: 20px 0;
+        }
+
+        .progress-header {
+            display: flex;
+            justify-content: space-between;
+            margin-bottom: 8px;
+        }
+
+        .progress-title {
+            font-weight: 600;
+            font-size: 0.95rem;
+        }
+
+        .progress-percentage {
+            font-weight: 700;
+            color: var(--primary-red);
+        }
+
+        .progress-bar-bg {
+            height: 8px;
+            background: var(--light-gray);
+            border-radius: 4px;
+            overflow: hidden;
+        }
+
+        .progress-bar-fill {
+            height: 100%;
+            background: var(--gradient-primary);
+            border-radius: 4px;
+            transition: width 1s ease;
+        }
+
+        .class-footer {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding-top: 20px;
+            border-top: 1px solid var(--border-gray);
+        }
+
+        .class-actions {
+            display: flex;
+            gap: 10px;
+        }
+
+        .class-action-btn {
+            width: 40px;
+            height: 40px;
+            border-radius: 12px;
+            background: var(--light-gray);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: var(--text-muted);
+            transition: var(--transition);
+            cursor: pointer;
+            border: none;
+        }
+
+        .class-action-btn:hover {
+            background: var(--gradient-primary);
+            color: white;
+        }
+
+        /* Students List Modal */
+        .students-modal {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0,0,0,0.5);
+            backdrop-filter: blur(5px);
+            z-index: 9999;
+            justify-content: center;
+            align-items: center;
+        }
+
+        .students-modal.show {
+            display: flex;
+        }
+
+        .modal-content {
+            background: var(--white);
+            border-radius: 30px;
+            width: 90%;
+            max-width: 800px;
+            max-height: 80vh;
+            overflow: hidden;
+            box-shadow: var(--shadow-hover);
+        }
+
+        .modal-header {
+            padding: 25px;
+            background: var(--gradient-primary);
+            color: white;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .modal-header h5 {
+            margin: 0;
+            font-weight: 700;
+        }
+
+        .modal-close {
+            width: 40px;
+            height: 40px;
+            background: rgba(255,255,255,0.2);
+            border: none;
+            border-radius: 12px;
+            color: white;
+            cursor: pointer;
+            transition: var(--transition);
+        }
+
+        .modal-close:hover {
+            background: white;
+            color: var(--primary-red);
+        }
+
+        .modal-body {
+            padding: 25px;
+            overflow-y: auto;
+            max-height: calc(80vh - 100px);
+        }
+
+        .student-list {
+            list-style: none;
+            padding: 0;
+            margin: 0;
+        }
+
+        .student-item {
+            display: flex;
+            align-items: center;
+            gap: 15px;
+            padding: 15px;
+            border-bottom: 1px solid var(--border-gray);
+            transition: var(--transition);
+        }
+
+        .student-item:hover {
+            background: var(--primary-light-red);
+            border-radius: 12px;
+        }
+
+        .student-avatar {
+            width: 50px;
+            height: 50px;
+            background: var(--gradient-light);
+            border-radius: 15px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: var(--primary-red);
+            font-weight: 700;
+            font-size: 1.2rem;
+        }
+
+        .student-info {
+            flex: 1;
+        }
+
+        .student-name {
+            font-weight: 700;
+            margin-bottom: 3px;
+        }
+
+        .student-meta {
+            display: flex;
+            gap: 15px;
+            font-size: 0.85rem;
+            color: var(--text-muted);
+        }
+
+        .student-status {
+            padding: 4px 12px;
+            border-radius: 30px;
+            font-size: 0.75rem;
+            font-weight: 600;
+        }
+
+        .status-active {
+            background: #d1fae5;
+            color: #065f46;
+        }
+
+        /* Filter Section */
+        .filter-section {
+            padding: 0 30px 30px 30px;
+        }
+
+        .filter-card {
+            background: var(--white);
+            border-radius: 20px;
+            padding: 20px;
+            border: 1px solid var(--border-gray);
+            box-shadow: var(--shadow-sm);
+        }
+
+        .search-box {
+            position: relative;
+        }
+
+        .search-box i {
+            position: absolute;
+            left: 15px;
+            top: 50%;
+            transform: translateY(-50%);
+            color: var(--text-muted);
+        }
+
+        .search-box input {
+            width: 100%;
+            padding: 12px 15px 12px 45px;
+            border: 2px solid var(--border-gray);
+            border-radius: 12px;
+            transition: var(--transition);
+        }
+
+        .search-box input:focus {
+            border-color: var(--primary-red);
+            box-shadow: 0 0 0 4px rgba(227, 27, 35, 0.1);
+            outline: none;
+        }
+
+        /* Academic Year Info */
+        .academic-year-section {
+            padding: 0 30px;
+            margin-bottom: 30px;
+        }
+
+        .year-card {
+            background: var(--gradient-light);
+            border-radius: 20px;
+            padding: 25px;
+            border: 1px solid rgba(227,27,35,0.2);
+        }
+
+        .year-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 15px;
+        }
+
+        .year-title {
+            font-size: 1.2rem;
+            font-weight: 700;
+            color: var(--primary-red);
+        }
+
+        .year-progress {
+            flex: 1;
+            max-width: 400px;
+        }
+
+        .year-stats {
+            display: flex;
+            gap: 30px;
+        }
+
+        .year-stat {
+            text-align: center;
+        }
+
+        .year-stat-value {
+            font-size: 1.5rem;
+            font-weight: 800;
+            color: var(--primary-red);
+        }
+
+        .year-stat-label {
+            font-size: 0.8rem;
+            color: var(--text-muted);
+        }
+
+        /* Footer */
+        .footer {
+            background: var(--white);
+            border-top: 1px solid var(--border-gray);
+            padding: 20px 30px;
+            margin-top: auto;
+        }
+
+        /* Animations */
+        @keyframes slideIn {
+            from {
+                opacity: 0;
+                transform: translateY(-10px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        .fadeInUp {
+            animation: fadeInUp 0.6s ease forwards;
+        }
+
+        @keyframes fadeInUp {
+            from {
+                opacity: 0;
+                transform: translateY(20px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        /* Responsive */
+        @media (max-width: 992px) {
+            .teacher-sidebar {
+                transform: translateX(-100%);
+                width: 300px;
+            }
+            
+            .teacher-sidebar.show {
+                transform: translateX(0);
+            }
+            
+            .main-wrapper {
+                margin-left: 0;
+            }
+
+            .classes-grid {
+                grid-template-columns: 1fr;
+            }
+
+            .year-header {
+                flex-direction: column;
+                align-items: flex-start;
+            }
+
+            .year-progress {
+                width: 100%;
+                max-width: none;
+            }
+        }
+    </style>
+</head>
+<body>
+
+    <!-- Sidebar -->
+     <div class="teacher-sidebar" id="sidebar">
+        <div class="sidebar-header">
+            <img src="https://ui-avatars.com/api/?name=Ahmed+Khan&background=e31b23&color=fff&size=100&bold=true" alt="Teacher" class="teacher-avatar">
+            <div class="teacher-info">
+                <h5>Ahmed Khan</h5>
+                <p><i class="fas fa-id-card me-2"></i> TCH-2024-001</p>
+                <p><i class="fas fa-book me-2"></i> Mathematics Teacher</p>
+                <span class="teacher-badge"><i class="fas fa-star me-1"></i> Senior Faculty</span>
+            </div>
+        </div>
+
+        <div class="sidebar-menu">
+            <a href="teacher-dashboard.html" class="sidebar-menu-item">
+                <i class="fas fa-chart-pie"></i>
+                <span>Dashboard</span>
+            </a>
+
+            <a href="teacher-classes.html" class="sidebar-menu-item">
+                <i class="fas fa-users"></i>
+                <span>My Classes</span>
+            </a>
+
+            <a href="teacher-attendance.html" class="sidebar-menu-item">
+                <i class="fas fa-calendar-check"></i>
+                <span>Attendance</span>
+            </a>
+
+            <a href="teacher-exams.html" class="sidebar-menu-item">
+                <i class="fas fa-pen-to-square"></i>
+                <span>Exams</span>
+            </a>
+
+            <a href="teacher-syllabus.html" class="sidebar-menu-item">
+                <i class="fas fa-book-open"></i>
+                <span>Syllabus & Subjects</span>
+            </a>
+
+            <a href="teacher-materials.html" class="sidebar-menu-item">
+                <i class="fas fa-folder-open"></i>
+                <span>Study Material</span>
+            </a>
+
+            <a href="teacher-salary.html" class="sidebar-menu-item">
+                <i class="fas fa-money-bill-wave"></i>
+                <span>Salary & Payroll</span>
+            </a>
+
+            <a href="teacher-leave.html" class="sidebar-menu-item active">
+                <i class="fas fa-calendar-alt"></i>
+                <span>Leave Management</span>
+            </a>
+
+            <a href="teacher-profile.html" class="sidebar-menu-item">
+                <i class="fas fa-user"></i>
+                <span>My Profile</span>
+            </a>
+
+            <div style="margin-top: 30px; padding-top: 20px; border-top: 1px solid rgba(255,255,255,0.1);">
+                <a href="../student/logout.html" class="sidebar-menu-item">
+                    <i class="fas fa-sign-out-alt"></i>
+                    <span>Logout</span>
+                </a>
+            </div>
+        </div>
+    </div>
+
+    <!-- Main Wrapper -->
+    <div class="main-wrapper" id="mainWrapper">
+
+        <!-- Header -->
+        <div class="header">
+            <div class="header-left">
+                <div class="hamburger-menu" onclick="toggleSidebar()">
+                    <i class="fas fa-bars"></i>
+                </div>
+                <h4>Class Management</h4>
+            </div>
+            
+            <div class="header-right">
+                <div class="header-icon">
+                    <i class="fas fa-bell"></i>
+                    <span class="notification-badge">3</span>
+                </div>
+                
+                <div class="user-avatar-container" onclick="toggleProfileDropdown(event)">
+                    <img src="https://ui-avatars.com/api/?name=Ahmed+Khan&background=e31b23&color=fff&size=50&bold=true" alt="Teacher" class="user-avatar">
+                    
+                    <div class="profile-dropdown" id="profileDropdown">
+                        <div class="dropdown-header">
+                            <h6 class="mb-1">Ahmed Khan</h6>
+                            <small class="text-muted">Mathematics Teacher</small>
+                        </div>
+                        <a href="teacher-profile.html" class="dropdown-item">
+                            <i class="fas fa-user"></i> My Profile
+                        </a>
+                        <a href="#" class="dropdown-item">
+                            <i class="fas fa-cog"></i> Settings
+                        </a>
+                        <a href="#" class="dropdown-item">
+                            <i class="fas fa-lock"></i> Change Password
+                        </a>
+                        <div class="dropdown-divider"></div>
+                        <a href="../student/logout.html" class="dropdown-item">
+                            <i class="fas fa-sign-out-alt"></i> Logout
+                        </a>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Page Header -->
+        <div class="page-header">
+            <div>
+                <h5>Class Management</h5>
+                <div class="breadcrumb">
+                    <span class="breadcrumb-item"><a href="teacher-dashboard.html">Dashboard</a></span>
+                    <span class="breadcrumb-item active">Class Management</span>
+                </div>
+            </div>
+            <div class="academic-year-badge">
+                <i class="fas fa-calendar-alt"></i>
+                Academic Year: 2025-2026
+            </div>
+        </div>
+
+        <!-- Statistics Cards -->
+        <div class="stats-grid">
+            <div class="stat-card" data-aos="fade-up">
+                <div class="stat-icon">
+                    <i class="fas fa-chalkboard"></i>
+                </div>
+                <div class="stat-label">Assigned Classes</div>
+                <div class="stat-value">4</div>
+                <div class="stat-footer">
+                    <i class="fas fa-check-circle text-success"></i> All active
+                </div>
+            </div>
+
+            <div class="stat-card" data-aos="fade-up" data-aos-delay="100">
+                <div class="stat-icon">
+                    <i class="fas fa-users"></i>
+                </div>
+                <div class="stat-label">Total Students</div>
+                <div class="stat-value">98</div>
+                <div class="stat-footer">
+                    <i class="fas fa-male"></i> 45 Boys • <i class="fas fa-female"></i> 53 Girls
+                </div>
+            </div>
+
+            <div class="stat-card" data-aos="fade-up" data-aos-delay="200">
+                <div class="stat-icon">
+                    <i class="fas fa-user-check"></i>
+                </div>
+                <div class="stat-label">Avg. Class Strength</div>
+                <div class="stat-value">24.5</div>
+                <div class="stat-footer">
+                    <i class="fas fa-arrow-up text-success"></i> +2 from last year
+                </div>
+            </div>
+
+            <div class="stat-card" data-aos="fade-up" data-aos-delay="300">
+                <div class="stat-icon">
+                    <i class="fas fa-calendar-week"></i>
+                </div>
+                <div class="stat-label">Weeks Completed</div>
+                <div class="stat-value">28</div>
+                <div class="stat-footer">
+                    <i class="fas fa-clock"></i> 12 weeks remaining
+                </div>
+            </div>
+        </div>
+
+        <!-- Academic Year Section -->
+        <div class="academic-year-section" data-aos="fade-up">
+            <div class="year-card">
+                <div class="year-header">
+                    <div class="year-title">
+                        <i class="fas fa-calendar-alt me-2"></i>
+                        Academic Year Progress
+                    </div>
+                    <div class="year-progress">
+                        <div class="progress-header">
+                            <span>Overall Completion</span>
+                            <span class="progress-percentage">70%</span>
+                        </div>
+                        <div class="progress-bar-bg">
+                            <div class="progress-bar-fill" style="width: 70%;"></div>
+                        </div>
+                    </div>
+                    <div class="year-stats">
+                        <div class="year-stat">
+                            <div class="year-stat-value">185</div>
+                            <div class="year-stat-label">Days Completed</div>
+                        </div>
+                        <div class="year-stat">
+                            <div class="year-stat-value">80</div>
+                            <div class="year-stat-label">Days Left</div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Filter Section -->
+        <div class="filter-section" data-aos="fade-up">
+            <div class="filter-card">
+                <div class="row g-3">
+                    <div class="col-md-4">
+                        <div class="search-box">
+                            <i class="fas fa-search"></i>
+                            <input type="text" id="searchClass" placeholder="Search classes..." onkeyup="searchClasses()">
+                        </div>
+                    </div>
+                    <div class="col-md-3">
+                        <select class="form-select" id="strengthFilter" onchange="filterClasses()">
+                            <option value="">All Strengths</option>
+                            <option value="high">High (>25 students)</option>
+                            <option value="medium">Medium (20-25 students)</option>
+                            <option value="low">Low (<20 students)</option>
+                        </select>
+                    </div>
+                    <div class="col-md-3">
+                        <select class="form-select" id="sortBy" onchange="sortClasses()">
+                            <option value="name">Sort by Name</option>
+                            <option value="strength">Sort by Strength</option>
+                            <option value="progress">Sort by Progress</option>
+                        </select>
+                    </div>
+                    <div class="col-md-2">
+                        <button class="btn btn-primary w-100" onclick="exportData()">
+                            <i class="fas fa-download me-2"></i>Export
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Classes Grid -->
+        <div class="classes-grid" id="classesContainer">
+            <!-- Class 10-A Card -->
+            <div class="class-card" data-aos="fade-up" data-strength="25" data-progress="75">
+                <div class="class-header">
+                    <h3 class="class-name">Class 10-A</h3>
+                    <div class="class-section">
+                        <i class="fas fa-user-tie"></i> Class Teacher: Ms. Fatima Ali
+                    </div>
+                </div>
+                <div class="class-body">
+                    <div class="class-info-grid">
+                        <div class="class-info-item" onclick="viewStudentsList('10-A')">
+                            <div class="info-value">25</div>
+                            <div class="info-label">Total Students</div>
+                        </div>
+                        <div class="class-info-item" onclick="viewAttendance('10-A')">
+                            <div class="info-value">92%</div>
+                            <div class="info-label">Attendance</div>
+                        </div>
+                        <div class="class-info-item" onclick="viewPerformance('10-A')">
+                            <div class="info-value">85%</div>
+                            <div class="info-label">Avg. Performance</div>
+                        </div>
+                        <div class="class-info-item" onclick="viewSubjects('10-A')">
+                            <div class="info-value">6</div>
+                            <div class="info-label">Subjects</div>
+                        </div>
+                    </div>
+
+                    <div class="class-progress">
+                        <div class="progress-header">
+                            <span class="progress-title">Syllabus Completion</span>
+                            <span class="progress-percentage">75%</span>
+                        </div>
+                        <div class="progress-bar-bg">
+                            <div class="progress-bar-fill" style="width: 75%;"></div>
+                        </div>
+                    </div>
+
+                    <div class="class-footer">
+                        <div>
+                            <i class="fas fa-calendar-alt me-1" style="color: var(--primary-red);"></i>
+                            <span class="text-muted">Academic Year: 2025-26</span>
+                        </div>
+                        <div class="class-actions">
+                            <button class="class-action-btn" onclick="viewStudentsList('10-A')" title="View Students">
+                                <i class="fas fa-users"></i>
+                            </button>
+                            <button class="class-action-btn" onclick="viewClassDetails('10-A')" title="Class Details">
+                                <i class="fas fa-info-circle"></i>
+                            </button>
+                            <button class="class-action-btn" onclick="markAttendance('10-A')" title="Mark Attendance">
+                                <i class="fas fa-calendar-check"></i>
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Class 10-B Card -->
+            <div class="class-card" data-aos="fade-up" data-aos-delay="100" data-strength="24" data-progress="70">
+                <div class="class-header">
+                    <h3 class="class-name">Class 10-B</h3>
+                    <div class="class-section">
+                        <i class="fas fa-user-tie"></i> Class Teacher: Mr. Imran Ali
+                    </div>
+                </div>
+                <div class="class-body">
+                    <div class="class-info-grid">
+                        <div class="class-info-item" onclick="viewStudentsList('10-B')">
+                            <div class="info-value">24</div>
+                            <div class="info-label">Total Students</div>
+                        </div>
+                        <div class="class-info-item" onclick="viewAttendance('10-B')">
+                            <div class="info-value">88%</div>
+                            <div class="info-label">Attendance</div>
+                        </div>
+                        <div class="class-info-item" onclick="viewPerformance('10-B')">
+                            <div class="info-value">82%</div>
+                            <div class="info-label">Avg. Performance</div>
+                        </div>
+                        <div class="class-info-item" onclick="viewSubjects('10-B')">
+                            <div class="info-value">6</div>
+                            <div class="info-label">Subjects</div>
+                        </div>
+                    </div>
+
+                    <div class="class-progress">
+                        <div class="progress-header">
+                            <span class="progress-title">Syllabus Completion</span>
+                            <span class="progress-percentage">70%</span>
+                        </div>
+                        <div class="progress-bar-bg">
+                            <div class="progress-bar-fill" style="width: 70%;"></div>
+                        </div>
+                    </div>
+
+                    <div class="class-footer">
+                        <div>
+                            <i class="fas fa-calendar-alt me-1" style="color: var(--primary-red);"></i>
+                            <span class="text-muted">Academic Year: 2025-26</span>
+                        </div>
+                        <div class="class-actions">
+                            <button class="class-action-btn" onclick="viewStudentsList('10-B')" title="View Students">
+                                <i class="fas fa-users"></i>
+                            </button>
+                            <button class="class-action-btn" onclick="viewClassDetails('10-B')" title="Class Details">
+                                <i class="fas fa-info-circle"></i>
+                            </button>
+                            <button class="class-action-btn" onclick="markAttendance('10-B')" title="Mark Attendance">
+                                <i class="fas fa-calendar-check"></i>
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Class 9-A Card -->
+            <div class="class-card" data-aos="fade-up" data-aos-delay="200" data-strength="26" data-progress="65">
+                <div class="class-header">
+                    <h3 class="class-name">Class 9-A</h3>
+                    <div class="class-section">
+                        <i class="fas fa-user-tie"></i> Class Teacher: Ms. Sara Khan
+                    </div>
+                </div>
+                <div class="class-body">
+                    <div class="class-info-grid">
+                        <div class="class-info-item" onclick="viewStudentsList('9-A')">
+                            <div class="info-value">26</div>
+                            <div class="info-label">Total Students</div>
+                        </div>
+                        <div class="class-info-item" onclick="viewAttendance('9-A')">
+                            <div class="info-value">90%</div>
+                            <div class="info-label">Attendance</div>
+                        </div>
+                        <div class="class-info-item" onclick="viewPerformance('9-A')">
+                            <div class="info-value">78%</div>
+                            <div class="info-label">Avg. Performance</div>
+                        </div>
+                        <div class="class-info-item" onclick="viewSubjects('9-A')">
+                            <div class="info-value">6</div>
+                            <div class="info-label">Subjects</div>
+                        </div>
+                    </div>
+
+                    <div class="class-progress">
+                        <div class="progress-header">
+                            <span class="progress-title">Syllabus Completion</span>
+                            <span class="progress-percentage">65%</span>
+                        </div>
+                        <div class="progress-bar-bg">
+                            <div class="progress-bar-fill" style="width: 65%;"></div>
+                        </div>
+                    </div>
+
+                    <div class="class-footer">
+                        <div>
+                            <i class="fas fa-calendar-alt me-1" style="color: var(--primary-red);"></i>
+                            <span class="text-muted">Academic Year: 2025-26</span>
+                        </div>
+                        <div class="class-actions">
+                            <button class="class-action-btn" onclick="viewStudentsList('9-A')" title="View Students">
+                                <i class="fas fa-users"></i>
+                            </button>
+                            <button class="class-action-btn" onclick="viewClassDetails('9-A')" title="Class Details">
+                                <i class="fas fa-info-circle"></i>
+                            </button>
+                            <button class="class-action-btn" onclick="markAttendance('9-A')" title="Mark Attendance">
+                                <i class="fas fa-calendar-check"></i>
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Class 9-B Card -->
+            <div class="class-card" data-aos="fade-up" data-aos-delay="300" data-strength="23" data-progress="68">
+                <div class="class-header">
+                    <h3 class="class-name">Class 9-B</h3>
+                    <div class="class-section">
+                        <i class="fas fa-user-tie"></i> Class Teacher: Mr. Usman Ali
+                    </div>
+                </div>
+                <div class="class-body">
+                    <div class="class-info-grid">
+                        <div class="class-info-item" onclick="viewStudentsList('9-B')">
+                            <div class="info-value">23</div>
+                            <div class="info-label">Total Students</div>
+                        </div>
+                        <div class="class-info-item" onclick="viewAttendance('9-B')">
+                            <div class="info-value">85%</div>
+                            <div class="info-label">Attendance</div>
+                        </div>
+                        <div class="class-info-item" onclick="viewPerformance('9-B')">
+                            <div class="info-value">80%</div>
+                            <div class="info-label">Avg. Performance</div>
+                        </div>
+                        <div class="class-info-item" onclick="viewSubjects('9-B')">
+                            <div class="info-value">6</div>
+                            <div class="info-label">Subjects</div>
+                        </div>
+                    </div>
+
+                    <div class="class-progress">
+                        <div class="progress-header">
+                            <span class="progress-title">Syllabus Completion</span>
+                            <span class="progress-percentage">68%</span>
+                        </div>
+                        <div class="progress-bar-bg">
+                            <div class="progress-bar-fill" style="width: 68%;"></div>
+                        </div>
+                    </div>
+
+                    <div class="class-footer">
+                        <div>
+                            <i class="fas fa-calendar-alt me-1" style="color: var(--primary-red);"></i>
+                            <span class="text-muted">Academic Year: 2025-26</span>
+                        </div>
+                        <div class="class-actions">
+                            <button class="class-action-btn" onclick="viewStudentsList('9-B')" title="View Students">
+                                <i class="fas fa-users"></i>
+                            </button>
+                            <button class="class-action-btn" onclick="viewClassDetails('9-B')" title="Class Details">
+                                <i class="fas fa-info-circle"></i>
+                            </button>
+                            <button class="class-action-btn" onclick="markAttendance('9-B')" title="Mark Attendance">
+                                <i class="fas fa-calendar-check"></i>
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Students List Modal -->
+        <div class="students-modal" id="studentsModal">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h5 id="modalClassName">Class 10-A - Students List</h5>
+                    <button class="modal-close" onclick="closeStudentsModal()">
+                        <i class="fas fa-times"></i>
+                    </button>
+                </div>
+                <div class="modal-body" id="studentsList">
+                    <!-- Students will be loaded here -->
+                </div>
+            </div>
+        </div>
+
+        <!-- Footer -->
+        <div class="footer">
+            <p class="mb-0 small">© 2026 The Little Angel School System | Teacher Portal</p>
+            <div class="d-flex gap-4">
+                <a href="#">Help</a>
+                <a href="#">Privacy</a>
+                <a href="#">Terms</a>
+            </div>
+        </div>
+
+    </div>
+
+    <script src="https://unpkg.com/aos@2.3.1/dist/aos.js"></script>
+    
+    <script>
+        // Initialize AOS
+        AOS.init({
+            duration: 800,
+            once: true
+        });
+
+        // Student data for each class
+        const studentsData = {
+            '10-A': [
+                { name: 'Ali Khan', rollNo: '2024-001', gender: 'Male', status: 'Active', attendance: '95%' },
+                { name: 'Fatima Ahmed', rollNo: '2024-002', gender: 'Female', status: 'Active', attendance: '98%' },
+                { name: 'Usman Ali', rollNo: '2024-003', gender: 'Male', status: 'Active', attendance: '88%' },
+                { name: 'Ayesha Malik', rollNo: '2024-004', gender: 'Female', status: 'Active', attendance: '92%' },
+                { name: 'Hamza Ahmed', rollNo: '2024-005', gender: 'Male', status: 'Active', attendance: '85%' },
+                { name: 'Zara Khan', rollNo: '2024-006', gender: 'Female', status: 'Active', attendance: '96%' },
+                { name: 'Omar Farooq', rollNo: '2024-007', gender: 'Male', status: 'Active', attendance: '90%' },
+                { name: 'Hira Akhtar', rollNo: '2024-008', gender: 'Female', status: 'Active', attendance: '93%' },
+                { name: 'Bilal Ahmed', rollNo: '2024-009', gender: 'Male', status: 'Active', attendance: '87%' },
+                { name: 'Sana Mirza', rollNo: '2024-010', gender: 'Female', status: 'Active', attendance: '94%' }
+            ],
+            '10-B': [
+                { name: 'Ahmed Raza', rollNo: '2024-011', gender: 'Male', status: 'Active', attendance: '89%' },
+                { name: 'Sara Khan', rollNo: '2024-012', gender: 'Female', status: 'Active', attendance: '92%' },
+                { name: 'Hassan Ali', rollNo: '2024-013', gender: 'Male', status: 'Active', attendance: '86%' }
+            ],
+            '9-A': [
+                { name: 'Zain Ahmed', rollNo: '2024-021', gender: 'Male', status: 'Active', attendance: '91%' },
+                { name: 'Mahnoor Khan', rollNo: '2024-022', gender: 'Female', status: 'Active', attendance: '94%' }
+            ],
+            '9-B': [
+                { name: 'Rayan Ali', rollNo: '2024-031', gender: 'Male', status: 'Active', attendance: '88%' },
+                { name: 'Eman Fatima', rollNo: '2024-032', gender: 'Female', status: 'Active', attendance: '93%' }
+            ]
+        };
+
+        // Sidebar Toggle
+        function toggleSidebar() {
+            document.getElementById('sidebar').classList.toggle('show');
+        }
+
+        // Profile Dropdown
+        function toggleProfileDropdown(event) {
+            event.stopPropagation();
+            document.getElementById('profileDropdown').classList.toggle('show');
+        }
+
+        // Close dropdowns on click outside
+        document.addEventListener('click', function(event) {
+            const profileDropdown = document.getElementById('profileDropdown');
+            const avatarContainer = document.querySelector('.user-avatar-container');
+            
+            if (profileDropdown && avatarContainer && !avatarContainer.contains(event.target)) {
+                profileDropdown.classList.remove('show');
+            }
+
+            const sidebar = document.getElementById('sidebar');
+            const menuToggle = document.querySelector('.hamburger-menu');
+            if (window.innerWidth <= 992 && sidebar && menuToggle) {
+                if (!sidebar.contains(event.target) && !menuToggle.contains(event.target)) {
+                    sidebar.classList.remove('show');
+                }
+            }
+        });
+
+        // Dropdown Toggle
+        function toggleDropdown(event, element) {
+            event.stopPropagation();
+            
+            document.querySelectorAll('.nxl-hasmenu').forEach(item => {
+                if (item !== element && item.classList.contains('open')) {
+                    item.classList.remove('open');
+                    let submenu = item.nextElementSibling;
+                    if (submenu && submenu.classList.contains('nxl-submenu')) {
+                        submenu.style.maxHeight = null;
+                    }
+                }
+            });
+            
+            element.classList.toggle('open');
+            let submenu = element.nextElementSibling;
+            
+            if (submenu && submenu.classList.contains('nxl-submenu')) {
+                if (submenu.style.maxHeight) {
+                    submenu.style.maxHeight = null;
+                } else {
+                    submenu.style.maxHeight = submenu.scrollHeight + "px";
+                }
+            }
+        }
+
+        // Search Classes
+        function searchClasses() {
+            const searchTerm = document.getElementById('searchClass').value.toLowerCase();
+            const classCards = document.querySelectorAll('.class-card');
+            
+            classCards.forEach(card => {
+                const className = card.querySelector('.class-name').textContent.toLowerCase();
+                if (className.includes(searchTerm)) {
+                    card.style.display = 'block';
+                } else {
+                    card.style.display = 'none';
+                }
+            });
+        }
+
+        // Filter Classes
+        function filterClasses() {
+            const filter = document.getElementById('strengthFilter').value;
+            const classCards = document.querySelectorAll('.class-card');
+            
+            classCards.forEach(card => {
+                const strength = parseInt(card.getAttribute('data-strength'));
+                let show = true;
+                
+                if (filter === 'high' && strength < 25) show = false;
+                if (filter === 'medium' && (strength < 20 || strength > 25)) show = false;
+                if (filter === 'low' && strength > 20) show = false;
+                
+                card.style.display = show ? 'block' : 'none';
+            });
+        }
+
+        // Sort Classes
+        function sortClasses() {
+            const sortBy = document.getElementById('sortBy').value;
+            const container = document.getElementById('classesContainer');
+            const cards = Array.from(document.querySelectorAll('.class-card'));
+            
+            cards.sort((a, b) => {
+                if (sortBy === 'name') {
+                    const nameA = a.querySelector('.class-name').textContent;
+                    const nameB = b.querySelector('.class-name').textContent;
+                    return nameA.localeCompare(nameB);
+                } else if (sortBy === 'strength') {
+                    const strengthA = parseInt(a.getAttribute('data-strength'));
+                    const strengthB = parseInt(b.getAttribute('data-strength'));
+                    return strengthB - strengthA;
+                } else if (sortBy === 'progress') {
+                    const progA = parseInt(a.getAttribute('data-progress'));
+                    const progB = parseInt(b.getAttribute('data-progress'));
+                    return progB - progA;
+                }
+            });
+            
+            cards.forEach(card => container.appendChild(card));
+        }
+
+        // View Students List
+        function viewStudentsList(className) {
+            const students = studentsData[className] || [];
+            const modal = document.getElementById('studentsModal');
+            const modalTitle = document.getElementById('modalClassName');
+            const studentsList = document.getElementById('studentsList');
+            
+            modalTitle.textContent = `Class ${className} - Students List (${students.length} Students)`;
+            
+            let html = '<div class="student-list">';
+            students.forEach((student, index) => {
+                html += `
+                    <div class="student-item">
+                        <div class="student-avatar">${student.name.charAt(0)}</div>
+                        <div class="student-info">
+                            <div class="student-name">${student.name}</div>
+                            <div class="student-meta">
+                                <span><i class="fas fa-id-card"></i> ${student.rollNo}</span>
+                                <span><i class="fas fa-${student.gender === 'Male' ? 'mars' : 'venus'}"></i> ${student.gender}</span>
+                                <span><i class="fas fa-calendar-check"></i> ${student.attendance}</span>
+                            </div>
+                        </div>
+                        <span class="student-status status-active">${student.status}</span>
+                    </div>
+                `;
+            });
+            html += '</div>';
+            
+            studentsList.innerHTML = html;
+            modal.classList.add('show');
+        }
+
+        // Close Students Modal
+        function closeStudentsModal() {
+            document.getElementById('studentsModal').classList.remove('show');
+        }
+
+        // View Class Details
+        function viewClassDetails(className) {
+            Swal.fire({
+                title: `Class ${className} Details`,
+                html: `
+                    <div style="text-align: left;">
+                        <p><strong>Class Teacher:</strong> Ms. Fatima Ali</p>
+                        <p><strong>Total Students:</strong> 25</p>
+                        <p><strong>Boys:</strong> 12, <strong>Girls:</strong> 13</p>
+                        <p><strong>Average Age:</strong> 15 years</p>
+                        <p><strong>Class Room:</strong> Room 201</p>
+                        <p><strong>Academic Year:</strong> 2025-2026</p>
+                    </div>
+                `,
+                icon: 'info',
+                confirmButtonColor: '#e31b23'
+            });
+        }
+
+        // View Attendance
+        function viewAttendance(className) {
+            Swal.fire({
+                title: `Class ${className} Attendance`,
+                html: `
+                    <div style="text-align: left;">
+                        <p><strong>Today's Attendance:</strong> 23/25 (92%)</p>
+                        <p><strong>This Week:</strong> 92% average</p>
+                        <p><strong>This Month:</strong> 90% average</p>
+                        <p><strong>Absent Today:</strong> Ali Khan, Sara Ahmed</p>
+                    </div>
+                `,
+                icon: 'info',
+                confirmButtonColor: '#e31b23'
+            });
+        }
+
+        // View Performance
+        function viewPerformance(className) {
+            Swal.fire({
+                title: `Class ${className} Performance`,
+                html: `
+                    <div style="text-align: left;">
+                        <p><strong>Average Score:</strong> 85%</p>
+                        <p><strong>Highest:</strong> 98% (Fatima Ahmed)</p>
+                        <p><strong>Lowest:</strong> 65% (Usman Ali)</p>
+                        <p><strong>Pass Percentage:</strong> 96%</p>
+                    </div>
+                `,
+                icon: 'info',
+                confirmButtonColor: '#e31b23'
+            });
+        }
+
+        // View Subjects
+        function viewSubjects(className) {
+            Swal.fire({
+                title: `Class ${className} Subjects`,
+                html: `
+                    <div style="text-align: left;">
+                        <p><i class="fas fa-book me-2"></i> Mathematics - Mr. Ahmed Khan</p>
+                        <p><i class="fas fa-flask me-2"></i> Science - Ms. Fatima Ali</p>
+                        <p><i class="fas fa-language me-2"></i> English - Mr. John Smith</p>
+                        <p><i class="fas fa-feather me-2"></i> Urdu - Mr. Muhammad Ali</p>
+                        <p><i class="fas fa-mosque me-2"></i> Islamiat - Mr. Hafiz Abdullah</p>
+                    </div>
+                `,
+                icon: 'info',
+                confirmButtonColor: '#e31b23'
+            });
+        }
+
+        // Mark Attendance
+        function markAttendance(className) {
+            Swal.fire({
+                title: `Mark Attendance - Class ${className}`,
+                html: `
+                    <div style="text-align: left;">
+                        <p>Select date:</p>
+                        <input type="date" class="form-control mb-3" value="2026-03-05">
+                        <p>Quick actions:</p>
+                        <div class="d-flex gap-2 mb-3">
+                            <button class="btn btn-sm btn-success" onclick="markAllPresent()">All Present</button>
+                            <button class="btn btn-sm btn-danger" onclick="markAllAbsent()">All Absent</button>
+                        </div>
+                    </div>
+                `,
+                showCancelButton: true,
+                confirmButtonText: 'Save Attendance',
+                confirmButtonColor: '#e31b23'
+            });
+        }
+
+        // Export Data
+        function exportData() {
+            Swal.fire({
+                title: 'Export Class Data',
+                text: 'Choose export format',
+                icon: 'question',
+                showCancelButton: true,
+                confirmButtonText: 'PDF',
+                cancelButtonText: 'Excel',
+                confirmButtonColor: '#e31b23'
+            }).then((result) => {
+                if (result.isConfirmed || result.dismiss === Swal.DismissReason.cancel) {
+                    Swal.fire('Success!', 'Data exported successfully', 'success');
+                }
+            });
+        }
+
+        // Utility functions for attendance
+        function markAllPresent() {
+            Swal.fire('All students marked present', '', 'info');
+        }
+
+        function markAllAbsent() {
+            Swal.fire('All students marked absent', '', 'info');
+        }
+
+        // Close modal on escape
+        document.addEventListener('keydown', function(e) {
+            if (e.key === 'Escape') {
+                closeStudentsModal();
+                document.getElementById('profileDropdown').classList.remove('show');
+            }
+        });
+    </script>
+</body>
+</html>

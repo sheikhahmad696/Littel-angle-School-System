@@ -1,0 +1,2930 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>The Little Angel School | All Classes</title>
+
+<!-- Bootstrap 5 -->
+<link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet">
+
+<!-- Font Awesome 6 -->
+<link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.2/css/all.min.css" rel="stylesheet">
+
+<!-- Google Fonts -->
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+
+<!-- Animate.css -->
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/animate.css/4.1.1/animate.min.css"/>
+<style>
+/* ==================== SAME STYLES AS ADMIN PANEL ==================== */
+:root {
+    --primary-red: #e31b23;
+    --primary-dark-red: #b01018;
+    --primary-light-red: #fee2e2;
+    --secondary-red: #dc2626;
+    --accent-red: #ef4444;
+    --white: #ffffff;
+    --off-white: #f9fafb;
+    --light-gray: #f3f4f6;
+    --border-gray: #e5e7eb;
+    --text-dark: #111827;
+    --text-muted: #6b7280;
+    --text-light: #9ca3af;
+    --shadow-sm: 0 1px 3px rgba(0,0,0,0.05), 0 1px 2px rgba(0,0,0,0.1);
+    --shadow-md: 0 10px 40px -10px rgba(227, 27, 35, 0.2), 0 4px 6px -2px rgba(0,0,0,0.05);
+    --shadow-lg: 0 20px 60px -15px rgba(227, 27, 35, 0.3), 0 10px 25px -5px rgba(0,0,0,0.1);
+    --shadow-hover: 0 25px 50px -12px rgba(227, 27, 35, 0.35);
+    --success-green: #10b981;
+    --warning-orange: #f59e0b;
+    --info-blue: #3b82f6;
+    --gradient-primary: linear-gradient(135deg, #e31b23 0%, #b01018 100%);
+    --gradient-light: linear-gradient(135deg, #fff5f5 0%, #fee2e2 100%);
+    --transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+    
+    /* Dark mode variables */
+    --dark-bg: #0f172a;
+    --dark-card: #1e293b;
+    --dark-border: #334155;
+    --dark-text: #e2e8f0;
+    --dark-text-muted: #94a3b8;
+    --dark-hover: #2d3a4f;
+}
+
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+}
+
+body {
+    background-color: var(--off-white);
+    color: var(--text-dark);
+    font-family: 'Inter', sans-serif;
+    transition: background-color 0.3s ease, color 0.3s ease;
+    overflow-x: hidden;
+    line-height: 1.5;
+}
+
+h1, h2, h3, h4, h5, h6 {
+    font-family: 'Plus Jakarta Sans', sans-serif;
+    font-weight: 700;
+    letter-spacing: -0.02em;
+}
+
+/* ==================== SIDEBAR (SAME AS ADMIN) ==================== */
+.admin-sidebar {
+    position: fixed;
+    left: 0;
+    top: 0;
+    height: 100vh;
+    width: 300px;
+    background: var(--gradient-primary);
+    color: white;
+    overflow-y: auto;
+    z-index: 1000;
+    transition: all 0.4s cubic-bezier(0.4, 0, 0.2, 1);
+    box-shadow: var(--shadow-lg);
+}
+
+.sidebar-header {
+    padding: 30px 25px;
+    text-align: center;
+    background: rgba(0, 0, 0, 0.1);
+    backdrop-filter: blur(10px);
+    border-bottom: 1px solid rgba(255,255,255,0.1);
+    position: relative;
+}
+
+.sidebar-header::after {
+    content: '';
+    position: absolute;
+    bottom: -1px;
+    left: 50%;
+    transform: translateX(-50%);
+    width: 50px;
+    height: 3px;
+    background: white;
+    border-radius: 3px;
+}
+
+.profile-upload {
+    position: relative;
+    display: inline-block;
+    margin-bottom: 15px;
+}
+
+.profile-upload img {
+    width: 100px;
+    height: 100px;
+    border-radius: 20px;
+    border: 4px solid rgba(255,255,255,0.3);
+    object-fit: cover;
+    box-shadow: var(--shadow-lg);
+    transition: var(--transition);
+}
+
+.profile-upload img:hover {
+    transform: scale(1.05);
+    border-color: white;
+}
+
+.profile-upload input {
+    display: none;
+}
+
+.profile-upload label {
+    position: absolute;
+    bottom: 5px;
+    right: 5px;
+    background: var(--gradient-primary);
+    width: 32px;
+    height: 32px;
+    border-radius: 10px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+    border: 2px solid white;
+    transition: var(--transition);
+    box-shadow: var(--shadow-md);
+}
+
+.profile-upload label:hover {
+    transform: scale(1.1) rotate(90deg);
+    background: var(--primary-dark-red);
+}
+
+.sidebar-menu {
+    padding: 20px 15px;
+}
+
+.sidebar-menu-item {
+    padding: 12px 20px;
+    color: white;
+    display: flex;
+    align-items: center;
+    gap: 15px;
+    transition: var(--transition);
+    cursor: pointer;
+    text-decoration: none;
+    font-weight: 500;
+    border-radius: 12px;
+    margin-bottom: 5px;
+    position: relative;
+    overflow: hidden;
+}
+
+.sidebar-menu-item::before {
+    content: '';
+    position: absolute;
+    left: 0;
+    top: 0;
+    height: 100%;
+    width: 0;
+    background: rgba(255,255,255,0.1);
+    transition: var(--transition);
+    z-index: -1;
+}
+
+.sidebar-menu-item:hover::before {
+    width: 100%;
+}
+
+.sidebar-menu-item:hover {
+    padding-left: 25px;
+}
+
+.sidebar-menu-item.active {
+    background: rgba(255,255,255,0.15);
+    backdrop-filter: blur(10px);
+    box-shadow: 0 4px 15px rgba(0,0,0,0.1);
+}
+
+.sidebar-menu-item i {
+    width: 22px;
+    font-size: 18px;
+}
+
+/* Dropdown Menu */
+.nxl-hasmenu {
+    position: relative;
+}
+
+.nxl-submenu {
+    list-style: none;
+    padding-left: 57px;
+    margin: 0;
+    max-height: 0;
+    overflow: hidden;
+    transition: max-height 0.4s ease;
+    background: rgba(0, 0, 0, 0.1);
+    border-radius: 12px;
+}
+
+.nxl-hasmenu.open .nxl-submenu {
+    max-height: 300px;
+    padding: 10px 0 10px 57px;
+}
+
+.nxl-submenu .nxl-item {
+    padding: 8px 0;
+}
+
+.nxl-submenu .nxl-link {
+    color: white;
+    text-decoration: none;
+    font-size: 14px;
+    display: block;
+    opacity: 0.8;
+    transition: var(--transition);
+    position: relative;
+}
+
+.nxl-submenu .nxl-link::before {
+    content: '•';
+    position: absolute;
+    left: -15px;
+    color: white;
+    opacity: 0;
+    transition: var(--transition);
+}
+
+.nxl-submenu .nxl-link:hover {
+    opacity: 1;
+    padding-left: 5px;
+}
+
+.nxl-submenu .nxl-link:hover::before {
+    opacity: 1;
+    left: -10px;
+}
+
+/* Sidebar Stats Card */
+.sidebar-stats-card {
+    background: rgba(255,255,255,0.1);
+    backdrop-filter: blur(10px);
+    margin: 20px 15px;
+    padding: 20px;
+    border-radius: 20px;
+    border: 1px solid rgba(255,255,255,0.2);
+    box-shadow: 0 8px 32px rgba(0,0,0,0.1);
+}
+
+.sidebar-stats-card h6 {
+    color: white;
+    font-weight: 600;
+    font-size: 14px;
+    letter-spacing: 0.5px;
+    opacity: 0.9;
+}
+
+.sidebar-stats-card .progress {
+    background: rgba(255,255,255,0.2);
+    border-radius: 10px;
+    overflow: hidden;
+}
+
+.sidebar-stats-card .progress-bar {
+    background: linear-gradient(90deg, #ffd700, #ffed4e) !important;
+    border-radius: 10px;
+}
+
+/* ==================== MAIN WRAPPER ==================== */
+.main-wrapper {
+    margin-left: 300px;
+    transition: margin-left 0.4s cubic-bezier(0.4, 0, 0.2, 1);
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
+}
+
+/* ==================== HEADER ==================== */
+.header {
+    background: var(--white);
+    padding: 20px 30px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    box-shadow: var(--shadow-sm);
+    position: sticky;
+    top: 0;
+    z-index: 99;
+    backdrop-filter: blur(10px);
+    background: rgba(255,255,255,0.95);
+}
+
+.header-left {
+    display: flex;
+    align-items: center;
+    gap: 20px;
+}
+
+.header-left h4 {
+    background: var(--gradient-primary);
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    font-weight: 800;
+    font-size: 1.5rem;
+    letter-spacing: -0.5px;
+}
+
+.hamburger-menu {
+    width: 45px;
+    height: 45px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    border-radius: 15px;
+    background: var(--light-gray);
+    color: var(--primary-red);
+    cursor: pointer;
+    transition: var(--transition);
+    font-size: 20px;
+}
+
+.hamburger-menu:hover {
+    background: var(--gradient-primary);
+    color: white;
+    transform: scale(1.1);
+    box-shadow: var(--shadow-md);
+}
+
+.header-right {
+    display: flex;
+    align-items: center;
+    gap: 15px;
+}
+
+.header-icon {
+    width: 45px;
+    height: 45px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    border-radius: 15px;
+    background: var(--light-gray);
+    color: var(--text-dark);
+    cursor: pointer;
+    transition: var(--transition);
+    position: relative;
+    font-size: 18px;
+}
+
+.header-icon:hover {
+    background: var(--gradient-primary);
+    color: white;
+    transform: translateY(-3px);
+    box-shadow: var(--shadow-md);
+}
+
+.notification-badge {
+    position: absolute;
+    top: -5px;
+    right: -5px;
+    background: var(--gradient-primary);
+    color: white;
+    font-size: 11px;
+    padding: 3px 6px;
+    border-radius: 10px;
+    min-width: 20px;
+    text-align: center;
+    font-weight: 700;
+    border: 2px solid white;
+}
+
+/* Search Modal */
+.search-modal {
+    display: none;
+    position: fixed;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    background: rgba(0, 0, 0, 0.5);
+    backdrop-filter: blur(5px);
+    z-index: 9999;
+    justify-content: center;
+    align-items: flex-start;
+    padding-top: 100px;
+}
+
+.search-modal.show {
+    display: flex;
+    animation: fadeIn 0.3s ease;
+}
+
+.search-container {
+    background: var(--white);
+    border-radius: 30px;
+    width: 600px;
+    max-width: 90%;
+    box-shadow: var(--shadow-lg);
+    overflow: hidden;
+}
+
+.search-header {
+    padding: 20px 25px;
+    border-bottom: 1px solid var(--border-gray);
+    display: flex;
+    align-items: center;
+    gap: 15px;
+}
+
+.search-header i {
+    color: var(--primary-red);
+    font-size: 20px;
+}
+
+.search-header input {
+    border: none;
+    outline: none;
+    font-size: 16px;
+    width: 100%;
+    background: transparent;
+}
+
+.search-header input::placeholder {
+    color: var(--text-light);
+}
+
+.search-results {
+    max-height: 400px;
+    overflow-y: auto;
+    padding: 15px;
+}
+
+.search-result-item {
+    padding: 15px;
+    border-radius: 15px;
+    transition: var(--transition);
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    gap: 15px;
+}
+
+.search-result-item:hover {
+    background: var(--primary-light-red);
+}
+
+.search-result-icon {
+    width: 40px;
+    height: 40px;
+    background: var(--gradient-light);
+    border-radius: 12px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    color: var(--primary-red);
+}
+
+.search-result-content h6 {
+    margin-bottom: 5px;
+    font-size: 14px;
+}
+
+.search-result-content p {
+    font-size: 12px;
+    color: var(--text-muted);
+    margin: 0;
+}
+
+/* Notifications Dropdown */
+.notifications-dropdown {
+    position: absolute;
+    top: 60px;
+    right: -15px;
+    background: white;
+    border-radius: 24px;
+    box-shadow: var(--shadow-lg);
+    width: 380px;
+    display: none;
+    z-index: 1000;
+    border: none;
+    overflow: hidden;
+    animation: slideIn 0.3s ease;
+}
+
+.notifications-dropdown.show {
+    display: block;
+}
+
+.notifications-header {
+    padding: 20px 25px;
+    background: var(--gradient-light);
+    border-bottom: 1px solid var(--border-gray);
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+}
+
+.notifications-header h6 {
+    margin: 0;
+    font-weight: 700;
+    color: var(--primary-dark-red);
+}
+
+.notifications-header span {
+    background: var(--primary-red);
+    color: white;
+    padding: 3px 12px;
+    border-radius: 20px;
+    font-size: 12px;
+    font-weight: 600;
+}
+
+.notifications-list {
+    max-height: 400px;
+    overflow-y: auto;
+}
+
+.notification-item {
+    padding: 18px 25px;
+    display: flex;
+    gap: 15px;
+    transition: var(--transition);
+    cursor: pointer;
+    border-bottom: 1px solid var(--border-gray);
+}
+
+.notification-item:hover {
+    background: var(--primary-light-red);
+}
+
+.notification-icon {
+    width: 45px;
+    height: 45px;
+    background: var(--gradient-light);
+    border-radius: 15px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    color: var(--primary-red);
+    font-size: 20px;
+    flex-shrink: 0;
+}
+
+.notification-content {
+    flex: 1;
+}
+
+.notification-content h6 {
+    font-size: 14px;
+    margin-bottom: 5px;
+    font-weight: 600;
+}
+
+.notification-content p {
+    font-size: 13px;
+    color: var(--text-muted);
+    margin-bottom: 5px;
+    line-height: 1.4;
+}
+
+.notification-time {
+    font-size: 11px;
+    color: var(--text-light);
+    display: flex;
+    align-items: center;
+    gap: 5px;
+}
+
+.notification-time i {
+    font-size: 10px;
+    color: var(--primary-red);
+}
+
+.notification-item.unread {
+    background: rgba(227, 27, 35, 0.05);
+}
+
+.notification-item.unread .notification-icon {
+    background: var(--primary-red);
+    color: white;
+}
+
+/* User Avatar */
+.user-avatar-container {
+    position: relative;
+    cursor: pointer;
+}
+
+.user-avatar {
+    width: 50px;
+    height: 50px;
+    border-radius: 15px;
+    border: 3px solid transparent;
+    background: var(--gradient-primary);
+    padding: 2px;
+    object-fit: cover;
+    transition: var(--transition);
+}
+
+.user-avatar:hover {
+    transform: scale(1.05);
+    box-shadow: var(--shadow-md);
+}
+
+/* Profile Dropdown */
+.profile-dropdown {
+    position: absolute;
+    top: 70px;
+    right: 0;
+    background: white;
+    border-radius: 20px;
+    box-shadow: var(--shadow-lg);
+    width: 280px;
+    display: none;
+    z-index: 1000;
+    border: none;
+    overflow: hidden;
+    animation: slideIn 0.3s ease;
+}
+
+@keyframes slideIn {
+    from {
+        opacity: 0;
+        transform: translateY(-10px);
+    }
+    to {
+        opacity: 1;
+        transform: translateY(0);
+    }
+}
+
+.profile-dropdown.show {
+    display: block;
+}
+
+.profile-dropdown .dropdown-header {
+    padding: 20px;
+    background: var(--gradient-light);
+    border-bottom: 1px solid var(--border-gray);
+}
+
+.profile-dropdown .dropdown-item {
+    padding: 15px 20px;
+    display: flex;
+    align-items: center;
+    gap: 15px;
+    color: var(--text-dark);
+    text-decoration: none;
+    transition: var(--transition);
+    font-weight: 500;
+}
+
+.profile-dropdown .dropdown-item:hover {
+    background: var(--primary-light-red);
+    color: var(--primary-red);
+    padding-left: 25px;
+}
+
+.profile-dropdown .dropdown-item i {
+    width: 20px;
+    color: var(--primary-red);
+    font-size: 16px;
+}
+
+/* Dark Mode Toggle */
+.dark-toggle {
+    background: var(--light-gray);
+    color: var(--text-dark);
+    border: none;
+    padding: 0;
+    border-radius: 15px;
+    width: 45px;
+    height: 45px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    transition: var(--transition);
+    cursor: pointer;
+    font-size: 18px;
+}
+
+.dark-toggle:hover {
+    background: var(--gradient-primary);
+    color: white;
+    transform: translateY(-3px);
+    box-shadow: var(--shadow-md);
+}
+
+/* Page Header */
+.page-header {
+    background: var(--white);
+    padding: 20px 30px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 15px;
+    border-bottom: 1px solid var(--border-gray);
+}
+
+.page-header h5 {
+    background: var(--gradient-primary);
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    font-weight: 800;
+    font-size: 2rem;
+    margin: 0;
+}
+
+.breadcrumb {
+    margin: 0;
+    background: transparent;
+    padding: 0;
+}
+
+.breadcrumb-item a {
+    color: var(--text-muted);
+    text-decoration: none;
+    transition: var(--transition);
+    font-weight: 500;
+}
+
+.breadcrumb-item a:hover {
+    color: var(--primary-red);
+}
+
+.breadcrumb-item.active {
+    color: var(--primary-red) !important;
+    font-weight: 600;
+}
+
+/* ==================== STUDENT TABLE STYLES ==================== */
+
+/* Filters */
+.filter-section {
+    background: var(--white);
+    border-radius: 20px;
+    padding: 25px;
+    margin-bottom: 25px;
+    border: 1px solid var(--border-gray);
+    transition: var(--transition);
+}
+
+.filter-section:hover {
+    box-shadow: var(--shadow-md);
+}
+
+.form-select, .form-control, .input-group-text {
+    border-radius: 12px;
+    border: 1px solid var(--border-gray);
+    padding: 10px 15px;
+    background: var(--white);
+}
+
+.form-select:focus, .form-control:focus {
+    border-color: var(--primary-red);
+    box-shadow: 0 0 0 3px rgba(227, 27, 35, 0.1);
+    outline: none;
+}
+
+/* Table Styles */
+.table-container {
+    background: var(--white);
+    border-radius: 24px;
+    border: 1px solid var(--border-gray);
+    overflow: hidden;
+    transition: var(--transition);
+    margin-bottom: 25px;
+}
+
+.table-container:hover {
+    box-shadow: var(--shadow-md);
+}
+
+.table {
+    margin: 0;
+    width: 100%;
+    border-collapse: collapse;
+}
+
+.table thead th {
+    background: var(--light-gray);
+    color: var(--text-dark);
+    font-weight: 600;
+    font-size: 14px;
+    padding: 18px 20px;
+    border-bottom: 2px solid var(--primary-red);
+    text-align: left;
+    white-space: nowrap;
+}
+
+.table tbody td {
+    padding: 18px 20px;
+    border-bottom: 1px solid var(--border-gray);
+    vertical-align: middle;
+    font-size: 14px;
+}
+
+.table tbody tr {
+    transition: var(--transition);
+}
+
+.table tbody tr:hover {
+    background: var(--primary-light-red);
+}
+
+/* Student Info with Avatar */
+.student-info {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+}
+
+.student-avatar {
+    width: 48px;
+    height: 48px;
+    border-radius: 12px;
+    background: var(--gradient-light);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    color: var(--primary-red);
+    font-weight: 700;
+    font-size: 18px;
+    flex-shrink: 0;
+}
+
+.student-details {
+    flex: 1;
+}
+
+.student-name {
+    font-weight: 700;
+    color: var(--text-dark);
+    margin-bottom: 4px;
+    font-size: 15px;
+}
+
+.student-roll {
+    font-size: 12px;
+    color: var(--text-muted);
+}
+
+/* Status Badges */
+.status-badge {
+    padding: 6px 14px;
+    border-radius: 30px;
+    font-size: 12px;
+    font-weight: 600;
+    display: inline-block;
+    white-space: nowrap;
+}
+
+.status-badge.active {
+    background: #d1fae5;
+    color: #065f46;
+}
+
+.status-badge.inactive {
+    background: #fee2e2;
+    color: #b01018;
+}
+
+/* Fee Badges */
+.fee-badge {
+    padding: 6px 14px;
+    border-radius: 30px;
+    font-size: 12px;
+    font-weight: 600;
+    display: inline-block;
+    white-space: nowrap;
+}
+
+.fee-badge.paid {
+    background: #d1fae5;
+    color: #065f46;
+}
+
+.fee-badge.pending {
+    background: #fef3c7;
+    color: #92400e;
+}
+
+/* Attendance Progress */
+.attendance-cell {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    min-width: 100px;
+}
+
+.attendance-percent {
+    font-weight: 600;
+    min-width: 40px;
+}
+
+.attendance-progress {
+    width: 60px;
+    height: 6px;
+    background: var(--light-gray);
+    border-radius: 3px;
+    overflow: hidden;
+}
+
+.attendance-progress-bar {
+    height: 100%;
+    border-radius: 3px;
+}
+
+.attendance-progress-bar.high {
+    background: #10b981;
+}
+
+.attendance-progress-bar.medium {
+    background: #f59e0b;
+}
+
+.attendance-progress-bar.low {
+    background: #ef4444;
+}
+
+/* Action Icons */
+.action-icons {
+    display: flex;
+    gap: 5px;
+    flex-wrap: wrap;
+}
+
+.action-icon {
+    width: 34px;
+    height: 34px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    border-radius: 8px;
+    transition: var(--transition);
+    color: var(--text-muted);
+    background: var(--light-gray);
+    text-decoration: none;
+}
+
+.action-icon:hover {
+    background: var(--primary-red);
+    color: white;
+    transform: scale(1.1);
+}
+
+/* Pagination */
+.pagination-container {
+    background: var(--white);
+    border-radius: 20px;
+    padding: 15px 25px;
+    border: 1px solid var(--border-gray);
+}
+
+.pagination {
+    margin: 0;
+    gap: 5px;
+}
+
+.pagination .page-link {
+    border: none;
+    color: var(--text-muted);
+    border-radius: 10px;
+    padding: 8px 14px;
+    font-weight: 500;
+    transition: var(--transition);
+    background: transparent;
+}
+
+.pagination .page-item.active .page-link {
+    background: var(--gradient-primary);
+    color: white;
+}
+
+.pagination .page-link:hover {
+    background: var(--primary-light-red);
+    color: var(--primary-red);
+}
+
+.pagination .page-item.disabled .page-link {
+    opacity: 0.5;
+    pointer-events: none;
+}
+
+/* Footer */
+.footer {
+    background: var(--white);
+    border-top: 1px solid var(--border-gray);
+    padding: 20px 30px;
+    margin-top: 30px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 15px;
+}
+
+.footer p {
+    color: var(--text-muted);
+    font-size: 14px;
+    margin: 0;
+}
+
+.footer a {
+    color: var(--text-muted);
+    text-decoration: none;
+    transition: var(--transition);
+    font-weight: 500;
+    font-size: 14px;
+}
+
+.footer a:hover {
+    color: var(--primary-red);
+}
+
+/* ==================== FIXED DARK MODE TABLE STYLES ==================== */
+body.dark-mode {
+    background: var(--dark-bg);
+    color: var(--dark-text);
+}
+
+/* Header & Page Header */
+body.dark-mode .header,
+body.dark-mode .page-header,
+body.dark-mode .filter-section,
+body.dark-mode .table-container,
+body.dark-mode .pagination-container,
+body.dark-mode .footer,
+body.dark-mode .profile-dropdown,
+body.dark-mode .notifications-dropdown,
+body.dark-mode .search-container {
+    background: var(--dark-card);
+    border-color: var(--dark-border);
+}
+
+body.dark-mode .header-left h4 {
+    background: var(--gradient-primary);
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+}
+
+/* ==================== FIXED TABLE DARK MODE STYLES ==================== */
+body.dark-mode .table-container {
+    background: var(--dark-card);
+    border-color: var(--dark-border);
+}
+
+body.dark-mode .table {
+    background: var(--dark-card);
+    color: var(--dark-text);
+}
+
+body.dark-mode .table thead {
+    background: var(--dark-bg);
+}
+
+body.dark-mode .table thead th {
+    background: var(--dark-bg);
+    color: var(--primary-red);
+    border-bottom: 2px solid var(--primary-red);
+}
+
+body.dark-mode .table tbody {
+    background: var(--dark-card);
+}
+
+body.dark-mode .table tbody tr {
+    background: var(--dark-card) !important;
+    border-color: var(--dark-border);
+}
+
+body.dark-mode .table tbody tr td {
+    background: var(--dark-card) !important;
+    color: var(--dark-text);
+    border-color: var(--dark-border);
+}
+
+body.dark-mode .table tbody tr:hover {
+    background: var(--dark-hover) !important;
+}
+
+body.dark-mode .table tbody tr:hover td {
+    background: var(--dark-hover) !important;
+}
+
+/* Fix for Bootstrap table */
+body.dark-mode .table > :not(caption) > * > * {
+    background: var(--dark-card) !important;
+    color: var(--dark-text);
+    border-color: var(--dark-border);
+}
+
+body.dark-mode .table-hover > tbody > tr:hover > * {
+    background: var(--dark-hover) !important;
+    color: var(--dark-text);
+}
+
+/* Student info in dark mode */
+body.dark-mode .student-name {
+    color: var(--dark-text);
+}
+
+body.dark-mode .student-roll {
+    color: var(--dark-text-muted);
+}
+
+body.dark-mode .student-avatar {
+    background: rgba(227, 27, 35, 0.2);
+    color: var(--primary-red);
+}
+
+/* Attendance cell in dark mode */
+body.dark-mode .attendance-percent {
+    color: var(--dark-text);
+}
+
+body.dark-mode .attendance-progress {
+    background: var(--dark-border);
+}
+
+/* Badges in dark mode */
+body.dark-mode .status-badge.active {
+    background: #065f46;
+    color: #d1fae5;
+}
+
+body.dark-mode .status-badge.inactive {
+    background: #991b1b;
+    color: #fee2e2;
+}
+
+body.dark-mode .fee-badge.paid {
+    background: #065f46;
+    color: #d1fae5;
+}
+
+body.dark-mode .fee-badge.pending {
+    background: #92400e;
+    color: #fef3c7;
+}
+
+/* Action icons in dark mode */
+body.dark-mode .action-icon {
+    background: var(--dark-bg);
+    color: var(--dark-text-muted);
+}
+
+body.dark-mode .action-icon:hover {
+    background: var(--primary-red);
+    color: white;
+}
+
+/* Filter section in dark mode */
+body.dark-mode .filter-section {
+    background: var(--dark-card);
+    border-color: var(--dark-border);
+}
+
+body.dark-mode .form-select,
+body.dark-mode .form-control,
+body.dark-mode .input-group-text {
+    background: var(--dark-bg);
+    border-color: var(--dark-border);
+    color: var(--dark-text);
+}
+
+body.dark-mode .form-select option {
+    background: var(--dark-card);
+    color: var(--dark-text);
+}
+
+/* Pagination in dark mode */
+body.dark-mode .pagination-container {
+    background: var(--dark-card);
+    border-color: var(--dark-border);
+}
+
+body.dark-mode .pagination .page-link {
+    background: transparent;
+    color: var(--dark-text-muted);
+    border: none;
+}
+
+body.dark-mode .pagination .page-item.active .page-link {
+    background: var(--gradient-primary);
+    color: white;
+}
+
+body.dark-mode .pagination .page-link:hover {
+    background: var(--dark-hover);
+    color: var(--primary-red);
+}
+
+body.dark-mode .text-muted {
+    color: var(--dark-text-muted) !important;
+}
+
+/* Icons and Buttons */
+body.dark-mode .header-icon,
+body.dark-mode .dark-toggle,
+body.dark-mode .hamburger-menu {
+    background: var(--dark-bg);
+    color: var(--dark-text);
+}
+
+body.dark-mode .header-icon:hover,
+body.dark-mode .dark-toggle:hover,
+body.dark-mode .hamburger-menu:hover {
+    background: var(--gradient-primary);
+    color: white;
+}
+
+/* Search Modal in Dark Mode */
+body.dark-mode .search-header {
+    border-bottom-color: var(--dark-border);
+}
+
+body.dark-mode .search-header input {
+    color: var(--dark-text);
+}
+
+body.dark-mode .search-header input::placeholder {
+    color: var(--dark-text-muted);
+}
+
+body.dark-mode .search-result-item:hover {
+    background: var(--dark-hover);
+}
+
+/* Notifications in Dark Mode */
+body.dark-mode .notification-item {
+    border-bottom-color: var(--dark-border);
+}
+
+body.dark-mode .notification-item:hover {
+    background: var(--dark-hover);
+}
+
+body.dark-mode .notification-content h6 {
+    color: var(--dark-text);
+}
+
+body.dark-mode .notification-content p {
+    color: var(--dark-text-muted);
+}
+
+body.dark-mode .notification-item.unread {
+    background: rgba(227, 27, 35, 0.15);
+}
+
+/* Profile Dropdown in Dark Mode */
+body.dark-mode .profile-dropdown .dropdown-header {
+    background: rgba(227, 27, 35, 0.2);
+    border-bottom-color: var(--dark-border);
+}
+
+body.dark-mode .profile-dropdown .dropdown-item {
+    color: var(--dark-text);
+}
+
+body.dark-mode .profile-dropdown .dropdown-item:hover {
+    background: var(--dark-hover);
+    color: var(--primary-red);
+}
+
+/* Animations */
+@keyframes fadeInUp {
+    from {
+        opacity: 0;
+        transform: translateY(20px);
+    }
+    to {
+        opacity: 1;
+        transform: translateY(0);
+    }
+}
+
+@keyframes fadeIn {
+    from {
+        opacity: 0;
+    }
+    to {
+        opacity: 1;
+    }
+}
+
+.fadeInUp {
+    animation: fadeInUp 0.6s ease forwards;
+}
+
+/* Responsive */
+@media (max-width: 1200px) {
+    .admin-sidebar {
+        width: 280px;
+    }
+    .main-wrapper {
+        margin-left: 280px;
+    }
+}
+
+@media (max-width: 992px) {
+    .admin-sidebar {
+        transform: translateX(-100%);
+        width: 300px;
+    }
+    
+    .admin-sidebar.show {
+        transform: translateX(0);
+    }
+    
+    .main-wrapper {
+        margin-left: 0;
+    }
+    
+    .table-container {
+        overflow-x: auto;
+    }
+    
+    .table {
+        min-width: 1200px;
+    }
+}
+
+@media (max-width: 768px) {
+    .header-left h4 {
+        display: none;
+    }
+    
+    .filter-section {
+        padding: 20px;
+    }
+    
+    .footer {
+        flex-direction: column;
+        text-align: center;
+    }
+}
+
+@media (max-width: 576px) {
+    .header {
+        padding: 15px;
+    }
+    
+    .page-header {
+        padding: 15px;
+        flex-direction: column;
+        align-items: flex-start;
+    }
+    
+    .filter-section .row {
+        gap: 10px;
+    }
+}
+/* ==================== FINAL SIDEBAR DARK MODE FIX ==================== */
+
+/* Dark mode sidebar should be BLACK (not red) */
+body.dark-mode .admin-sidebar {
+    background: #0f172a !important; /* dark navy black */
+    color: #ffffff !important;
+}
+
+/* Sidebar header */
+body.dark-mode .admin-sidebar .sidebar-header {
+    background: rgba(255,255,255,0.05) !important;
+    border-bottom: 1px solid rgba(255,255,255,0.1) !important;
+}
+
+/* Menu items */
+body.dark-mode .admin-sidebar .sidebar-menu-item {
+    color: #e2e8f0 !important;
+}
+
+body.dark-mode .admin-sidebar .sidebar-menu-item:hover {
+    background: rgba(255,255,255,0.08) !important;
+}
+
+body.dark-mode .admin-sidebar .sidebar-menu-item.active {
+    background: rgba(255,255,255,0.12) !important;
+}
+
+/* Icons */
+body.dark-mode .admin-sidebar i {
+    color: #e2e8f0 !important;
+}
+
+/* Submenu */
+body.dark-mode .admin-sidebar .nxl-submenu {
+    background: rgba(255,255,255,0.05) !important;
+}
+
+body.dark-mode .admin-sidebar .nxl-link {
+    color: #cbd5e1 !important;
+}
+
+body.dark-mode .admin-sidebar .nxl-link:hover {
+    color: #ffffff !important;
+}
+
+/* Stats card */
+body.dark-mode .admin-sidebar .sidebar-stats-card {
+    background: rgba(255,255,255,0.05) !important;
+    border: 1px solid rgba(255,255,255,0.1) !important;
+}
+
+body.dark-mode .admin-sidebar .sidebar-stats-card h5,
+body.dark-mode .admin-sidebar .sidebar-stats-card h6,
+body.dark-mode .admin-sidebar .sidebar-stats-card small {
+    color: #ffffff !important;
+}
+
+/* Profile text */
+body.dark-mode .admin-sidebar p,
+body.dark-mode .admin-sidebar h5 {
+    color: #ffffff !important;
+}
+
+/* ================= COLLAPSIBLE SIDEBAR ================= */
+
+/* Collapsed Sidebar */
+.admin-sidebar.collapsed {
+    width: 90px !important;
+}
+
+/* Main wrapper adjust */
+.main-wrapper.collapsed {
+    margin-left: 90px !important;
+}
+
+/* Hide text */
+.admin-sidebar.collapsed .sidebar-menu-item span,
+.admin-sidebar.collapsed .sidebar-header h5,
+.admin-sidebar.collapsed .sidebar-header p,
+.admin-sidebar.collapsed .sidebar-stats-card,
+.admin-sidebar.collapsed .nxl-arrow {
+    display: none !important;
+}
+
+/* Center icons */
+.admin-sidebar.collapsed .sidebar-menu-item {
+    justify-content: center;
+    padding: 15px 0;
+}
+
+/* Icon size */
+.admin-sidebar.collapsed .sidebar-menu-item i {
+    font-size: 20px;
+    margin: 0;
+}
+
+/* Profile image small */
+.admin-sidebar.collapsed .profile-upload img {
+    width: 50px;
+    height: 50px;
+}
+
+/* Submenu hide */
+.admin-sidebar.collapsed .nxl-submenu {
+    display: none !important;
+}
+
+/* Hover tooltip effect */
+.admin-sidebar.collapsed .sidebar-menu-item {
+    position: relative;
+}
+
+.admin-sidebar.collapsed .sidebar-menu-item::after {
+    content: attr(data-title);
+    position: absolute;
+    left: 100%;
+    top: 50%;
+    transform: translateY(-50%);
+    background: #111;
+    color: #fff;
+    padding: 6px 12px;
+    border-radius: 6px;
+    white-space: nowrap;
+    margin-left: 10px;
+    opacity: 0;
+    pointer-events: none;
+    transition: 0.3s;
+    font-size: 12px;
+}
+
+.admin-sidebar.collapsed .sidebar-menu-item:hover::after {
+    opacity: 1;
+}
+</style>
+</head>
+<body>
+
+<!-- ==================== SEARCH MODAL ==================== -->
+<div class="search-modal" id="searchModal">
+    <div class="search-container">
+        <div class="search-header">
+            <i class="fas fa-search"></i>
+            <input type="text" id="searchInput" placeholder="Search students..." autocomplete="off">
+            <button class="btn btn-sm btn-secondary" onclick="closeSearch()" style="padding: 8px 15px;">Close</button>
+        </div>
+        <div class="search-results" id="searchResults">
+            <div class="no-results">
+                <i class="fas fa-search"></i>
+                <p>Type to start searching...</p>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- ==================== SIDEBAR ==================== -->
+<div class="admin-sidebar" id="sidebar">
+    <div class="sidebar-header">
+        <div class="profile-upload">
+            <img src="https://ui-avatars.com/api/?name=Admin+User&background=e31b23&color=fff&size=100&bold=true" alt="Admin" id="profileImage">
+            <input type="file" id="profileUpload" accept="image/*">
+            <label for="profileUpload" title="Change Profile Picture">
+                <i class="fas fa-camera"></i>
+            </label>
+        </div>
+        <h5 class="text-white mt-2 mb-1">Admin User</h5>
+        <p class="text-white-50 mb-0 small">Super Administrator</p>
+        <p class="text-white-50 small mt-2">
+            <i class="fas fa-calendar me-1"></i> Last Login: Today 9:30 AM
+        </p>
+    </div>
+
+    <div class="sidebar-menu">
+        <a href="../admin-dashboard.html" class="sidebar-menu-item">
+            <i class="fas fa-chart-pie"></i>
+            <span>Dashboard</span>
+        </a>
+
+        <!-- Students Dropdown with Icons -->
+        <div class="sidebar-menu-item nxl-hasmenu" data-title="Students" onclick="toggleDropdown(event, this)">
+        <i class="fas fa-user-graduate"></i>
+        <span>Students</span>
+        <i class="fas fa-chevron-right nxl-arrow" style="margin-left: auto; font-size: 12px;"></i>
+    </div>
+    <ul class="nxl-submenu">
+        <li class="nxl-item"><a class="nxl-link" href="student-management.html"><i class="fas fa-cog me-2"></i>Student Management</a></li>
+        <li class="nxl-item"><a class="nxl-link" href="list.html"><i class="fas fa-list me-2"></i>All Students</a></li>
+        <li class="nxl-item"><a class="nxl-link" href="add.html"><i class="fas fa-user-plus me-2"></i>Add New Student</a></li>
+        <li class="nxl-item"><a class="nxl-link" href="attendance.html"><i class="fas fa-calendar-check me-2"></i>Attendance</a></li>
+        <li class="nxl-item"><a class="nxl-link" href="attendance-report.html"><i class="fas fa-file-alt me-2"></i>Attendance Report</a></li>
+        <li class="nxl-item"><a class="nxl-link" href="fees.html"><i class="fas fa-coins me-2"></i>Fees</a></li>
+        <li class="nxl-item"><a class="nxl-link" href="assign-class.html"><i class="fas fa-layer-group me-2"></i>Assign Class</a></li>
+        <li class="nxl-item"><a class="nxl-link" href="exam-results.html"><i class="fas fa-chart-line me-2"></i>Exam Results</a></li>
+        <li class="nxl-item"><a class="nxl-link" href="student-details.html"><i class="fas fa-id-card me-2"></i>Student Details</a></li>
+    </ul>
+
+        <!-- Teachers Dropdown with Icons -->
+        <div class="sidebar-menu-item nxl-hasmenu"  data-title="Teachers" onclick="toggleDropdown(event, this)">
+            <i class="fas fa-chalkboard-user"></i>
+            <span>Teachers</span>
+            <i class="fas fa-chevron-right nxl-arrow" style="margin-left: auto; font-size: 12px;"></i>
+        </div>
+        <ul class="nxl-submenu">
+            <li class="nxl-item"><a class="nxl-link" href="../teachers/teacher-management.html"><i class="fas fa-cog me-2"></i>Teacher Management</a></li>
+            <li class="nxl-item"><a class="nxl-link" href="../teachers/list.html"><i class="fas fa-list me-2"></i>All Teachers</a></li>
+            <li class="nxl-item"><a class="nxl-link" href="../teachers/add.html"><i class="fas fa-user-plus me-2"></i>Add New Teacher</a></li>
+            <li class="nxl-item"><a class="nxl-link" href="../teachers/assign-class.html"><i class="fas fa-layer-group me-2"></i>Assign Class</a></li>
+            <li class="nxl-item"><a class="nxl-link" href="../teachers/assign-subject.html"><i class="fas fa-book-open me-2"></i>Assign Subject</a></li>
+            <li class="nxl-item"><a class="nxl-link" href="../teachers/attendance.html"><i class="fas fa-calendar-check me-2"></i>Attendance</a></li>
+            <li class="nxl-item"><a class="nxl-link" href="../teachers/salary.html"><i class="fas fa-money-bill-wave me-2"></i>Salary</a></li>
+            <li class="nxl-item"><a class="nxl-link" href="../teachers/salary-history.html"><i class="fas fa-clock-rotate-left me-2"></i>Salary History</a></li>
+            <li class="nxl-item"><a class="nxl-link" href="../teachers/attendance-report.html"><i class="fas fa-file-alt me-2"></i>Attendance Report</a></li>
+            <li class="nxl-item"><a class="nxl-link" href="../teachers/status.html"><i class="fas fa-toggle-on me-2"></i>Status</a></li>
+            <li class="nxl-item"><a class="nxl-link" href="../teachers/teacher-details.html"><i class="fas fa-id-card me-2"></i>Teacher Details</a></li>
+        </ul>
+
+        <!-- Subjects Dropdown with Icons -->
+        <div class="sidebar-menu-item nxl-hasmenu"  data-title="Subjects" onclick="toggleDropdown(event, this)">
+            <i class="fas fa-book"></i>
+            <span>Subjects</span>
+            <i class="fas fa-chevron-right nxl-arrow" style="margin-left: auto; font-size: 12px;"></i>
+        </div>
+        <ul class="nxl-submenu">
+            <li class="nxl-item"><a class="nxl-link" href="../subjects/subject-management.html"><i class="fas fa-cog me-2"></i>Subject Management</a></li>
+            <li class="nxl-item"><a class="nxl-link" href="../subjects/list.html"><i class="fas fa-list me-2"></i>All Subjects</a></li>
+            <li class="nxl-item"><a class="nxl-link" href="../subjects/add.html"><i class="fas fa-plus-circle me-2"></i>Add New Subject</a></li>
+            <li class="nxl-item"><a class="nxl-link" href="../subjects/assign-class.html"><i class="fas fa-layer-group me-2"></i>Assign to Class</a></li>
+            <li class="nxl-item"><a class="nxl-link" href="../subjects/credit-hours.html"><i class="fas fa-clock me-2"></i>Credit Hours</a></li>
+            <li class="nxl-item"><a class="nxl-link" href="../subjects/edit.html"><i class="fas fa-edit me-2"></i>Edit Subject</a></li>
+            <li class="nxl-item"><a class="nxl-link" href="../subjects/assign-teacher.html"><i class="fas fa-chalkboard-user me-2"></i>Assign Teacher</a></li>
+        </ul>
+
+        <!-- Classes dropdown with Icons -->
+        <div class="sidebar-menu-item nxl-hasmenu"  data-title="Classes" onclick="toggleDropdown(event, this)">
+            <i class="fas fa-layer-group"></i>
+            <span>Classes</span>
+            <i class="fas fa-chevron-right nxl-arrow" style="margin-left: auto; font-size: 12px;"></i>
+        </div>
+        <ul class="nxl-submenu" style="max-height: 300px; padding: 10px 0 10px 57px;">
+            <li class="nxl-item"><a class="nxl-link" href="../classes/class-management.html"><i class="fas fa-cog me-2"></i>Class Management</a></li>
+            <li class="nxl-item"><a class="nxl-link" href="../classes/list.html"><i class="fas fa-list me-2"></i>All Classes</a></li>
+            <li class="nxl-item"><a class="nxl-link" href="../classes/create-class.html"><i class="fas fa-plus-circle me-2"></i>Create Class</a></li>
+            <li class="nxl-item"><a class="nxl-link" href="../classes/assign-teacher.html"><i class="fas fa-user-tie me-2"></i>Assign Class Teacher</a></li>
+            <li class="nxl-item"><a class="nxl-link" href="../classes/assign-subjects.html"><i class="fas fa-book-open me-2"></i>Assign Subjects</a></li>
+            <li class="nxl-item"><a class="nxl-link" href="../classes/set-capacity.html"><i class="fas fa-users-between-lines me-2"></i>Set Max Students</a></li>
+            <li class="nxl-item"><a class="nxl-link" href="../classes/academic-year.html"><i class="fas fa-calendar-alt me-2"></i>Assign Academic Year</a></li>
+        </ul>
+
+        <!-- Exams dropdown with Icons -->
+        <div class="sidebar-menu-item nxl-hasmenu"  data-title="Exams" onclick="toggleDropdown(event, this)">
+            <i class="fas fa-pen-to-square"></i>
+            <span>Exams</span>
+            <i class="fas fa-chevron-right nxl-arrow" style="margin-left: auto; font-size: 12px;"></i>
+        </div>
+        <ul class="nxl-submenu">
+            <li class="nxl-item"><a class="nxl-link" href="../exams/exam-management.html"><i class="fas fa-cog me-2"></i>Exam Management</a></li>
+            <li class="nxl-item"><a class="nxl-link" href="../exams/schedule-exam.html"><i class="fas fa-calendar-check me-2"></i>Exam Schedule</a></li>
+            <li class="nxl-item"><a class="nxl-link" href="../exams/upload-results.html"><i class="fas fa-upload me-2"></i>Upload Results</a></li>
+            <li class="nxl-item"><a class="nxl-link" href="../exams/exam-types.html"><i class="fas fa-tag me-2"></i>Exam Types</a></li>
+            <li class="nxl-item"><a class="nxl-link" href="../exams/assign-invigilator.html"><i class="fas fa-user-shield me-2"></i>Assign Invigilator</a></li>
+            <li class="nxl-item"><a class="nxl-link" href="../exams/result-analytics.html"><i class="fas fa-chart-bar me-2"></i>Result Analytics</a></li>
+        </ul>
+
+        <!-- Fee dropdown with Icons -->
+        <div class="sidebar-menu-item nxl-hasmenu" data-title="Fee" onclick="toggleDropdown(event, this)">
+            <i class="fas fa-coins"></i>
+            <span>Fee</span>
+            <i class="fas fa-chevron-right nxl-arrow" style="margin-left: auto; font-size: 12px;"></i>
+        </div>
+        <ul class="nxl-submenu">
+            <li class="nxl-item"><a class="nxl-link" href="../fees/fee-management.html"><i class="fas fa-cog me-2"></i>Fee Management</a></li>
+            <li class="nxl-item"><a class="nxl-link" href="../fees/fee-structure.html"><i class="fas fa-table-list me-2"></i>Fee Structure</a></li>
+            <li class="nxl-item"><a class="nxl-link" href="../fees/apply-fine.html"><i class="fas fa-exclamation-triangle me-2"></i>Apply Fine</a></li>
+            <li class="nxl-item"><a class="nxl-link" href="../fees/generate-voucher.html"><i class="fas fa-file-invoice me-2"></i>Generate Voucher</a></li>
+            <li class="nxl-item"><a class="nxl-link" href="../fees/monthly-collection.html"><i class="fas fa-chart-pie me-2"></i>Monthly Collection</a></li>
+            <li class="nxl-item"><a class="nxl-link" href="../fees/record-payment.html"><i class="fas fa-credit-card me-2"></i>Record Payment</a></li>
+            <li class="nxl-item"><a class="nxl-link" href="../fees/track-payments.html"><i class="fas fa-chart-line me-2"></i>Track Payments</a></li>
+        </ul>
+
+        <!-- Attendance dropdown with Icons -->
+        <div class="sidebar-menu-item nxl-hasmenu" data-title="Attendance" onclick="toggleDropdown(event, this)">
+            <i class="fas fa-calendar-check"></i>
+            <span>Attendance</span>
+            <i class="fas fa-chevron-right nxl-arrow" style="margin-left: auto; font-size: 12px;"></i>
+        </div>
+        <ul class="nxl-submenu">
+            <li class="nxl-item"><a class="nxl-link" href="../attendance/attendance-management.html"><i class="fas fa-cog me-2"></i>Attendance Management</a></li>
+            <li class="nxl-item"><a class="nxl-link" href="../attendance/attendance-report.html"><i class="fas fa-file-alt me-2"></i>Attendance Report</a></li>
+            <li class="nxl-item"><a class="nxl-link" href="../attendance/attendance-summary.html"><i class="fas fa-chart-simple me-2"></i>Attendance Summary</a></li>
+            <li class="nxl-item"><a class="nxl-link" href="../attendance/attendance-records.html"><i class="fas fa-database me-2"></i>Attendance Records</a></li>
+            <li class="nxl-item"><a class="nxl-link" href="../attendance/student-attendance.html"><i class="fas fa-user-check me-2"></i>Student Attendance</a></li>
+        </ul>
+
+        <!-- Settings dropdown with Icons -->
+        <div class="sidebar-menu-item nxl-hasmenu" data-title="Settings" onclick="toggleDropdown(event, this)">
+            <i class="fas fa-gear"></i>
+            <span>Settings</span>
+            <i class="fas fa-chevron-right nxl-arrow" style="margin-left: auto; font-size: 12px;"></i>
+        </div>
+        <ul class="nxl-submenu">
+            <li class="nxl-item"><a class="nxl-link" href="../settings/system-settings.html"><i class="fas fa-sliders me-2"></i>System Settings</a></li>
+            <li class="nxl-item"><a class="nxl-link" href="../settings/attendance-config.html"><i class="fas fa-clock me-2"></i>Attendance Configuration</a></li>
+            <li class="nxl-item"><a class="nxl-link" href="../settings/school-timings.html"><i class="fas fa-clock me-2"></i>School Timings</a></li>
+            <li class="nxl-item"><a class="nxl-link" href="../settings/late-threshold.html"><i class="fas fa-hourglass-half me-2"></i>Late Threshold</a></li>
+            <li class="nxl-item"><a class="nxl-link" href="../settings/working-hours.html"><i class="fas fa-briefcase me-2"></i>Working Hours</a></li>
+        </ul>
+
+        <a href="../logout.html" class="sidebar-menu-item" data-title="Logout">
+            <i class="fas fa-right-from-bracket"></i>
+            <span>Logout</span>
+        </a>
+    </div>
+
+    <div class="sidebar-stats-card">
+        <h6 class="mb-3">School Overview</h6>
+        <div class="row text-center g-2">
+            <div class="col-4">
+                <small>Students</small>
+                <h5 class="text-white mb-0">1,239</h5>
+            </div>
+            <div class="col-4">
+                <small>Teachers</small>
+                <h5 class="text-white mb-0">48</h5>
+            </div>
+            <div class="col-4">
+                <small>Classes</small>
+                <h5 class="text-white mb-0" id="totalClasses">25</h5>
+            </div>
+        </div>
+        <div class="progress mt-3">
+            <div class="progress-bar" style="width: 75%;"></div>
+        </div>
+        <p class="text-white-50 small mt-2 mb-0">
+            <i class="fas fa-info-circle me-1"></i> Capacity: 75% full
+        </p>
+    </div>
+</div>
+
+<!-- ==================== MAIN WRAPPER ==================== -->
+<div class="main-wrapper" id="mainWrapper">
+
+    <!-- Header -->
+    <div class="header">
+        <div class="header-left">
+            <div class="hamburger-menu" id="menuToggle" onclick="toggleSidebar()">
+                <i class="fas fa-bars"></i>
+            </div>
+            <h4 class="mb-0">All Classes</h4>
+        </div>
+        
+        <div class="header-right">
+            <button class="dark-toggle" onclick="toggleDarkMode()">
+                <i class="fas fa-moon"></i>
+            </button>
+            
+            <div class="header-icon" onclick="openSearch(event)">
+                <i class="fas fa-search"></i>
+            </div>
+            
+            <div class="header-icon d-none d-sm-flex" onclick="toggleFullScreen()">
+                <i class="fas fa-expand"></i>
+            </div>
+            
+            <div class="header-icon" onclick="toggleNotifications(event)">
+                <i class="fas fa-bell"></i>
+                <span class="notification-badge" id="notificationCount">3</span>
+                
+                <div class="notifications-dropdown" id="notificationsDropdown">
+                    <div class="notifications-header">
+                        <h6>Notifications</h6>
+                        <span id="newNotifications">3 New</span>
+                    </div>
+                    <div class="notifications-list" id="notificationsList">
+                        <div class="notification-item unread" data-id="1">
+                            <div class="notification-icon">
+                                <i class="fas fa-user-graduate"></i>
+                            </div>
+                            <div class="notification-content">
+                                <h6>New Student Added</h6>
+                                <p>Hamza enrolled in Class 10A</p>
+                                <div class="notification-time">
+                                    <i class="fas fa-clock"></i> Just now
+                                </div>
+                            </div>
+                        </div>
+                        
+                        <div class="notification-item unread" data-id="2">
+                            <div class="notification-icon">
+                                <i class="fas fa-dollar-sign"></i>
+                            </div>
+                            <div class="notification-content">
+                                <h6>Fee Payment Received</h6>
+                                <p>3 students paid monthly fees</p>
+                                <div class="notification-time">
+                                    <i class="fas fa-clock"></i> 15 minutes ago
+                                </div>
+                            </div>
+                        </div>
+                        
+                        <div class="notification-item" data-id="3">
+                            <div class="notification-icon">
+                                <i class="fas fa-calendar-check"></i>
+                            </div>
+                            <div class="notification-content">
+                                <h6>Attendance Updated</h6>
+                                <p>85% average attendance today</p>
+                                <div class="notification-time">
+                                    <i class="fas fa-clock"></i> 1 hour ago
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="notifications-footer">
+                        <a href="#" onclick="markAllAsRead(event)">Mark all as read <i class="fas fa-arrow-right ms-2"></i></a>
+                    </div>
+                </div>
+            </div>
+            
+            <div class="user-avatar-container" onclick="toggleProfileDropdown(event)">
+                <img src="https://ui-avatars.com/api/?name=Admin+User&background=e31b23&color=fff&size=50&bold=true" alt="User" class="user-avatar" id="headerProfileImage">
+                
+                <div class="profile-dropdown" id="profileDropdown">
+                    <div class="dropdown-header">
+                        <h6 class="mb-1">Admin User</h6>
+                        <small class="text-muted">admin@littleangel.edu</small>
+                    </div>
+                    <a href="#" class="dropdown-item">
+                        <i class="fas fa-user"></i> My Profile
+                    </a>
+                    <a href="#" class="dropdown-item">
+                        <i class="fas fa-cog"></i> Settings
+                    </a>
+                    <a href="#" class="dropdown-item">
+                        <i class="fas fa-lock"></i> Change Password
+                    </a>
+                    <div class="dropdown-divider"></div>
+                    <a href="#" class="dropdown-item">
+                        <i class="fas fa-sign-out-alt"></i> Logout
+                    </a>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Page Header -->
+    <div class="page-header">
+        <div>
+            <h5>All Students</h5>
+            <div class="breadcrumb">
+                <span class="breadcrumb-item"><a href="../index.html">Home</a></span>
+                <span class="breadcrumb-item"><a href="../students/student-management.html">Student Management</a></span>
+                <span class="breadcrumb-item active">All Students</span>
+            </div>
+        </div>
+        <div>
+            <a href="#" class="btn btn-primary me-2" onclick="openAddStudentModal()">
+                <i class="fas fa-plus-circle me-2"></i>Add New
+            </a>
+            <button class="btn btn-secondary" onclick="exportStudents()">
+                <i class="fas fa-download me-2"></i>Export
+            </button>
+        </div>
+    </div>
+
+    <!-- Main Content -->
+    <div style="padding: 30px;" id="mainContent">
+
+        <!-- Search and Filter Section -->
+        <div class="filter-section fadeInUp" style="animation-delay: 0.1s">
+            <div class="row g-3">
+                <div class="col-md-3">
+                    <label class="form-label fw600 mb-2">Class</label>
+                    <select class="form-select" id="classFilter" onchange="filterStudents()">
+                        <option value="">All Classes</option>
+                        <option value="5A">Class 5A</option>
+                        <option value="8B">Class 8B</option>
+                        <option value="10A">Class 10A</option>
+                        <option value="7C">Class 7C</option>
+                    </select>
+                </div>
+                <div class="col-md-3">
+                    <label class="form-label fw600 mb-2">Status</label>
+                    <select class="form-select" id="statusFilter" onchange="filterStudents()">
+                        <option value="">All Status</option>
+                        <option value="active">Active</option>
+                        <option value="inactive">Inactive</option>
+                    </select>
+                </div>
+                <div class="col-md-6">
+                    <label class="form-label fw600 mb-2">Search Student</label>
+                    <div class="input-group">
+                        <span class="input-group-text"><i class="fas fa-search text-muted"></i></span>
+                        <input type="text" class="form-control" id="searchBox" placeholder="Search by name, ID, parent name, contact..." onkeyup="searchStudents()">
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Students Table -->
+        <div class="table-container fadeInUp" style="animation-delay: 0.2s">
+            <div class="table-responsive">
+                <table class="table" id="studentsTable">
+                    <thead>
+                        <tr>
+                            <th>ID</th>
+                            <th>Student</th>
+                            <th>Class</th>
+                            <th>Parent Name</th>
+                            <th>Contact</th>
+                            <th>Attendance</th>
+                            <th>Fees Status</th>
+                            <th>Status</th>
+                            <th>Actions</th>
+                        </tr>
+                    </thead>
+                    <tbody id="studentsTableBody">
+                        <!-- Students will be loaded here by JavaScript -->
+                    </tbody>
+                </table>
+            </div>
+        </div>
+
+        <!-- Pagination -->
+        <div class="pagination-container fadeInUp" style="animation-delay: 0.3s">
+            <div class="d-flex justify-content-between align-items-center flex-wrap gap-3">
+                <div class="text-muted small" id="showingInfo">
+                    Showing 1 to 5 of 5 entries
+                </div>
+                <nav aria-label="Page navigation">
+                    <ul class="pagination" id="pagination">
+                        <!-- Pagination will be loaded here -->
+                    </ul>
+                </nav>
+            </div>
+        </div>
+
+    </div>
+
+    <!-- Footer -->
+    <div class="footer">
+        <p class="mb-0">© 2026 The Little Angel School System</p>
+        <div class="d-flex gap-4">
+            <a href="#">Help</a>
+            <a href="#">Terms</a>
+            <a href="#">Privacy</a>
+        </div>
+    </div>
+
+</div>
+
+<!-- Add Student Modal -->
+<div class="modal fade" id="addStudentModal" tabindex="-1">
+    <div class="modal-dialog modal-lg">
+        <div class="modal-content">
+            <div class="modal-header bg-red">
+                <h5 class="modal-title text-white">Add New Student</h5>
+                <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
+            </div>
+            <div class="modal-body">
+                <form id="addStudentForm">
+                    <div class="row g-3">
+                        <div class="col-md-6">
+                            <label class="form-label">Full Name *</label>
+                            <input type="text" class="form-control" id="studentName" required>
+                        </div>
+                        <div class="col-md-6">
+                            <label class="form-label">Class *</label>
+                            <select class="form-select" id="studentClass" required>
+                                <option value="">Select Class</option>
+                                <option value="5A">Class 5A</option>
+                                <option value="8B">Class 8B</option>
+                                <option value="10A">Class 10A</option>
+                                <option value="7C">Class 7C</option>
+                            </select>
+                        </div>
+                        <div class="col-md-6">
+                            <label class="form-label">Roll Number *</label>
+                            <input type="text" class="form-control" id="rollNumber" required>
+                        </div>
+                        <div class="col-md-6">
+                            <label class="form-label">Parent Name *</label>
+                            <input type="text" class="form-control" id="parentName" required>
+                        </div>
+                        <div class="col-md-6">
+                            <label class="form-label">Contact Number *</label>
+                            <input type="text" class="form-control" id="contactNumber" required>
+                        </div>
+                        <div class="col-md-6">
+                            <label class="form-label">Status</label>
+                            <select class="form-select" id="studentStatus">
+                                <option value="active">Active</option>
+                                <option value="inactive">Inactive</option>
+                            </select>
+                        </div>
+                    </div>
+                </form>
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancel</button>
+                <button type="button" class="btn btn-primary" onclick="saveStudent()">Save Student</button>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+    // API Configuration - Change this to your backend URL
+const API_BASE_URL = (typeof window !== 'undefined' && window.location.origin && window.location.origin !== 'null' && !window.location.origin.startsWith('file')) ? window.location.origin + '/api' : 'http://localhost:5000/api';
+// ==================== STUDENTS DATA ====================
+let students = [
+    {
+        id: 'ST001',
+        name: 'Ali Khan',
+        class: '5A',
+        rollNo: '1234',
+        parentName: 'Mr. Imran Khan',
+        contact: '+92 300 1234567',
+        attendance: 85,
+        feesStatus: 'Paid',
+        status: 'active',
+        initials: 'AK'
+    },
+    {
+        id: 'ST002',
+        name: 'Fatima Ahmed',
+        class: '8B',
+        rollNo: '5678',
+        parentName: 'Mr. Ahmed Raza',
+        contact: '+92 321 9876543',
+        attendance: 92,
+        feesStatus: 'Paid',
+        status: 'active',
+        initials: 'FA'
+    },
+    {
+        id: 'ST003',
+        name: 'Usman Ali',
+        class: '10A',
+        rollNo: '9012',
+        parentName: 'Mr. Ali Raza',
+        contact: '+92 333 5557777',
+        attendance: 78,
+        feesStatus: 'Pending',
+        status: 'inactive',
+        initials: 'UA'
+    },
+    {
+        id: 'ST004',
+        name: 'Ayesha Malik',
+        class: '7C',
+        rollNo: '3456',
+        parentName: 'Mr. Malik Saeed',
+        contact: '+92 345 2223344',
+        attendance: 95,
+        feesStatus: 'Paid',
+        status: 'active',
+        initials: 'AM'
+    },
+    {
+        id: 'ST005',
+        name: 'Hamza Ahmed',
+        class: '10A',
+        rollNo: '11',
+        parentName: 'Mr. Ahmed',
+        contact: '03129876543',
+        attendance: 98,
+        feesStatus: 'Pending',
+        status: 'active',
+        initials: 'HA'
+    }
+];
+
+let filteredStudents = [...students];
+let currentPage = 1;
+const itemsPerPage = 5;
+
+// ==================== DISPLAY STUDENTS ====================
+function displayStudents() {
+    const tbody = document.getElementById('studentsTableBody');
+    const start = (currentPage - 1) * itemsPerPage;
+    const end = start + itemsPerPage;
+    const paginatedStudents = filteredStudents.slice(start, end);
+    
+    let html = '';
+    paginatedStudents.forEach(student => {
+        const statusClass = student.status === 'active' ? 'active' : 'inactive';
+        const statusText = student.status === 'active' ? 'Active' : 'Inactive';
+        const feeClass = student.feesStatus === 'Paid' ? 'paid' : 'pending';
+        
+        // Determine attendance bar color
+        let attendanceBarClass = 'high';
+        if (student.attendance < 75) attendanceBarClass = 'low';
+        else if (student.attendance < 85) attendanceBarClass = 'medium';
+        
+        html += `
+            <tr>
+                <td><strong>#${student.id}</strong></td>
+                <td>
+                    <div class="student-info">
+                        <div class="student-avatar">
+                            ${student.initials}
+                        </div>
+                        <div class="student-details">
+                            <div class="student-name">${student.name}</div>
+                            <div class="student-roll">Roll No: ${student.rollNo}</div>
+                        </div>
+                    </div>
+                </td>
+                <td><strong>${student.class}</strong></td>
+                <td>${student.parentName}</td>
+                <td>${student.contact}</td>
+                <td>
+                    <div class="attendance-cell">
+                        <span class="attendance-percent">${student.attendance}%</span>
+                        <div class="attendance-progress">
+                            <div class="attendance-progress-bar ${attendanceBarClass}" style="width: ${student.attendance}%"></div>
+                        </div>
+                    </div>
+                </td>
+                <td><span class="fee-badge ${feeClass}">${student.feesStatus}</span></td>
+                <td><span class="status-badge ${statusClass}">${statusText}</span></td>
+                <td>
+                    <div class="action-icons">
+                        <a href="#" class="action-icon" onclick="viewStudent('${student.id}')" title="View"><i class="fas fa-eye"></i></a>
+                        <a href="#" class="action-icon" onclick="editStudent('${student.id}')" title="Edit"><i class="fas fa-edit"></i></a>
+                        <a href="#" class="action-icon" onclick="deleteStudent('${student.id}')" title="Delete"><i class="fas fa-trash"></i></a>
+                        <a href="#" class="action-icon" onclick="toggleStatus('${student.id}')" title="Toggle Status">
+                            <i class="fas fa-${student.status === 'active' ? 'toggle-on' : 'toggle-off'}"></i>
+                        </a>
+                    </div>
+                </td>
+            </tr>
+        `;
+    });
+    
+    tbody.innerHTML = html;
+    document.getElementById('totalStudents').textContent = students.length;
+    updatePagination();
+    updateShowingInfo();
+}
+
+// ==================== PAGINATION ====================
+function updatePagination() {
+    const totalPages = Math.ceil(filteredStudents.length / itemsPerPage);
+    const pagination = document.getElementById('pagination');
+    let html = '';
+    
+    // Previous button
+    html += `<li class="page-item ${currentPage === 1 ? 'disabled' : ''}">
+        <a class="page-link" href="#" onclick="changePage('prev')">Previous</a>
+    </li>`;
+    
+    // Page numbers
+    for (let i = 1; i <= totalPages; i++) {
+        html += `<li class="page-item ${currentPage === i ? 'active' : ''}">
+            <a class="page-link" href="#" onclick="changePage(${i})">${i}</a>
+        </li>`;
+    }
+    
+    // Next button
+    html += `<li class="page-item ${currentPage === totalPages ? 'disabled' : ''}">
+        <a class="page-link" href="#" onclick="changePage('next')">Next</a>
+    </li>`;
+    
+    pagination.innerHTML = html;
+}
+
+function updateShowingInfo() {
+    const start = (currentPage - 1) * itemsPerPage + 1;
+    const end = Math.min(currentPage * itemsPerPage, filteredStudents.length);
+    document.getElementById('showingInfo').textContent = 
+        `Showing ${start} to ${end} of ${filteredStudents.length} entries`;
+}
+
+function changePage(page) {
+    const totalPages = Math.ceil(filteredStudents.length / itemsPerPage);
+    
+    if (page === 'prev' && currentPage > 1) {
+        currentPage--;
+    } else if (page === 'next' && currentPage < totalPages) {
+        currentPage++;
+    } else if (typeof page === 'number' && page >= 1 && page <= totalPages) {
+        currentPage = page;
+    }
+    
+    displayStudents();
+}
+
+// ==================== FILTERS ====================
+function filterStudents() {
+    const classFilter = document.getElementById('classFilter').value;
+    const statusFilter = document.getElementById('statusFilter').value;
+    
+    filteredStudents = students.filter(student => {
+        let match = true;
+        if (classFilter && student.class !== classFilter) match = false;
+        if (statusFilter && student.status !== statusFilter) match = false;
+        return match;
+    });
+    
+    currentPage = 1;
+    displayStudents();
+}
+
+function searchStudents() {
+    const searchTerm = document.getElementById('searchBox').value.toLowerCase().trim();
+    
+    if (searchTerm === '') {
+        filteredStudents = [...students];
+    } else {
+        filteredStudents = students.filter(student => {
+            return student.name.toLowerCase().includes(searchTerm) ||
+                   student.id.toLowerCase().includes(searchTerm) ||
+                   student.parentName.toLowerCase().includes(searchTerm) ||
+                   student.contact.includes(searchTerm) ||
+                   student.rollNo.includes(searchTerm);
+        });
+    }
+    
+    currentPage = 1;
+    displayStudents();
+}
+
+// ==================== CRUD OPERATIONS ====================
+function openAddStudentModal() {
+    const modal = new bootstrap.Modal(document.getElementById('addStudentModal'));
+    modal.show();
+}
+
+function saveStudent() {
+    const name = document.getElementById('studentName').value;
+    const studentClass = document.getElementById('studentClass').value;
+    const rollNo = document.getElementById('rollNumber').value;
+    const parentName = document.getElementById('parentName').value;
+    const contact = document.getElementById('contactNumber').value;
+    const status = document.getElementById('studentStatus').value;
+    
+    if (!name || !studentClass || !rollNo || !parentName || !contact) {
+        alert('Please fill all required fields');
+        return;
+    }
+    
+    // Generate new ID
+    const newId = 'ST' + String(students.length + 1).padStart(3, '0');
+    
+    // Get initials
+    const initials = name.split(' ').map(n => n[0]).join('').toUpperCase().substring(0, 2);
+    
+    const newStudent = {
+        id: newId,
+        name: name,
+        class: studentClass,
+        rollNo: rollNo,
+        parentName: parentName,
+        contact: contact,
+        attendance: Math.floor(Math.random() * 20) + 80, // Random attendance between 80-100
+        feesStatus: 'Pending',
+        status: status,
+        initials: initials
+    };
+    
+    students.push(newStudent);
+    filteredStudents = [...students];
+    
+    // Close modal
+    bootstrap.Modal.getInstance(document.getElementById('addStudentModal')).hide();
+    
+    // Reset form
+    document.getElementById('addStudentForm').reset();
+    
+    // Refresh display
+    displayStudents();
+    
+    // Add notification
+    addNotification('New Student Added', `${name} enrolled in Class ${studentClass}`);
+}
+
+function editStudent(id) {
+    const student = students.find(s => s.id === id);
+    if (student) {
+        alert('Edit functionality for student: ' + student.name);
+        // In real implementation, open edit modal with pre-filled data
+    }
+}
+
+function deleteStudent(id) {
+    if (confirm('Are you sure you want to delete this student?')) {
+        students = students.filter(s => s.id !== id);
+        filteredStudents = filteredStudents.filter(s => s.id !== id);
+        displayStudents();
+    }
+}
+
+function viewStudent(id) {
+    const student = students.find(s => s.id === id);
+    alert('Viewing details for: ' + student.name);
+    // In real implementation, redirect to student-details.html?id=id
+}
+
+function toggleStatus(id) {
+    const student = students.find(s => s.id === id);
+    if (student) {
+        student.status = student.status === 'active' ? 'inactive' : 'active';
+        filteredStudents = filteredStudents.map(s => s.id === id ? student : s);
+        displayStudents();
+    }
+}
+
+function exportStudents() {
+    alert('Exporting students list...');
+}
+
+// ==================== SEARCH FUNCTIONALITY ====================
+function openSearch(event) {
+    event.stopPropagation();
+    document.getElementById('searchModal').classList.add('show');
+    document.getElementById('searchInput').focus();
+    document.getElementById('searchInput').value = '';
+    showSearchResults('');
+}
+
+function closeSearch() {
+    document.getElementById('searchModal').classList.remove('show');
+}
+
+function showSearchResults(query) {
+    const resultsContainer = document.getElementById('searchResults');
+    
+    if (query.length < 2) {
+        resultsContainer.innerHTML = `
+            <div class="no-results">
+                <i class="fas fa-search"></i>
+                <p>Type at least 2 characters to search...</p>
+            </div>
+        `;
+        return;
+    }
+    
+    const filteredResults = students.filter(student => 
+        student.name.toLowerCase().includes(query.toLowerCase()) ||
+        student.id.toLowerCase().includes(query.toLowerCase())
+    ).map(student => ({
+        type: 'student',
+        title: student.name,
+        subtitle: `Class ${student.class}, Roll No: ${student.rollNo}`,
+        icon: 'fa-user-graduate'
+    }));
+    
+    if (filteredResults.length === 0) {
+        resultsContainer.innerHTML = `
+            <div class="no-results">
+                <i class="fas fa-exclamation-circle"></i>
+                <p>No results found for "${query}"</p>
+            </div>
+        `;
+        return;
+    }
+    
+    let html = '';
+    filteredResults.forEach(result => {
+        html += `
+            <div class="search-result-item" onclick="selectSearchResult('${result.title}')">
+                <div class="search-result-icon">
+                    <i class="fas ${result.icon}"></i>
+                </div>
+                <div class="search-result-content">
+                    <h6>${result.title}</h6>
+                    <p>${result.subtitle}</p>
+                </div>
+            </div>
+        `;
+    });
+    
+    resultsContainer.innerHTML = html;
+}
+
+function selectSearchResult(title) {
+    document.getElementById('searchBox').value = title;
+    searchStudents();
+    closeSearch();
+}
+
+// Search input listener
+document.getElementById('searchInput')?.addEventListener('input', function(e) {
+    showSearchResults(e.target.value);
+});
+
+// ==================== NOTIFICATIONS ====================
+function toggleNotifications(event) {
+    event.stopPropagation();
+    const dropdown = document.getElementById('notificationsDropdown');
+    dropdown.classList.toggle('show');
+    document.getElementById('profileDropdown').classList.remove('show');
+}
+
+function markAllAsRead(event) {
+    event.preventDefault();
+    event.stopPropagation();
+    
+    const unreadItems = document.querySelectorAll('.notification-item.unread');
+    unreadItems.forEach(item => {
+        item.classList.remove('unread');
+    });
+    document.getElementById('notificationCount').textContent = '0';
+    document.getElementById('newNotifications').textContent = '0 New';
+}
+
+function addNotification(title, message) {
+    const notificationsList = document.getElementById('notificationsList');
+    const newNotification = document.createElement('div');
+    newNotification.className = 'notification-item unread';
+    newNotification.innerHTML = `
+        <div class="notification-icon">
+            <i class="fas fa-user-graduate"></i>
+        </div>
+        <div class="notification-content">
+            <h6>${title}</h6>
+            <p>${message}</p>
+            <div class="notification-time">
+                <i class="fas fa-clock"></i> Just now
+            </div>
+        </div>
+    `;
+    
+    notificationsList.insertBefore(newNotification, notificationsList.firstChild);
+    
+    const count = parseInt(document.getElementById('notificationCount').textContent) + 1;
+    document.getElementById('notificationCount').textContent = count;
+    document.getElementById('newNotifications').textContent = count + ' New';
+}
+
+// ==================== PROFILE DROPDOWN ====================
+function toggleProfileDropdown(event) {
+    event.stopPropagation();
+    document.getElementById('profileDropdown').classList.toggle('show');
+    document.getElementById('notificationsDropdown').classList.remove('show');
+}
+
+// ==================== CLOSE DROPDOWNS ====================
+document.addEventListener('click', function(event) {
+    const profileDropdown = document.getElementById('profileDropdown');
+    const notificationsDropdown = document.getElementById('notificationsDropdown');
+    const avatarContainer = document.querySelector('.user-avatar-container');
+    const notificationsIcon = document.querySelector('.header-icon .fa-bell')?.parentElement;
+    const searchModal = document.getElementById('searchModal');
+    const searchContainer = document.querySelector('.search-container');
+    
+    if (profileDropdown && avatarContainer && !avatarContainer.contains(event.target)) {
+        profileDropdown.classList.remove('show');
+    }
+    
+    if (notificationsDropdown && notificationsIcon && !notificationsIcon.contains(event.target)) {
+        notificationsDropdown.classList.remove('show');
+    }
+    
+    // Close search modal if clicked outside
+    if (searchModal?.classList.contains('show') && 
+        searchContainer && !searchContainer.contains(event.target) &&
+        !event.target.closest('.header-icon .fa-search')) {
+        closeSearch();
+    }
+    
+    // Close sidebar on mobile
+    const sidebar = document.getElementById('sidebar');
+    const menuToggle = document.getElementById('menuToggle');
+    if (window.innerWidth <= 992 && sidebar && menuToggle) {
+        if (!sidebar.contains(event.target) && !menuToggle.contains(event.target)) {
+            sidebar.classList.remove('show');
+        }
+    }
+});
+
+// Escape key
+document.addEventListener('keydown', function(e) {
+    if (e.key === 'Escape') {
+        closeSearch();
+        document.getElementById('profileDropdown').classList.remove('show');
+        document.getElementById('notificationsDropdown').classList.remove('show');
+    }
+});
+
+// ==================== THEME TOGGLE ====================
+function toggleDarkMode() {
+    document.body.classList.toggle("dark-mode");
+    const button = document.querySelector('.dark-toggle i');
+    if (document.body.classList.contains('dark-mode')) {
+        button.className = 'fas fa-sun';
+        localStorage.setItem('theme', 'dark');
+    } else {
+        button.className = 'fas fa-moon';
+        localStorage.setItem('theme', 'light');
+    }
+}
+
+// ==================== SIDEBAR TOGGLE ====================
+function toggleSidebar() {
+    document.getElementById('sidebar').classList.toggle('show');
+}
+
+// ==================== DROPDOWN TOGGLE ====================
+function toggleDropdown(element) {
+    element.classList.toggle('open');
+}
+
+// ==================== FULL SCREEN ====================
+function toggleFullScreen() {
+    if (!document.fullscreenElement) {
+        document.documentElement.requestFullscreen();
+    } else {
+        if (document.exitFullscreen) {
+            document.exitFullscreen();
+        }
+    }
+}
+
+// ==================== PROFILE PICTURE UPLOAD ====================
+document.getElementById('profileUpload')?.addEventListener('change', function(e) {
+    const file = e.target.files[0];
+    if (file) {
+        const reader = new FileReader();
+        reader.onload = function(e) {
+            document.getElementById('profileImage').src = e.target.result;
+            document.getElementById('headerProfileImage').src = e.target.result;
+        }
+        reader.readAsDataURL(file);
+    }
+});
+
+// ==================== INITIALIZATION ====================
+document.addEventListener('DOMContentLoaded', function() {
+    // Load theme
+    const savedTheme = localStorage.getItem('theme');
+    if (savedTheme === 'dark') {
+        document.body.classList.add('dark-mode');
+        document.querySelector('.dark-toggle i').className = 'fas fa-sun';
+    }
+    
+    // Display students
+    displayStudents();
+});
+function toggleSidebar() {
+    const sidebar = document.getElementById("sidebar");
+    const main = document.getElementById("mainWrapper");
+
+    sidebar.classList.toggle("collapsed");
+    main.classList.toggle("collapsed");
+
+    // Save state
+    if (sidebar.classList.contains("collapsed")) {
+        localStorage.setItem("sidebar", "collapsed");
+    } else {
+        localStorage.setItem("sidebar", "expanded");
+    }
+}
+
+// Load saved state
+window.onload = function () {
+    const sidebar = document.getElementById("sidebar");
+    const main = document.getElementById("mainWrapper");
+
+    if (localStorage.getItem("sidebar") === "collapsed") {
+        sidebar.classList.add("collapsed");
+        main.classList.add("collapsed");
+    }
+};
+
+// ==================== SIDEBAR COLLAPSE ====================
+function toggleSidebarCollapse() {
+    const sidebar = document.getElementById("sidebar");
+    const main = document.getElementById("mainWrapper");
+
+    sidebar.classList.toggle("collapsed");
+    main.classList.toggle("collapsed");
+
+    if (sidebar.classList.contains("collapsed")) {
+        localStorage.setItem("sidebar", "collapsed");
+    } else {
+        localStorage.setItem("sidebar", "expanded");
+    }
+}
+
+// ==================== DROPDOWN TOGGLE (FIXED) ====================
+function toggleDropdown(event, element) {
+    if (event) {
+        event.stopPropagation();
+    }
+    
+    const isCurrentlyOpen = element.classList.contains('open');
+    
+    // Close ALL dropdowns first
+    document.querySelectorAll('.nxl-hasmenu').forEach(item => {
+        item.classList.remove('open');
+        let submenu = item.nextElementSibling;
+        if (submenu && submenu.classList.contains('nxl-submenu')) {
+            submenu.style.maxHeight = null;
+        }
+    });
+    
+    // Open this one if it wasn't open
+    if (!isCurrentlyOpen) {
+        element.classList.add('open');
+        let submenu = element.nextElementSibling;
+        if (submenu && submenu.classList.contains('nxl-submenu')) {
+            submenu.style.maxHeight = submenu.scrollHeight + "px";
+        }
+    }
+}
+
+// ==================== INITIALIZATION ====================
+window.onload = function () {
+    // Load sidebar state
+    const sidebar = document.getElementById("sidebar");
+    const main = document.getElementById("mainWrapper");
+    
+    if (localStorage.getItem("sidebar") === "collapsed") {
+        sidebar.classList.add("collapsed");
+        main.classList.add("collapsed");
+    }
+    
+    // Load theme
+    const savedTheme = localStorage.getItem('theme');
+    if (savedTheme === 'dark') {
+        document.body.classList.add('dark-mode');
+        const darkToggleIcon = document.querySelector('.dark-toggle i');
+        if (darkToggleIcon) darkToggleIcon.className = 'fas fa-sun';
+    }
+    
+    // Display students
+    displayStudents();
+};
+// API Configuration
+const API_BASE_URL = (typeof window !== 'undefined' && window.location.origin && window.location.origin !== 'null' && !window.location.origin.startsWith('file')) ? window.location.origin + '/api' : 'http://localhost:5000/api';
+
+// ==================== API CALLS ====================
+async function fetchStudents(page = 1, filters = {}) {
+    try {
+        let url = `${API_BASE_URL}/students?page=${page}&limit=5`;
+        if (filters.class) url += `&class=${filters.class}`;
+        if (filters.status) url += `&status=${filters.status}`;
+        if (filters.search) url += `&search=${filters.search}`;
+        
+        const response = await fetch(url);
+        const result = await response.json();
+        
+        if (result.success) {
+            return {
+                students: result.data,
+                pagination: result.pagination
+            };
+        }
+        return { students: [], pagination: null };
+    } catch (error) {
+        console.error('Error fetching students:', error);
+        return { students: [], pagination: null };
+    }
+}
+
+async function createStudent(studentData) {
+    try {
+        const response = await fetch(`${API_BASE_URL}/students`, {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify(studentData)
+        });
+        return await response.json();
+    } catch (error) {
+        console.error('Error creating student:', error);
+        return { success: false, message: error.message };
+    }
+}
+
+async function updateStudent(studentId, studentData) {
+    try {
+        const response = await fetch(`${API_BASE_URL}/students/${studentId}`, {
+            method: 'PUT',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify(studentData)
+        });
+        return await response.json();
+    } catch (error) {
+        console.error('Error updating student:', error);
+        return { success: false, message: error.message };
+    }
+}
+
+async function deleteStudentApi(studentId) {
+    try {
+        const response = await fetch(`${API_BASE_URL}/students/${studentId}`, {
+            method: 'DELETE'
+        });
+        return await response.json();
+    } catch (error) {
+        console.error('Error deleting student:', error);
+        return { success: false, message: error.message };
+    }
+}
+
+async function toggleStatusApi(studentId) {
+    try {
+        const response = await fetch(`${API_BASE_URL}/students/${studentId}/toggle-status`, {
+            method: 'PUT'
+        });
+        return await response.json();
+    } catch (error) {
+        console.error('Error toggling status:', error);
+        return { success: false, message: error.message };
+    }
+}
+
+async function fetchStats() {
+    try {
+        const response = await fetch(`${API_BASE_URL}/students/stats`);
+        const result = await response.json();
+        if (result.success) return result.data;
+        return null;
+    } catch (error) {
+        console.error('Error fetching stats:', error);
+        return null;
+    }
+}
+
+// ==================== DISPLAY STUDENTS ====================
+let currentPage = 1;
+let currentFilters = { class: '', status: '', search: '' };
+
+async function displayStudents() {
+    const result = await fetchStudents(currentPage, currentFilters);
+    const students = result.students;
+    const pagination = result.pagination;
+    
+    const tbody = document.getElementById('studentsTableBody');
+    if (!tbody) return;
+    
+    if (students.length === 0) {
+        tbody.innerHTML = '<tr><td colspan="9" class="text-center">No students found</td></tr>';
+        return;
+    }
+    
+    let html = '';
+    students.forEach(student => {
+        const statusClass = student.status === 'active' ? 'active' : 'inactive';
+        const statusText = student.status === 'active' ? 'Active' : 'Inactive';
+        const feeClass = student.fees_status === 'Paid' ? 'paid' : 'pending';
+        
+        let attendanceBarClass = 'high';
+        if (student.attendance < 75) attendanceBarClass = 'low';
+        else if (student.attendance < 85) attendanceBarClass = 'medium';
+        
+        const initials = student.name.split(' ').map(n => n[0]).join('').toUpperCase().substring(0, 2);
+        
+        html += `
+            <tr>
+                <td><strong>#${student.student_id}</strong></td>
+                <td>
+                    <div class="student-info">
+                        <div class="student-avatar">${initials}</div>
+                        <div class="student-details">
+                            <div class="student-name">${escapeHtml(student.name)}</div>
+                            <div class="student-roll">Roll No: ${student.roll_no}</div>
+                        </div>
+                    </div>
+                </td>
+                <td><strong>${student.class}</strong></td>
+                <td>${escapeHtml(student.parent_name)}</td>
+                <td>${student.contact}</td>
+                <td>
+                    <div class="attendance-cell">
+                        <span class="attendance-percent">${student.attendance}%</span>
+                        <div class="attendance-progress">
+                            <div class="attendance-progress-bar ${attendanceBarClass}" style="width: ${student.attendance}%"></div>
+                        </div>
+                    </div>
+                </td>
+                <td><span class="fee-badge ${feeClass}">${student.fees_status}</span></td>
+                <td><span class="status-badge ${statusClass}">${statusText}</span></td>
+                <td>
+                    <div class="action-icons">
+                        <a href="#" class="action-icon" onclick="viewStudent('${student.student_id}')" title="View"><i class="fas fa-eye"></i></a>
+                        <a href="#" class="action-icon" onclick="editStudent('${student.student_id}')" title="Edit"><i class="fas fa-edit"></i></a>
+                        <a href="#" class="action-icon" onclick="deleteStudent('${student.student_id}')" title="Delete"><i class="fas fa-trash"></i></a>
+                        <a href="#" class="action-icon" onclick="toggleStatus('${student.student_id}')" title="Toggle Status">
+                            <i class="fas fa-${student.status === 'active' ? 'toggle-on' : 'toggle-off'}"></i>
+                        </a>
+                    </div>
+                </td>
+            </tr>
+        `;
+    });
+    
+    tbody.innerHTML = html;
+    updatePagination(pagination);
+}
+
+function escapeHtml(text) {
+    if (!text) return '';
+    const div = document.createElement('div');
+    div.textContent = text;
+    return div.innerHTML;
+}
+
+function updatePagination(pagination) {
+    if (!pagination) return;
+    
+    const paginationDiv = document.getElementById('pagination');
+    if (!paginationDiv) return;
+    
+    let html = '';
+    
+    html += `<li class="page-item ${currentPage === 1 ? 'disabled' : ''}">
+        <a class="page-link" href="#" onclick="changePage(${currentPage - 1})">Previous</a>
+    </li>`;
+    
+    for (let i = 1; i <= pagination.totalPages; i++) {
+        html += `<li class="page-item ${currentPage === i ? 'active' : ''}">
+            <a class="page-link" href="#" onclick="changePage(${i})">${i}</a>
+        </li>`;
+    }
+    
+    html += `<li class="page-item ${currentPage === pagination.totalPages ? 'disabled' : ''}">
+        <a class="page-link" href="#" onclick="changePage(${currentPage + 1})">Next</a>
+    </li>`;
+    
+    paginationDiv.innerHTML = html;
+    
+    const showingInfo = document.getElementById('showingInfo');
+    if (showingInfo) {
+        const start = (currentPage - 1) * 5 + 1;
+        const end = Math.min(currentPage * 5, pagination.totalItems);
+        showingInfo.textContent = `Showing ${start} to ${end} of ${pagination.totalItems} entries`;
+    }
+}
+
+function changePage(page) {
+    currentPage = page;
+    displayStudents();
+}
+
+// ==================== FILTERS ====================
+async function filterStudents() {
+    currentFilters.class = document.getElementById('classFilter')?.value || '';
+    currentFilters.status = document.getElementById('statusFilter')?.value || '';
+    currentPage = 1;
+    await displayStudents();
+}
+
+async function searchStudents() {
+    currentFilters.search = document.getElementById('searchBox')?.value || '';
+    currentPage = 1;
+    await displayStudents();
+}
+
+// ==================== CRUD OPERATIONS ====================
+async function saveStudent() {
+    const studentData = {
+        name: document.getElementById('studentName')?.value,
+        class: document.getElementById('studentClass')?.value,
+        roll_no: document.getElementById('rollNumber')?.value,
+        parent_name: document.getElementById('parentName')?.value,
+        contact: document.getElementById('contactNumber')?.value,
+        status: document.getElementById('studentStatus')?.value
+    };
+    
+    if (!studentData.name || !studentData.class || !studentData.roll_no || 
+        !studentData.parent_name || !studentData.contact) {
+        alert('Please fill all required fields');
+        return;
+    }
+    
+    const result = await createStudent(studentData);
+    
+    if (result.success) {
+        bootstrap.Modal.getInstance(document.getElementById('addStudentModal')).hide();
+        document.getElementById('addStudentForm')?.reset();
+        await displayStudents();
+        alert('Student added successfully!');
+    } else {
+        alert('Error: ' + result.message);
+    }
+}
+
+async function editStudent(studentId) {
+    try {
+        const response = await fetch(`${API_BASE_URL}/students/${studentId}`);
+        const result = await response.json();
+        
+        if (result.success) {
+            const student = result.data;
+            // Open edit modal with student data
+            alert(`Edit student: ${student.name}\nYou can implement an edit modal here.`);
+        }
+    } catch (error) {
+        console.error('Error fetching student:', error);
+        alert('Failed to fetch student details');
+    }
+}
+
+async function deleteStudent(studentId) {
+    if (confirm('Are you sure you want to delete this student?')) {
+        const result = await deleteStudentApi(studentId);
+        
+        if (result.success) {
+            await displayStudents();
+            alert('Student deleted successfully!');
+        } else {
+            alert('Error: ' + result.message);
+        }
+    }
+}
+
+async function toggleStatus(studentId) {
+    const result = await toggleStatusApi(studentId);
+    
+    if (result.success) {
+        await displayStudents();
+        alert(result.message);
+    } else {
+        alert('Error: ' + result.message);
+    }
+}
+
+function viewStudent(studentId) {
+    window.location.href = `student-details.html?id=${studentId}`;
+}
+
+// ==================== LOAD STATS ====================
+async function loadStats() {
+    const stats = await fetchStats();
+    if (stats) {
+        const totalElement = document.getElementById('totalStudents');
+        if (totalElement) totalElement.textContent = stats.total;
+    }
+}
+
+// ==================== INITIALIZATION ====================
+document.addEventListener('DOMContentLoaded', async function() {
+    await loadStats();
+    await displayStudents();
+    
+    // Load theme
+    const savedTheme = localStorage.getItem('theme');
+    if (savedTheme === 'dark') {
+        document.body.classList.add('dark-mode');
+        const darkToggleIcon = document.querySelector('.dark-toggle i');
+        if (darkToggleIcon) darkToggleIcon.className = 'fas fa-sun';
+    }
+});
+</script>
+
+<!-- Bootstrap JS -->
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/js/bootstrap.bundle.min.js"></script>
+
+</body>
+</html>

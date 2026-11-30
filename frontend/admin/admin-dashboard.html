@@ -1,0 +1,3261 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>The Little Angel School System | Premium Admin Dashboard</title>
+
+<!-- Bootstrap 5 -->
+<link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet">
+
+<!-- Font Awesome 6 -->
+<link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.2/css/all.min.css" rel="stylesheet">
+
+<!-- Google Fonts - More Premium Fonts -->
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+
+<!-- ApexCharts -->
+<script src="https://cdn.jsdelivr.net/npm/apexcharts"></script>
+
+<!-- FullCalendar CSS -->
+<link href='https://cdn.jsdelivr.net/npm/fullcalendar@5.11.3/main.min.css' rel='stylesheet' />
+
+<!-- Animate.css for animations -->
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/animate.css/4.1.1/animate.min.css"/>
+
+<style>
+/* ==================== PREMIUM RED & WHITE THEME ==================== */
+:root {
+    --primary-red: #e31b23;
+    --primary-dark-red: #b01018;
+    --primary-light-red: #fee2e2;
+    --secondary-red: #dc2626;
+    --accent-red: #ef4444;
+    --white: #ffffff;
+    --off-white: #f9fafb;
+    --light-gray: #f3f4f6;
+    --border-gray: #e5e7eb;
+    --text-dark: #111827;
+    --text-muted: #6b7280;
+    --text-light: #9ca3af;
+    --shadow-sm: 0 1px 3px rgba(0,0,0,0.05), 0 1px 2px rgba(0,0,0,0.1);
+    --shadow-md: 0 10px 40px -10px rgba(227, 27, 35, 0.2), 0 4px 6px -2px rgba(0,0,0,0.05);
+    --shadow-lg: 0 20px 60px -15px rgba(227, 27, 35, 0.3), 0 10px 25px -5px rgba(0,0,0,0.1);
+    --shadow-hover: 0 25px 50px -12px rgba(227, 27, 35, 0.35);
+    --success-green: #10b981;
+    --warning-orange: #f59e0b;
+    --info-blue: #3b82f6;
+    --gradient-primary: linear-gradient(135deg, #e31b23 0%, #b01018 100%);
+    --gradient-light: linear-gradient(135deg, #fff5f5 0%, #fee2e2 100%);
+    --transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+    
+    /* Dark mode variables */
+    --dark-bg: #0f172a;
+    --dark-card: #1e293b;
+    --dark-border: #334155;
+    --dark-text: #e2e8f0;
+    --dark-text-muted: #94a3b8;
+    --dark-hover: #2d3a4f;
+}
+
+/* ==================== GLOBAL STYLES ==================== */
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+}
+
+body {
+    background-color: var(--off-white);
+    color: var(--text-dark);
+    font-family: 'Inter', sans-serif;
+    transition: background-color 0.3s ease, color 0.3s ease;
+    overflow-x: hidden;
+    line-height: 1.5;
+}
+
+h1, h2, h3, h4, h5, h6 {
+    font-family: 'Plus Jakarta Sans', sans-serif;
+    font-weight: 700;
+    letter-spacing: -0.02em;
+}
+
+/* ==================== PREMIUM SIDEBAR ==================== */
+.admin-sidebar {
+    position: fixed;
+    left: 0;
+    top: 0;
+    height: 100vh;
+    width: 300px;
+    background: var(--gradient-primary);
+    color: white;
+    overflow-y: auto;
+    z-index: 1000;
+    transition: all 0.4s cubic-bezier(0.4, 0, 0.2, 1);
+    box-shadow: var(--shadow-lg);
+}
+
+.sidebar-header {
+    padding: 30px 25px;
+    text-align: center;
+    background: rgba(0, 0, 0, 0.1);
+    backdrop-filter: blur(10px);
+    border-bottom: 1px solid rgba(255,255,255,0.1);
+    position: relative;
+}
+
+.sidebar-header::after {
+    content: '';
+    position: absolute;
+    bottom: -1px;
+    left: 50%;
+    transform: translateX(-50%);
+    width: 50px;
+    height: 3px;
+    background: white;
+    border-radius: 3px;
+}
+
+.profile-upload {
+    position: relative;
+    display: inline-block;
+    margin-bottom: 15px;
+}
+
+.profile-upload img {
+    width: 100px;
+    height: 100px;
+    border-radius: 20px;
+    border: 4px solid rgba(255,255,255,0.3);
+    object-fit: cover;
+    box-shadow: var(--shadow-lg);
+    transition: var(--transition);
+}
+
+.profile-upload img:hover {
+    transform: scale(1.05);
+    border-color: white;
+}
+
+.profile-upload input {
+    display: none;
+}
+
+.profile-upload label {
+    position: absolute;
+    bottom: 5px;
+    right: 5px;
+    background: var(--gradient-primary);
+    width: 32px;
+    height: 32px;
+    border-radius: 10px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+    border: 2px solid white;
+    transition: var(--transition);
+    box-shadow: var(--shadow-md);
+}
+
+.profile-upload label:hover {
+    transform: scale(1.1) rotate(90deg);
+    background: var(--primary-dark-red);
+}
+
+.sidebar-menu {
+    padding: 20px 15px;
+}
+
+.sidebar-menu-item {
+    padding: 12px 20px;
+    color: white;
+    display: flex;
+    align-items: center;
+    gap: 15px;
+    transition: var(--transition);
+    cursor: pointer;
+    text-decoration: none;
+    font-weight: 500;
+    border-radius: 12px;
+    margin-bottom: 5px;
+    position: relative;
+    overflow: hidden;
+}
+
+.sidebar-menu-item::before {
+    content: '';
+    position: absolute;
+    left: 0;
+    top: 0;
+    height: 100%;
+    width: 0;
+    background: rgba(255,255,255,0.1);
+    transition: var(--transition);
+    z-index: -1;
+}
+
+.sidebar-menu-item:hover::before {
+    width: 100%;
+}
+
+.sidebar-menu-item:hover {
+    padding-left: 25px;
+}
+
+.sidebar-menu-item.active {
+    background: rgba(255,255,255,0.15);
+    backdrop-filter: blur(10px);
+    box-shadow: 0 4px 15px rgba(0,0,0,0.1);
+}
+
+.sidebar-menu-item i {
+    width: 22px;
+    font-size: 18px;
+}
+
+/* Dropdown Menu */
+.nxl-hasmenu {
+    position: relative;
+}
+
+.nxl-submenu {
+    list-style: none;
+    padding-left: 57px;
+    margin: 0;
+    max-height: 0;
+    overflow: hidden;
+    transition: max-height 0.4s ease;
+    background: rgba(0, 0, 0, 0.1);
+    border-radius: 12px;
+}
+
+.nxl-hasmenu.open .nxl-submenu {
+    max-height: 300px;
+    padding: 10px 0 10px 57px;
+}
+
+.nxl-submenu .nxl-item {
+    padding: 8px 0;
+}
+
+.nxl-submenu .nxl-link {
+    color: white;
+    text-decoration: none;
+    font-size: 14px;
+    display: block;
+    opacity: 0.8;
+    transition: var(--transition);
+    position: relative;
+}
+
+.nxl-submenu .nxl-link::before {
+    content: '•';
+    position: absolute;
+    left: -15px;
+    color: white;
+    opacity: 0;
+    transition: var(--transition);
+}
+
+.nxl-submenu .nxl-link:hover {
+    opacity: 1;
+    padding-left: 5px;
+}
+
+.nxl-submenu .nxl-link:hover::before {
+    opacity: 1;
+    left: -10px;
+}
+
+/* Sidebar Stats Card */
+.sidebar-stats-card {
+    background: rgba(255,255,255,0.1);
+    backdrop-filter: blur(10px);
+    margin: 20px 15px;
+    padding: 20px;
+    border-radius: 20px;
+    border: 1px solid rgba(255,255,255,0.2);
+    box-shadow: 0 8px 32px rgba(0,0,0,0.1);
+}
+
+.sidebar-stats-card h6 {
+    color: white;
+    font-weight: 600;
+    font-size: 14px;
+    letter-spacing: 0.5px;
+    opacity: 0.9;
+}
+
+.sidebar-stats-card .progress {
+    background: rgba(255,255,255,0.2);
+    border-radius: 10px;
+    overflow: hidden;
+}
+
+.sidebar-stats-card .progress-bar {
+    background: linear-gradient(90deg, #ffd700, #ffed4e) !important;
+    border-radius: 10px;
+}
+
+/* ==================== MAIN WRAPPER ==================== */
+.main-wrapper {
+    margin-left: 300px;
+    transition: margin-left 0.4s cubic-bezier(0.4, 0, 0.2, 1);
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
+}
+
+/* ==================== PREMIUM HEADER ==================== */
+.header {
+    background: var(--white);
+    padding: 20px 30px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    box-shadow: var(--shadow-sm);
+    position: sticky;
+    top: 0;
+    z-index: 99;
+    backdrop-filter: blur(10px);
+    background: rgba(255,255,255,0.95);
+}
+
+.header-left {
+    display: flex;
+    align-items: center;
+    gap: 20px;
+}
+
+.header-left h4 {
+    background: var(--gradient-primary);
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    font-weight: 800;
+    font-size: 1.5rem;
+    letter-spacing: -0.5px;
+}
+
+.hamburger-menu {
+    width: 45px;
+    height: 45px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    border-radius: 15px;
+    background: var(--light-gray);
+    color: var(--primary-red);
+    cursor: pointer;
+    transition: var(--transition);
+    font-size: 20px;
+}
+
+.hamburger-menu:hover {
+    background: var(--gradient-primary);
+    color: white;
+    transform: scale(1.1);
+    box-shadow: var(--shadow-md);
+}
+
+.header-right {
+    display: flex;
+    align-items: center;
+    gap: 15px;
+}
+
+.header-icon {
+    width: 45px;
+    height: 45px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    border-radius: 15px;
+    background: var(--light-gray);
+    color: var(--text-dark);
+    cursor: pointer;
+    transition: var(--transition);
+    position: relative;
+    font-size: 18px;
+}
+
+.header-icon:hover {
+    background: var(--gradient-primary);
+    color: white;
+    transform: translateY(-3px);
+    box-shadow: var(--shadow-md);
+}
+
+.notification-badge {
+    position: absolute;
+    top: -5px;
+    right: -5px;
+    background: var(--gradient-primary);
+    color: white;
+    font-size: 11px;
+    padding: 3px 6px;
+    border-radius: 10px; 
+    min-width: 20px;
+    text-align: center;
+    font-weight: 700;
+    border: 2px solid white;
+}
+
+/* ==================== SEARCH MODAL ==================== */
+.search-modal {
+    display: none;
+    position: fixed;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    background: rgba(0, 0, 0, 0.5);
+    backdrop-filter: blur(5px);
+    z-index: 9999;
+    justify-content: center;
+    align-items: flex-start;
+    padding-top: 100px;
+}
+
+.search-modal.show {
+    display: flex;
+    animation: fadeIn 0.3s ease;
+}
+
+.search-container {
+    background: var(--white);
+    border-radius: 30px;
+    width: 600px;
+    max-width: 90%;
+    box-shadow: var(--shadow-lg);
+    overflow: hidden;
+}
+
+.search-header {
+    padding: 20px 25px;
+    border-bottom: 1px solid var(--border-gray);
+    display: flex;
+    align-items: center;
+    gap: 15px;
+}
+
+.search-header i {
+    color: var(--primary-red);
+    font-size: 20px;
+}
+
+.search-header input {
+    border: none;
+    outline: none;
+    font-size: 16px;
+    width: 100%;
+    background: transparent;
+}
+
+.search-header input::placeholder {
+    color: var(--text-light);
+}
+
+.search-results {
+    max-height: 400px;
+    overflow-y: auto;
+    padding: 15px;
+}
+
+.search-result-item {
+    padding: 15px;
+    border-radius: 15px;
+    transition: var(--transition);
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    gap: 15px;
+}
+
+.search-result-item:hover {
+    background: var(--primary-light-red);
+}
+
+.search-result-icon {
+    width: 40px;
+    height: 40px;
+    background: var(--gradient-light);
+    border-radius: 12px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    color: var(--primary-red);
+}
+
+.search-result-content h6 {
+    margin-bottom: 5px;
+    font-size: 14px;
+}
+
+.search-result-content p {
+    font-size: 12px;
+    color: var(--text-muted);
+    margin: 0;
+}
+
+.no-results {
+    padding: 40px;
+    text-align: center;
+    color: var(--text-muted);
+}
+
+.no-results i {
+    font-size: 50px;
+    margin-bottom: 15px;
+    color: var(--border-gray);
+}
+
+/* Dark mode search */
+body.dark-mode .search-container {
+    background: var(--dark-card);
+    border-color: var(--dark-border);
+}
+
+body.dark-mode .search-header {
+    border-bottom-color: var(--dark-border);
+}
+
+body.dark-mode .search-header input {
+    color: var(--dark-text);
+}
+
+body.dark-mode .search-header input::placeholder {
+    color: var(--dark-text-muted);
+}
+
+body.dark-mode .search-result-item:hover {
+    background: var(--dark-hover);
+}
+
+body.dark-mode .search-result-content h6 {
+    color: var(--dark-text);
+}
+
+body.dark-mode .search-result-content p {
+    color: var(--dark-text-muted);
+}
+
+/* ==================== NOTIFICATIONS DROPDOWN ==================== */
+.notifications-dropdown {
+    position: absolute;
+    top: 60px;
+    right: -15px;
+    background: white;
+    border-radius: 24px;
+    box-shadow: var(--shadow-lg);
+    width: 380px;
+    display: none;
+    z-index: 1000;
+    border: none;
+    overflow: hidden;
+    animation: slideIn 0.3s ease;
+}
+
+.notifications-dropdown.show {
+    display: block;
+}
+
+.notifications-header {
+    padding: 20px 25px;
+    background: var(--gradient-light);
+    border-bottom: 1px solid var(--border-gray);
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+}
+
+.notifications-header h6 {
+    margin: 0;
+    font-weight: 700;
+    color: var(--primary-dark-red);
+}
+
+.notifications-header span {
+    background: var(--primary-red);
+    color: white;
+    padding: 3px 12px;
+    border-radius: 20px;
+    font-size: 12px;
+    font-weight: 600;
+}
+
+.notifications-list {
+    max-height: 400px;
+    overflow-y: auto;
+}
+
+.notification-item {
+    padding: 18px 25px;
+    display: flex;
+    gap: 15px;
+    transition: var(--transition);
+    cursor: pointer;
+    border-bottom: 1px solid var(--border-gray);
+}
+
+.notification-item:hover {
+    background: var(--primary-light-red);
+}
+
+.notification-icon {
+    width: 45px;
+    height: 45px;
+    background: var(--gradient-light);
+    border-radius: 15px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    color: var(--primary-red);
+    font-size: 20px;
+    flex-shrink: 0;
+}
+
+.notification-content {
+    flex: 1;
+}
+
+.notification-content h6 {
+    font-size: 14px;
+    margin-bottom: 5px;
+    font-weight: 600;
+}
+
+.notification-content p {
+    font-size: 13px;
+    color: var(--text-muted);
+    margin-bottom: 5px;
+    line-height: 1.4;
+}
+
+.notification-time {
+    font-size: 11px;
+    color: var(--text-light);
+    display: flex;
+    align-items: center;
+    gap: 5px;
+}
+
+.notification-time i {
+    font-size: 10px;
+    color: var(--primary-red);
+}
+
+.notification-item.unread {
+    background: rgba(227, 27, 35, 0.05);
+}
+
+.notification-item.unread .notification-icon {
+    background: var(--primary-red);
+    color: white;
+}
+
+.notifications-footer {
+    padding: 15px 25px;
+    text-align: center;
+    border-top: 1px solid var(--border-gray);
+}
+
+.notifications-footer a {
+    color: var(--primary-red);
+    text-decoration: none;
+    font-size: 14px;
+    font-weight: 600;
+    transition: var(--transition);
+}
+
+.notifications-footer a:hover {
+    color: var(--primary-dark-red);
+    gap: 5px;
+}
+
+/* Dark mode notifications */
+body.dark-mode .notifications-dropdown {
+    background: var(--dark-card);
+    border-color: var(--dark-border);
+}
+
+body.dark-mode .notifications-header {
+    background: rgba(227, 27, 35, 0.2);
+    border-bottom-color: var(--dark-border);
+}
+
+body.dark-mode .notifications-header h6 {
+    color: var(--dark-text);
+}
+
+body.dark-mode .notification-item {
+    border-bottom-color: var(--dark-border);
+}
+
+body.dark-mode .notification-item:hover {
+    background: var(--dark-hover);
+}
+
+body.dark-mode .notification-content h6 {
+    color: var(--dark-text);
+}
+
+body.dark-mode .notification-content p {
+    color: var(--dark-text-muted);
+}
+
+body.dark-mode .notification-item.unread {
+    background: rgba(227, 27, 35, 0.15);
+}
+
+body.dark-mode .notifications-footer {
+    border-top-color: var(--dark-border);
+}
+
+/* User Avatar Container */
+.user-avatar-container {
+    position: relative;
+    cursor: pointer;
+}
+
+.user-avatar {
+    width: 50px;
+    height: 50px;
+    border-radius: 15px;
+    border: 3px solid transparent;
+    background: var(--gradient-primary);
+    padding: 2px;
+    object-fit: cover;
+    transition: var(--transition);
+}
+
+.user-avatar:hover {
+    transform: scale(1.05);
+    box-shadow: var(--shadow-md);
+}
+
+/* Profile Dropdown */
+.profile-dropdown {
+    position: absolute;
+    top: 70px;
+    right: 0;
+    background: white;
+    border-radius: 20px;
+    box-shadow: var(--shadow-lg);
+    width: 280px;
+    display: none;
+    z-index: 1000;
+    border: none;
+    overflow: hidden;
+    animation: slideIn 0.3s ease;
+}
+
+@keyframes slideIn {
+    from {
+        opacity: 0;
+        transform: translateY(-10px);
+    }
+    to {
+        opacity: 1;
+        transform: translateY(0);
+    }
+}
+
+.profile-dropdown.show {
+    display: block;
+}
+
+.profile-dropdown .dropdown-header {
+    padding: 20px;
+    background: var(--gradient-light);
+    border-bottom: 1px solid var(--border-gray);
+}
+
+.profile-dropdown .dropdown-item {
+    padding: 15px 20px;
+    display: flex;
+    align-items: center;
+    gap: 15px;
+    color: var(--text-dark);
+    text-decoration: none;
+    transition: var(--transition);
+    font-weight: 500;
+}
+
+.profile-dropdown .dropdown-item:hover {
+    background: var(--primary-light-red);
+    color: var(--primary-red);
+    padding-left: 25px;
+}
+
+.profile-dropdown .dropdown-item i {
+    width: 20px;
+    color: var(--primary-red);
+    font-size: 16px;
+}
+
+/* ==================== DARK MODE TOGGLE ==================== */
+.dark-toggle {
+    background: var(--light-gray);
+    color: var(--text-dark);
+    border: none;
+    padding: 0;
+    border-radius: 15px;
+    width: 45px;
+    height: 45px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    transition: var(--transition);
+    cursor: pointer;
+    font-size: 18px;
+}
+
+.dark-toggle:hover {
+    background: var(--gradient-primary);
+    color: white;
+    transform: translateY(-3px);
+    box-shadow: var(--shadow-md);
+}
+
+/* ==================== PAGE HEADER ==================== */
+.page-header {
+    background: var(--white);
+    padding: 20px 30px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 15px;
+    border-bottom: 1px solid var(--border-gray);
+}
+
+.page-header h5 {
+    background: var(--gradient-primary);
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    font-weight: 800;
+    font-size: 2rem;
+    margin: 0;
+}
+
+.breadcrumb {
+    margin: 0;
+    background: transparent;
+    padding: 0;
+}
+
+.breadcrumb-item a {
+    color: var(--text-muted);
+    text-decoration: none;
+    transition: var(--transition);
+    font-weight: 500;
+}
+
+.breadcrumb-item a:hover {
+    color: var(--primary-red);
+}
+
+.breadcrumb-item.active {
+    color: var(--primary-red) !important;
+    font-weight: 600;
+}
+
+/* Date Range Picker */
+.reportrange-picker {
+    background: var(--light-gray);
+    border: 1px solid var(--border-gray);
+    padding: 12px 25px;
+    border-radius: 15px;
+    cursor: pointer;
+    transition: var(--transition);
+    font-weight: 500;
+    color: var(--text-dark);
+}
+
+.reportrange-picker:hover {
+    border-color: var(--primary-red);
+    background: var(--primary-light-red);
+    box-shadow: var(--shadow-md);
+}
+
+/* ==================== PREMIUM STAT CARDS ==================== */
+.stat-card {
+    background: var(--white);
+    border-radius: 20px;
+    padding: 25px;
+    transition: var(--transition);
+    border: 1px solid var(--border-gray);
+    position: relative;
+    overflow: hidden;
+    height: 100%;
+}
+
+.stat-card::before {
+    content: '';
+    position: absolute;
+    top: 0;
+    left: 0;
+    right: 0;
+    height: 4px;
+    background: var(--gradient-primary);
+}
+
+.stat-card:hover {
+    transform: translateY(-8px);
+    box-shadow: var(--shadow-lg);
+    border-color: transparent;
+}
+
+.stat-icon {
+    width: 60px;
+    height: 60px;
+    background: var(--gradient-light);
+    color: var(--primary-red);
+    border-radius: 18px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 28px;
+    transition: var(--transition);
+}
+
+.stat-card:hover .stat-icon {
+    background: var(--gradient-primary);
+    color: white;
+    transform: scale(1.1) rotate(5deg);
+}
+
+.stat-card h3 {
+    font-size: 2rem;
+    font-weight: 800;
+    color: var(--text-dark);
+    margin: 10px 0 5px;
+}
+
+.stat-card .text-success {
+    color: var(--success-green) !important;
+    font-weight: 600;
+    font-size: 13px;
+    display: flex;
+    align-items: center;
+    gap: 5px;
+}
+
+/* ==================== PREMIUM CARD STYLES ==================== */
+.card {
+    background: var(--white);
+    border: 1px solid var(--border-gray);
+    border-radius: 24px;
+    box-shadow: var(--shadow-sm);
+    transition: var(--transition);
+    overflow: hidden;
+    height: 100%;
+}
+
+.card:hover {
+    box-shadow: var(--shadow-md);
+    border-color: transparent;
+}
+
+.card-header {
+    background: transparent;
+    border-bottom: 1px solid var(--border-gray);
+    padding: 20px 25px;
+    font-weight: 700;
+    font-size: 1.2rem;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+}
+
+.card-header.bg-red {
+    background: var(--gradient-primary) !important;
+    color: white;
+    border-bottom: none !important;
+}
+
+.card-header.bg-red h5 {
+    color: white;
+    margin: 0;
+}
+
+/* ==================== PREMIUM CALENDAR ==================== */
+.calendar-container {
+    padding: 20px;
+}
+
+.mini-calendar {
+    background: var(--white);
+    border-radius: 20px;
+    overflow: hidden;
+    border: 1px solid var(--border-gray);
+}
+
+.calendar-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 15px 20px;
+    background: var(--gradient-light);
+    color: var(--primary-dark-red);
+    font-weight: 700;
+}
+
+.calendar-header button {
+    width: 35px;
+    height: 35px;
+    border-radius: 12px;
+    border: none;
+    background: white;
+    color: var(--primary-red);
+    cursor: pointer;
+    transition: var(--transition);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    box-shadow: var(--shadow-sm);
+}
+
+.calendar-header button:hover {
+    background: var(--gradient-primary);
+    color: white;
+    transform: scale(1.1);
+}
+
+.calendar-weekdays {
+    display: grid;
+    grid-template-columns: repeat(7, 1fr);
+    text-align: center;
+    padding: 15px 0;
+    background: var(--light-gray);
+    font-weight: 700;
+    color: var(--primary-red);
+    font-size: 14px;
+}
+
+.calendar-days {
+    display: grid;
+    grid-template-columns: repeat(7, 1fr);
+    gap: 8px;
+    padding: 15px;
+}
+
+.calendar-day {
+    aspect-ratio: 1;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 14px;
+    cursor: pointer;
+    border-radius: 12px;
+    transition: var(--transition);
+    font-weight: 500;
+    background: var(--light-gray);
+}
+
+.calendar-day:hover {
+    background: var(--gradient-primary);
+    color: white;
+    transform: scale(1.1);
+}
+
+.calendar-day.today {
+    background: var(--gradient-primary);
+    color: white;
+    font-weight: 700;
+    box-shadow: var(--shadow-md);
+}
+
+.calendar-day.event-day {
+    border: 2px solid var(--primary-red);
+    background: var(--primary-light-red);
+}
+
+/* ==================== PREMIUM EVENT ITEMS ==================== */
+.event-item {
+    padding: 18px;
+    border: 1px solid var(--border-gray);
+    border-radius: 18px;
+    margin-bottom: 12px;
+    transition: var(--transition);
+    cursor: pointer;
+    position: relative;
+    overflow: hidden;
+    background: var(--white);
+}
+
+.event-item::before {
+    content: '';
+    position: absolute;
+    left: 0;
+    top: 0;
+    height: 100%;
+    width: 4px;
+    background: var(--gradient-primary);
+}
+
+.event-item:hover {
+    border-color: transparent;
+    box-shadow: var(--shadow-md);
+    transform: translateX(8px);
+}
+
+.event-title {
+    font-weight: 700;
+    color: var(--text-dark);
+    margin-bottom: 8px;
+    font-size: 16px;
+}
+
+.event-date, .event-time {
+    font-size: 13px;
+    color: var(--text-muted);
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    margin-bottom: 5px;
+}
+
+.event-date i, .event-time i {
+    color: var(--primary-red);
+    font-size: 12px;
+}
+
+.event-badge {
+    display: inline-block;
+    padding: 5px 15px;
+    border-radius: 30px;
+    font-size: 12px;
+    font-weight: 600;
+    margin-top: 8px;
+    letter-spacing: 0.3px;
+}
+
+.event-badge.today {
+    background: var(--gradient-primary);
+    color: white;
+    box-shadow: var(--shadow-sm);
+}
+
+.event-badge.upcoming {
+    background: var(--warning-orange);
+    color: white;
+}
+
+/* ==================== PREMIUM TABLE ==================== */
+.table {
+    margin: 0;
+}
+
+.table thead th {
+    color: var(--text-dark);
+    border-bottom: 2px solid var(--primary-red);
+    background: var(--light-gray);
+    font-weight: 600;
+    font-size: 14px;
+    padding: 15px;
+}
+
+.table td {
+    padding: 15px;
+    border-top: 1px solid var(--border-gray);
+    vertical-align: middle;
+    font-size: 14px;
+}
+
+.table-hover tbody tr {
+    transition: var(--transition);
+}
+
+.table-hover tbody tr:hover {
+    background: var(--primary-light-red);
+    transform: scale(1.01);
+    box-shadow: var(--shadow-sm);
+}
+
+/* ==================== BADGES ==================== */
+.badge-success {
+    background: #d1fae5;
+    color: #065f46;
+    padding: 5px 15px;
+    border-radius: 30px;
+    font-size: 12px;
+    font-weight: 600;
+    display: inline-block;
+}
+
+.badge-warning {
+    background: #fef3c7;
+    color: #92400e;
+    padding: 5px 15px;
+    border-radius: 30px;
+    font-size: 12px;
+    font-weight: 600;
+    display: inline-block;
+}
+
+/* ==================== PREMIUM BUTTONS ==================== */
+.btn {
+    border-radius: 16px;
+    padding: 12px 24px;
+    font-weight: 600;
+    transition: var(--transition);
+    border: none;
+    font-size: 14px;
+    letter-spacing: 0.3px;
+}
+
+.btn-primary {
+    background: var(--gradient-primary) !important;
+    color: white !important;
+    box-shadow: 0 4px 15px rgba(227, 27, 35, 0.3);
+}
+
+.btn-primary:hover {
+    transform: translateY(-3px);
+    box-shadow: 0 8px 25px rgba(227, 27, 35, 0.4);
+}
+
+.btn-success {
+    background: linear-gradient(135deg, #10b981 0%, #059669 100%) !important;
+    color: white !important;
+    box-shadow: 0 4px 15px rgba(16, 185, 129, 0.3);
+}
+
+.btn-info {
+    background: linear-gradient(135deg, #3b82f6 0%, #2563eb 100%) !important;
+    color: white !important;
+    box-shadow: 0 4px 15px rgba(59, 130, 246, 0.3);
+}
+
+.btn-warning {
+    background: linear-gradient(135deg, #f59e0b 0%, #d97706 100%) !important;
+    color: white !important;
+    box-shadow: 0 4px 15px rgba(245, 158, 11, 0.3);
+}
+
+.btn-secondary {
+    background: linear-gradient(135deg, #6b7280 0%, #4b5563 100%) !important;
+    color: white !important;
+    box-shadow: 0 4px 15px rgba(107, 114, 128, 0.3);
+}
+
+/* ==================== EXAM ITEMS ==================== */
+.exam-item {
+    background: var(--white);
+    padding: 18px;
+    border-radius: 18px;
+    border: 1px solid var(--border-gray);
+    transition: var(--transition);
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+}
+
+.exam-item:hover {
+    border-color: transparent;
+    box-shadow: var(--shadow-md);
+    transform: translateY(-3px);
+}
+
+.exam-date {
+    background: var(--gradient-light);
+    color: var(--primary-dark-red);
+    padding: 6px 18px;
+    border-radius: 30px;
+    font-weight: 600;
+    font-size: 13px;
+}
+
+/* ==================== QUICK ACTIONS ==================== */
+.quick-actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 12px;
+}
+
+.quick-actions .btn {
+    flex: 1 1 auto;
+    min-width: 160px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+}
+
+/* ==================== PREMIUM FOOTER ==================== */
+.footer {
+    background: var(--white);
+    border-top: 1px solid var(--border-gray);
+    padding: 20px 30px;
+    margin-top: 30px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 15px;
+}
+
+.footer p {
+    color: var(--text-muted);
+    font-size: 14px;
+}
+
+.footer a {
+    color: var(--text-muted);
+    text-decoration: none;
+    transition: var(--transition);
+    font-weight: 500;
+    font-size: 14px;
+}
+
+.footer a:hover {
+    color: var(--primary-red);
+}
+
+/* ==================== DARK MODE STYLES - FIXED SIDEBAR ==================== */
+body.dark-mode {
+    background: var(--dark-bg);
+    color: var(--dark-text);
+}
+
+/* Fix: Sidebar should remain red in dark mode */
+body.dark-mode .admin-sidebar {
+    background: #111827 !important;
+    color: white !important;
+}
+
+body.dark-mode .admin-sidebar .sidebar-menu-item {
+    color: white;
+}
+
+body.dark-mode .admin-sidebar .sidebar-menu-item i {
+    color: white;
+}
+
+body.dark-mode .admin-sidebar .nxl-submenu {
+    background: rgba(0, 0, 0, 0.1);
+}
+
+body.dark-mode .admin-sidebar .nxl-link {
+    color: white;
+}
+
+body.dark-mode .admin-sidebar .nxl-link:hover {
+    color: white;
+}
+
+body.dark-mode .admin-sidebar .sidebar-stats-card {
+    background: rgba(255, 255, 255, 0.1);
+    border: 1px solid rgba(255, 255, 255, 0.2);
+}
+
+body.dark-mode .admin-sidebar .sidebar-stats-card h6,
+body.dark-mode .admin-sidebar .sidebar-stats-card h5,
+body.dark-mode .admin-sidebar .sidebar-stats-card small {
+    color: white;
+}
+
+body.dark-mode .admin-sidebar .sidebar-stats-card .text-white-50 {
+    color: rgba(255, 255, 255, 0.7) !important;
+}
+
+/* Header & Page Header */
+body.dark-mode .header,
+body.dark-mode .page-header {
+    background: var(--dark-card);
+    border-bottom-color: var(--dark-border);
+}
+
+body.dark-mode .header-left h4 {
+    background: var(--gradient-primary);
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+}
+
+/* Cards */
+body.dark-mode .card,
+body.dark-mode .stat-card,
+body.dark-mode .exam-item,
+body.dark-mode .profile-dropdown,
+body.dark-mode .footer {
+    background: var(--dark-card);
+    border-color: var(--dark-border);
+    color: var(--dark-text);
+}
+
+body.dark-mode .card-header {
+    color: var(--dark-text);
+    border-bottom-color: var(--dark-border);
+}
+
+body.dark-mode .card-header.bg-red {
+    background: var(--gradient-primary) !important;
+}
+
+body.dark-mode .card-header.bg-red h5 {
+    color: white;
+}
+
+/* Text Colors */
+body.dark-mode h2,
+body.dark-mode h3,
+body.dark-mode h4,
+body.dark-mode h5,
+body.dark-mode h6,
+body.dark-mode .stat-card h3,
+body.dark-mode .event-title,
+body.dark-mode .table thead th,
+body.dark-mode .breadcrumb-item a,
+body.dark-mode .footer a {
+    color: var(--dark-text);
+}
+
+body.dark-mode .text-muted,
+body.dark-mode .event-date,
+body.dark-mode .event-time,
+body.dark-mode .footer p {
+    color: var(--dark-text-muted) !important;
+}
+
+/* Welcome message fix */
+body.dark-mode .welcome-text {
+    color: var(--dark-text) !important;
+}
+
+body.dark-mode .welcome-subtext {
+    color: var(--dark-text-muted) !important;
+}
+
+/* ==================== DARK MODE STYLES ==================== */
+body.dark-mode {
+    background: var(--dark-bg);
+    color: var(--dark-text);
+}
+
+/* IMPORTANT FIX: Sidebar should remain red in dark mode - with highest specificity */
+body.dark-mode .admin-sidebar,
+body.dark-mode .admin-sidebar * {
+    /* Override any dark mode styles for sidebar */
+}
+
+body.dark-mode .admin-sidebar {
+    background: var(--gradient-primary) !important; /* Force red gradient */
+    color: white !important;
+}
+
+body.dark-mode .admin-sidebar .sidebar-header {
+    background: rgba(0, 0, 0, 0.1) !important;
+    border-bottom: 1px solid rgba(255,255,255,0.1) !important;
+}
+
+body.dark-mode .admin-sidebar .sidebar-menu-item {
+    color: white !important;
+}
+
+body.dark-mode .admin-sidebar .sidebar-menu-item i {
+    color: white !important;
+}
+
+body.dark-mode .admin-sidebar .sidebar-menu-item:hover {
+    background: rgba(255,255,255,0.1) !important;
+}
+
+body.dark-mode .admin-sidebar .sidebar-menu-item.active {
+    background: rgba(255,255,255,0.15) !important;
+    backdrop-filter: blur(10px) !important;
+}
+
+body.dark-mode .admin-sidebar .nxl-submenu {
+    background: rgba(0, 0, 0, 0.1) !important;
+}
+
+body.dark-mode .admin-sidebar .nxl-link {
+    color: white !important;
+    opacity: 0.9 !important;
+}
+
+body.dark-mode .admin-sidebar .nxl-link:hover {
+    color: white !important;
+    opacity: 1 !important;
+}
+
+body.dark-mode .admin-sidebar .sidebar-stats-card {
+    background: rgba(255, 255, 255, 0.1) !important;
+    border: 1px solid rgba(255, 255, 255, 0.2) !important;
+}
+
+body.dark-mode .admin-sidebar .sidebar-stats-card h6,
+body.dark-mode .admin-sidebar .sidebar-stats-card h5,
+body.dark-mode .admin-sidebar .sidebar-stats-card small {
+    color: white !important;
+}
+
+body.dark-mode .admin-sidebar .sidebar-stats-card .text-white-50 {
+    color: rgba(255, 255, 255, 0.7) !important;
+}
+
+body.dark-mode .admin-sidebar .profile-upload label {
+    background: var(--gradient-primary) !important;
+    border: 2px solid white !important;
+}
+
+body.dark-mode .admin-sidebar .profile-upload label:hover {
+    background: var(--primary-dark-red) !important;
+}
+
+body.dark-mode .admin-sidebar h5,
+body.dark-mode .admin-sidebar p {
+    color: white !important;
+}
+
+body.dark-mode .admin-sidebar .text-white-50 {
+    color: rgba(255, 255, 255, 0.7) !important;
+}
+
+/* Header & Page Header */
+body.dark-mode .header,
+body.dark-mode .page-header {
+    background: var(--dark-card);
+    border-bottom-color: var(--dark-border);
+}
+
+body.dark-mode .header-left h4 {
+    background: var(--gradient-primary);
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+}
+
+/* Cards */
+body.dark-mode .card,
+body.dark-mode .stat-card,
+body.dark-mode .exam-item,
+body.dark-mode .profile-dropdown,
+body.dark-mode .footer {
+    background: var(--dark-card);
+    border-color: var(--dark-border);
+    color: var(--dark-text);
+}
+
+body.dark-mode .card-header {
+    color: var(--dark-text);
+    border-bottom-color: var(--dark-border);
+}
+
+body.dark-mode .card-header.bg-red {
+    background: var(--gradient-primary) !important;
+}
+
+body.dark-mode .card-header.bg-red h5 {
+    color: white;
+}
+
+/* Text Colors */
+body.dark-mode h2,
+body.dark-mode h3,
+body.dark-mode h4,
+body.dark-mode h5,
+body.dark-mode h6,
+body.dark-mode .stat-card h3,
+body.dark-mode .event-title,
+body.dark-mode .table thead th,
+body.dark-mode .breadcrumb-item a,
+body.dark-mode .footer a {
+    color: var(--dark-text);
+}
+
+body.dark-mode .text-muted,
+body.dark-mode .event-date,
+body.dark-mode .event-time,
+body.dark-mode .footer p {
+    color: var(--dark-text-muted) !important;
+}
+
+/* Welcome message fix */
+body.dark-mode .welcome-text {
+    color: var(--dark-text) !important;
+}
+
+body.dark-mode .welcome-subtext {
+    color: var(--dark-text-muted) !important;
+}
+
+/* ==================== FIXED TABLE STYLES FOR DARK MODE ==================== */
+body.dark-mode .table {
+    --bs-table-bg: transparent;
+    --bs-table-color: var(--dark-text);
+    background-color: transparent !important;
+}
+
+body.dark-mode .table thead th {
+    background: var(--dark-bg);
+    color: var(--primary-red);
+    border-bottom: 2px solid var(--primary-red);
+}
+
+body.dark-mode .table tbody {
+    background: var(--dark-card);
+}
+
+body.dark-mode .table tbody tr {
+    background: var(--dark-card) !important;
+    color: var(--dark-text);
+    border-color: var(--dark-border);
+}
+
+body.dark-mode .table tbody tr td {
+    background: var(--dark-card) !important;
+    color: var(--dark-text);
+    border-color: var(--dark-border);
+    padding: 15px;
+}
+
+body.dark-mode .table tbody tr:hover {
+    background: var(--dark-hover) !important;
+}
+
+body.dark-mode .table tbody tr:hover td {
+    background: var(--dark-hover) !important;
+}
+
+/* Fix for Bootstrap default table styles */
+body.dark-mode .table> :not(caption)>*>* {
+    background: var(--dark-card) !important;
+    color: var(--dark-text);
+    border-color: var(--dark-border);
+}
+
+body.dark-mode .table-hover>tbody>tr:hover>* {
+    background: var(--dark-hover) !important;
+    color: var(--dark-text);
+}
+
+/* Ensure the card containing table also has dark background */
+body.dark-mode .card:has(.table) {
+    background: var(--dark-card);
+}
+
+body.dark-mode .card:has(.table) .card-body {
+    background: var(--dark-card);
+}
+
+/* Icons and Buttons */
+body.dark-mode .header-icon,
+body.dark-mode .dark-toggle,
+body.dark-mode .hamburger-menu {
+    background: var(--dark-bg);
+    color: var(--dark-text);
+}
+
+body.dark-mode .header-icon:hover,
+body.dark-mode .dark-toggle:hover,
+body.dark-mode .hamburger-menu:hover {
+    background: var(--gradient-primary);
+    color: white;
+}
+
+/* Stat Card Icon */
+body.dark-mode .stat-icon {
+    background: rgba(227, 27, 35, 0.2);
+    color: var(--primary-red);
+}
+
+body.dark-mode .stat-card:hover .stat-icon {
+    background: var(--gradient-primary);
+    color: white;
+}
+
+/* Calendar */
+body.dark-mode .mini-calendar {
+    background: var(--dark-card);
+    border-color: var(--dark-border);
+}
+
+body.dark-mode .calendar-day {
+    background: var(--dark-bg);
+    color: var(--dark-text);
+}
+
+body.dark-mode .calendar-day:hover {
+    background: var(--gradient-primary);
+    color: white;
+}
+
+body.dark-mode .calendar-header {
+    background: rgba(227, 27, 35, 0.2);
+    color: var(--dark-text);
+}
+
+body.dark-mode .calendar-header button {
+    background: var(--dark-card);
+    color: var(--primary-red);
+}
+
+body.dark-mode .calendar-header button:hover {
+    background: var(--gradient-primary);
+    color: white;
+}
+
+body.dark-mode .calendar-weekdays {
+    background: var(--dark-bg);
+    color: var(--primary-red);
+}
+
+/* Calendar bottom box fix */
+body.dark-mode .gradient-light-box {
+    background: rgba(227, 27, 35, 0.15) !important;
+    color: var(--dark-text);
+}
+
+body.dark-mode .gradient-light-box .text-dark {
+    color: var(--dark-text) !important;
+}
+
+body.dark-mode .gradient-light-box .text-primary {
+    color: var(--primary-red) !important;
+}
+
+body.dark-mode .gradient-light-box span {
+    color: var(--dark-text);
+}
+
+/* Event Items */
+body.dark-mode .event-item {
+    background: var(--dark-card);
+    border-color: var(--dark-border);
+}
+
+body.dark-mode .event-item:hover {
+    border-color: transparent;
+}
+
+/* Badges */
+body.dark-mode .badge-success {
+    background: #065f46;
+    color: #d1fae5;
+}
+
+body.dark-mode .badge-warning {
+    background: #92400e;
+    color: #fef3c7;
+}
+
+/* Report Range Picker */
+body.dark-mode .reportrange-picker {
+    background: var(--dark-bg);
+    border-color: var(--dark-border);
+    color: var(--dark-text);
+}
+
+body.dark-mode .reportrange-picker:hover {
+    border-color: var(--primary-red);
+    background: rgba(227, 27, 35, 0.2);
+}
+
+/* Profile Dropdown */
+body.dark-mode .profile-dropdown {
+    background: var(--dark-card);
+    border-color: var(--dark-border);
+}
+
+body.dark-mode .profile-dropdown .dropdown-header {
+    background: rgba(227, 27, 35, 0.2);
+    border-bottom-color: var(--dark-border);
+}
+
+body.dark-mode .profile-dropdown .dropdown-item {
+    color: var(--dark-text);
+}
+
+body.dark-mode .profile-dropdown .dropdown-item:hover {
+    background: var(--dark-hover);
+    color: var(--primary-red);
+}
+
+body.dark-mode .profile-dropdown .dropdown-divider {
+    border-color: var(--dark-border);
+}
+
+/* Quick Actions Buttons in Dark Mode */
+body.dark-mode .btn-primary {
+    background: var(--gradient-primary) !important;
+    color: white !important;
+}
+
+body.dark-mode .btn-success {
+    background: linear-gradient(135deg, #059669 0%, #047857 100%) !important;
+}
+
+body.dark-mode .btn-info {
+    background: linear-gradient(135deg, #2563eb 0%, #1d4ed8 100%) !important;
+}
+
+body.dark-mode .btn-warning {
+    background: linear-gradient(135deg, #d97706 0%, #b45309 100%) !important;
+}
+
+body.dark-mode .btn-secondary {
+    background: linear-gradient(135deg, #4b5563 0%, #374151 100%) !important;
+}
+
+/* Exam Items in Dark Mode */
+body.dark-mode .exam-date {
+    background: rgba(227, 27, 35, 0.2);
+    color: var(--primary-red);
+}
+
+body.dark-mode .exam-item small {
+    color: var(--dark-text-muted) !important;
+}
+
+/* ==================== CUSTOM SCROLLBAR ==================== */
+::-webkit-scrollbar {
+    width: 10px;
+}
+
+::-webkit-scrollbar-track {
+    background: var(--light-gray);
+}
+
+::-webkit-scrollbar-thumb {
+    background: var(--gradient-primary);
+    border-radius: 10px;
+}
+
+::-webkit-scrollbar-thumb:hover {
+    background: var(--primary-dark-red);
+}
+
+/* Dark mode scrollbar */
+body.dark-mode ::-webkit-scrollbar-track {
+    background: var(--dark-bg);
+}
+
+/* ==================== ANIMATIONS ==================== */
+@keyframes fadeInUp {
+    from {
+        opacity: 0;
+        transform: translateY(20px);
+    }
+    to {
+        opacity: 1;
+        transform: translateY(0);
+    }
+}
+
+@keyframes fadeIn {
+    from {
+        opacity: 0;
+    }
+    to {
+        opacity: 1;
+    }
+}
+
+.fadeInUp {
+    animation: fadeInUp 0.6s ease forwards;
+}
+
+/* ==================== RESPONSIVE ==================== */
+@media (max-width: 1200px) {
+    .admin-sidebar {
+        width: 280px;
+    }
+    .main-wrapper {
+        margin-left: 280px;
+    }
+}
+
+@media (max-width: 992px) {
+    .admin-sidebar {
+        transform: translateX(-100%);
+        width: 300px;
+    }
+    
+    .admin-sidebar.show {
+        transform: translateX(0);
+    }
+    
+    .main-wrapper {
+        margin-left: 0;
+    }
+    
+    .notifications-dropdown {
+        width: 320px;
+        right: -70px;
+    }
+}
+
+@media (max-width: 768px) {
+    .header-left h4 {
+        display: none;
+    }
+    
+    .quick-actions .btn {
+        width: 100%;
+    }
+    
+    .stat-card {
+        padding: 20px;
+    }
+    
+    .notifications-dropdown {
+        width: 280px;
+        right: -90px;
+    }
+}
+
+@media (max-width: 576px) {
+    .header {
+        padding: 15px;
+    }
+    
+    .page-header {
+        padding: 15px;
+    }
+    
+    .reportrange-picker {
+        width: 100%;
+        text-align: center;
+    }
+    
+    .notifications-dropdown {
+        width: 260px;
+        right: -110px;
+    }
+}
+/* ==================== FINAL SIDEBAR DARK MODE FIX ==================== */
+
+/* Dark mode sidebar should be BLACK (not red) */
+body.dark-mode .admin-sidebar {
+    background: #0f172a !important; /* dark navy black */
+    color: #ffffff !important;
+}
+
+/* Sidebar header */
+body.dark-mode .admin-sidebar .sidebar-header {
+    background: rgba(255,255,255,0.05) !important;
+    border-bottom: 1px solid rgba(255,255,255,0.1) !important;
+}
+
+/* Menu items */
+body.dark-mode .admin-sidebar .sidebar-menu-item {
+    color: #e2e8f0 !important;
+}
+
+body.dark-mode .admin-sidebar .sidebar-menu-item:hover {
+    background: rgba(255,255,255,0.08) !important;
+}
+
+body.dark-mode .admin-sidebar .sidebar-menu-item.active {
+    background: rgba(255,255,255,0.12) !important;
+}
+
+/* Icons */
+body.dark-mode .admin-sidebar i {
+    color: #e2e8f0 !important;
+}
+
+/* Submenu */
+body.dark-mode .admin-sidebar .nxl-submenu {
+    background: rgba(255,255,255,0.05) !important;
+}
+
+body.dark-mode .admin-sidebar .nxl-link {
+    color: #cbd5e1 !important;
+}
+
+body.dark-mode .admin-sidebar .nxl-link:hover {
+    color: #ffffff !important;
+}
+
+/* Stats card */
+body.dark-mode .admin-sidebar .sidebar-stats-card {
+    background: rgba(255,255,255,0.05) !important;
+    border: 1px solid rgba(255,255,255,0.1) !important;
+}
+
+body.dark-mode .admin-sidebar .sidebar-stats-card h5,
+body.dark-mode .admin-sidebar .sidebar-stats-card h6,
+body.dark-mode .admin-sidebar .sidebar-stats-card small {
+    color: #ffffff !important;
+}
+
+/* Profile text */
+body.dark-mode .admin-sidebar p,
+body.dark-mode .admin-sidebar h5 {
+    color: #ffffff !important;
+}
+
+/* ================= COLLAPSIBLE SIDEBAR ================= */
+
+/* Collapsed Sidebar */
+.admin-sidebar.collapsed {
+    width: 90px !important;
+}
+
+/* Main wrapper adjust */
+.main-wrapper.collapsed {
+    margin-left: 90px !important;
+}
+
+/* Hide text */
+.admin-sidebar.collapsed .sidebar-menu-item span,
+.admin-sidebar.collapsed .sidebar-header h5,
+.admin-sidebar.collapsed .sidebar-header p,
+.admin-sidebar.collapsed .sidebar-stats-card,
+.admin-sidebar.collapsed .nxl-arrow {
+    display: none !important;
+}
+
+/* Center icons */
+.admin-sidebar.collapsed .sidebar-menu-item {
+    justify-content: center;
+    padding: 15px 0;
+}
+
+/* Icon size */
+.admin-sidebar.collapsed .sidebar-menu-item i {
+    font-size: 20px;
+    margin: 0;
+}
+
+/* Profile image small */
+.admin-sidebar.collapsed .profile-upload img {
+    width: 50px;
+    height: 50px;
+}
+
+/* Submenu hide */
+.admin-sidebar.collapsed .nxl-submenu {
+    display: none !important;
+}
+
+/* Hover tooltip effect */
+.admin-sidebar.collapsed .sidebar-menu-item {
+    position: relative;
+}
+
+.admin-sidebar.collapsed .sidebar-menu-item::after {
+    content: attr(data-title);
+    position: absolute;
+    left: 100%;
+    top: 50%;
+    transform: translateY(-50%);
+    background: #111;
+    color: #fff;
+    padding: 6px 12px;
+    border-radius: 6px;
+    white-space: nowrap;
+    margin-left: 10px;
+    opacity: 0;
+    pointer-events: none;
+    transition: 0.3s;
+    font-size: 12px;
+}
+
+.admin-sidebar.collapsed .sidebar-menu-item:hover::after {
+    opacity: 1;
+}
+</style>
+</head>
+<body>
+
+<!-- ==================== SEARCH MODAL ==================== -->
+<div class="search-modal" id="searchModal">
+    <div class="search-container">
+        <div class="search-header">
+            <i class="fas fa-search"></i>
+            <input type="text" id="searchInput" placeholder="Search students, teachers, classes..." autocomplete="off">
+            <button class="btn btn-sm btn-secondary" onclick="closeSearch()" style="padding: 8px 15px;">Close</button>
+        </div>
+        <div class="search-results" id="searchResults">
+            <div class="no-results">
+                <i class="fas fa-search"></i>
+                <p>Type to start searching...</p>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- ==================== SIDEBAR ==================== -->
+<div class="admin-sidebar" id="sidebar">
+    <div class="sidebar-header">
+        <div class="profile-upload">
+            <img src="https://ui-avatars.com/api/?name=Admin+User&background=e31b23&color=fff&size=100&bold=true" alt="Admin" id="profileImage">
+            <input type="file" id="profileUpload" accept="image/*">
+            <label for="profileUpload" title="Change Profile Picture">
+                <i class="fas fa-camera"></i>
+            </label>
+        </div>
+        <h5 class="text-white mt-2 mb-1">Admin User</h5>
+        <p class="text-white-50 mb-0 small">Super Administrator</p>
+        <p class="text-white-50 small mt-2">
+            <i class="fas fa-calendar me-1"></i> Last Login: Today 9:30 AM
+        </p>
+    </div>
+
+    <div class="sidebar-menu">
+        <a href="admin-dashboard.html" class="sidebar-menu-item" data-title="Dashboard">
+            <i class="fas fa-chart-pie"></i>
+            <span>Dashboard</span>
+        </a>
+
+        <!-- Students Dropdown with Icons -->
+        <div class="sidebar-menu-item nxl-hasmenu" onclick="toggleDropdown(event, this)">
+            <i class="fas fa-user-graduate"></i>
+            <span>Students</span>
+            <i class="fas fa-chevron-right nxl-arrow" style="margin-left: auto; font-size: 12px;"></i>
+        </div>
+        <ul class="nxl-submenu">
+            <li class="nxl-item"><a class="nxl-link" href="students/student-management.html"><i class="fas fa-cog me-2"></i>Student Management</a></li>
+            <li class="nxl-item"><a class="nxl-link" href="students/list.html"><i class="fas fa-list me-2"></i>All Students</a></li>
+            <li class="nxl-item"><a class="nxl-link" href="students/add.html"><i class="fas fa-user-plus me-2"></i>Add New Student</a></li>
+            <li class="nxl-item"><a class="nxl-link" href="students/attendance.html"><i class="fas fa-calendar-check me-2"></i>Attendance</a></li>
+            <li class="nxl-item"><a class="nxl-link" href="students/attendance-report.html"><i class="fas fa-calendar-check me-2"></i>Attendance Report</a></li>
+            <li class="nxl-item"><a class="nxl-link" href="students/fees.html"><i class="fas fa-coins me-2"></i>Fees</a></li>
+            <li class="nxl-item"><a class="nxl-link" href="students/assign-class.html"><i class="fas fa-layer-group me-2"></i>Assign Class</a></li>
+            <li class="nxl-item"><a class="nxl-link" href="students/exam-results.html"><i class="fas fa-chart-line me-2"></i>Exam Results</a></li>
+            <li class="nxl-item"><a class="nxl-link" href="students/student-details.html"><i class="fas fa-id-card me-2"></i>Student Details</a></li>
+        </ul>
+
+        <!-- Teachers Dropdown with Icons -->
+        <div class="sidebar-menu-item nxl-hasmenu" onclick="toggleDropdown(event, this)">
+            <i class="fas fa-chalkboard-user"></i>
+            <span>Teachers</span>
+            <i class="fas fa-chevron-right nxl-arrow" style="margin-left: auto; font-size: 12px;"></i>
+        </div>
+        <ul class="nxl-submenu">
+            <li class="nxl-item"><a class="nxl-link" href="teachers/teacher-management.html"><i class="fas fa-cog me-2"></i>Teacher Management</a></li>
+            <li class="nxl-item"><a class="nxl-link" href="teachers/list.html"><i class="fas fa-list me-2"></i>All Teachers</a></li>
+            <li class="nxl-item"><a class="nxl-link" href="teachers/add.html"><i class="fas fa-user-plus me-2"></i>Add New Teacher</a></li>
+            <li class="nxl-item"><a class="nxl-link" href="teachers/assign-class.html"><i class="fas fa-layer-group me-2"></i>Assign Class</a></li>
+            <li class="nxl-item"><a class="nxl-link" href="teachers/assign-subject.html"><i class="fas fa-book-open me-2"></i>Assign Subject</a></li>
+            <li class="nxl-item"><a class="nxl-link" href="teachers/attendance.html"><i class="fas fa-calendar-check me-2"></i>Attendance</a></li>
+            <li class="nxl-item"><a class="nxl-link" href="teachers/salary.html"><i class="fas fa-money-bill-wave me-2"></i>Salary</a></li>
+            <li class="nxl-item"><a class="nxl-link" href="teachers/salary-history.html"><i class="fas fa-clock-rotate-left me-2"></i>Salary History</a></li>
+            <li class="nxl-item"><a class="nxl-link" href="teachers/attendance-report.html"><i class="fas fa-file-alt me-2"></i>Attendance Report</a></li>
+            <li class="nxl-item"><a class="nxl-link" href="teachers/status.html"><i class="fas fa-toggle-on me-2"></i>Status</a></li>
+            <li class="nxl-item"><a class="nxl-link" href="teachers/teacher-details.html"><i class="fas fa-id-card me-2"></i>Teacher Details</a></li>
+        </ul>
+
+        <!-- Subjects Dropdown with Icons -->
+        <div class="sidebar-menu-item nxl-hasmenu" onclick="toggleDropdown(event, this)">
+            <i class="fas fa-book"></i>
+            <span>Subjects</span>
+            <i class="fas fa-chevron-right nxl-arrow" style="margin-left: auto; font-size: 12px;"></i>
+        </div>
+        <ul class="nxl-submenu">
+            <li class="nxl-item"><a class="nxl-link" href="subjects/subject-management.html"><i class="fas fa-cog me-2"></i>Subject Management</a></li>
+            <li class="nxl-item"><a class="nxl-link" href="subjects/list.html"><i class="fas fa-list me-2"></i>All Subjects</a></li>
+            <li class="nxl-item"><a class="nxl-link" href="subjects/add.html"><i class="fas fa-plus-circle me-2"></i>Add New Subject</a></li>
+            <li class="nxl-item"><a class="nxl-link" href="subjects/assign-class.html"><i class="fas fa-layer-group me-2"></i>Assign to Class</a></li>
+            <li class="nxl-item"><a class="nxl-link" href="subjects/credit-hours.html"><i class="fas fa-clock me-2"></i>Credit Hours</a></li>
+            <li class="nxl-item"><a class="nxl-link" href="subjects/edit.html"><i class="fas fa-edit me-2"></i>Edit Subject</a></li>
+            <li class="nxl-item"><a class="nxl-link" href="subjects/assign-teacher.html"><i class="fas fa-chalkboard-user me-2"></i>Assign Teacher</a></li>
+        </ul>
+
+        <!-- Classes dropdown with Icons -->
+        <div class="sidebar-menu-item nxl-hasmenu open" onclick="toggleDropdown(event, this)">
+            <i class="fas fa-layer-group"></i>
+            <span>Classes</span>
+            <i class="fas fa-chevron-right nxl-arrow" style="margin-left: auto; font-size: 12px;"></i>
+        </div>
+        <ul class="nxl-submenu" style="max-height: 300px; padding: 10px 0 10px 57px;">
+            <li class="nxl-item"><a class="nxl-link" href="classes/class-management.html"><i class="fas fa-cog me-2"></i>Class Management</a></li>
+            <li class="nxl-item"><a class="nxl-link" href="classes/list.html"><i class="fas fa-list me-2"></i>All Classes</a></li>
+            <li class="nxl-item"><a class="nxl-link" href="classes/create-class.html"><i class="fas fa-plus-circle me-2"></i>Create Class</a></li>
+            <li class="nxl-item"><a class="nxl-link" href="classes/assign-teacher.html"><i class="fas fa-user-tie me-2"></i>Assign Class Teacher</a></li>
+            <li class="nxl-item"><a class="nxl-link" href="classes/assign-subjects.html"><i class="fas fa-book-open me-2"></i>Assign Subjects</a></li>
+            <li class="nxl-item"><a class="nxl-link" href="classes/set-capacity.html"><i class="fas fa-users-between-lines me-2"></i>Set Max Students</a></li>
+            <li class="nxl-item"><a class="nxl-link" href="classes/assign-academic-year.html"><i class="fas fa-calendar-alt me-2"></i>Assign Academic Year</a></li>
+        </ul>
+
+        <!-- Exams dropdown with Icons -->
+        <div class="sidebar-menu-item nxl-hasmenu" onclick="toggleDropdown(event, this)">
+            <i class="fas fa-pen-to-square"></i>
+            <span>Exams</span>
+            <i class="fas fa-chevron-right nxl-arrow" style="margin-left: auto; font-size: 12px;"></i>
+        </div>
+        <ul class="nxl-submenu">
+            <li class="nxl-item"><a class="nxl-link" href="exams/exam-management.html"><i class="fas fa-cog me-2"></i>Exam Management</a></li>
+            <li class="nxl-item"><a class="nxl-link" href="exams/schedule-exam.html"><i class="fas fa-calendar-check me-2"></i>Exam Schedule</a></li>
+            <li class="nxl-item"><a class="nxl-link" href="exams/upload-results.html"><i class="fas fa-upload me-2"></i>Upload Results</a></li>
+            <li class="nxl-item"><a class="nxl-link" href="exams/exam-types.html"><i class="fas fa-tag me-2"></i>Exam Types</a></li>
+            <li class="nxl-item"><a class="nxl-link" href="exams/assign-invigilator.html"><i class="fas fa-user-shield me-2"></i>Assign Invigilator</a></li>
+            <li class="nxl-item"><a class="nxl-link" href="exams/result-analytics.html"><i class="fas fa-chart-bar me-2"></i>Result Analytics</a></li>
+        </ul>
+
+        <!-- Fee dropdown with Icons -->
+        <div class="sidebar-menu-item nxl-hasmenu" onclick="toggleDropdown(event, this)">
+            <i class="fas fa-coins"></i>
+            <span>Fee</span>
+            <i class="fas fa-chevron-right nxl-arrow" style="margin-left: auto; font-size: 12px;"></i>
+        </div>
+        <ul class="nxl-submenu">
+            <li class="nxl-item"><a class="nxl-link" href="fees/fee-management.html"><i class="fas fa-cog me-2"></i>Fee Management</a></li>
+            <li class="nxl-item"><a class="nxl-link" href="fees/fee-structure.html"><i class="fas fa-table-list me-2"></i>Fee Structure</a></li>
+            <li class="nxl-item"><a class="nxl-link" href="fees/apply-fine.html"><i class="fas fa-exclamation-triangle me-2"></i>Apply Fine</a></li>
+            <li class="nxl-item"><a class="nxl-link" href="fees/generate-voucher.html"><i class="fas fa-file-invoice me-2"></i>Generate Voucher</a></li>
+            <li class="nxl-item"><a class="nxl-link" href="fees/monthly-collection.html"><i class="fas fa-chart-pie me-2"></i>Monthly Collection</a></li>
+            <li class="nxl-item"><a class="nxl-link" href="fees/record-payment.html"><i class="fas fa-credit-card me-2"></i>Record Payment</a></li>
+            <li class="nxl-item"><a class="nxl-link" href="fees/track-payments.html"><i class="fas fa-chart-line me-2"></i>Track Payments</a></li>
+        </ul>
+
+        <!-- Attendance dropdown with Icons -->
+        <div class="sidebar-menu-item nxl-hasmenu" onclick="toggleDropdown(event, this)">
+            <i class="fas fa-calendar-check"></i>
+            <span>Attendance</span>
+            <i class="fas fa-chevron-right nxl-arrow" style="margin-left: auto; font-size: 12px;"></i>
+        </div>
+        <ul class="nxl-submenu">
+            <li class="nxl-item"><a class="nxl-link" href="attendance/attendance-management.html"><i class="fas fa-cog me-2"></i>Attendance Management</a></li>
+            <li class="nxl-item"><a class="nxl-link" href="attendance/attendance-report.html"><i class="fas fa-file-alt me-2"></i>Attendance Report</a></li>
+            <li class="nxl-item"><a class="nxl-link" href="attendance/attendance-summary.html"><i class="fas fa-chart-simple me-2"></i>Attendance Summary</a></li>
+            <li class="nxl-item"><a class="nxl-link" href="attendance/attendance-records.html"><i class="fas fa-database me-2"></i>Attendance Records</a></li>
+            <li class="nxl-item"><a class="nxl-link" href="attendance/student-attendance.html"><i class="fas fa-user-check me-2"></i>Student Attendance</a></li>
+        </ul>
+
+        <!-- Settings dropdown with Icons -->
+        <div class="sidebar-menu-item nxl-hasmenu" onclick="toggleDropdown(event, this)">
+            <i class="fas fa-gear"></i>
+            <span>Settings</span>
+            <i class="fas fa-chevron-right nxl-arrow" style="margin-left: auto; font-size: 12px;"></i>
+        </div>
+        <ul class="nxl-submenu">
+            <li class="nxl-item"><a class="nxl-link" href="settings/system-settings.html"><i class="fas fa-sliders me-2"></i>System Settings</a></li>
+            <li class="nxl-item"><a class="nxl-link" href="settings/attendance-config.html"><i class="fas fa-clock me-2"></i>Attendance Configuration</a></li>
+            <li class="nxl-item"><a class="nxl-link" href="settings/school-timings.html"><i class="fas fa-clock me-2"></i>School Timings</a></li>
+            <li class="nxl-item"><a class="nxl-link" href="settings/late-threshold.html"><i class="fas fa-hourglass-half me-2"></i>Late Threshold</a></li>
+            <li class="nxl-item"><a class="nxl-link" href="settings/working-hours.html"><i class="fas fa-briefcase me-2"></i>Working Hours</a></li>
+        </ul>
+
+        <a href="logout.html" class="sidebar-menu-item">
+            <i class="fas fa-right-from-bracket"></i>
+            <span>Logout</span>
+        </a>
+    </div>
+
+    <div class="sidebar-stats-card">
+        <h6 class="mb-3">School Overview</h6>
+        <div class="row text-center g-2">
+            <div class="col-4">
+                <small>Students</small>
+                <h5 class="text-white mb-0">1,239</h5>
+            </div>
+            <div class="col-4">
+                <small>Teachers</small>
+                <h5 class="text-white mb-0">48</h5>
+            </div>
+            <div class="col-4">
+                <small>Classes</small>
+                <h5 class="text-white mb-0" id="totalClasses">25</h5>
+            </div>
+        </div>
+        <div class="progress mt-3">
+            <div class="progress-bar" style="width: 75%;"></div>
+        </div>
+        <p class="text-white-50 small mt-2 mb-0">
+            <i class="fas fa-info-circle me-1"></i> Capacity: 75% full
+        </p>
+    </div>
+</div>
+
+<!-- ==================== MAIN WRAPPER ==================== -->
+<div class="main-wrapper" id="mainWrapper">
+
+    <!-- Header -->
+    <div class="header">
+        <div class="header-left">
+            <div class="hamburger-menu" id="menuToggle" onclick="toggleSidebar()">
+                <i class="fas fa-bars"></i>
+            </div>
+            <h4 class="mb-0">The Little Angel School</h4>
+        </div>
+        
+        <div class="header-right">
+            <button class="dark-toggle" onclick="toggleDarkMode()">
+                <i class="fas fa-moon"></i>
+            </button>
+            
+            <!-- Search Icon with click handler -->
+            <div class="header-icon" onclick="openSearch()">
+                <i class="fas fa-search"></i>
+            </div>
+            
+            <div class="header-icon d-none d-sm-flex" onclick="toggleFullScreen()">
+                <i class="fas fa-expand"></i>
+            </div>
+            
+            <!-- Notifications Icon with dropdown -->
+            <div class="header-icon" onclick="toggleNotifications()">
+                <i class="fas fa-bell"></i>
+                <span class="notification-badge">5</span>
+                
+                <!-- Notifications Dropdown -->
+                <div class="notifications-dropdown" id="notificationsDropdown">
+                    <div class="notifications-header">
+                        <h6>Notifications</h6>
+                        <span>5 New</span>
+                    </div>
+                    <div class="notifications-list">
+                        <div class="notification-item unread">
+                            <div class="notification-icon">
+                                <i class="fas fa-user-graduate"></i>
+                            </div>
+                            <div class="notification-content">
+                                <h6>New Student Admission</h6>
+                                <p>Ali Khan enrolled in Class 5A</p>
+                                <div class="notification-time">
+                                    <i class="fas fa-clock"></i> 5 minutes ago
+                                </div>
+                            </div>
+                        </div>
+                        
+                        <div class="notification-item unread">
+                            <div class="notification-icon">
+                                <i class="fas fa-dollar-sign"></i>
+                            </div>
+                            <div class="notification-content">
+                                <h6>Fee Payment Received</h6>
+                                <p>5 students paid monthly fees</p>
+                                <div class="notification-time">
+                                    <i class="fas fa-clock"></i> 25 minutes ago
+                                </div>
+                            </div>
+                        </div>
+                        
+                        <div class="notification-item">
+                            <div class="notification-icon">
+                                <i class="fas fa-calendar-check"></i>
+                            </div>
+                            <div class="notification-content">
+                                <h6>Exam Schedule Updated</h6>
+                                <p>Mathematics exam rescheduled to tomorrow</p>
+                                <div class="notification-time">
+                                    <i class="fas fa-clock"></i> 2 hours ago
+                                </div>
+                            </div>
+                        </div>
+                        
+                        <div class="notification-item">
+                            <div class="notification-icon">
+                                <i class="fas fa-chalkboard-teacher"></i>
+                            </div>
+                            <div class="notification-content">
+                                <h6>New Teacher Hired</h6>
+                                <p>Sarah Ahmed joined as Math teacher</p>
+                                <div class="notification-time">
+                                    <i class="fas fa-clock"></i> 5 hours ago
+                                </div>
+                            </div>
+                        </div>
+                        
+                        <div class="notification-item">
+                            <div class="notification-icon">
+                                <i class="fas fa-users"></i>
+                            </div>
+                            <div class="notification-content">
+                                <h6>Parent-Teacher Meeting</h6>
+                                <p>Scheduled for tomorrow at 10:00 AM</p>
+                                <div class="notification-time">
+                                    <i class="fas fa-clock"></i> 1 day ago
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="notifications-footer">
+                        <a href="#" onclick="markAllAsRead()">Mark all as read <i class="fas fa-arrow-right ms-2"></i></a>
+                    </div>
+                </div>
+            </div>
+            
+            <div class="user-avatar-container" onclick="toggleProfileDropdown()">
+                <img src="https://ui-avatars.com/api/?name=Admin+User&background=e31b23&color=fff&size=50&bold=true" alt="User" class="user-avatar" id="headerProfileImage">
+                
+                <div class="profile-dropdown" id="profileDropdown">
+                    <div class="dropdown-header">
+                        <h6 class="mb-1">Admin User</h6>
+                        <small class="text-muted">admin@littleangel.edu</small>
+                    </div>
+                    <a href="#" class="dropdown-item">
+                        <i class="fas fa-user"></i> My Profile
+                    </a>
+                    <a href="#" class="dropdown-item">
+                        <i class="fas fa-cog"></i> Settings
+                    </a>
+                    <a href="#" class="dropdown-item">
+                        <i class="fas fa-lock"></i> Change Password
+                    </a>
+                    <div class="dropdown-divider"></div>
+                    <a href="#" class="dropdown-item">
+                        <i class="fas fa-sign-out-alt"></i> Logout
+                    </a>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Page Header -->
+    <div class="page-header">
+        <div>
+            <h5>Dashboard</h5>
+            <div class="breadcrumb">
+                <span class="breadcrumb-item"><a href="#">Home</a></span>
+                <span class="breadcrumb-item active">Dashboard</span>
+            </div>
+        </div>
+        <div class="reportrange-picker">
+            <i class="far fa-calendar me-2"></i>
+            <span>Feb 25, 2026 - Mar 3, 2026</span>
+        </div>
+    </div>
+
+    <!-- Main Content -->
+    <div style="padding: 30px;">
+
+        <!-- Welcome Message -->
+        <div class="row mb-4 fadeInUp">
+            <div class="col-12">
+                <h2 class="welcome-text" style="color: var(--text-dark);">Welcome back, Admin! 👋</h2>
+                <p class="welcome-subtext" style="color: var(--text-muted);">Here's what's happening with your school today.</p>
+            </div>
+        </div>
+
+        <!-- Statistics Cards -->
+        <div class="row g-4 mb-4">
+            <div class="col-xl-3 col-md-6 fadeInUp" style="animation-delay: 0.1s">
+                <div class="stat-card">
+                    <div class="d-flex justify-content-between align-items-start">
+                        <div>
+                            <span style="color: var(--text-muted); font-size: 14px; font-weight: 500;">Total Students</span>
+                            <h3>1,234</h3>
+                            <span class="text-success"><i class="fas fa-arrow-up"></i> 12% increase</span>
+                        </div>
+                        <div class="stat-icon">
+                            <i class="fas fa-users"></i>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="col-xl-3 col-md-6 fadeInUp" style="animation-delay: 0.2s">
+                <div class="stat-card">
+                    <div class="d-flex justify-content-between align-items-start">
+                        <div>
+                            <span style="color: var(--text-muted); font-size: 14px; font-weight: 500;">Total Teachers</span>
+                            <h3>45</h3>
+                            <span class="text-success"><i class="fas fa-arrow-up"></i> 5 new</span>
+                        </div>
+                        <div class="stat-icon">
+                            <i class="fas fa-chalkboard-teacher"></i>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="col-xl-3 col-md-6 fadeInUp" style="animation-delay: 0.3s">
+                <div class="stat-card">
+                    <div class="d-flex justify-content-between align-items-start">
+                        <div>
+                            <span style="color: var(--text-muted); font-size: 14px; font-weight: 500;">Fee Collection</span>
+                            <h3>₹450K</h3>
+                            <span class="text-success"><i class="fas fa-arrow-up"></i> 15% increase</span>
+                        </div>
+                        <div class="stat-icon">
+                            <i class="fas fa-dollar-sign"></i>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="col-xl-3 col-md-6 fadeInUp" style="animation-delay: 0.4s">
+                <div class="stat-card">
+                    <div class="d-flex justify-content-between align-items-start">
+                        <div>
+                            <span style="color: var(--text-muted); font-size: 14px; font-weight: 500;">Attendance</span>
+                            <h3>85%</h3>
+                            <span class="text-success">1,049/1,234 present</span>
+                        </div>
+                        <div class="stat-icon">
+                            <i class="fas fa-check-circle"></i>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Charts Row -->
+        <div class="row g-4 mb-4">
+            <div class="col-xl-4 col-lg-6 fadeInUp" style="animation-delay: 0.5s">
+                <div class="card">
+                    <div class="card-header">
+                        <i class="fas fa-chart-line" style="color: var(--primary-red);"></i>
+                        <h5 class="mb-0">Fee Collection</h5>
+                    </div>
+                    <div class="card-body">
+                        <div id="feeChart"></div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="col-xl-4 col-lg-6 fadeInUp" style="animation-delay: 0.6s">
+                <div class="card">
+                    <div class="card-header">
+                        <i class="fas fa-chart-bar" style="color: var(--primary-red);"></i>
+                        <h5 class="mb-0">Attendance</h5>
+                    </div>         
+                    <div class="card-body">
+                        <div id="attendanceChart"></div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="col-xl-4 col-lg-6 fadeInUp" style="animation-delay: 0.7s">
+                <div class="card">
+                    <div class="card-header">
+                        <i class="fas fa-chart-pie" style="color: var(--primary-red);"></i>
+                        <h5 class="mb-0">Student Growth</h5>
+                    </div>
+                    <div class="card-body">
+                        <div id="studentChart"></div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Calendar and Events -->
+        <div class="row g-4 mb-4">
+            <div class="col-xl-6 fadeInUp" style="animation-delay: 0.8s">
+                <div class="card">
+                    <div class="card-header bg-red">
+                        <i class="fas fa-calendar-alt"></i>
+                        <h5 class="mb-0 text-white">September 2023</h5>
+                    </div>
+                    <div class="card-body calendar-container">
+                        <div class="mini-calendar" id="miniCalendar"></div>
+                        
+                        <!-- Calendar bottom box -->
+                        <div class="mt-4 p-3 gradient-light-box" style="background: var(--gradient-light); border-radius: 16px;">
+                            <div class="d-flex align-items-center gap-3">
+                                <div class="text-center">
+                                    <div style="font-size: 14px; color: var(--primary-dark-red);">Today</div>
+                                    <div style="font-size: 28px; font-weight: 800; color: var(--primary-red);">2</div>
+                                    <div style="font-size: 12px; color: var(--primary-dark-red);">Events</div>
+                                </div>
+                                <div class="flex-grow-1">
+                                    <div class="d-flex align-items-center gap-2 mb-2">
+                                        <i class="fas fa-circle" style="color: var(--primary-red); font-size: 8px;"></i>
+                                        <span style="font-size: 14px;">Children's Day - 12:00 PM</span>
+                                    </div>
+                                    <div class="d-flex align-items-center gap-2">
+                                        <i class="fas fa-circle" style="color: var(--primary-red); font-size: 8px;"></i>
+                                        <span style="font-size: 14px;">Staff Meeting - 3:00 PM</span>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="col-xl-6 fadeInUp" style="animation-delay: 0.9s">
+                <div class="card">
+                    <div class="card-header bg-red">
+                        <i class="fas fa-star"></i>
+                        <h5 class="mb-0 text-white">Upcoming Events</h5>
+                    </div>
+                    <div class="card-body">
+                        <div class="event-item">
+                            <div class="event-title">Children's Day Celebration</div>
+                            <div class="event-date"><i class="fas fa-calendar"></i> 1st October 2023</div>
+                            <div class="event-time"><i class="fas fa-clock"></i> 12:00 - 4:00 PM</div>
+                            <span class="event-badge today">Today</span>
+                        </div>
+
+                        <div class="event-item">
+                            <div class="event-title">Summer Lesson Program</div>
+                            <div class="event-date"><i class="fas fa-calendar"></i> 21st October 2023</div>
+                            <div class="event-time"><i class="fas fa-clock"></i> 2:00 - 4:00 PM</div>
+                            <span class="event-badge upcoming">Upcoming</span>
+                        </div>
+
+                        <div class="event-item">
+                            <div class="event-title">Inter-house Sports</div>
+                            <div class="event-date"><i class="fas fa-calendar"></i> 29th October 2023</div>
+                            <div class="event-time"><i class="fas fa-clock"></i> 2:00 - 4:00 PM</div>
+                            <span class="event-badge upcoming">Upcoming</span>
+                        </div>
+
+                        <div class="event-item">
+                            <div class="event-title">Parent-Teacher Meeting</div>
+                            <div class="event-date"><i class="fas fa-calendar"></i> 5th November 2023</div>
+                            <div class="event-time"><i class="fas fa-clock"></i> 10:00 AM - 2:00 PM</div>
+                            <span class="event-badge upcoming">Upcoming</span>
+                        </div>
+
+                        <div class="text-center mt-3">
+                            <a href="#" class="btn btn-primary">
+                                View All Events <i class="fas fa-arrow-right ms-2"></i>
+                            </a>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Upcoming Exams -->
+        <div class="row g-4 mb-4 fadeInUp" style="animation-delay: 1s">
+            <div class="col-12">
+                <div class="card">
+                    <div class="card-header bg-red">
+                        <i class="fas fa-graduation-cap"></i>
+                        <h5 class="mb-0 text-white">Upcoming Exams</h5>
+                    </div>
+                    <div class="card-body">
+                        <div class="row g-3">
+                            <div class="col-md-4">
+                                <div class="exam-item">
+                                    <div>
+                                        <h6 class="mb-1">Mathematics</h6>
+                                        <small class="text-muted">Class 10A</small>
+                                    </div>
+                                    <span class="exam-date">Tomorrow</span>
+                                </div>
+                            </div>
+                            <div class="col-md-4">
+                                <div class="exam-item">
+                                    <div>
+                                        <h6 class="mb-1">Science</h6>
+                                        <small class="text-muted">Class 9B</small>
+                                    </div>
+                                    <span class="exam-date">Mar 5</span>
+                                </div>
+                            </div>
+                            <div class="col-md-4">
+                                <div class="exam-item">
+                                    <div>
+                                        <h6 class="mb-1">English</h6>
+                                        <small class="text-muted">Class 8A</small>
+                                    </div>
+                                    <span class="exam-date">Mar 8</span>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Recent Activities -->
+        <div class="row g-4 mb-4 fadeInUp" style="animation-delay: 1.1s">
+            <div class="col-12">
+                <div class="card">
+                    <div class="card-header bg-red">
+                        <i class="fas fa-history"></i>
+                        <h5 class="mb-0 text-white">Recent Activities</h5>
+                    </div>
+                    <div class="card-body">
+                        <div class="table-responsive">
+                            <table class="table table-hover">
+                                <thead>
+                                    <tr>
+                                        <th>Date & Time</th>
+                                        <th>Activity</th>
+                                        <th>User</th>
+                                        <th>Status</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    <tr>
+                                        <td>2026-02-24 09:30 AM</td>
+                                        <td>New student: Ali Khan (Class 5A)</td>
+                                        <td>Admin</td>
+                                        <td><span class="badge-success">Completed</span></td>
+                                    </tr>
+                                    <tr>
+                                        <td>2026-02-24 10:15 AM</td>
+                                        <td>Fee payment from 5 students</td>
+                                        <td>Accountant</td>
+                                        <td><span class="badge-success">Completed</span></td>
+                                    </tr>
+                                    <tr>
+                                        <td>2026-02-24 11:00 AM</td>
+                                        <td>Teacher meeting scheduled</td>
+                                        <td>Principal</td>
+                                        <td><span class="badge-warning">Pending</span></td>
+                                    </tr>
+                                    <tr>
+                                        <td>2026-02-23 02:30 PM</td>
+                                        <td>Exam results for Class 10</td>
+                                        <td>Teacher</td>
+                                        <td><span class="badge-success">Completed</span></td>
+                                    </tr>
+                                    <tr>
+                                        <td>2026-02-23 04:00 PM</td>
+                                        <td>New teacher: Sarah Ahmed</td>
+                                        <td>HR</td>
+                                        <td><span class="badge-success">Completed</span></td>
+                                    </tr>
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Quick Actions -->
+        <div class="row g-4 fadeInUp" style="animation-delay: 1.2s">
+            <div class="col-12">
+                <div class="card">
+                    <div class="card-header bg-red">
+                        <i class="fas fa-bolt"></i>
+                        <h5 class="mb-0 text-white">Quick Actions</h5>
+                    </div>
+                    <div class="card-body">
+                        <div class="quick-actions">
+                            <a href="#" class="btn btn-primary">
+                                <i class="fas fa-user-plus"></i>Add Student
+                            </a>
+                            <a href="#" class="btn btn-success">
+                                <i class="fas fa-check-circle"></i>Attendance
+                            </a>
+                            <a href="#" class="btn btn-info">
+                                <i class="fas fa-dollar-sign"></i>Collect Fees
+                            </a>
+                            <a href="#" class="btn btn-warning">
+                                <i class="fas fa-chart-bar"></i>Upload Results
+                            </a>
+                            <a href="#" class="btn btn-secondary">
+                                <i class="fas fa-file-alt"></i>Generate Report
+                            </a>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+    </div>
+
+    <!-- Footer -->
+    <div class="footer">
+        <p class="mb-0">© 2026 The Little Angel School System</p>
+        <div class="d-flex gap-4">
+            <a href="#">Help</a>
+            <a href="#">Terms</a>
+            <a href="#">Privacy</a>
+        </div>
+    </div>
+
+</div>
+
+<script>
+// ==================== SEARCH FUNCTIONALITY ====================
+const searchData = [
+    { type: 'student', title: 'Ali Khan', subtitle: 'Class 5A, Roll No: 1234', icon: 'fa-user-graduate' },
+    { type: 'student', title: 'Fatima Ahmed', subtitle: 'Class 8B, Roll No: 5678', icon: 'fa-user-graduate' },
+    { type: 'student', title: 'Usman Ali', subtitle: 'Class 10A, Roll No: 9012', icon: 'fa-user-graduate' },
+    { type: 'teacher', title: 'Sarah Ahmed', subtitle: 'Mathematics Teacher', icon: 'fa-chalkboard-teacher' },
+    { type: 'teacher', title: 'John Smith', subtitle: 'Science Teacher', icon: 'fa-chalkboard-teacher' },
+    { type: 'class', title: 'Class 5A', subtitle: '25 Students, Class Teacher: Ms. Fatima', icon: 'fa-users' },
+    { type: 'class', title: 'Class 10A', subtitle: '30 Students, Class Teacher: Mr. Ali', icon: 'fa-users' },
+    { type: 'exam', title: 'Mathematics Exam', subtitle: 'Class 10A - Tomorrow 9:00 AM', icon: 'fa-calendar-alt' },
+    { type: 'exam', title: 'Science Exam', subtitle: 'Class 9B - Mar 5, 2026', icon: 'fa-calendar-alt' },
+    { type: 'fee', title: 'Fee Collection', subtitle: 'Monthly Fee: ₹5,000 per student', icon: 'fa-dollar-sign' },
+];
+
+function openSearch() {
+    document.getElementById('searchModal').classList.add('show');
+    document.getElementById('searchInput').focus();
+    document.getElementById('searchInput').value = '';
+    showSearchResults('');
+}
+
+function closeSearch() {
+    document.getElementById('searchModal').classList.remove('show');
+}
+
+function showSearchResults(query) {
+    const resultsContainer = document.getElementById('searchResults');
+    
+    if (query.length < 2) {
+        resultsContainer.innerHTML = `
+            <div class="no-results">
+                <i class="fas fa-search"></i>
+                <p>Type at least 2 characters to search...</p>
+            </div>
+        `;
+        return;
+    }
+    
+    const filteredResults = searchData.filter(item => 
+        item.title.toLowerCase().includes(query.toLowerCase()) ||
+        item.subtitle.toLowerCase().includes(query.toLowerCase())
+    );
+    
+    if (filteredResults.length === 0) {
+        resultsContainer.innerHTML = `
+            <div class="no-results">
+                <i class="fas fa-exclamation-circle"></i>
+                <p>No results found for "${query}"</p>
+            </div>
+        `;
+        return;
+    }
+    
+    let html = '';
+    filteredResults.forEach(result => {
+        html += `
+            <div class="search-result-item" onclick="selectSearchResult('${result.title}')">
+                <div class="search-result-icon">
+                    <i class="fas ${result.icon}"></i>
+                </div>
+                <div class="search-result-content">
+                    <h6>${result.title}</h6>
+                    <p>${result.subtitle}</p>
+                </div>
+            </div>
+        `;
+    });
+    
+    resultsContainer.innerHTML = html;
+}
+
+function selectSearchResult(title) {
+    alert(`Selected: ${title}`);
+    closeSearch();
+}
+
+// Search input listener
+document.getElementById('searchInput')?.addEventListener('input', function(e) {
+    showSearchResults(e.target.value);
+});
+
+// Close search on escape key
+document.addEventListener('keydown', function(e) {
+    if (e.key === 'Escape') {
+        closeSearch();
+        closeAllDropdowns();
+    }
+});
+
+// ==================== NOTIFICATIONS FUNCTIONALITY ====================
+function toggleNotifications() {
+    event.stopPropagation();
+    const dropdown = document.getElementById('notificationsDropdown');
+    dropdown.classList.toggle('show');
+    
+    // Close profile dropdown if open
+    document.getElementById('profileDropdown').classList.remove('show');
+}
+
+function markAllAsRead() {
+    const unreadItems = document.querySelectorAll('.notification-item.unread');
+    unreadItems.forEach(item => {
+        item.classList.remove('unread');
+    });
+    document.querySelector('.notification-badge').textContent = '0';
+    document.querySelector('.notifications-header span').textContent = '0 New';
+}
+
+// ==================== PROFILE DROPDOWN ====================
+function toggleProfileDropdown() {
+    event.stopPropagation();
+    document.getElementById('profileDropdown').classList.toggle('show');
+    
+    // Close notifications if open
+    document.getElementById('notificationsDropdown').classList.remove('show');
+}
+
+// ==================== CLOSE ALL DROPDOWNS ====================
+function closeAllDropdowns() {
+    document.getElementById('profileDropdown').classList.remove('show');
+    document.getElementById('notificationsDropdown').classList.remove('show');
+}
+
+// Click outside to close
+document.addEventListener('click', function(event) {
+    const profileDropdown = document.getElementById('profileDropdown');
+    const notificationsDropdown = document.getElementById('notificationsDropdown');
+    const avatarContainer = document.querySelector('.user-avatar-container');
+    const notificationsIcon = document.querySelector('.header-icon .fa-bell')?.parentElement;
+    
+    if (profileDropdown && avatarContainer && !avatarContainer.contains(event.target)) {
+        profileDropdown.classList.remove('show');
+    }
+    
+    if (notificationsDropdown && notificationsIcon && !notificationsIcon.contains(event.target)) {
+        notificationsDropdown.classList.remove('show');
+    }
+    
+    // Close search modal if clicked outside
+    const searchModal = document.getElementById('searchModal');
+    const searchContainer = document.querySelector('.search-container');
+    if (searchModal?.classList.contains('show') && 
+        searchContainer && !searchContainer.contains(event.target) &&
+        !event.target.closest('.header-icon .fa-search')) {
+        closeSearch();
+    }
+    
+    // Close sidebar on mobile when clicking outside
+    const sidebar = document.getElementById('sidebar');
+    const menuToggle = document.getElementById('menuToggle');
+    if (window.innerWidth <= 992 && sidebar && menuToggle) {
+        if (!sidebar.contains(event.target) && !menuToggle.contains(event.target)) {
+            sidebar.classList.remove('show');
+        }
+    }
+});
+
+// ==================== THEME TOGGLE ====================
+function toggleDarkMode() {
+    document.body.classList.toggle("dark-mode");
+    const button = document.querySelector('.dark-toggle i');
+    if (document.body.classList.contains('dark-mode')) {
+        button.className = 'fas fa-sun';
+        localStorage.setItem('theme', 'dark');
+    } else {
+        button.className = 'fas fa-moon';
+        localStorage.setItem('theme', 'light');
+    }
+}
+
+// ==================== SIDEBAR TOGGLE ====================
+function toggleSidebar() {
+    document.getElementById('sidebar').classList.toggle('show');
+}
+
+// ==================== DROPDOWN TOGGLE ====================
+// ==================== FIXED DROPDOWN TOGGLE ====================
+function toggleDropdown(event, element) {
+    // Stop event from bubbling up to parent elements
+    if (event) {
+        event.stopPropagation();
+    }
+    
+    // Close other open dropdowns
+    document.querySelectorAll('.nxl-hasmenu').forEach(item => {
+        if (item !== element && item.classList.contains('open')) {
+            item.classList.remove('open');
+            
+            // Get next submenu
+            let submenu = item.nextElementSibling;
+            if (submenu && submenu.classList.contains('nxl-submenu')) {
+                submenu.style.maxHeight = null;
+            }
+        }
+    });
+    
+    // Toggle current
+    element.classList.toggle('open');
+    
+    // Get next submenu
+    let submenu = element.nextElementSibling;
+    
+    if (submenu && submenu.classList.contains('nxl-submenu')) {
+        // Toggle height animation
+        if (submenu.style.maxHeight) {
+            submenu.style.maxHeight = null;
+        } else {
+            submenu.style.maxHeight = submenu.scrollHeight + "px";
+        }
+    }
+}
+
+// Initialize on page load
+document.addEventListener('DOMContentLoaded', function() {
+    // Set Dashboard as active by default
+    const currentPath = window.location.pathname;
+    const dashboardLink = document.querySelector('.sidebar-menu-item[href="admin-dashboard.html"]');
+    
+    if (dashboardLink && currentPath.includes('admin-dashboard')) {
+        dashboardLink.classList.add('active');
+    }
+    
+    // Close all dropdowns initially
+    document.querySelectorAll('.nxl-submenu').forEach(submenu => {
+        submenu.style.maxHeight = null;
+    });
+    
+    document.querySelectorAll('.nxl-hasmenu').forEach(item => {
+        item.classList.remove('open');
+    });
+});
+
+// ==================== FULL SCREEN ====================
+function toggleFullScreen() {
+    if (!document.fullscreenElement) {
+        document.documentElement.requestFullscreen();
+    } else {
+        if (document.exitFullscreen) {
+            document.exitFullscreen();
+        }
+    }
+}
+
+// ==================== PROFILE PICTURE UPLOAD ====================
+document.getElementById('profileUpload')?.addEventListener('change', function(e) {
+    const file = e.target.files[0];
+    if (file) {
+        const reader = new FileReader();
+        reader.onload = function(e) {
+            document.getElementById('profileImage').src = e.target.result;
+            document.getElementById('headerProfileImage').src = e.target.result;
+        }
+        reader.readAsDataURL(file);
+    }
+});
+
+// ==================== CALENDAR GENERATION ====================
+let currentMonth = 8; // September
+let currentYear = 2023;
+
+function generateCalendar(month, year) {
+    const monthNames = ["January", "February", "March", "April", "May", "June", "July", "August", "September", "October", "November", "December"];
+    const firstDay = new Date(year, month, 1).getDay();
+    const daysInMonth = new Date(year, month + 1, 0).getDate();
+    
+    let calendarHTML = `
+        <div class="calendar-header">
+            <button onclick="changeMonth(-1)"><i class="fas fa-chevron-left"></i></button>
+            <span>${monthNames[month]} ${year}</span>
+            <button onclick="changeMonth(1)"><i class="fas fa-chevron-right"></i></button>
+        </div>
+        <div class="calendar-weekdays">
+            <div>S</div><div>M</div><div>T</div><div>W</div><div>T</div><div>F</div><div>S</div>
+        </div>
+        <div class="calendar-days">
+    `;
+    
+    // Adjust first day (0 = Sunday)
+    const adjustedFirstDay = firstDay === 0 ? 6 : firstDay - 1;
+    
+    for (let i = 0; i < adjustedFirstDay; i++) {
+        calendarHTML += `<div class="calendar-day other-month"></div>`;
+    }
+    
+    const eventDays = [1, 21, 29];
+    const today = new Date();
+    const isCurrentMonth = today.getMonth() === month && today.getFullYear() === year;
+    
+    for (let i = 1; i <= daysInMonth; i++) {
+        const isToday = isCurrentMonth && i === today.getDate();
+        const hasEvent = eventDays.includes(i);
+        const todayClass = isToday ? 'today' : '';
+        const eventClass = hasEvent ? 'event-day' : '';
+        
+        calendarHTML += `<div class="calendar-day ${todayClass} ${eventClass}" onclick="showDayEvents(${i})">${i}</div>`;
+    }
+    
+    calendarHTML += `</div>`;
+    document.getElementById('miniCalendar').innerHTML = calendarHTML;
+}
+
+function changeMonth(delta) {
+    currentMonth += delta;
+    if (currentMonth < 0) {
+        currentMonth = 11;
+        currentYear--;
+    } else if (currentMonth > 11) {
+        currentMonth = 0;
+        currentYear++;
+    }
+    generateCalendar(currentMonth, currentYear);
+}
+
+function showDayEvents(day) {
+    alert(`Events for September ${day}, 2023:\n• Children's Day Celebration\n• Staff Meeting`);
+}
+
+// ==================== LOAD SAVED THEME ====================
+document.addEventListener('DOMContentLoaded', function() {
+    const savedTheme = localStorage.getItem('theme');
+    if (savedTheme === 'dark') {
+        document.body.classList.add('dark-mode');
+        document.querySelector('.dark-toggle i').className = 'fas fa-sun';
+    }
+
+    generateCalendar(currentMonth, currentYear);
+
+    // Charts
+    var redColor = "#e31b23";
+
+    // Fee Collection Chart
+    new ApexCharts(document.querySelector("#feeChart"), {
+        chart: { 
+            type: 'bar', 
+            height: 250,
+            toolbar: { show: false },
+            animations: {
+                enabled: true,
+                easing: 'easeinout',
+                speed: 800
+            }
+        },
+        series: [{ 
+            name: "Collection (₹)", 
+            data: [30000, 40000, 35000, 50000, 45000, 60000] 
+        }],
+        colors: [redColor],
+        xaxis: { 
+            categories: ["Jan", "Feb", "Mar", "Apr", "May", "Jun"],
+            labels: {
+                style: {
+                    colors: '#6b7280',
+                    fontSize: '12px'
+                }
+            }
+        },
+        plotOptions: {
+            bar: {
+                borderRadius: 8,
+                columnWidth: '60%',
+                distributed: true
+            }
+        },
+        dataLabels: { enabled: false },
+        grid: {
+            borderColor: '#e5e7eb',
+            strokeDashArray: 4,
+            padding: { left: 10, right: 10 }
+        },
+        tooltip: {
+            theme: 'dark',
+            y: { formatter: (val) => '₹' + val.toLocaleString() }
+        }
+    }).render();
+
+    // Attendance Chart
+    new ApexCharts(document.querySelector("#attendanceChart"), {
+        chart: { 
+            type: 'line', 
+            height: 250,
+            toolbar: { show: false },
+            animations: {
+                enabled: true,
+                easing: 'easeinout',
+                speed: 800
+            }
+        },
+        series: [{ 
+            name: "Attendance %", 
+            data: [80, 85, 78, 90, 88, 92] 
+        }],
+        colors: [redColor],
+        xaxis: { 
+            categories: ["Mon", "Tue", "Wed", "Thu", "Fri", "Sat"],
+            labels: {
+                style: {
+                    colors: '#6b7280',
+                    fontSize: '12px'
+                }
+            }
+        },
+        stroke: {
+            curve: 'smooth',
+            width: 3
+        },
+        markers: {
+            size: 6,
+            colors: [redColor],
+            strokeColors: '#fff',
+            strokeWidth: 2,
+            hover: { size: 8 }
+        },
+        grid: {
+            borderColor: '#e5e7eb',
+            strokeDashArray: 4,
+            padding: { left: 10, right: 10 }
+        },
+        tooltip: {
+            theme: 'dark',
+            y: { formatter: (val) => val + '%' }
+        }
+    }).render();
+
+    // Student Growth Chart
+    new ApexCharts(document.querySelector("#studentChart"), {
+        chart: { 
+            type: 'area', 
+            height: 250,
+            toolbar: { show: false },
+            animations: {
+                enabled: true,
+                easing: 'einout',
+                speed: 800
+            }
+        },
+        series: [{ 
+            name: "Students", 
+            data: [900, 950, 1000, 1100, 1200, 1234] 
+        }],
+        colors: [redColor],
+        xaxis: { 
+            categories: ["2021", "2022", "2023", "2024", "2025", "2026"],
+            labels: {
+                style: {
+                    colors: '#6b7280',
+                    fontSize: '12px'
+                }
+            }
+        },
+        fill: {
+            type: 'gradient',
+            gradient: {
+                shadeIntensity: 1,
+                opacityFrom: 0.7,
+                opacityTo: 0.3,
+                stops: [0, 90, 100]
+            }
+        },
+        dataLabels: {
+            enabled: true,
+            offsetY: -10,
+            style: {
+                fontSize: '11px',
+                colors: [redColor],
+                fontWeight: 600
+            }
+        },
+        grid: {
+            borderColor: '#e5e7eb',
+            strokeDashArray: 4,
+            padding: { left: 10, right: 10 }
+        },
+        tooltip: { theme: 'dark' }
+    }).render();
+});
+function toggleSidebar() {
+    const sidebar = document.getElementById("sidebar");
+    const main = document.getElementById("mainWrapper");
+
+    sidebar.classList.toggle("collapsed");
+    main.classList.toggle("collapsed");
+
+    // Save state
+    if (sidebar.classList.contains("collapsed")) {
+        localStorage.setItem("sidebar", "collapsed");
+    } else {
+        localStorage.setItem("sidebar", "expanded");
+    }
+}
+
+// Load saved state
+window.onload = function () {
+    const sidebar = document.getElementById("sidebar");
+    const main = document.getElementById("mainWrapper");
+
+    if (localStorage.getItem("sidebar") === "collapsed") {
+        sidebar.classList.add("collapsed");
+        main.classList.add("collapsed");
+    }
+};
+</script>
+
+<!-- Bootstrap JS -->
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/js/bootstrap.bundle.min.js"></script>
+
+</body>
+</html>

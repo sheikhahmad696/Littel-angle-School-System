@@ -1,0 +1,1616 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>The Little Angel School | Salary & Payroll</title>
+
+    <!-- Bootstrap 5 -->
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet">
+
+    <!-- Font Awesome 6 -->
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.2/css/all.min.css" rel="stylesheet">
+
+    <!-- Google Fonts -->
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+
+    <!-- SweetAlert2 -->
+    <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
+
+    <!-- Chart.js -->
+    <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"></script>
+
+    <!-- DataTables -->
+    <link rel="stylesheet" href="https://cdn.datatables.net/1.13.6/css/dataTables.bootstrap5.min.css">
+    <script src="https://code.jquery.com/jquery-3.7.0.min.js"></script>
+    <script src="https://cdn.datatables.net/1.13.6/js/jquery.dataTables.min.js"></script>
+    <script src="https://cdn.datatables.net/1.13.6/js/dataTables.bootstrap5.min.js"></script>
+
+    <!-- AOS Animation -->
+    <link href="https://unpkg.com/aos@2.3.1/dist/aos.css" rel="stylesheet">
+
+    <style>
+        :root {
+            --primary-red: #e31b23;
+            --primary-dark-red: #b01018;
+            --primary-light-red: #fee2e2;
+            --secondary-red: #dc2626;
+            --accent-red: #ef4444;
+            --white: #ffffff;
+            --off-white: #f9fafb;
+            --light-gray: #f3f4f6;
+            --border-gray: #e5e7eb;
+            --text-dark: #111827;
+            --text-muted: #6b7280;
+            --text-light: #9ca3af;
+            --shadow-sm: 0 1px 3px rgba(0,0,0,0.05), 0 1px 2px rgba(0,0,0,0.1);
+            --shadow-md: 0 10px 40px -10px rgba(227, 27, 35, 0.2), 0 4px 6px -2px rgba(0,0,0,0.05);
+            --shadow-lg: 0 20px 60px -15px rgba(227, 27, 35, 0.3), 0 10px 25px -5px rgba(0,0,0,0.1);
+            --shadow-hover: 0 25px 50px -12px rgba(227, 27, 35, 0.35);
+            --success-green: #10b981;
+            --warning-orange: #f59e0b;
+            --info-blue: #3b82f6;
+            --gradient-primary: linear-gradient(135deg, #e31b23 0%, #b01018 100%);
+            --gradient-light: linear-gradient(135deg, #fff5f5 0%, #fee2e2 100%);
+            --transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            background-color: var(--off-white);
+            color: var(--text-dark);
+            font-family: 'Inter', sans-serif;
+            overflow-x: hidden;
+        }
+
+        /* ==================== TEACHER SIDEBAR ==================== */
+        .teacher-sidebar {
+            position: fixed;
+            left: 0;
+            top: 0;
+            height: 100vh;
+            width: 300px;
+            background: var(--gradient-primary);
+            color: white;
+            overflow-y: auto;
+            z-index: 1000;
+            transition: all 0.4s cubic-bezier(0.4, 0, 0.2, 1);
+            box-shadow: var(--shadow-lg);
+        }
+
+        .sidebar-header {
+            padding: 30px 25px;
+            text-align: center;
+            background: rgba(0, 0, 0, 0.1);
+            backdrop-filter: blur(10px);
+            border-bottom: 1px solid rgba(255,255,255,0.1);
+            position: relative;
+        }
+
+        .sidebar-header::after {
+            content: '';
+            position: absolute;
+            bottom: -1px;
+            left: 50%;
+            transform: translateX(-50%);
+            width: 50px;
+            height: 3px;
+            background: white;
+            border-radius: 3px;
+        }
+
+        .teacher-avatar {
+            width: 100px;
+            height: 100px;
+            border-radius: 20px;
+            border: 4px solid rgba(255,255,255,0.3);
+            object-fit: cover;
+            margin-bottom: 15px;
+            box-shadow: var(--shadow-lg);
+        }
+
+        .teacher-info h5 {
+            color: white;
+            font-weight: 700;
+            margin-bottom: 5px;
+        }
+
+        .teacher-info p {
+            color: rgba(255,255,255,0.8);
+            font-size: 13px;
+            margin-bottom: 5px;
+        }
+
+        .teacher-badge {
+            background: rgba(255,255,255,0.2);
+            padding: 5px 15px;
+            border-radius: 30px;
+            font-size: 12px;
+            font-weight: 600;
+            display: inline-block;
+            margin-top: 10px;
+        }
+
+        .sidebar-menu {
+            padding: 20px 15px;
+        }
+
+        .sidebar-menu-item {
+            padding: 12px 20px;
+            color: white;
+            display: flex;
+            align-items: center;
+            gap: 15px;
+            transition: var(--transition);
+            cursor: pointer;
+            text-decoration: none;
+            font-weight: 500;
+            border-radius: 12px;
+            margin-bottom: 5px;
+        }
+
+        .sidebar-menu-item:hover {
+            background: rgba(255,255,255,0.1);
+            padding-left: 25px;
+        }
+
+        .sidebar-menu-item.active {
+            background: rgba(255,255,255,0.15);
+            backdrop-filter: blur(10px);
+        }
+
+        .sidebar-menu-item i {
+            width: 22px;
+            font-size: 18px;
+        }
+
+        .nxl-hasmenu {
+            position: relative;
+        }
+
+        .nxl-submenu {
+            list-style: none;
+            padding-left: 57px;
+            margin: 0;
+            max-height: 0;
+            overflow: hidden;
+            transition: max-height 0.4s ease;
+            background: rgba(0, 0, 0, 0.1);
+            border-radius: 12px;
+        }
+
+        .nxl-hasmenu.open .nxl-submenu {
+            max-height: 300px;
+            padding: 10px 0 10px 57px;
+        }
+
+        .nxl-submenu .nxl-item {
+            padding: 8px 0;
+        }
+
+        .nxl-submenu .nxl-link {
+            color: white;
+            text-decoration: none;
+            font-size: 14px;
+            display: block;
+            opacity: 0.8;
+            transition: var(--transition);
+        }
+
+        .nxl-submenu .nxl-link:hover {
+            opacity: 1;
+            padding-left: 5px;
+        }
+
+        /* ==================== MAIN WRAPPER ==================== */
+        .main-wrapper {
+            margin-left: 300px;
+            transition: margin-left 0.4s cubic-bezier(0.4, 0, 0.2, 1);
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+        }
+
+        /* ==================== HEADER ==================== */
+        .header {
+            background: var(--white);
+            padding: 20px 30px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            box-shadow: var(--shadow-sm);
+            position: sticky;
+            top: 0;
+            z-index: 99;
+            backdrop-filter: blur(10px);
+            background: rgba(255,255,255,0.95);
+        }
+
+        .header-left {
+            display: flex;
+            align-items: center;
+            gap: 20px;
+        }
+
+        .header-left h4 {
+            background: var(--gradient-primary);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            font-weight: 800;
+            font-size: 1.5rem;
+            letter-spacing: -0.5px;
+        }
+
+        .hamburger-menu {
+            width: 45px;
+            height: 45px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            border-radius: 15px;
+            background: var(--light-gray);
+            color: var(--primary-red);
+            cursor: pointer;
+            transition: var(--transition);
+            font-size: 20px;
+        }
+
+        .hamburger-menu:hover {
+            background: var(--gradient-primary);
+            color: white;
+            transform: scale(1.1);
+            box-shadow: var(--shadow-md);
+        }
+
+        .header-right {
+            display: flex;
+            align-items: center;
+            gap: 15px;
+        }
+
+        .header-icon {
+            width: 45px;
+            height: 45px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            border-radius: 15px;
+            background: var(--light-gray);
+            color: var(--text-dark);
+            cursor: pointer;
+            transition: var(--transition);
+            position: relative;
+            font-size: 18px;
+        }
+
+        .header-icon:hover {
+            background: var(--gradient-primary);
+            color: white;
+            transform: translateY(-3px);
+            box-shadow: var(--shadow-md);
+        }
+
+        .notification-badge {
+            position: absolute;
+            top: -5px;
+            right: -5px;
+            background: var(--gradient-primary);
+            color: white;
+            font-size: 11px;
+            padding: 3px 6px;
+            border-radius: 10px;
+            min-width: 20px;
+            text-align: center;
+            font-weight: 700;
+            border: 2px solid white;
+        }
+
+        .user-avatar-container {
+            position: relative;
+            cursor: pointer;
+        }
+
+        .user-avatar {
+            width: 50px;
+            height: 50px;
+            border-radius: 15px;
+            border: 3px solid transparent;
+            background: var(--gradient-primary);
+            padding: 2px;
+            object-fit: cover;
+            transition: var(--transition);
+        }
+
+        .profile-dropdown {
+            position: absolute;
+            top: 70px;
+            right: 0;
+            background: white;
+            border-radius: 20px;
+            box-shadow: var(--shadow-lg);
+            width: 280px;
+            display: none;
+            z-index: 1000;
+            overflow: hidden;
+            animation: slideIn 0.3s ease;
+        }
+
+        .profile-dropdown.show {
+            display: block;
+        }
+
+        .profile-dropdown .dropdown-header {
+            padding: 20px;
+            background: var(--gradient-light);
+            border-bottom: 1px solid var(--border-gray);
+        }
+
+        .profile-dropdown .dropdown-item {
+            padding: 15px 20px;
+            display: flex;
+            align-items: center;
+            gap: 15px;
+            color: var(--text-dark);
+            text-decoration: none;
+            transition: var(--transition);
+            font-weight: 500;
+        }
+
+        .profile-dropdown .dropdown-item:hover {
+            background: var(--primary-light-red);
+            color: var(--primary-red);
+            padding-left: 25px;
+        }
+
+        /* ==================== PAGE HEADER ==================== */
+        .page-header {
+            background: var(--white);
+            padding: 20px 30px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 15px;
+            border-bottom: 1px solid var(--border-gray);
+        }
+
+        .page-header h5 {
+            background: var(--gradient-primary);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            font-weight: 800;
+            font-size: 2rem;
+            margin: 0;
+        }
+
+        .breadcrumb {
+            margin: 0;
+            background: transparent;
+            padding: 0;
+        }
+
+        .breadcrumb-item a {
+            color: var(--text-muted);
+            text-decoration: none;
+            transition: var(--transition);
+            font-weight: 500;
+        }
+
+        .breadcrumb-item a:hover {
+            color: var(--primary-red);
+        }
+
+        .breadcrumb-item.active {
+            color: var(--primary-red) !important;
+            font-weight: 600;
+        }
+
+        /* ==================== SALARY PAGE STYLES ==================== */
+
+        /* Stats Cards */
+        .stats-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 1.5rem;
+            padding: 30px 30px 0 30px;
+        }
+
+        .stat-card {
+            background: var(--white);
+            border-radius: 24px;
+            padding: 20px;
+            transition: var(--transition);
+            border: 1px solid var(--border-gray);
+            position: relative;
+            overflow: hidden;
+            box-shadow: var(--shadow-sm);
+            cursor: pointer;
+        }
+
+        .stat-card::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            height: 4px;
+            background: var(--gradient-primary);
+        }
+
+        .stat-card:hover {
+            transform: translateY(-5px);
+            box-shadow: var(--shadow-hover);
+            border-color: transparent;
+        }
+
+        .stat-icon {
+            width: 50px;
+            height: 50px;
+            background: var(--gradient-light);
+            color: var(--primary-red);
+            border-radius: 15px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 24px;
+            transition: var(--transition);
+            margin-bottom: 15px;
+        }
+
+        .stat-card:hover .stat-icon {
+            background: var(--gradient-primary);
+            color: white;
+            transform: scale(1.1) rotate(5deg);
+        }
+
+        .stat-value {
+            font-size: 1.8rem;
+            font-weight: 800;
+            color: var(--text-dark);
+            margin-bottom: 5px;
+        }
+
+        .stat-label {
+            color: var(--text-muted);
+            font-size: 0.9rem;
+        }
+
+        /* Tab Navigation */
+        .salary-tabs {
+            display: flex;
+            gap: 10px;
+            padding: 30px 30px 0 30px;
+            flex-wrap: wrap;
+        }
+
+        .tab-btn {
+            padding: 12px 25px;
+            background: var(--white);
+            border: 1px solid var(--border-gray);
+            border-radius: 30px;
+            font-weight: 600;
+            color: var(--text-dark);
+            cursor: pointer;
+            transition: var(--transition);
+        }
+
+        .tab-btn:hover {
+            border-color: var(--primary-red);
+            color: var(--primary-red);
+        }
+
+        .tab-btn.active {
+            background: var(--gradient-primary);
+            color: white;
+            border-color: transparent;
+        }
+
+        /* Salary Details Section */
+        .salary-details-section {
+            padding: 30px;
+        }
+
+        .salary-card {
+            background: var(--white);
+            border-radius: 30px;
+            padding: 30px;
+            border: 1px solid var(--border-gray);
+            box-shadow: var(--shadow-sm);
+        }
+
+        .salary-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 30px;
+            flex-wrap: wrap;
+            gap: 20px;
+        }
+
+        .employee-info {
+            display: flex;
+            align-items: center;
+            gap: 20px;
+        }
+
+        .employee-avatar {
+            width: 80px;
+            height: 80px;
+            background: var(--gradient-primary);
+            border-radius: 20px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: white;
+            font-size: 36px;
+            font-weight: 700;
+        }
+
+        .employee-details h3 {
+            font-weight: 800;
+            margin-bottom: 5px;
+        }
+
+        .employee-details p {
+            color: var(--text-muted);
+            margin-bottom: 5px;
+        }
+
+        .salary-month {
+            background: var(--gradient-light);
+            padding: 15px 30px;
+            border-radius: 50px;
+            text-align: center;
+        }
+
+        .salary-month h4 {
+            color: var(--primary-red);
+            font-weight: 700;
+            margin-bottom: 5px;
+        }
+
+        .salary-month span {
+            color: var(--text-muted);
+            font-size: 0.9rem;
+        }
+
+        /* Salary Summary Cards */
+        .salary-summary {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 1.5rem;
+            margin-bottom: 30px;
+        }
+
+        .summary-card {
+            background: var(--gradient-light);
+            border-radius: 20px;
+            padding: 20px;
+            text-align: center;
+        }
+
+        .summary-label {
+            color: var(--text-muted);
+            font-size: 0.9rem;
+            margin-bottom: 10px;
+        }
+
+        .summary-amount {
+            font-size: 2rem;
+            font-weight: 800;
+            color: var(--primary-red);
+        }
+
+        .summary-note {
+            font-size: 0.85rem;
+            color: var(--text-muted);
+            margin-top: 5px;
+        }
+
+        /* Salary Components Table */
+        .components-table {
+            width: 100%;
+            border-collapse: collapse;
+            margin: 25px 0;
+        }
+
+        .components-table th {
+            background: var(--light-gray);
+            color: var(--text-dark);
+            font-weight: 600;
+            padding: 15px;
+            text-align: left;
+            border-bottom: 2px solid var(--primary-red);
+        }
+
+        .components-table td {
+            padding: 15px;
+            border-bottom: 1px solid var(--border-gray);
+        }
+
+        .components-table tr:last-child td {
+            border-bottom: none;
+        }
+
+        .amount-positive {
+            color: var(--success-green);
+            font-weight: 700;
+        }
+
+        .amount-negative {
+            color: var(--primary-red);
+            font-weight: 700;
+        }
+
+        .net-salary {
+            background: var(--gradient-light);
+            font-weight: 800;
+            font-size: 1.2rem;
+        }
+
+        .net-salary td {
+            padding: 20px 15px;
+        }
+
+        /* Payment History Section */
+        .history-section {
+            padding: 30px;
+        }
+
+        .history-table {
+            width: 100%;
+            border-collapse: collapse;
+        }
+
+        .history-table thead th {
+            background: var(--gradient-primary);
+            color: white;
+            padding: 15px;
+            font-weight: 600;
+        }
+
+        .history-table tbody td {
+            padding: 15px;
+            border-bottom: 1px solid var(--border-gray);
+        }
+
+        .status-badge {
+            padding: 5px 12px;
+            border-radius: 30px;
+            font-size: 0.85rem;
+            font-weight: 600;
+        }
+
+        .status-paid {
+            background: #d1fae5;
+            color: #065f46;
+        }
+
+        .status-pending {
+            background: #fef3c7;
+            color: #92400e;
+        }
+
+        .action-btn {
+            width: 35px;
+            height: 35px;
+            border-radius: 10px;
+            background: var(--light-gray);
+            border: none;
+            color: var(--text-muted);
+            transition: var(--transition);
+            cursor: pointer;
+        }
+
+        .action-btn:hover {
+            background: var(--gradient-primary);
+            color: white;
+        }
+
+        /* Salary Slip Modal */
+        .salary-slip {
+            background: var(--white);
+            border-radius: 30px;
+            padding: 30px;
+            max-width: 700px;
+            margin: 0 auto;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .slip-header {
+            text-align: center;
+            margin-bottom: 30px;
+            padding-bottom: 20px;
+            border-bottom: 2px dashed var(--border-gray);
+        }
+
+        .slip-school {
+            font-size: 2rem;
+            font-weight: 800;
+            background: var(--gradient-primary);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            margin-bottom: 5px;
+        }
+
+        .slip-title {
+            font-size: 1.2rem;
+            color: var(--text-muted);
+        }
+
+        .slip-body {
+            margin-bottom: 30px;
+        }
+
+        .slip-row {
+            display: flex;
+            justify-content: space-between;
+            padding: 12px 0;
+            border-bottom: 1px solid var(--border-gray);
+        }
+
+        .slip-label {
+            font-weight: 600;
+            color: var(--text-muted);
+        }
+
+        .slip-value {
+            font-weight: 700;
+        }
+
+        .slip-total {
+            font-size: 1.4rem;
+            font-weight: 800;
+            color: var(--primary-red);
+            text-align: right;
+            margin-top: 20px;
+        }
+
+        .slip-footer {
+            text-align: center;
+            padding-top: 20px;
+            border-top: 2px dashed var(--border-gray);
+            color: var(--text-muted);
+        }
+
+        /* Chart Section */
+        .chart-section {
+            padding: 0 30px 30px 30px;
+        }
+
+        .chart-card {
+            background: var(--white);
+            border-radius: 24px;
+            padding: 25px;
+            border: 1px solid var(--border-gray);
+        }
+
+        .chart-wrapper {
+            height: 300px;
+            position: relative;
+        }
+
+        /* Footer */
+        .footer {
+            background: var(--white);
+            border-top: 1px solid var(--border-gray);
+            padding: 20px 30px;
+            margin-top: auto;
+        }
+
+        /* Animations */
+        @keyframes slideIn {
+            from {
+                opacity: 0;
+                transform: translateY(-10px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        .fadeInUp {
+            animation: fadeInUp 0.6s ease forwards;
+        }
+
+        @keyframes fadeInUp {
+            from {
+                opacity: 0;
+                transform: translateY(20px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        /* Responsive */
+        @media (max-width: 992px) {
+            .teacher-sidebar {
+                transform: translateX(-100%);
+                width: 300px;
+            }
+            
+            .teacher-sidebar.show {
+                transform: translateX(0);
+            }
+            
+            .main-wrapper {
+                margin-left: 0;
+            }
+
+            .salary-tabs {
+                flex-wrap: wrap;
+            }
+
+            .salary-header {
+                flex-direction: column;
+                align-items: flex-start;
+            }
+        }
+    </style>
+</head>
+<body>
+
+    <!-- Sidebar -->
+     <div class="teacher-sidebar" id="sidebar">
+        <div class="sidebar-header">
+            <img src="https://ui-avatars.com/api/?name=Ahmed+Khan&background=e31b23&color=fff&size=100&bold=true" alt="Teacher" class="teacher-avatar">
+            <div class="teacher-info">
+                <h5>Ahmed Khan</h5>
+                <p><i class="fas fa-id-card me-2"></i> TCH-2024-001</p>
+                <p><i class="fas fa-book me-2"></i> Mathematics Teacher</p>
+                <span class="teacher-badge"><i class="fas fa-star me-1"></i> Senior Faculty</span>
+            </div>
+        </div>
+
+        <div class="sidebar-menu">
+            <a href="teacher-dashboard.html" class="sidebar-menu-item">
+                <i class="fas fa-chart-pie"></i>
+                <span>Dashboard</span>
+            </a>
+
+            <a href="teacher-classes.html" class="sidebar-menu-item">
+                <i class="fas fa-users"></i>
+                <span>My Classes</span>
+            </a>
+
+            <a href="teacher-attendance.html" class="sidebar-menu-item">
+                <i class="fas fa-calendar-check"></i>
+                <span>Attendance</span>
+            </a>
+
+            <a href="teacher-exams.html" class="sidebar-menu-item">
+                <i class="fas fa-pen-to-square"></i>
+                <span>Exams</span>
+            </a>
+
+            <a href="teacher-syllabus.html" class="sidebar-menu-item">
+                <i class="fas fa-book-open"></i>
+                <span>Syllabus & Subjects</span>
+            </a>
+
+            <a href="teacher-materials.html" class="sidebar-menu-item">
+                <i class="fas fa-folder-open"></i>
+                <span>Study Material</span>
+            </a>
+
+            <a href="teacher-salary.html" class="sidebar-menu-item">
+                <i class="fas fa-money-bill-wave"></i>
+                <span>Salary & Payroll</span>
+            </a>
+
+            <a href="teacher-leave.html" class="sidebar-menu-item active">
+                <i class="fas fa-calendar-alt"></i>
+                <span>Leave Management</span>
+            </a>
+
+            <a href="teacher-profile.html" class="sidebar-menu-item">
+                <i class="fas fa-user"></i>
+                <span>My Profile</span>
+            </a>
+
+            <div style="margin-top: 30px; padding-top: 20px; border-top: 1px solid rgba(255,255,255,0.1);">
+                <a href="../student/logout.html" class="sidebar-menu-item">
+                    <i class="fas fa-sign-out-alt"></i>
+                    <span>Logout</span>
+                </a>
+            </div>
+        </div>
+    </div>
+
+    <!-- Main Wrapper -->
+    <div class="main-wrapper" id="mainWrapper">
+
+        <!-- Header -->
+        <div class="header">
+            <div class="header-left">
+                <div class="hamburger-menu" onclick="toggleSidebar()">
+                    <i class="fas fa-bars"></i>
+                </div>
+                <h4>Salary & Payroll</h4>
+            </div>
+            
+            <div class="header-right">
+                <div class="header-icon">
+                    <i class="fas fa-bell"></i>
+                    <span class="notification-badge">2</span>
+                </div>
+                
+                <div class="user-avatar-container" onclick="toggleProfileDropdown(event)">
+                    <img src="https://ui-avatars.com/api/?name=Ahmed+Khan&background=e31b23&color=fff&size=50&bold=true" alt="Teacher" class="user-avatar">
+                    
+                    <div class="profile-dropdown" id="profileDropdown">
+                        <div class="dropdown-header">
+                            <h6 class="mb-1">Ahmed Khan</h6>
+                            <small class="text-muted">Mathematics Teacher</small>
+                        </div>
+                        <a href="teacher-profile.html" class="dropdown-item">
+                            <i class="fas fa-user"></i> My Profile
+                        </a>
+                        <a href="#" class="dropdown-item">
+                            <i class="fas fa-cog"></i> Settings
+                        </a>
+                        <a href="#" class="dropdown-item">
+                            <i class="fas fa-lock"></i> Change Password
+                        </a>
+                        <div class="dropdown-divider"></div>
+                        <a href="../student/logout.html" class="dropdown-item">
+                            <i class="fas fa-sign-out-alt"></i> Logout
+                        </a>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Page Header -->
+        <div class="page-header">
+            <div>
+                <h5>Salary & Payroll</h5>
+                <div class="breadcrumb">
+                    <span class="breadcrumb-item"><a href="teacher-dashboard.html">Dashboard</a></span>
+                    <span class="breadcrumb-item active">Salary</span>
+                </div>
+            </div>
+            <div>
+                <span class="badge" style="background: var(--gradient-light); color: var(--primary-red); padding: 12px 25px; border-radius: 15px;">
+                    <i class="fas fa-calendar-alt me-2"></i>March 2026
+                </span>
+            </div>
+        </div>
+
+        <!-- Statistics Cards -->
+        <div class="stats-grid">
+            <div class="stat-card" data-aos="fade-up">
+                <div class="stat-icon">
+                    <i class="fas fa-wallet"></i>
+                </div>
+                <div class="stat-value">₹85,000</div>
+                <div class="stat-label">Monthly Salary</div>
+            </div>
+
+            <div class="stat-card" data-aos="fade-up" data-aos-delay="100">
+                <div class="stat-icon">
+                    <i class="fas fa-history"></i>
+                </div>
+                <div class="stat-value">₹4,25,000</div>
+                <div class="stat-label">YTD Earnings</div>
+            </div>
+
+            <div class="stat-card" data-aos="fade-up" data-aos-delay="200">
+                <div class="stat-icon">
+                    <i class="fas fa-file-invoice"></i>
+                </div>
+                <div class="stat-value">12</div>
+                <div class="stat-label">Slips Generated</div>
+            </div>
+
+            <div class="stat-card" data-aos="fade-up" data-aos-delay="300">
+                <div class="stat-icon">
+                    <i class="fas fa-credit-card"></i>
+                </div>
+                <div class="stat-value">05 Mar</div>
+                <div class="stat-label">Next Payment</div>
+            </div>
+        </div>
+
+        <!-- Tab Navigation -->
+        <div class="salary-tabs">
+            <button class="tab-btn active" onclick="switchTab('details')">Salary Details</button>
+            <button class="tab-btn" onclick="switchTab('history')">Payment History</button>
+            <button class="tab-btn" onclick="switchTab('components')">Salary Components</button>
+        </div>
+
+        <!-- Salary Details Section -->
+        <div id="detailsSection" class="salary-details-section">
+            <div class="salary-card" data-aos="fade-up">
+                <div class="salary-header">
+                    <div class="employee-info">
+                        <div class="employee-avatar">AK</div>
+                        <div class="employee-details">
+                            <h3>Ahmed Khan</h3>
+                            <p><i class="fas fa-id-card me-2"></i> Employee ID: TCH-2024-001</p>
+                            <p><i class="fas fa-envelope me-2"></i> ahmed.khan@school.edu</p>
+                            <p><i class="fas fa-phone me-2"></i> +92 300 1234567</p>
+                        </div>
+                    </div>
+                    <div class="salary-month">
+                        <h4>March 2026</h4>
+                        <span>Payment Date: 05 Mar 2026</span>
+                    </div>
+                </div>
+
+                <!-- Salary Summary Cards -->
+                <div class="salary-summary">
+                    <div class="summary-card">
+                        <div class="summary-label">Gross Salary</div>
+                        <div class="summary-amount">₹95,000</div>
+                        <div class="summary-note">+ Earnings</div>
+                    </div>
+                    <div class="summary-card">
+                        <div class="summary-label">Total Deductions</div>
+                        <div class="summary-amount">₹10,000</div>
+                        <div class="summary-note">- Tax & Others</div>
+                    </div>
+                    <div class="summary-card">
+                        <div class="summary-label">Net Salary</div>
+                        <div class="summary-amount">₹85,000</div>
+                        <div class="summary-note">Take Home</div>
+                    </div>
+                </div>
+
+                <!-- Salary Components Table -->
+                <h5 class="mb-3">Salary Breakdown</h5>
+                <table class="components-table">
+                    <thead>
+                        <tr>
+                            <th>Component</th>
+                            <th>Description</th>
+                            <th>Amount (₹)</th>
+                            <th>Type</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr>
+                            <td>Basic Salary</td>
+                            <td>Base pay as per grade</td>
+                            <td class="amount-positive">50,000</td>
+                            <td>Earning</td>
+                        </tr>
+                        <tr>
+                            <td>House Rent Allowance (HRA)</td>
+                            <td>30% of basic</td>
+                            <td class="amount-positive">15,000</td>
+                            <td>Earning</td>
+                        </tr>
+                        <tr>
+                            <td>Dearness Allowance (DA)</td>
+                            <td>15% of basic</td>
+                            <td class="amount-positive">7,500</td>
+                            <td>Earning</td>
+                        </tr>
+                        <tr>
+                            <td>Transport Allowance</td>
+                            <td>Fixed monthly</td>
+                            <td class="amount-positive">2,500</td>
+                            <td>Earning</td>
+                        </tr>
+                        <tr>
+                            <td>Medical Allowance</td>
+                            <td>Fixed monthly</td>
+                            <td class="amount-positive">2,000</td>
+                            <td>Earning</td>
+                        </tr>
+                        <tr>
+                            <td>Special Allowance</td>
+                            <td>Performance bonus</td>
+                            <td class="amount-positive">5,000</td>
+                            <td>Earning</td>
+                        </tr>
+                        <tr>
+                            <td>Overtime / Extra Classes</td>
+                            <td>10 hours @ ₹500/hr</td>
+                            <td class="amount-positive">5,000</td>
+                            <td>Earning</td>
+                        </tr>
+                        <tr>
+                            <td>Professional Tax</td>
+                            <td>State tax deduction</td>
+                            <td class="amount-negative">-2,500</td>
+                            <td>Deduction</td>
+                        </tr>
+                        <tr>
+                            <td>Provident Fund (PF)</td>
+                            <td>12% of basic</td>
+                            <td class="amount-negative">-6,000</td>
+                            <td>Deduction</td>
+                        </tr>
+                        <tr>
+                            <td>Income Tax (TDS)</td>
+                            <td>As per slab</td>
+                            <td class="amount-negative">-1,500</td>
+                            <td>Deduction</td>
+                        </tr>
+                        <tr class="net-salary">
+                            <td colspan="2"><strong>Net Salary</strong></td>
+                            <td colspan="2"><strong>₹85,000</strong></td>
+                        </tr>
+                    </tbody>
+                </table>
+
+                <!-- Action Buttons -->
+                <div class="d-flex gap-3 mt-4">
+                    <button class="btn btn-primary" onclick="downloadSalarySlip()">
+                        <i class="fas fa-download me-2"></i>Download Salary Slip (PDF)
+                    </button>
+                    <button class="btn btn-secondary" onclick="printSalarySlip()">
+                        <i class="fas fa-print me-2"></i>Print
+                    </button>
+                </div>
+            </div>
+        </div>
+
+        <!-- Payment History Section (Hidden by default) -->
+        <div id="historySection" class="history-section" style="display: none;">
+            <div class="salary-card" data-aos="fade-up">
+                <h5 class="mb-4">Payment History</h5>
+
+                <!-- Filters -->
+                <div class="row g-3 mb-4">
+                    <div class="col-md-3">
+                        <select class="form-select" id="yearFilter">
+                            <option value="2026">2026</option>
+                            <option value="2025">2025</option>
+                            <option value="2024">2024</option>
+                        </select>
+                    </div>
+                    <div class="col-md-3">
+                        <select class="form-select" id="monthFilter">
+                            <option value="">All Months</option>
+                            <option value="1">January</option>
+                            <option value="2">February</option>
+                            <option value="3">March</option>
+                            <option value="4">April</option>
+                            <option value="5">May</option>
+                            <option value="6">June</option>
+                            <option value="7">July</option>
+                            <option value="8">August</option>
+                            <option value="9">September</option>
+                            <option value="10">October</option>
+                            <option value="11">November</option>
+                            <option value="12">December</option>
+                        </select>
+                    </div>
+                    <div class="col-md-3">
+                        <select class="form-select" id="statusFilter">
+                            <option value="">All Status</option>
+                            <option value="paid">Paid</option>
+                            <option value="pending">Pending</option>
+                        </select>
+                    </div>
+                    <div class="col-md-3">
+                        <button class="btn btn-primary w-100" onclick="filterHistory()">
+                            <i class="fas fa-filter me-2"></i>Filter
+                        </button>
+                    </div>
+                </div>
+
+                <!-- History Table -->
+                <div class="table-responsive">
+                    <table class="history-table" id="historyTable">
+                        <thead>
+                            <tr>
+                                <th>Month/Year</th>
+                                <th>Payment Date</th>
+                                <th>Gross Salary</th>
+                                <th>Deductions</th>
+                                <th>Net Salary</th>
+                                <th>Status</th>
+                                <th>Actions</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <tr>
+                                <td><strong>March 2026</strong></td>
+                                <td>05 Mar 2026</td>
+                                <td>₹95,000</td>
+                                <td>₹10,000</td>
+                                <td>₹85,000</td>
+                                <td><span class="status-badge status-paid">Paid</span></td>
+                                <td>
+                                    <button class="action-btn" onclick="viewSlip('Mar 2026')" title="View Slip"><i class="fas fa-eye"></i></button>
+                                    <button class="action-btn" onclick="downloadSlip('Mar 2026')" title="Download"><i class="fas fa-download"></i></button>
+                                </td>
+                            </tr>
+                            <tr>
+                                <td><strong>February 2026</strong></td>
+                                <td>05 Feb 2026</td>
+                                <td>₹95,000</td>
+                                <td>₹10,000</td>
+                                <td>₹85,000</td>
+                                <td><span class="status-badge status-paid">Paid</span></td>
+                                <td>
+                                    <button class="action-btn" onclick="viewSlip('Feb 2026')" title="View Slip"><i class="fas fa-eye"></i></button>
+                                    <button class="action-btn" onclick="downloadSlip('Feb 2026')" title="Download"><i class="fas fa-download"></i></button>
+                                </td>
+                            </tr>
+                            <tr>
+                                <td><strong>January 2026</strong></td>
+                                <td>05 Jan 2026</td>
+                                <td>₹92,000</td>
+                                <td>₹9,500</td>
+                                <td>₹82,500</td>
+                                <td><span class="status-badge status-paid">Paid</span></td>
+                                <td>
+                                    <button class="action-btn" onclick="viewSlip('Jan 2026')" title="View Slip"><i class="fas fa-eye"></i></button>
+                                    <button class="action-btn" onclick="downloadSlip('Jan 2026')" title="Download"><i class="fas fa-download"></i></button>
+                                </td>
+                            </tr>
+                            <tr>
+                                <td><strong>December 2025</strong></td>
+                                <td>05 Dec 2025</td>
+                                <td>₹92,000</td>
+                                <td>₹9,500</td>
+                                <td>₹82,500</td>
+                                <td><span class="status-badge status-paid">Paid</span></td>
+                                <td>
+                                    <button class="action-btn" onclick="viewSlip('Dec 2025')" title="View Slip"><i class="fas fa-eye"></i></button>
+                                    <button class="action-btn" onclick="downloadSlip('Dec 2025')" title="Download"><i class="fas fa-download"></i></button>
+                                </td>
+                            </tr>
+                            <tr>
+                                <td><strong>November 2025</strong></td>
+                                <td>05 Nov 2025</td>
+                                <td>₹92,000</td>
+                                <td>₹9,500</td>
+                                <td>₹82,500</td>
+                                <td><span class="status-badge status-paid">Paid</span></td>
+                                <td>
+                                    <button class="action-btn" onclick="viewSlip('Nov 2025')" title="View Slip"><i class="fas fa-eye"></i></button>
+                                    <button class="action-btn" onclick="downloadSlip('Nov 2025')" title="Download"><i class="fas fa-download"></i></button>
+                                </td>
+                            </tr>
+                            <tr>
+                                <td><strong>October 2025</strong></td>
+                                <td>05 Oct 2025</td>
+                                <td>₹90,000</td>
+                                <td>₹9,000</td>
+                                <td>₹81,000</td>
+                                <td><span class="status-badge status-paid">Paid</span></td>
+                                <td>
+                                    <button class="action-btn" onclick="viewSlip('Oct 2025')" title="View Slip"><i class="fas fa-eye"></i></button>
+                                    <button class="action-btn" onclick="downloadSlip('Oct 2025')" title="Download"><i class="fas fa-download"></i></button>
+                                </td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+
+        <!-- Salary Components Section (Hidden by default) -->
+        <div id="componentsSection" class="salary-details-section" style="display: none;">
+            <div class="salary-card" data-aos="fade-up">
+                <h5 class="mb-4">Salary Components Breakdown</h5>
+
+                <div class="row g-4">
+                    <div class="col-md-6">
+                        <div class="card">
+                            <div class="card-header bg-red">
+                                <h6 class="mb-0 text-white">Earnings</h6>
+                            </div>
+                            <div class="card-body">
+                                <table class="table">
+                                    <tr>
+                                        <td>Basic Salary</td>
+                                        <td class="text-end fw600">₹50,000</td>
+                                    </tr>
+                                    <tr>
+                                        <td>House Rent Allowance (HRA)</td>
+                                        <td class="text-end fw600">₹15,000</td>
+                                    </tr>
+                                    <tr>
+                                        <td>Dearness Allowance (DA)</td>
+                                        <td class="text-end fw600">₹7,500</td>
+                                    </tr>
+                                    <tr>
+                                        <td>Transport Allowance</td>
+                                        <td class="text-end fw600">₹2,500</td>
+                                    </tr>
+                                    <tr>
+                                        <td>Medical Allowance</td>
+                                        <td class="text-end fw600">₹2,000</td>
+                                    </tr>
+                                    <tr>
+                                        <td>Special Allowance</td>
+                                        <td class="text-end fw600">₹5,000</td>
+                                    </tr>
+                                    <tr>
+                                        <td>Overtime / Extra Classes</td>
+                                        <td class="text-end fw600">₹5,000</td>
+                                    </tr>
+                                    <tr class="table-active">
+                                        <td><strong>Total Earnings</strong></td>
+                                        <td class="text-end"><strong>₹87,000</strong></td>
+                                    </tr>
+                                </table>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="col-md-6">
+                        <div class="card">
+                            <div class="card-header bg-red">
+                                <h6 class="mb-0 text-white">Deductions</h6>
+                            </div>
+                            <div class="card-body">
+                                <table class="table">
+                                    <tr>
+                                        <td>Professional Tax</td>
+                                        <td class="text-end fw600">₹2,500</td>
+                                    </tr>
+                                    <tr>
+                                        <td>Provident Fund (PF) - 12%</td>
+                                        <td class="text-end fw600">₹6,000</td>
+                                    </tr>
+                                    <tr>
+                                        <td>Income Tax (TDS)</td>
+                                        <td class="text-end fw600">₹1,500</td>
+                                    </tr>
+                                    <tr class="table-active">
+                                        <td><strong>Total Deductions</strong></td>
+                                        <td class="text-end"><strong>₹10,000</strong></td>
+                                    </tr>
+                                </table>
+                            </div>
+                        </div>
+
+                        <div class="card mt-4">
+                            <div class="card-header bg-red">
+                                <h6 class="mb-0 text-white">Net Salary</h6>
+                            </div>
+                            <div class="card-body">
+                                <h3 class="text-center" style="color: var(--primary-red);">₹77,000</h3>
+                                <p class="text-center text-muted">Total Earnings - Total Deductions</p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Footer -->
+        <div class="footer">
+            <p class="mb-0 small">© 2026 The Little Angel School System | Teacher Portal</p>
+            <div class="d-flex gap-4">
+                <a href="#">Help</a>
+                <a href="#">Privacy</a>
+                <a href="#">Terms</a>
+            </div>
+        </div>
+
+    </div>
+
+    <script src="https://unpkg.com/aos@2.3.1/dist/aos.js"></script>
+    
+    <script>
+        // Initialize AOS
+        AOS.init({
+            duration: 800,
+            once: true
+        });
+
+        // Sidebar functions
+        function toggleSidebar() {
+            document.getElementById('sidebar').classList.toggle('show');
+        }
+
+        function toggleProfileDropdown(event) {
+            event.stopPropagation();
+            document.getElementById('profileDropdown').classList.toggle('show');
+        }
+
+        // Close dropdowns
+        document.addEventListener('click', function(event) {
+            const profileDropdown = document.getElementById('profileDropdown');
+            const avatarContainer = document.querySelector('.user-avatar-container');
+            
+            if (profileDropdown && avatarContainer && !avatarContainer.contains(event.target)) {
+                profileDropdown.classList.remove('show');
+            }
+
+            const sidebar = document.getElementById('sidebar');
+            const menuToggle = document.querySelector('.hamburger-menu');
+            if (window.innerWidth <= 992 && sidebar && menuToggle) {
+                if (!sidebar.contains(event.target) && !menuToggle.contains(event.target)) {
+                    sidebar.classList.remove('show');
+                }
+            }
+        });
+
+        // Switch tabs
+        function switchTab(tab) {
+            // Update tab buttons
+            document.querySelectorAll('.tab-btn').forEach(btn => {
+                btn.classList.remove('active');
+            });
+            event.target.classList.add('active');
+            
+            // Hide all sections
+            document.getElementById('detailsSection').style.display = 'none';
+            document.getElementById('historySection').style.display = 'none';
+            document.getElementById('componentsSection').style.display = 'none';
+            
+            // Show selected section
+            if (tab === 'details') {
+                document.getElementById('detailsSection').style.display = 'block';
+            } else if (tab === 'history') {
+                document.getElementById('historySection').style.display = 'block';
+            } else if (tab === 'components') {
+                document.getElementById('componentsSection').style.display = 'block';
+            }
+        }
+
+        // Download Salary Slip
+        function downloadSalarySlip() {
+            Swal.fire({
+                title: 'Downloading...',
+                html: generateSalarySlipHTML(),
+                showCancelButton: true,
+                confirmButtonText: 'Download PDF',
+                cancelButtonText: 'Close',
+                confirmButtonColor: '#e31b23',
+                width: '700px'
+            }).then((result) => {
+                if (result.isConfirmed) {
+                    Swal.fire('Downloaded!', 'Salary slip has been downloaded', 'success');
+                }
+            });
+        }
+
+        // Generate Salary Slip HTML
+        function generateSalarySlipHTML() {
+            return `
+                <div class="salary-slip">
+                    <div class="slip-header">
+                        <div class="slip-school">The Little Angel School</div>
+                        <div class="slip-title">Salary Slip - March 2026</div>
+                    </div>
+                    <div class="slip-body">
+                        <div class="slip-row">
+                            <span class="slip-label">Employee Name:</span>
+                            <span class="slip-value">Ahmed Khan</span>
+                        </div>
+                        <div class="slip-row">
+                            <span class="slip-label">Employee ID:</span>
+                            <span class="slip-value">TCH-2024-001</span>
+                        </div>
+                        <div class="slip-row">
+                            <span class="slip-label">Designation:</span>
+                            <span class="slip-value">Mathematics Teacher</span>
+                        </div>
+                        <div class="slip-row">
+                            <span class="slip-label">Department:</span>
+                            <span class="slip-value">Mathematics</span>
+                        </div>
+                        <div class="slip-row">
+                            <span class="slip-label">Payment Date:</span>
+                            <span class="slip-value">March 5, 2026</span>
+                        </div>
+                        <div class="slip-row">
+                            <span class="slip-label">Basic Salary:</span>
+                            <span class="slip-value">₹50,000</span>
+                        </div>
+                        <div class="slip-row">
+                            <span class="slip-label">HRA:</span>
+                            <span class="slip-value">₹15,000</span>
+                        </div>
+                        <div class="slip-row">
+                            <span class="slip-label">DA:</span>
+                            <span class="slip-value">₹7,500</span>
+                        </div>
+                        <div class="slip-row">
+                            <span class="slip-label">Transport Allowance:</span>
+                            <span class="slip-value">₹2,500</span>
+                        </div>
+                        <div class="slip-row">
+                            <span class="slip-label">Medical Allowance:</span>
+                            <span class="slip-value">₹2,000</span>
+                        </div>
+                        <div class="slip-row">
+                            <span class="slip-label">Special Allowance:</span>
+                            <span class="slip-value">₹5,000</span>
+                        </div>
+                        <div class="slip-row">
+                            <span class="slip-label">Overtime:</span>
+                            <span class="slip-value">₹5,000</span>
+                        </div>
+                        <div class="slip-row">
+                            <span class="slip-label">Gross Earnings:</span>
+                            <span class="slip-value">₹87,000</span>
+                        </div>
+                        <div class="slip-row">
+                            <span class="slip-label">Professional Tax:</span>
+                            <span class="slip-value">-₹2,500</span>
+                        </div>
+                        <div class="slip-row">
+                            <span class="slip-label">Provident Fund:</span>
+                            <span class="slip-value">-₹6,000</span>
+                        </div>
+                        <div class="slip-row">
+                            <span class="slip-label">Income Tax:</span>
+                            <span class="slip-value">-₹1,500</span>
+                        </div>
+                        <div class="slip-row">
+                            <span class="slip-label">Total Deductions:</span>
+                            <span class="slip-value">₹10,000</span>
+                        </div>
+                        <div class="slip-total">
+                            Net Salary: ₹77,000
+                        </div>
+                    </div>
+                    <div class="slip-footer">
+                        <p>This is a computer generated slip. No signature required.</p>
+                        <p>Thank you for your contribution!</p>
+                    </div>
+                </div>
+            `;
+        }
+
+        // Print Salary Slip
+        function printSalarySlip() {
+            Swal.fire({
+                icon: 'info',
+                title: 'Print',
+                text: 'Preparing salary slip for printing...',
+                timer: 1500,
+                showConfirmButton: false
+            });
+        }
+
+        // View Slip
+        function viewSlip(month) {
+            downloadSalarySlip();
+        }
+
+        // Download Slip
+        function downloadSlip(month) {
+            Swal.fire({
+                icon: 'success',
+                title: 'Downloading...',
+                text: `Salary slip for ${month}`,
+                timer: 1500,
+                showConfirmButton: false
+            });
+        }
+
+        // Filter History
+        function filterHistory() {
+            Swal.fire({
+                icon: 'info',
+                title: 'Filter Applied',
+                text: 'Payment history has been filtered',
+                timer: 1000,
+                showConfirmButton: false
+            });
+        }
+
+        // Initialize DataTable
+        $(document).ready(function() {
+            $('#historyTable').DataTable({
+                pageLength: 5,
+                ordering: true,
+                searching: true,
+                dom: 'rtip'
+            });
+        });
+    </script>
+</body>
+</html>
