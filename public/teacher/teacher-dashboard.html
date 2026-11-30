@@ -1,0 +1,27 @@
+<!DOCTYPE html><html lang="en"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0"><title>Teacher Dashboard | The Little Angel School</title><link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.2/css/all.min.css" rel="stylesheet"><link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;600;700;800&display=swap" rel="stylesheet"><link href="/css/style.css" rel="stylesheet"></head><body>
+<header class="topbar"><div class="brand"><i class="fas fa-graduation-cap"></i> The Little Angel <span>School</span></div><nav><a href="/teacher/teacher-dashboard.html" class="active">Dashboard</a><a href="/admin/attendance.html">Mark Attendance</a><a href="#" onclick="logout();return false">Sign Out</a></nav></header>
+<div class="container">
+<h1>Welcome, <span data-user-name></span></h1>
+<p class="muted">Teacher portal — your classes, students, and today's attendance, from the real database.</p>
+<div class="grid"><div class="stat"><div class="num" id="t-students">—</div><div class="lbl">Students in total</div></div><div class="stat"><div class="num" id="t-classes">—</div><div class="lbl">Classes</div></div><div class="stat"><div class="num" id="t-present">—</div><div class="lbl">Present today</div></div></div>
+<div class="card"><h2>Your students</h2><div class="table-wrap"><table><thead><tr><th>Student ID</th><th>Name</th><th>Class</th><th>Status</th></tr></thead><tbody id="rows"></tbody></table></div></div>
+<div class="card"><h2>Quick actions</h2><p><a class="btn" href="/admin/attendance.html">Mark attendance</a></p><p class="muted">Subjects, exams, syllabus, leave, and salary pages from the old site are not wired to a real API yet — they are listed in CHANGES.md as deliberately not included in this rebuild. Tell us which one you need next and it will be wired the same way.</p></div>
+</div>
+<script src="/js/app.js"></script>
+<script>
+(async () => {
+  if (!requireAuth()) return;
+  const user = guardRole(['teacher', 'admin']); if (!user) return;
+  setUserChip();
+  try {
+    const s = await api('/dashboard/summary'); const d = s.data || s;
+    document.getElementById('t-students').textContent = d.students ?? 0;
+    document.getElementById('t-classes').textContent = d.classes ?? 0;
+    document.getElementById('t-present').textContent = d.present_today ?? 0;
+    const list = await apiList('/students?limit=20');
+    const tb = document.getElementById('rows');
+    if (!list.length) { emptyState(tb, 4, 'No students yet'); return; }
+    tb.innerHTML = list.map((x) => `<tr><td>${esc(x.student_id)}</td><td>${esc(x.name)}</td><td>${esc(x.class)}</td><td><span class="badge ${x.status}">${esc(x.status)}</span></td></tr>`).join('');
+  } catch (e) { toast(e.message, true); }
+})();
+</script></body></html>

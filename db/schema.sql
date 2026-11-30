@@ -1,0 +1,207 @@
+-- The Little Angel School System — PostgreSQL schema (Neon / Vercel Postgres)
+-- Run with:  npm run setup-db        (needs DATABASE_URL)
+-- Or in psql: psql "$DATABASE_URL" -f db/schema.sql
+--
+-- INTENTIONALLY EMPTY: this schema creates tables only. It seeds NO students,
+-- NO teachers, NO fees, NO attendance and NO demo users. The UI shows a proper
+-- empty state until real records are added through the app.
+-- The only account ever created is the admin created by scripts/seed-admin.js
+-- from ADMIN_EMAIL / ADMIN_PASSWORD environment variables.
+
+CREATE TABLE IF NOT EXISTS academic_year (
+  academic_year_id SERIAL PRIMARY KEY,
+  year_name VARCHAR(50) NOT NULL UNIQUE,
+  start_date DATE,
+  end_date DATE,
+  is_current BOOLEAN DEFAULT FALSE,
+  status VARCHAR(20) DEFAULT 'Active',
+  created_at TIMESTAMPTZ DEFAULT NOW()
+);
+
+CREATE TABLE IF NOT EXISTS teachers (
+  teacher_id SERIAL PRIMARY KEY,
+  name VARCHAR(100) NOT NULL,
+  email VARCHAR(100) UNIQUE NOT NULL,
+  phone VARCHAR(20) NOT NULL,
+  qualification VARCHAR(100),
+  specialization VARCHAR(100),
+  joining_date DATE,
+  salary NUMERIC(10,2) DEFAULT 50000.00,
+  status VARCHAR(20) DEFAULT 'active' CHECK (status IN ('active','inactive','on-leave')),
+  department VARCHAR(50) DEFAULT 'General',
+  address TEXT,
+  gender VARCHAR(10) DEFAULT 'Male' CHECK (gender IN ('Male','Female','Other')),
+  created_at TIMESTAMPTZ DEFAULT NOW(),
+  updated_at TIMESTAMPTZ DEFAULT NOW()
+);
+
+CREATE TABLE IF NOT EXISTS classes (
+  class_id SERIAL PRIMARY KEY,
+  class_name VARCHAR(20) NOT NULL UNIQUE,
+  grade_level VARCHAR(50),
+  section VARCHAR(10) DEFAULT 'A',
+  capacity INT DEFAULT 30,
+  max_students INT DEFAULT 30,
+  class_teacher VARCHAR(100),
+  class_teacher_id INT REFERENCES teachers(teacher_id) ON DELETE SET NULL,
+  created_at TIMESTAMPTZ DEFAULT NOW()
+);
+
+CREATE SEQUENCE IF NOT EXISTS student_seq START 1;
+CREATE TABLE IF NOT EXISTS students (
+  id SERIAL PRIMARY KEY,
+  student_id VARCHAR(20) UNIQUE NOT NULL
+    DEFAULT ('ST' || LPAD(nextval('student_seq')::text, 3, '0')),
+  name VARCHAR(100) NOT NULL,
+  class VARCHAR(20) NOT NULL,
+  class_id INT REFERENCES classes(class_id) ON DELETE SET NULL,
+  roll_no VARCHAR(20) NOT NULL,
+  parent_name VARCHAR(100) NOT NULL,
+  contact VARCHAR(20) NOT NULL,
+  email VARCHAR(100),
+  address TEXT,
+  gender VARCHAR(10) DEFAULT 'Male' CHECK (gender IN ('Male','Female','Other')),
+  dob DATE,
+  blood_group VARCHAR(5),
+  admission_date DATE,
+  previous_school VARCHAR(200),
+  father_occupation VARCHAR(100),
+  mother_name VARCHAR(100),
+  emergency_contact VARCHAR(20),
+  status VARCHAR(20) DEFAULT 'active' CHECK (status IN ('active','inactive')),
+  created_at TIMESTAMPTZ DEFAULT NOW(),
+  updated_at TIMESTAMPTZ DEFAULT NOW(),
+  UNIQUE (class, roll_no)
+);
+
+CREATE TABLE IF NOT EXISTS subjects (
+  subject_id SERIAL PRIMARY KEY,
+  subject_name VARCHAR(100) NOT NULL,
+  subject_code VARCHAR(20) UNIQUE NOT NULL,
+  class_id INT REFERENCES classes(class_id) ON DELETE SET NULL,
+  class_name VARCHAR(20),
+  teacher_id INT REFERENCES teachers(teacher_id) ON DELETE SET NULL,
+  teacher_name VARCHAR(100),
+  credit_hours INT DEFAULT 3,
+  type VARCHAR(20) DEFAULT 'Core',
+  created_at TIMESTAMPTZ DEFAULT NOW()
+);
+
+CREATE TABLE IF NOT EXISTS exams (
+  exam_id SERIAL PRIMARY KEY,
+  exam_name VARCHAR(100) NOT NULL,
+  class_id INT REFERENCES classes(class_id) ON DELETE SET NULL,
+  class_name VARCHAR(20),
+  subject_id INT REFERENCES subjects(subject_id) ON DELETE SET NULL,
+  subject_name VARCHAR(100),
+  student_id VARCHAR(20) REFERENCES students(student_id) ON DELETE CASCADE,
+  student_name VARCHAR(100),
+  marks_obtained NUMERIC(5,2),
+  total_marks NUMERIC(5,2) DEFAULT 100.00,
+  grade VARCHAR(5),
+  exam_date DATE,
+  status VARCHAR(20) DEFAULT 'Scheduled',
+  created_at TIMESTAMPTZ DEFAULT NOW()
+);
+
+CREATE TABLE IF NOT EXISTS fee_structure (
+  fee_structure_id SERIAL PRIMARY KEY,
+  class_name VARCHAR(20) NOT NULL,
+  month VARCHAR(20) NOT NULL,
+  year INT NOT NULL,
+  amount NUMERIC(10,2) NOT NULL,
+  due_date DATE,
+  created_at TIMESTAMPTZ DEFAULT NOW(),
+  UNIQUE (class_name, month, year)
+);
+
+CREATE TABLE IF NOT EXISTS fees (
+  fee_id SERIAL PRIMARY KEY,
+  voucher_no VARCHAR(30) UNIQUE NOT NULL
+    DEFAULT ('VCH-' || LPAD(nextval('student_seq')::text, 6, '0')),
+  student_id VARCHAR(20) NOT NULL REFERENCES students(student_id) ON DELETE CASCADE,
+  student_name VARCHAR(100),
+  class_name VARCHAR(20),
+  month VARCHAR(20) NOT NULL,
+  year INT NOT NULL,
+  amount NUMERIC(10,2) NOT NULL,
+  fine_amount NUMERIC(10,2) DEFAULT 0.00,
+  total_amount NUMERIC(10,2),
+  due_date DATE,
+  payment_date DATE,
+  payment_method VARCHAR(20) DEFAULT 'Cash'
+    CHECK (payment_method IN ('Cash','Online','Cheque','Bank Transfer')),
+  status VARCHAR(20) DEFAULT 'Pending'
+    CHECK (status IN ('Paid','Pending','Overdue')),
+  transaction_id VARCHAR(100),
+  created_at TIMESTAMPTZ DEFAULT NOW(),
+  UNIQUE (student_id, month, year)
+);
+
+CREATE TABLE IF NOT EXISTS payment_transactions (
+  payment_id SERIAL PRIMARY KEY,
+  fee_id INT NOT NULL REFERENCES fees(fee_id) ON DELETE CASCADE,
+  student_id VARCHAR(20) NOT NULL REFERENCES students(student_id) ON DELETE CASCADE,
+  amount NUMERIC(10,2) NOT NULL CHECK (amount > 0),
+  payment_method VARCHAR(20) NOT NULL DEFAULT 'Cash',
+  transaction_ref VARCHAR(100),
+  receipt_no VARCHAR(30) UNIQUE NOT NULL
+    DEFAULT ('RCP-' || LPAD(nextval('student_seq')::text, 6, '0')),
+  paid_at TIMESTAMPTZ DEFAULT NOW(),
+  recorded_by INT -- users.id (no FK here: users table is created below)
+);
+
+CREATE TABLE IF NOT EXISTS attendance (
+  attendance_id SERIAL PRIMARY KEY,
+  type VARCHAR(10) DEFAULT 'student' CHECK (type IN ('student','teacher')),
+  ref_id VARCHAR(20) NOT NULL,
+  name VARCHAR(100),
+  class_name VARCHAR(20),
+  date DATE NOT NULL,
+  status VARCHAR(20) NOT NULL CHECK (status IN ('present','absent','late','leave')),
+  remarks VARCHAR(255),
+  created_at TIMESTAMPTZ DEFAULT NOW(),
+  UNIQUE (type, ref_id, date)
+);
+
+CREATE TABLE IF NOT EXISTS payroll (
+  payroll_id SERIAL PRIMARY KEY,
+  teacher_id INT NOT NULL REFERENCES teachers(teacher_id) ON DELETE CASCADE,
+  teacher_name VARCHAR(100),
+  month VARCHAR(20) NOT NULL,
+  year INT NOT NULL,
+  basic_salary NUMERIC(10,2) NOT NULL,
+  allowances NUMERIC(10,2) DEFAULT 0.00,
+  deductions NUMERIC(10,2) DEFAULT 0.00,
+  net_salary NUMERIC(10,2) NOT NULL,
+  payment_status VARCHAR(20) DEFAULT 'Pending' CHECK (payment_status IN ('Paid','Pending')),
+  payment_date DATE,
+  payment_method VARCHAR(50) DEFAULT 'Bank Transfer',
+  created_at TIMESTAMPTZ DEFAULT NOW(),
+  UNIQUE (teacher_id, month, year)
+);
+
+CREATE TABLE IF NOT EXISTS users (
+  id SERIAL PRIMARY KEY,
+  username VARCHAR(50) UNIQUE NOT NULL,
+  email VARCHAR(100) UNIQUE NOT NULL,
+  password VARCHAR(255) NOT NULL,
+  role VARCHAR(20) NOT NULL CHECK (role IN ('admin','teacher','student')),
+  name VARCHAR(100),
+  ref_id VARCHAR(20),
+  must_change_password BOOLEAN DEFAULT FALSE,
+  last_login TIMESTAMPTZ,
+  created_at TIMESTAMPTZ DEFAULT NOW()
+);
+
+CREATE TABLE IF NOT EXISTS settings (
+  setting_id SERIAL PRIMARY KEY,
+  setting_key VARCHAR(50) UNIQUE NOT NULL,
+  setting_value TEXT NOT NULL
+);
+
+CREATE INDEX IF NOT EXISTS idx_students_class ON students(class);
+CREATE INDEX IF NOT EXISTS idx_fees_student ON fees(student_id);
+CREATE INDEX IF NOT EXISTS idx_attendance_date ON attendance(date);
+CREATE INDEX IF NOT EXISTS idx_attendance_ref ON attendance(type, ref_id);
+CREATE INDEX IF NOT EXISTS idx_exams_student ON exams(student_id);

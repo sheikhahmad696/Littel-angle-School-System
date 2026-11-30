@@ -1,0 +1,35 @@
+<!DOCTYPE html><html lang="en"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0"><title>Students | Admin — The Little Angel School</title><link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.2/css/all.min.css" rel="stylesheet"><link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;600;700;800&display=swap" rel="stylesheet"><link href="/css/style.css" rel="stylesheet"></head><body>
+<header class="topbar"><div class="brand"><i class="fas fa-graduation-cap"></i> The Little Angel <span>School</span></div><nav><a href="/admin/admin-dashboard.html">Dashboard</a><a href="/admin/students.html" class="active">Students</a><a href="/admin/teachers.html">Teachers</a><a href="/admin/classes.html">Classes</a><a href="/admin/fees.html">Fees</a><a href="/admin/attendance.html">Attendance</a><a href="#" onclick="logout();return false">Sign Out</a></nav></header>
+<div class="container">
+<h1>Students</h1><p class="muted">Real records from the database. Add a student below — it appears here immediately, and nowhere else until you add it.</p>
+<div class="card"><h2>Add a student</h2><form id="addForm">
+<div class="form-row"><div><label>Full name *</label><input name="name" required></div><div><label>Class *</label><input name="class" placeholder="e.g. 5A" required></div><div><label>Roll number *</label><input name="roll_no" required></div></div>
+<div class="form-row"><div><label>Parent / guardian name *</label><input name="parent_name" required></div><div><label>Contact *</label><input name="contact" required></div><div><label>Email</label><input name="email" type="email"></div></div>
+<div class="form-row"><div><label>Gender</label><select name="gender"><option>Male</option><option>Female</option><option>Other</option></select></div><div><label>Date of birth</label><input name="dob" type="date"></div><div><label>Admission date</label><input name="admission_date" type="date"></div></div>
+<button class="btn" type="submit"><i class="fas fa-plus"></i> Add Student</button></form></div>
+<div class="card"><h2>All students</h2>
+<div class="form-row"><div><input id="search" placeholder="Search by name, student ID, parent or contact…"></div><div><select id="statusFilter"><option value="">All statuses</option><option value="active">Active</option><option value="inactive">Inactive</option></select></div><div><button class="btn secondary" onclick="load()">Search</button></div></div>
+<div class="table-wrap"><table><thead><tr><th>Student ID</th><th>Name</th><th>Class</th><th>Roll No</th><th>Parent</th><th>Contact</th><th>Status</th><th></th></tr></thead><tbody id="rows"></tbody></table></div>
+<p class="muted" id="count"></p></div>
+</div>
+<script src="/js/app.js"></script>
+<script>
+async function load() {
+  const q = new URLSearchParams({ search: document.getElementById('search').value, status: document.getElementById('statusFilter').value, limit: 50 });
+  const data = await api('/students?' + q.toString());
+  const list = data.data || [];
+  const tb = document.getElementById('rows');
+  document.getElementById('count').textContent = (data.pagination ? data.pagination.totalItems : list.length) + ' student(s) in total.';
+  if (!list.length) { emptyState(tb, 8, 'No students yet'); return; }
+  tb.innerHTML = list.map((s) => `<tr><td>${esc(s.student_id)}</td><td>${esc(s.name)}</td><td>${esc(s.class)}</td><td>${esc(s.roll_no)}</td><td>${esc(s.parent_name)}</td><td>${esc(s.contact)}</td><td><span class="badge ${s.status}">${esc(s.status)}</span></td><td><button class="btn small secondary" onclick="toggleStatus('${esc(s.student_id)}')">Toggle status</button> <button class="btn small danger" onclick="removeStudent('${esc(s.student_id)}')">Delete</button></td></tr>`).join('');
+}
+async function toggleStatus(id) { await api(`/students/${id}/toggle-status`, { method: 'PUT' }); toast('Status updated.'); load(); }
+async function removeStudent(id) { if (!confirm('Delete this student? This cannot be undone.')) return; await api(`/students/${id}`, { method: 'DELETE' }); toast('Student deleted.'); load(); }
+document.getElementById('addForm').addEventListener('submit', async (e) => {
+  e.preventDefault();
+  const body = Object.fromEntries(new FormData(e.target).entries());
+  try { const r = await api('/students', { method: 'POST', body: JSON.stringify(body) }); toast('Student added: ' + (r.data?.student_id || '')); e.target.reset(); load(); }
+  catch (err) { toast(err.message, true); }
+});
+if (requireAuth()) { guardRole(['admin']); setUserChip(); load().catch((e) => toast(e.message, true)); }
+</script></body></html>

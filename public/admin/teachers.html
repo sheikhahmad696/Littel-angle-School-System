@@ -1,0 +1,28 @@
+<!DOCTYPE html><html lang="en"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0"><title>Teachers | Admin — The Little Angel School</title><link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.2/css/all.min.css" rel="stylesheet"><link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;600;700;800&display=swap" rel="stylesheet"><link href="/css/style.css" rel="stylesheet"></head><body>
+<header class="topbar"><div class="brand"><i class="fas fa-graduation-cap"></i> The Little Angel <span>School</span></div><nav><a href="/admin/admin-dashboard.html">Dashboard</a><a href="/admin/students.html">Students</a><a href="/admin/teachers.html" class="active">Teachers</a><a href="/admin/classes.html">Classes</a><a href="/admin/fees.html">Fees</a><a href="/admin/attendance.html">Attendance</a><a href="#" onclick="logout();return false">Sign Out</a></nav></header>
+<div class="container">
+<h1>Teachers</h1><p class="muted">Real records from the database. To give a teacher a login, create their user account from the admin account settings after adding them here.</p>
+<div class="card"><h2>Add a teacher</h2><form id="addForm">
+<div class="form-row"><div><label>Full name *</label><input name="name" required></div><div><label>Email *</label><input name="email" type="email" required></div><div><label>Phone *</label><input name="phone" required></div></div>
+<div class="form-row"><div><label>Qualification</label><input name="qualification"></div><div><label>Specialization / subject</label><input name="specialization"></div><div><label>Department</label><input name="department" value="General"></div></div>
+<div class="form-row"><div><label>Monthly salary (PKR)</label><input name="salary" type="number" min="0" value="50000"></div><div><label>Joining date</label><input name="joining_date" type="date"></div><div><label>Gender</label><select name="gender"><option>Male</option><option>Female</option><option>Other</option></select></div></div>
+<button class="btn" type="submit"><i class="fas fa-plus"></i> Add Teacher</button></form></div>
+<div class="card"><h2>All teachers</h2><div class="table-wrap"><table><thead><tr><th>Name</th><th>Email</th><th>Phone</th><th>Department</th><th>Salary</th><th>Status</th><th></th></tr></thead><tbody id="rows"></tbody></table></div></div>
+</div>
+<script src="/js/app.js"></script>
+<script>
+async function load() {
+  const list = await apiList('/teachers?limit=50');
+  const tb = document.getElementById('rows');
+  if (!list.length) { emptyState(tb, 7, 'No teachers yet'); return; }
+  tb.innerHTML = list.map((t) => `<tr><td>${esc(t.name)}</td><td>${esc(t.email)}</td><td>${esc(t.phone)}</td><td>${esc(t.department)}</td><td>${money(t.salary)}</td><td><span class="badge ${t.status}">${esc(t.status)}</span></td><td><button class="btn small danger" onclick="removeTeacher(${t.teacher_id})">Delete</button></td></tr>`).join('');
+}
+async function removeTeacher(id) { if (!confirm('Delete this teacher?')) return; await api(`/teachers/${id}`, { method: 'DELETE' }); toast('Teacher deleted.'); load(); }
+document.getElementById('addForm').addEventListener('submit', async (e) => {
+  e.preventDefault();
+  const body = Object.fromEntries(new FormData(e.target).entries());
+  try { await api('/teachers', { method: 'POST', body: JSON.stringify(body) }); toast('Teacher added.'); e.target.reset(); load(); }
+  catch (err) { toast(err.message, true); }
+});
+if (requireAuth()) { guardRole(['admin']); setUserChip(); load().catch((e) => toast(e.message, true)); }
+</script></body></html>

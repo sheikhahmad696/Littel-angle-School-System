@@ -1,0 +1,34 @@
+<!DOCTYPE html><html lang="en"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0"><title>Student Dashboard | The Little Angel School</title><link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.2/css/all.min.css" rel="stylesheet"><link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;600;700;800&display=swap" rel="stylesheet"><link href="/css/style.css" rel="stylesheet"></head><body>
+<header class="topbar"><div class="brand"><i class="fas fa-graduation-cap"></i> The Little Angel <span>School</span></div><nav><a href="/student/student-dashboard.html" class="active">Dashboard</a><a href="#" onclick="logout();return false">Sign Out</a></nav></header>
+<div class="container">
+<h1>Welcome, <span data-user-name></span></h1>
+<p class="muted">Student portal — only your own record, attendance, and fees are shown here.</p>
+<div class="card" id="profileCard"><h2>My profile</h2><p class="muted" id="profileText">Loading…</p></div>
+<div class="card"><h2>My attendance</h2><div class="table-wrap"><table><thead><tr><th>Date</th><th>Status</th><th>Remarks</th></tr></thead><tbody id="attRows"></tbody></table></div></div>
+<div class="card"><h2>My fees</h2><div class="table-wrap"><table><thead><tr><th>Voucher</th><th>Month / Year</th><th>Amount</th><th>Status</th></tr></thead><tbody id="feeRows"></tbody></table></div></div>
+</div>
+<script src="/js/app.js"></script>
+<script>
+(async () => {
+  if (!requireAuth()) return;
+  const user = guardRole(['student', 'admin']); if (!user) return;
+  setUserChip();
+  try {
+    if (user.role === 'student' && user.ref_id) {
+      const s = await api('/students/' + encodeURIComponent(user.ref_id));
+      const d = s.data || s;
+      document.getElementById('profileText').innerHTML = `<strong>${esc(d.name)}</strong> &bull; ${esc(d.student_id)} &bull; Class ${esc(d.class)} &bull; Roll ${esc(d.roll_no)} &bull; ${esc(d.status)}`;
+    } else {
+      document.getElementById('profileText').textContent = 'Signed in as ' + user.role + '. Student records are shown once a student account is linked to a student ID.';
+    }
+    const att = await apiList('/attendance/students');
+    const atb = document.getElementById('attRows');
+    if (!att.length) emptyState(atb, 3, 'No attendance recorded yet');
+    else atb.innerHTML = att.slice(0, 20).map((a) => `<tr><td>${fmtDate(a.date)}</td><td><span class="badge ${a.status}">${esc(a.status)}</span></td><td>${esc(a.remarks || '')}</td></tr>`).join('');
+    const fees = await apiList('/fees?limit=20');
+    const fb = document.getElementById('feeRows');
+    if (!fees.length) emptyState(fb, 4, 'No fee vouchers yet');
+    else fb.innerHTML = fees.map((f) => `<tr><td>${esc(f.voucher_no || ('#' + f.fee_id))}</td><td>${esc(f.month)} ${esc(f.year)}</td><td>${money(f.total_amount || f.amount)}</td><td><span class="badge ${String(f.status).toLowerCase()}">${esc(f.status)}</span></td></tr>`).join('');
+  } catch (e) { toast(e.message, true); }
+})();
+</script></body></html>

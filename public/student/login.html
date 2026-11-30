@@ -1,0 +1,180 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Sign In | The Little Angel School System</title>
+<link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet">
+<link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.2/css/all.min.css" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+<link href="/css/style.css" rel="stylesheet">
+<style>
+body{background:#0f172a;min-height:100vh;display:flex;align-items:center;justify-content:center;padding:24px;color:#fff}
+#bg{position:fixed;inset:0;z-index:0}
+.auth-wrapper{position:relative;z-index:1;width:100%;max-width:1050px;background:rgba(30,41,59,.85);backdrop-filter:blur(24px);border:1px solid rgba(255,255,255,.1);border-radius:24px;box-shadow:0 25px 60px rgba(0,0,0,.5);overflow:hidden}
+.brand-panel{background:linear-gradient(135deg,rgba(227,27,35,.14),rgba(15,23,42,.6));border-right:1px solid rgba(255,255,255,.08);padding:48px 42px;display:flex;flex-direction:column;justify-content:space-between}
+.form-panel{background:#fff;color:#0f172a;padding:48px 42px}
+.role-selector{display:flex;background:#f1f5f9;padding:5px;border-radius:14px;margin-bottom:24px;gap:4px}
+.role-btn{flex:1;padding:10px;border:0;background:transparent;color:#64748b;font-weight:600;border-radius:10px;cursor:pointer}
+.role-btn.active{background:#fff;color:#e31b23;box-shadow:0 4px 12px rgba(0,0,0,.08)}
+.btn-submit{width:100%;padding:14px;background:linear-gradient(135deg,#e31b23,#b01018);color:#fff;border:0;border-radius:10px;font-weight:700;box-shadow:0 10px 25px rgba(227,27,35,.35);cursor:pointer}
+.btn-submit:disabled{opacity:.7;cursor:not-allowed}
+.error-box{display:none;background:#fee2e2;color:#991b1b;border-radius:10px;padding:11px 14px;font-size:14px;margin-bottom:16px}
+.error-box.show{display:block}
+.success-panel{display:none;text-align:center;padding:20px 0}
+.success-panel.show{display:block}
+</style>
+</head>
+<body>
+<canvas id="bg"></canvas>
+<div class="auth-wrapper"><div class="row g-0">
+<div class="col-lg-5 brand-panel">
+<div>
+<div class="d-flex align-items-center gap-3 mb-4"><div style="width:48px;height:48px;background:linear-gradient(135deg,#e31b23,#b01018);border-radius:12px;display:flex;align-items:center;justify-content:center;font-size:24px"><i class="fas fa-graduation-cap"></i></div><div><div style="font-size:21px;font-weight:800">The Little Angel <span style="color:#e31b23">School</span></div><div style="font-size:13px;color:#94a3b8">Educational Excellence &bull; Est. 2010</div></div></div>
+<h2 style="font-size:30px;font-weight:800;line-height:1.25;margin:36px 0 14px">Empowering Minds, Shaping Tomorrow</h2>
+<p style="color:#94a3b8;font-size:15px;line-height:1.6">Welcome to the unified digital portal for students, teachers, and administrators. Access grades, attendance, curriculum, and institutional management.</p>
+<div class="mt-4">
+<div class="d-flex gap-3 align-items-center p-3 mb-2 rounded-3" style="background:rgba(255,255,255,.04);border:1px solid rgba(255,255,255,.06)"><i class="fas fa-award" style="color:#f87171"></i> Real-Time Academic Reports &amp; Transcripts</div>
+<div class="d-flex gap-3 align-items-center p-3 mb-2 rounded-3" style="background:rgba(255,255,255,.04);border:1px solid rgba(255,255,255,.06)"><i class="fas fa-calendar-check" style="color:#60a5fa"></i> Automated Attendance &amp; Timetable Tracking</div>
+<div class="d-flex gap-3 align-items-center p-3 rounded-3" style="background:rgba(255,255,255,.04);border:1px solid rgba(255,255,255,.06)"><i class="fas fa-receipt" style="color:#34d399"></i> Instant Online Fee Vouchers &amp; Payment History</div>
+</div>
+</div>
+<div class="d-flex justify-content-between" style="font-size:13px;color:#64748b"><a href="/" style="color:#94a3b8"><i class="fas fa-arrow-left me-1"></i> Portal Hub</a><a href="/school/index.html" style="color:#94a3b8"><i class="fas fa-globe me-1"></i> School Website</a></div>
+</div>
+<div class="col-lg-7 form-panel">
+<div id="loginView">
+<h3 style="font-size:28px;font-weight:800">Welcome Back!</h3>
+<p class="muted mb-4">Choose your user role and sign in to your portal.</p>
+<div class="role-selector">
+<button type="button" class="role-btn active" id="btnStudent" onclick="selectRole('student')"><i class="fas fa-user-graduate"></i> Student</button>
+<button type="button" class="role-btn" id="btnTeacher" onclick="selectRole('teacher')"><i class="fas fa-chalkboard-teacher"></i> Teacher</button>
+<button type="button" class="role-btn" id="btnAdmin" onclick="selectRole('admin')"><i class="fas fa-user-shield"></i> Admin</button>
+</div>
+<div class="error-box" id="errorBox"></div>
+<form id="authForm">
+<div class="mb-3"><label id="lblIdentifier">Roll Number / Username</label>
+<div class="position-relative"><i class="fas fa-user" style="position:absolute;left:16px;top:15px;color:#94a3b8"></i>
+<input type="text" id="username" style="padding-left:44px" placeholder="e.g. your username or email" required autocomplete="username"></div></div>
+<div class="mb-3"><label>Password</label>
+<div class="position-relative"><i class="fas fa-lock" style="position:absolute;left:16px;top:15px;color:#94a3b8"></i>
+<input type="password" id="password" style="padding-left:44px;padding-right:44px" placeholder="Enter your password" required autocomplete="current-password">
+<i class="fas fa-eye" id="pwdToggle" onclick="togglePassword()" style="position:absolute;right:16px;top:15px;color:#94a3b8;cursor:pointer"></i></div>
+<p class="muted mt-1" id="capsWarning" style="display:none;color:#b45309">Caps Lock is on.</p></div>
+<div class="d-flex justify-content-between align-items-center mb-4" style="font-size:13px">
+<label class="d-flex align-items-center gap-2 mb-0" style="color:#475569"><input type="checkbox" id="rememberMe" checked style="width:16px"> Remember me</label>
+<a href="#" onclick="forgotPassword(event)" style="color:#e31b23;font-weight:600">Forgot Password?</a></div>
+<button type="submit" class="btn-submit" id="submitBtn"><span id="btnText"><i class="fas fa-sign-in-alt me-2"></i>Sign In</span></button>
+</form>
+<div class="mt-4 p-3 rounded-3" style="background:#f8fafc;border:1px dashed #cbd5e1;font-size:13px;color:#64748b">
+<i class="fas fa-shield-alt text-success me-1"></i> <strong>Real accounts only.</strong> There are no demo logins. If you do not have an account yet, ask an administrator to create one for you.
+</div>
+<div class="text-center mt-4"><span class="muted small">New student or parent? </span><a href="#" onclick="alert('Ask an administrator to create your account. Public sign-up is disabled.');return false;" style="color:#e31b23;font-weight:600" class="small">Request an Account <i class="fas fa-arrow-right ms-1"></i></a></div>
+</div>
+<div class="success-panel" id="successView">
+<i class="fas fa-check-circle" style="font-size:56px;color:#16a34a"></i>
+<h3 class="mt-3" id="welcomeName">Welcome!</h3>
+<p class="muted" id="welcomeRole"></p>
+<button class="btn-submit" id="continueBtn">Continue to Dashboard <i class="fas fa-arrow-right ms-2"></i></button>
+<button class="btn secondary w-100 mt-2" onclick="signOut()">Sign Out</button>
+</div>
+<div class="mt-4" id="changePwView" style="display:none">
+<h4>Change your password</h4>
+<p class="muted">Your administrator set a temporary password. Please choose a new one (at least 8 characters).</p>
+<div class="error-box" id="pwErrorBox"></div>
+<form id="changePwForm">
+<div class="mb-3"><label>Current (temporary) password</label><input type="password" id="currentPassword" required></div>
+<div class="mb-3"><label>New password</label><input type="password" id="newPassword" required minlength="8"></div>
+<button type="submit" class="btn-submit">Change Password &amp; Continue</button>
+</form>
+</div>
+</div>
+</div></div>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/gsap.min.js"></script>
+<script src="/js/app.js"></script>
+<script>
+let currentRole = 'student';
+let pendingRedirect = '/student/student-dashboard.html';
+function selectRole(role) {
+  currentRole = role;
+  document.getElementById('btnStudent').classList.toggle('active', role === 'student');
+  document.getElementById('btnTeacher').classList.toggle('active', role === 'teacher');
+  document.getElementById('btnAdmin').classList.toggle('active', role === 'admin');
+  const lbl = document.getElementById('lblIdentifier'), input = document.getElementById('username');
+  if (role === 'student') { lbl.textContent = 'Roll Number / Username'; input.placeholder = 'e.g. your username or email'; }
+  if (role === 'teacher') { lbl.textContent = 'Teacher ID / Email'; input.placeholder = 'e.g. your email'; }
+  if (role === 'admin') { lbl.textContent = 'Administrator ID'; input.placeholder = 'e.g. your email'; }
+}
+function togglePassword() {
+  const pwd = document.getElementById('password'), icon = document.getElementById('pwdToggle');
+  pwd.type = pwd.type === 'password' ? 'text' : 'password';
+  icon.className = pwd.type === 'password' ? 'fas fa-eye' : 'fas fa-eye-slash';
+}
+document.getElementById('password').addEventListener('keyup', (e) => {
+  document.getElementById('capsWarning').style.display = e.getModifierState && e.getModifierState('CapsLock') ? 'block' : 'none';
+});
+function showError(msg) { const b = document.getElementById('errorBox'); b.textContent = msg; b.classList.add('show'); }
+function forgotPassword(e) {
+  e.preventDefault();
+  alert('Forgot your password? Ask an administrator to reset it. They will give you a temporary password, and you will be asked to change it when you sign in.');
+}
+function signOut() { clearSession(); location.reload(); }
+document.getElementById('authForm').addEventListener('submit', async (e) => {
+  e.preventDefault();
+  const btn = document.getElementById('submitBtn'), btnText = document.getElementById('btnText');
+  document.getElementById('errorBox').classList.remove('show');
+  btn.disabled = true; btnText.innerHTML = '<span class="spinner-border spinner-border-sm me-2"></span> Authenticating...';
+  try {
+    // REAL login — POST /api/auth/login. No demo fallback.
+    const res = await fetch('/api/auth/login', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ username: document.getElementById('username').value.trim(), password: document.getElementById('password').value, role: currentRole }) });
+    const data = await res.json();
+    if (!res.ok || !data.success) throw new Error(data.message || 'Invalid username or password.');
+    saveSession(data.token, data.user);
+    pendingRedirect = data.redirectUrl || pendingRedirect;
+    if (data.user.must_change_password) {
+      document.getElementById('loginView').style.display = 'none';
+      document.getElementById('changePwView').style.display = 'block';
+    } else {
+      document.getElementById('loginView').style.display = 'none';
+      document.getElementById('welcomeName').textContent = 'Welcome, ' + (data.user.name || data.user.username) + '!';
+      document.getElementById('welcomeRole').textContent = 'Signed in as ' + data.user.role + '.';
+      document.getElementById('successView').classList.add('show');
+    }
+  } catch (err) {
+    showError(err.message);
+  } finally {
+    btn.disabled = false; btnText.innerHTML = '<i class="fas fa-sign-in-alt me-2"></i>Sign In';
+  }
+});
+document.getElementById('continueBtn').addEventListener('click', () => { window.location.href = pendingRedirect; });
+document.getElementById('changePwForm').addEventListener('submit', async (e) => {
+  e.preventDefault();
+  const box = document.getElementById('pwErrorBox'); box.classList.remove('show');
+  try {
+    const data = await api('/auth/change-password', { method: 'POST', body: JSON.stringify({ currentPassword: document.getElementById('currentPassword').value, newPassword: document.getElementById('newPassword').value }) });
+    toast('Password changed.');
+    window.location.href = pendingRedirect;
+  } catch (err) { box.textContent = err.message; box.classList.add('show'); }
+});
+(function () {
+  const params = new URLSearchParams(location.search);
+  const role = params.get('role');
+  if (role && ['student', 'teacher', 'admin'].includes(role.toLowerCase())) selectRole(role.toLowerCase());
+  try {
+    const canvas = document.getElementById('bg');
+    const renderer = new THREE.WebGLRenderer({ canvas, alpha: true });
+    const scene = new THREE.Scene();
+    const camera = new THREE.PerspectiveCamera(60, innerWidth / innerHeight, 0.1, 100); camera.position.z = 8;
+    const geo = new THREE.BufferGeometry(); const n = 500, pos = new Float32Array(n * 3);
+    for (let i = 0; i < n * 3; i++) pos[i] = (Math.random() - 0.5) * 20;
+    geo.setAttribute('position', new THREE.BufferAttribute(pos, 3));
+    scene.add(new THREE.Points(geo, new THREE.PointsMaterial({ color: 0xe31b23, size: 0.05, transparent: true, opacity: 0.75 })));
+    const resize = () => { renderer.setSize(innerWidth, innerHeight); camera.aspect = innerWidth / innerHeight; camera.updateProjectionMatrix(); };
+    addEventListener('resize', resize); resize();
+    (function tick() { requestAnimationFrame(tick); scene.rotation.y += 0.0006; renderer.render(scene, camera); })();
+  } catch (e) {}
+  try { gsap.from('.auth-wrapper', { y: 30, opacity: 0, duration: 0.8, ease: 'power3.out' }); } catch (e) {}
+})();
+</script>
+</body>
+</html>

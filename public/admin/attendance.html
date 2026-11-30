@@ -1,0 +1,47 @@
+<!DOCTYPE html><html lang="en"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0"><title>Attendance | Admin — The Little Angel School</title><link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.2/css/all.min.css" rel="stylesheet"><link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;600;700;800&display=swap" rel="stylesheet"><link href="/css/style.css" rel="stylesheet"></head><body>
+<header class="topbar"><div class="brand"><i class="fas fa-graduation-cap"></i> The Little Angel <span>School</span></div><nav><a href="/admin/admin-dashboard.html">Dashboard</a><a href="/admin/students.html">Students</a><a href="/admin/teachers.html">Teachers</a><a href="/admin/classes.html">Classes</a><a href="/admin/fees.html">Fees</a><a href="/admin/attendance.html" class="active">Attendance</a><a href="#" onclick="logout();return false">Sign Out</a></nav></header>
+<div class="container">
+<h1>Attendance</h1><p class="muted">Mark one student at a time, or load a class roster for a date and mark the whole class at once. One record per student per day.</p>
+<div class="card"><h2>Mark attendance</h2><form id="markForm">
+<div class="form-row"><div><label>Date *</label><input name="date" type="date" id="attDate" required></div><div><label>Student ID *</label><input name="ref_id" placeholder="e.g. ST001" required></div><div><label>Student name</label><input name="name"></div></div>
+<div class="form-row"><div><label>Class</label><input name="class_name" placeholder="e.g. 5A"></div><div><label>Status *</label><select name="status"><option value="present">Present</option><option value="absent">Absent</option><option value="late">Late</option><option value="leave">Leave</option></select></div><div><label>Remarks</label><input name="remarks"></div></div>
+<button class="btn" type="submit"><i class="fas fa-check"></i> Mark Attendance</button>
+<button class="btn secondary" type="button" onclick="loadRoster()">Load class roster for this date</button></form>
+<div id="roster" class="mt-3"></div></div>
+<div class="card"><h2>Records for selected date</h2>
+<div class="form-row"><div><input type="date" id="filterDate"></div><div><button class="btn secondary" onclick="load()">Show</button></div></div>
+<div class="table-wrap"><table><thead><tr><th>Date</th><th>Student</th><th>Class</th><th>Status</th><th>Remarks</th></tr></thead><tbody id="rows"></tbody></table></div></div>
+</div>
+<script src="/js/app.js"></script>
+<script>
+function today() { return new Date().toISOString().slice(0, 10); }
+async function load() {
+  const date = document.getElementById('filterDate').value || today();
+  const list = await apiList('/attendance/students?date=' + date);
+  const tb = document.getElementById('rows');
+  if (!list.length) { emptyState(tb, 5, 'No attendance recorded for ' + date); return; }
+  tb.innerHTML = list.map((a) => `<tr><td>${fmtDate(a.date)}</td><td>${esc(a.name || a.ref_id)}<br><small class="muted">${esc(a.ref_id)}</small></td><td>${esc(a.class_name || '')}</td><td><span class="badge ${a.status}">${esc(a.status)}</span></td><td>${esc(a.remarks || '')}</td></tr>`).join('');
+}
+async function loadRoster() {
+  const cls = prompt('Which class roster? (e.g. 5A)');
+  if (!cls) return;
+  const date = document.getElementById('attDate').value || today();
+  const students = await apiList('/students?class=' + encodeURIComponent(cls) + '&limit=100');
+  const box = document.getElementById('roster');
+  if (!students.length) { box.innerHTML = '<p class="muted">No students in class ' + esc(cls) + ' yet. Add students first.</p>'; return; }
+  box.innerHTML = '<h3>' + esc(cls) + ' — ' + date + '</h3>' + students.map((s) => `<div class="form-row" data-ref="${esc(s.student_id)}"><div><strong>${esc(s.name)}</strong><br><small class="muted">${esc(s.student_id)}</small></div><div><select class="roster-status"><option value="present">Present</option><option value="absent">Absent</option><option value="late">Late</option><option value="leave">Leave</option></select></div></div>`).join('') + '<button class="btn" onclick="saveRoster()">Save whole class</button>';
+}
+async function saveRoster() {
+  const date = document.getElementById('attDate').value || today();
+  const records = [...document.querySelectorAll('#roster [data-ref]')].map((row) => ({ ref_id: row.dataset.ref, name: row.querySelector('strong')?.textContent || '', status: row.querySelector('.roster-status').value }));
+  try { const r = await api('/attendance/students/bulk', { method: 'POST', body: JSON.stringify({ date, records }) }); toast(r.message || 'Attendance saved.'); load(); }
+  catch (e) { toast(e.message, true); }
+}
+document.getElementById('markForm').addEventListener('submit', async (e) => {
+  e.preventDefault();
+  const body = Object.fromEntries(new FormData(e.target).entries());
+  try { await api('/attendance/students', { method: 'POST', body: JSON.stringify(body) }); toast('Attendance marked.'); load(); }
+  catch (err) { toast(err.message, true); }
+});
+if (requireAuth()) { guardRole(['admin', 'teacher']); setUserChip(); document.getElementById('attDate').value = today(); document.getElementById('filterDate').value = today(); load().catch((e) => toast(e.message, true)); }
+</script></body></html>

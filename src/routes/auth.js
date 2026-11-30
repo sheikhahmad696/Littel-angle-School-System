@@ -1,0 +1,107 @@
+const express = require('express');
+const db = require('../db');
+const { hashPassword, verifyPassword, signToken, verifyToken, checkRole } = require('../auth');
+const { ok, fail, asyncHandler, requireFields } = require('../utils');
+
+const router = express.Router();
+
+function redirectFor(role) {
+  if (role === 'admin') return '/admin/admin-dashboard.html';
+  if (role === 'teacher') return '/teacher/teacher-dashboard.html';
+  return '/student/student-dashboard.html';
+}
+
+// POST /api/auth/login — the ONLY login path. No demo fallback anywhere.
+router.post('/login', asyncHandler(async (req, res) => {
+  const { username, password, role } = req.body || {};
+  if (!username || !password) return fail(res, 400, 'Please provide username and password.');
+  const { rows } = await db.query(
+    'SELECT * FROM users WHERE username = $1 OR email = $1', [String(username).trim()]
+  );
+  const user = rows[0];
+  if (!user || !(await verifyPassword(password, user.password))) {
+    return fail(res, 401, 'Invalid username or password.');
+  }
+  if (role && user.role.toLowerCase() !== String(role).toLowerCase()) {
+    return fail(res, 403, `Access denied for role ${role}.`);
+  }
+  await db.query('UPDATE users SET last_login = NOW() WHERE id = $1', [user.id]);
+  const token = signToken(user);
+  return res.json({
+    success: true, message: 'Login successful', token,
+    user: { id: user.id, username: user.username, email: user.email, name: user.name, role: user.role, ref_id: user.ref_id, must_change_password: user.must_change_password },
+    redirectUrl: redirectFor(user.role),
+  });
+}));
+
+router.get('/me', verifyToken, (req, res) => ok(res, req.user));
+
+router.post('/logout', (req, res) => ok(res, { message: 'Logged out successfully.' }));
+
+// Change own password. Required when must_change_password is true.
+router.post('/change-password', verifyToken, asyncHandler(async (req, res) => {
+  const { currentPassword, newPassword } = req.body || {};
+  if (!currentPassword || !newPassword) return fail(res, 400, 'Current and new password are required.');
+  if (newPassword.length < 8) return fail(res, 400, 'New password must be at least 8 characters.');
+  const { rows } = await db.query('SELECT password FROM users WHERE id = $1', [req.user.id]);
+  if (!rows[0] || !(await verifyPassword(currentPassword, rows[0].password))) {
+    return fail(res, 401, 'Current password is incorrect.');
+  }
+  const hashed = await hashPassword(newPassword);
+  await db.query('UPDATE users SET password = $1, must_change_password = FALSE WHERE id = $2', [hashed, req.user.id]);
+  return ok(res, { message: 'Password changed successfully.' });
+}));
+
+// Admin reset: admin sets a temporary password for a user; that user must
+// change it on next login. This is the forgot-password flow — there is no
+// mail service, so no reset email is sent and no fake success is shown.
+router.post('/reset-password', verifyToken, checkRole('admin'), asyncHandler(async (req, res) => {
+  const { userId, email, username, temporaryPassword } = req.body || {};
+  if (!temporaryPassword || temporaryPassword.length < 8) {
+    return fail(res, 400, 'A temporary password of at least 8 characters is required.');
+  }
+  const key = userId || email || username;
+  if (!key) return fail(res, 400, 'Provide userId, email or username.');
+  const hashed = await hashPassword(temporaryPassword);
+  // Match by id only when the key is numeric; otherwise by email/username.
+  // (Comparing an email string to the integer id column errors in Postgres.)
+  const isNumeric = /^\d+$/.test(String(key));
+  const { rowCount } = isNumeric
+    ? await db.query('UPDATE users SET password = $1, must_change_password = TRUE WHERE id = $2', [hashed, Number(key)])
+    : await db.query('UPDATE users SET password = $1, must_change_password = TRUE WHERE email = $2 OR username = $2', [hashed, String(key)]);
+  // rowCount is 0 when no such user — do not leak which identifier was wrong.
+  if (!rowCount) return fail(res, 404, 'User not found.');
+  return ok(res, { message: 'Temporary password set. The user must change it on next sign-in.' });
+}));
+
+// Public registration is DISABLED by design for a school system.
+// Accounts are created only by an admin (see POST /api/auth/users below).
+router.post('/register', (req, res) => fail(res, 403, 'Public registration is disabled. Ask an administrator to create your account.'));
+router.post('/signup', (req, res) => fail(res, 403, 'Public registration is disabled. Ask an administrator to create your account.'));
+
+// Admin creates a linked user account (student/teacher/admin).
+router.post('/users', verifyToken, checkRole('admin'), asyncHandler(async (req, res) => {
+  const missing = requireFields(req.body || {}, ['username', 'email', 'password', 'role']);
+  if (missing) return fail(res, 400, missing);
+  const { username, email, password, role, name, ref_id } = req.body;
+  if (!['admin', 'teacher', 'student'].includes(role)) return fail(res, 400, 'Role must be admin, teacher or student.');
+  const hashed = await hashPassword(password);
+  try {
+    const { rows } = await db.query(
+      `INSERT INTO users (username, email, password, role, name, ref_id, must_change_password)
+       VALUES ($1,$2,$3,$4,$5,$6, TRUE) RETURNING id, username, email, role, name, ref_id`,
+      [username, email, hashed, role, name || null, ref_id || null]
+    );
+    return res.status(201).json({ success: true, message: 'Account created. The user must change their password on first sign-in.', data: rows[0] });
+  } catch (e) {
+    if (e.code === '23505') return fail(res, 400, 'A user with that username or email already exists.');
+    throw e;
+  }
+}));
+
+router.get('/users', verifyToken, checkRole('admin'), asyncHandler(async (req, res) => {
+  const { rows } = await db.query('SELECT id, username, email, role, name, ref_id, must_change_password, last_login, created_at FROM users ORDER BY created_at DESC');
+  return ok(res, rows);
+}));
+
+module.exports = router;

@@ -1,0 +1,40 @@
+<!DOCTYPE html><html lang="en"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0"><title>Fees | Admin — The Little Angel School</title><link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.2/css/all.min.css" rel="stylesheet"><link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;600;700;800&display=swap" rel="stylesheet"><link href="/css/style.css" rel="stylesheet"></head><body>
+<header class="topbar"><div class="brand"><i class="fas fa-graduation-cap"></i> The Little Angel <span>School</span></div><nav><a href="/admin/admin-dashboard.html">Dashboard</a><a href="/admin/students.html">Students</a><a href="/admin/teachers.html">Teachers</a><a href="/admin/classes.html">Classes</a><a href="/admin/fees.html" class="active">Fees</a><a href="/admin/attendance.html">Attendance</a><a href="#" onclick="logout();return false">Sign Out</a></nav></header>
+<div class="container">
+<h1>Fees</h1><p class="muted">Create a voucher for a student, then record a real payment against it. A payment creates a payment record with a receipt number — it is not just a status change.</p>
+<div class="grid" id="stats"><div class="stat"><div class="num" id="f-total">—</div><div class="lbl">Vouchers</div></div><div class="stat"><div class="num" id="f-collected">—</div><div class="lbl">Collected</div></div><div class="stat"><div class="num" id="f-pending">—</div><div class="lbl">Pending</div></div><div class="stat"><div class="num" id="f-overdue">—</div><div class="lbl">Overdue</div></div></div>
+<div class="card"><h2>Create a fee voucher</h2><form id="addForm">
+<div class="form-row"><div><label>Student ID *</label><input name="student_id" placeholder="e.g. ST001 — shown after you add a student" required></div><div><label>Student name</label><input name="student_name"></div><div><label>Class</label><input name="class_name" placeholder="e.g. 5A"></div></div>
+<div class="form-row"><div><label>Month *</label><select name="month"><option>January</option><option>February</option><option>March</option><option>April</option><option>May</option><option>June</option><option>July</option><option>August</option><option>September</option><option>October</option><option>November</option><option>December</option></select></div><div><label>Year *</label><input name="year" type="number" value="2026" required></div><div><label>Amount (PKR) *</label><input name="amount" type="number" min="0" step="0.01" required></div></div>
+<div class="form-row"><div><label>Fine (PKR)</label><input name="fine_amount" type="number" min="0" step="0.01" value="0"></div><div><label>Due date</label><input name="due_date" type="date"></div><div><label>Payment method</label><select name="payment_method"><option>Cash</option><option>Online</option><option>Cheque</option><option>Bank Transfer</option></select></div></div>
+<button class="btn" type="submit"><i class="fas fa-plus"></i> Create Voucher</button></form></div>
+<div class="card"><h2>All vouchers</h2><div class="table-wrap"><table><thead><tr><th>Voucher</th><th>Student</th><th>Month / Year</th><th>Amount</th><th>Status</th><th></th></tr></thead><tbody id="rows"></tbody></table></div></div>
+</div>
+<script src="/js/app.js"></script>
+<script>
+async function load() {
+  const s = await api('/fees/stats'); const d = s.data || s;
+  document.getElementById('f-total').textContent = d.total ?? 0;
+  document.getElementById('f-collected').textContent = money(d.collected ?? 0);
+  document.getElementById('f-pending').textContent = money(d.pending ?? 0);
+  document.getElementById('f-overdue').textContent = d.overdue ?? 0;
+  const list = await apiList('/fees?limit=50');
+  const tb = document.getElementById('rows');
+  if (!list.length) { emptyState(tb, 6, 'No fee vouchers yet'); return; }
+  tb.innerHTML = list.map((f) => `<tr><td>${esc(f.voucher_no || ('#' + f.fee_id))}</td><td>${esc(f.student_name || f.student_id)}<br><small class="muted">${esc(f.student_id)} &bull; ${esc(f.class_name || '')}</small></td><td>${esc(f.month)} ${esc(f.year)}</td><td>${money(f.total_amount || f.amount)}</td><td><span class="badge ${String(f.status).toLowerCase()}">${esc(f.status)}</span></td><td>${f.status !== 'Paid' ? `<button class="btn small" onclick="payFee(${f.fee_id}, ${Number(f.total_amount || f.amount)})">Record payment</button>` : ''} <button class="btn small danger" onclick="removeFee(${f.fee_id})">Delete</button></td></tr>`).join('');
+}
+async function payFee(id, amount) {
+  const method = prompt('Payment method (Cash / Online / Cheque / Bank Transfer):', 'Cash');
+  if (method === null) return;
+  try { const r = await api(`/fees/${id}/pay`, { method: 'POST', body: JSON.stringify({ amount, payment_method: method || 'Cash' }) }); toast('Payment recorded. Receipt: ' + (r.data?.receipt_no || '')); load(); }
+  catch (e) { toast(e.message, true); }
+}
+async function removeFee(id) { if (!confirm('Delete this voucher?')) return; await api(`/fees/${id}`, { method: 'DELETE' }); toast('Voucher deleted.'); load(); }
+document.getElementById('addForm').addEventListener('submit', async (e) => {
+  e.preventDefault();
+  const body = Object.fromEntries(new FormData(e.target).entries());
+  try { await api('/fees', { method: 'POST', body: JSON.stringify(body) }); toast('Fee voucher created.'); e.target.reset(); load(); }
+  catch (err) { toast(err.message, true); }
+});
+if (requireAuth()) { guardRole(['admin']); setUserChip(); load().catch((e) => toast(e.message, true)); }
+</script></body></html>

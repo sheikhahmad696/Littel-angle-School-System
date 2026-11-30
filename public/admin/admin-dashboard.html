@@ -1,0 +1,30 @@
+<!DOCTYPE html><html lang="en"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0"><title>Admin Dashboard | The Little Angel School</title><link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.2/css/all.min.css" rel="stylesheet"><link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;600;700;800&display=swap" rel="stylesheet"><link href="/css/style.css" rel="stylesheet"></head><body>
+<header class="topbar"><div class="brand"><i class="fas fa-graduation-cap"></i> The Little Angel <span>School</span></div><nav><a href="/admin/admin-dashboard.html" class="active">Dashboard</a><a href="/admin/students.html">Students</a><a href="/admin/teachers.html">Teachers</a><a href="/admin/classes.html">Classes</a><a href="/admin/fees.html">Fees</a><a href="/admin/attendance.html">Attendance</a><a href="#" onclick="logout();return false">Sign Out</a></nav></header>
+<div class="container">
+<h1>Welcome back, <span data-user-name></span></h1>
+<p class="muted">Signed in as <span data-user-role></span> &bull; This dashboard shows real data from the database. When nothing has been added yet, the numbers are 0 and the lists are empty.</p>
+<div class="grid" id="stats"><div class="stat"><div class="num" id="s-students">—</div><div class="lbl">Students</div></div><div class="stat"><div class="num" id="s-teachers">—</div><div class="lbl">Teachers</div></div><div class="stat"><div class="num" id="s-classes">—</div><div class="lbl">Classes</div></div><div class="stat"><div class="num" id="s-pending">—</div><div class="lbl">Fees pending</div></div><div class="stat"><div class="num" id="s-present">—</div><div class="lbl">Present today</div></div></div>
+<div class="card"><h2>Recent students</h2><div class="table-wrap"><table><thead><tr><th>Student ID</th><th>Name</th><th>Class</th><th>Parent</th><th>Status</th></tr></thead><tbody id="recentStudents"></tbody></table></div></div>
+<div class="card"><h2>Quick actions</h2><p><a class="btn" href="/admin/students.html"><i class="fas fa-user-plus"></i> Add a student</a> <a class="btn secondary" href="/admin/teachers.html">Add a teacher</a> <a class="btn secondary" href="/admin/fees.html">Create a fee voucher</a> <a class="btn secondary" href="/admin/attendance.html">Mark attendance</a></p><p class="muted">No students, teachers, or fees? Start with <strong>Add a student</strong> — the dashboard will fill in as you add real records.</p></div>
+</div>
+<script src="/js/app.js"></script>
+<script>
+(async () => {
+  if (!requireAuth()) return;
+  const user = guardRole(['admin']); if (!user) return;
+  setUserChip();
+  try {
+    const s = await api('/dashboard/summary');
+    const d = s.data || s;
+    document.getElementById('s-students').textContent = d.students ?? 0;
+    document.getElementById('s-teachers').textContent = d.teachers ?? 0;
+    document.getElementById('s-classes').textContent = d.classes ?? 0;
+    document.getElementById('s-pending').textContent = money(d.fees_pending ?? 0);
+    document.getElementById('s-present').textContent = d.present_today ?? 0;
+    const recent = await apiList('/students/recent?limit=5');
+    const tb = document.getElementById('recentStudents');
+    if (!recent.length) { emptyState(tb, 5, 'No students yet'); return; }
+    tb.innerHTML = recent.map((r) => `<tr><td>${esc(r.student_id)}</td><td>${esc(r.name)}</td><td>${esc(r.class)}</td><td>${esc(r.parent_name)}</td><td><span class="badge ${r.status}">${esc(r.status)}</span></td></tr>`).join('');
+  } catch (e) { toast(e.message, true); }
+})();
+</script></body></html>

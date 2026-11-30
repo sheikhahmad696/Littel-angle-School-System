@@ -1,0 +1,80 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>The Little Angel School System | Portal Hub</title>
+<link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet">
+<link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.2/css/all.min.css" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<link href="/css/style.css" rel="stylesheet">
+<style>
+body{background:linear-gradient(135deg,#0f172a 0%,#1e1b4b 50%,#1e293b 100%);color:#fff;min-height:100vh}
+#bg{position:fixed;inset:0;z-index:0}
+main,header,footer{position:relative;z-index:1}
+.portal-card{background:rgba(255,255,255,.06);backdrop-filter:blur(16px);border:1px solid rgba(255,255,255,.12);border-radius:20px;padding:32px 24px;color:#fff;text-decoration:none;display:flex;flex-direction:column;height:100%;transition:transform .3s,box-shadow .3s,border-color .3s}
+.portal-card:hover{transform:translateY(-8px);border-color:rgba(227,27,35,.6);box-shadow:0 20px 40px rgba(0,0,0,.4);color:#fff}
+.icon-box{width:68px;height:68px;border-radius:16px;display:flex;align-items:center;justify-content:center;font-size:27px;margin-bottom:20px}
+.icon-admin{background:linear-gradient(135deg,#e31b23,#991b1b)}.icon-teacher{background:linear-gradient(135deg,#2563eb,#1d4ed8)}.icon-student{background:linear-gradient(135deg,#059669,#047857)}.icon-school{background:linear-gradient(135deg,#d97706,#b45309)}
+.status-badge{display:inline-flex;align-items:center;gap:8px;padding:6px 14px;border-radius:20px;font-size:13px;font-weight:600;background:rgba(16,185,129,.15);color:#34d399;border:1px solid rgba(16,185,129,.3)}
+.status-dot{width:8px;height:8px;border-radius:50%;background:#10b981;box-shadow:0 0 10px #10b981;animation:pulse 2s infinite}
+@keyframes pulse{0%{box-shadow:0 0 0 0 rgba(16,185,129,.7)}70%{box-shadow:0 0 0 8px rgba(16,185,129,0)}100%{box-shadow:0 0 0 0 rgba(16,185,129,0)}}
+</style>
+</head>
+<body>
+<canvas id="bg"></canvas>
+<header class="py-4"><div class="container d-flex justify-content-between align-items-center">
+<div style="font-size:26px;font-weight:800"><i class="fas fa-graduation-cap text-danger me-2"></i>The Little Angel <span style="color:#e31b23">School</span></div>
+<div class="d-flex align-items-center gap-3">
+<span class="status-badge" id="apiStatus"><span class="status-dot"></span> Checking…</span>
+<a href="/student/login.html" class="btn btn-outline-light rounded-pill px-4 btn-sm fw-semibold"><i class="fas fa-sign-in-alt me-2"></i>Sign In</a>
+</div></div></header>
+<main class="py-4"><div class="container">
+<div class="text-center mb-5 hero">
+<span class="badge bg-danger bg-opacity-25 text-danger px-3 py-2 rounded-pill fw-bold text-uppercase mb-3">Enterprise School Management System</span>
+<h1 class="display-4 fw-bolder mb-3">Welcome to The Little Angel School</h1>
+<p class="lead mx-auto" style="max-width:650px;color:#94a3b8">Select your portal to access academic records, manage classes, view reports, or explore the school website.</p>
+</div>
+<div class="row g-4 justify-content-center">
+<div class="col-md-6 col-lg-3"><a href="/admin/admin-dashboard.html" class="portal-card"><div class="icon-box icon-admin"><i class="fas fa-user-shield"></i></div><h4 class="fw-bold mb-2">Admin Portal</h4><p class="small mb-4" style="color:#94a3b8">Complete administrative control: students, staff, classes, fees, payroll, exams, and system settings.</p><div class="mt-auto fw-semibold small text-danger">Open Dashboard <i class="fas fa-arrow-right ms-2"></i></div></a></div>
+<div class="col-md-6 col-lg-3"><a href="/teacher/teacher-dashboard.html" class="portal-card"><div class="icon-box icon-teacher"><i class="fas fa-chalkboard-teacher"></i></div><h4 class="fw-bold mb-2">Teacher Portal</h4><p class="small mb-4" style="color:#94a3b8">Manage assigned classes, mark student attendance, record examination marks, syllabus, and salary.</p><div class="mt-auto fw-semibold small text-primary">Open Portal <i class="fas fa-arrow-right ms-2"></i></div></a></div>
+<div class="col-md-6 col-lg-3"><a href="/student/student-dashboard.html" class="portal-card"><div class="icon-box icon-student"><i class="fas fa-user-graduate"></i></div><h4 class="fw-bold mb-2">Student Portal</h4><p class="small mb-4" style="color:#94a3b8">Track academic progress, course subjects, attendance records, exam schedules, and fee vouchers.</p><div class="mt-auto fw-semibold small text-success">Open Portal <i class="fas fa-arrow-right ms-2"></i></div></a></div>
+<div class="col-md-6 col-lg-3"><a href="/school/index.html" class="portal-card"><div class="icon-box icon-school"><i class="fas fa-school"></i></div><h4 class="fw-bold mb-2">School Website</h4><p class="small mb-4" style="color:#94a3b8">Official school public website: admissions, curriculum, kindergarten facilities, faculty, and contact.</p><div class="mt-auto fw-semibold small text-warning">Visit Website <i class="fas fa-arrow-right ms-2"></i></div></a></div>
+</div>
+<div class="mt-5 p-4 rounded-4 text-center" style="background:rgba(255,255,255,.03);border:1px solid rgba(255,255,255,.07)">
+<h5 class="fw-bold mb-1"><i class="fas fa-shield-alt text-success me-2"></i>Real accounts only</h5>
+<p class="small mb-0" style="color:#94a3b8">There are no demo logins on this system. Sign in with the account your administrator created for you.</p>
+</div>
+</div></main>
+<footer class="text-center py-4" style="color:#64748b;font-size:14px">&copy; 2026 The Little Angel School System. All rights reserved.</footer>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/gsap.min.js"></script>
+<script>
+// Three.js particle background (guarded: page works if the CDN is blocked)
+try {
+  const canvas = document.getElementById('bg');
+  const renderer = new THREE.WebGLRenderer({ canvas, alpha: true });
+  const scene = new THREE.Scene();
+  const camera = new THREE.PerspectiveCamera(60, innerWidth / innerHeight, 0.1, 100);
+  camera.position.z = 8;
+  const geo = new THREE.BufferGeometry();
+  const n = 700, pos = new Float32Array(n * 3);
+  for (let i = 0; i < n * 3; i++) pos[i] = (Math.random() - 0.5) * 22;
+  geo.setAttribute('position', new THREE.BufferAttribute(pos, 3));
+  scene.add(new THREE.Points(geo, new THREE.PointsMaterial({ color: 0xe31b23, size: 0.05, transparent: true, opacity: 0.8 })));
+  const shape = new THREE.Mesh(new THREE.IcosahedronGeometry(1.4, 0), new THREE.MeshBasicMaterial({ color: 0x2563eb, wireframe: true, transparent: true, opacity: 0.35 }));
+  shape.position.set(3.5, 1, -2); scene.add(shape);
+  function resize() { renderer.setSize(innerWidth, innerHeight); camera.aspect = innerWidth / innerHeight; camera.updateProjectionMatrix(); }
+  addEventListener('resize', resize); resize();
+  let mx = 0, my = 0; addEventListener('mousemove', (e) => { mx = (e.clientX / innerWidth - 0.5); my = (e.clientY / innerHeight - 0.5); });
+  (function tick() { requestAnimationFrame(tick); scene.rotation.y += 0.0006; shape.rotation.x += 0.004; shape.rotation.y += 0.005; camera.position.x += (mx * 1.2 - camera.position.x) * 0.03; camera.position.y += (-my * 0.8 - camera.position.y) * 0.03; renderer.render(scene, camera); })();
+} catch (e) { /* background is decorative only */ }
+try { gsap.from('.hero', { y: 30, opacity: 0, duration: 0.9, ease: 'power3.out' }); gsap.from('.portal-card', { y: 40, opacity: 0, duration: 0.7, stagger: 0.1, ease: 'power3.out', delay: 0.2 }); } catch (e) {}
+fetch('/api/health').then((r) => r.json()).then((d) => {
+  document.getElementById('apiStatus').innerHTML = d.success
+    ? '<span class="status-dot"></span> System Online — ' + d.database
+    : '<span class="status-dot" style="background:#e31b23;box-shadow:0 0 10px #e31b23"></span> Database unavailable';
+}).catch(() => { document.getElementById('apiStatus').innerHTML = '<span class="status-dot" style="background:#e31b23;box-shadow:0 0 10px #e31b23"></span> Offline'; });
+</script>
+</body>
+</html>
