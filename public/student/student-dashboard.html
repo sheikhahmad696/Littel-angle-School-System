@@ -1059,7 +1059,7 @@
             <div class="student-info">
                 <h5><span data-user-name>Student</span></h5>
                 <p><i class="fas fa-id-card me-2"></i> Roll No: <span data-user-ref>—</span></p>
-                <p><i class="fas fa-layer-group me-2"></i> Class: 10-A</p>
+                <p><i class="fas fa-layer-group me-2"></i> Class: <span id="sidebarClass">—</span></p>
                 <span class="student-badge"><i class="fas fa-star me-1"></i> Active Student</span>
             </div>
         </div>
@@ -1098,7 +1098,7 @@
                 <span>My Profile</span>
             </a>
             <div style="margin-top: 30px; padding-top: 20px; border-top: 1px solid rgba(255,255,255,0.1);">
-                <a href="#" onclick="logout();return false" class="sidebar-menu-item">
+                <a href="#" data-logout onclick="logout();return false" class="sidebar-menu-item">
                     <i class="fas fa-sign-out-alt"></i>
                     <span>Logout</span>
                 </a>
@@ -1134,19 +1134,19 @@
                     <div class="profile-dropdown" id="profileDropdown">
                         <div class="dropdown-header">
                             <h6 class="mb-1"><span data-user-name>Student</span></h6>
-                            <small class="text-muted">Class 10-A | Roll No: <span data-user-ref>—</span></small>
+                            <small class="text-muted">Class <span id="dropdownClass">—</span> | Roll No: <span data-user-ref>—</span></small>
                         </div>
                         <a href="/student/profile.html" class="dropdown-item">
                             <i class="fas fa-user"></i> My Profile
                         </a>
-                        <a href="#" class="dropdown-item">
+                        <a href="/student/profile.html" class="dropdown-item">
                             <i class="fas fa-cog"></i> Settings
                         </a>
-                        <a href="#" class="dropdown-item">
+                        <a href="/student/login.html" class="dropdown-item">
                             <i class="fas fa-lock"></i> Change Password
                         </a>
                         <div class="dropdown-divider"></div>
-                        <a href="#" onclick="logout();return false" class="dropdown-item"><i class="fas fa-sign-out-alt"></i> Logout</a>
+                        <a href="#" data-logout onclick="logout();return false" class="dropdown-item"><i class="fas fa-sign-out-alt"></i> Logout</a>
                     </div>
                 </div>
             </div>
@@ -1163,7 +1163,7 @@
             </div>
             <div>
                 <span class="badge" style="background: var(--gradient-light); color: var(--primary-red); padding: 12px 25px; border-radius: 15px;">
-                    <i class="fas fa-calendar me-2"></i>Academic Year: 2025-2026
+                    <i class="fas fa-calendar me-2"></i><span id="academicYearBadge">Academic Year: &mdash;</span>
                 </span>
             </div>
         </div>
@@ -1198,7 +1198,7 @@
                         <div>
                             <span class="text-muted">Upcoming Exams</span>
                             <h3>0</h3>
-                            <span class="text-warning">Next: Mathematics (Tomorrow)</span>
+                            <span class="text-warning" id="nextExamLabel">No exams scheduled</span>
                         </div>
                         <div class="stat-icon">
                             <i class="fas fa-pen-to-square"></i>
@@ -1211,7 +1211,7 @@
                         <div>
                             <span class="text-muted">Pending Fees</span>
                             <h3>0</h3>
-                            <span class="text-danger">Due Date: Mar 10, 2026</span>
+                            <span class="text-danger" id="feeDueLabel">No pending fees</span>
                         </div>
                         <div class="stat-icon">
                             <i class="fas fa-coins"></i>
@@ -1224,14 +1224,14 @@
                         <div>
                             <span class="text-muted">Attendance</span>
                             <h3>0</h3>
-                            <span class="text-success">This Month: 23/25 days</span>
+                            <span class="text-success" id="attMonthLabel">&mdash;</span>
                         </div>
                         <div class="stat-icon">
                             <i class="fas fa-calendar-check"></i>
                         </div>
                     </div>
                     <div class="progress-sm">
-                        <div class="progress-bar-red" style="width: 92%;"></div>
+                        <div class="progress-bar-red" id="attPctBar" style="width: 0%;"></div>
                     </div>
                 </div>
             </div>
@@ -1248,40 +1248,8 @@
                             <a href="/student/subjects.html" class="text-white" style="font-size: 14px;">View All <i class="fas fa-arrow-right ms-2"></i></a>
                         </div>
                         <div class="card-body">
-                            <div class="subjects-grid">
-                                <div class="subject-card">
-                                    <div class="subject-icon">M</div>
-                                    <div class="subject-info">
-                                        <h6>Mathematics</h6>
-                                        <p>Mr. <span data-user-name>Teacher</span> • 5 Credit Hours</p>
-                                        <div class="subject-progress">
-                                            <div class="subject-progress-bar" style="width: 75%;"></div>
-                                        </div>
-                                        <small>75% completed</small>
-                                    </div>
-                                </div>
-                                <div class="subject-card">
-                                    <div class="subject-icon">S</div>
-                                    <div class="subject-info">
-                                        <h6>Science</h6>
-                                        <p>Ms. — • 4 Credit Hours</p>
-                                        <div class="subject-progress">
-                                            <div class="subject-progress-bar" style="width: 60%;"></div>
-                                        </div>
-                                        <small>60% completed</small>
-                                    </div>
-                                </div>
-                                <div class="subject-card">
-                                    <div class="subject-icon">E</div>
-                                    <div class="subject-info">
-                                        <h6>English</h6>
-                                        <p>Mr. — • 3 Credit Hours</p>
-                                        <div class="subject-progress">
-                                            <div class="subject-progress-bar" style="width: 80%;"></div>
-                                        </div>
-                                        <small>80% completed</small>
-                                    </div>
-                                </div>
+                            <div class="subjects-grid" id="subjectsGrid">
+                                <p class="text-muted py-3 mb-0">No subjects assigned yet.</p>
                             </div>
                         </div>
                     </div>
@@ -1296,48 +1264,9 @@
                             </div>
                             <a href="/student/exams.html" class="text-white" style="font-size: 14px;">View All <i class="fas fa-arrow-right ms-2"></i></a>
                         </div>
-                        <div class="card-body">
-                            <div class="exam-item">
-                                <div>
-                                    <h6 class="mb-2">Mathematics - Mid Term</h6>
-                                    <div class="d-flex gap-3">
-                                        <span><i class="fas fa-calendar text-muted me-1"></i> Mar 5, 2026</span>
-                                        <span><i class="fas fa-clock text-muted me-1"></i> 9:00 AM</span>
-                                    </div>
-                                </div>
-                                <div>
-                                    <span class="exam-date">Tomorrow</span>
-                                    <span class="exam-badge today ms-2">Today</span>
-                                </div>
-                            </div>
-
-                            <div class="exam-item">
-                                <div>
-                                    <h6 class="mb-2">Science - Final Term</h6>
-                                    <div class="d-flex gap-3">
-                                        <span><i class="fas fa-calendar text-muted me-1"></i> Mar 12, 2026</span>
-                                        <span><i class="fas fa-clock text-muted me-1"></i> 10:30 AM</span>
-                                    </div>
-                                </div>
-                                <div>
-                                    <span class="exam-date">In 7 days</span>
-                                    <span class="exam-badge upcoming ms-2">Upcoming</span>
-                                </div>
-                            </div>
-
-                            <div class="exam-item">
-                                <div>
-                                    <h6 class="mb-2">English - Mid Term</h6>
-                                    <div class="d-flex gap-3">
-                                        <span><i class="fas fa-calendar text-muted me-1"></i> Mar 18, 2026</span>
-                                        <span><i class="fas fa-clock text-muted me-1"></i> 8:30 AM</span>
-                                    </div>
-                                </div>
-                                <div>
-                                    <span class="exam-date">In 13 days</span>
-                                    <span class="exam-badge upcoming ms-2">Upcoming</span>
-                                </div>
-                            </div>
+                        <div class="card-body" id="examsList">
+                            <p class="text-muted py-3 mb-0">No upcoming exams yet &mdash; exams will appear here when they are scheduled.</p>
+                        </div>
                         </div>
                     </div>
                 </div>
@@ -1354,37 +1283,9 @@
                             </div>
                             <a href="/student/fees.html" class="text-white" style="font-size: 14px;">View All <i class="fas fa-arrow-right ms-2"></i></a>
                         </div>
-                        <div class="card-body">
-                            <div class="fee-card">
-                                <div class="fee-header">
-                                    <div>
-                                        <h6 class="mb-1">Monthly Tuition Fee - March 2026</h6>
-                                        <small class="text-muted">Due Date: Mar 10, 2026</small>
-                                    </div>
-                                    <span class="fee-status pending">Pending</span>
-                                </div>
-                                <div class="d-flex justify-content-between align-items-center mb-3">
-                                    <span class="fee-amount">PKR 0</span>
-                                    <span><i class="fas fa-info-circle text-muted"></i> Late fine: PKR 0/day</span>
-                                </div>
-                                <button class="pay-now-btn" onclick="payNow()">
-                                    <i class="fas fa-credit-card me-2"></i>Pay Now
-                                </button>
-                            </div>
-
-                            <div class="fee-card">
-                                <div class="fee-header">
-                                    <div>
-                                        <h6 class="mb-1">Monthly Tuition Fee - February 2026</h6>
-                                        <small class="text-muted">Paid on: Feb 5, 2026</small>
-                                    </div>
-                                    <span class="fee-status paid">Paid</span>
-                                </div>
-                                <div class="d-flex justify-content-between align-items-center">
-                                    <span class="fee-amount">PKR 0</span>
-                                    <span class="text-success"><i class="fas fa-check-circle"></i> Payment Successful</span>
-                                </div>
-                            </div>
+                        <div class="card-body" id="feeCards">
+                            <p class="text-muted py-3 mb-0">No fee vouchers yet.</p>
+                        </div>
                         </div>
                     </div>
                 </div>
@@ -1401,58 +1302,23 @@
                         <div class="card-body">
                             <div class="attendance-stats">
                                 <div class="attendance-stat-item">
-                                    <div class="attendance-stat-value">23</div>
+                                    <div class="attendance-stat-value" id="attPresentCount">0</div>
                                     <div class="attendance-stat-label">Present</div>
                                 </div>
                                 <div class="attendance-stat-item">
-                                    <div class="attendance-stat-value">2</div>
+                                    <div class="attendance-stat-value" id="attAbsentCount">0</div>
                                     <div class="attendance-stat-label">Absent</div>
-                                </div>
-                                <div class="attendance-stat-item">
-                                    <div class="attendance-stat-value">5</div>
-                                    <div class="attendance-stat-label">Holidays</div>
                                 </div>
                             </div>
 
                             <div class="attendance-calendar">
-                                <h6 class="mb-3">March 2026</h6>
-                                <div class="text-center">
-                                    <span class="attendance-day present">1</span>
-                                    <span class="attendance-day present">2</span>
-                                    <span class="attendance-day present">3</span>
-                                    <span class="attendance-day present">4</span>
-                                    <span class="attendance-day present">5</span>
-                                    <span class="attendance-day present">6</span>
-                                    <span class="attendance-day holiday">7</span>
-                                    <span class="attendance-day present">8</span>
-                                    <span class="attendance-day present">9</span>
-                                    <span class="attendance-day present">10</span>
-                                    <span class="attendance-day present">11</span>
-                                    <span class="attendance-day present">12</span>
-                                    <span class="attendance-day present">13</span>
-                                    <span class="attendance-day holiday">14</span>
-                                    <span class="attendance-day present">15</span>
-                                    <span class="attendance-day present">16</span>
-                                    <span class="attendance-day present">17</span>
-                                    <span class="attendance-day absent">18</span>
-                                    <span class="attendance-day present">19</span>
-                                    <span class="attendance-day present">20</span>
-                                    <span class="attendance-day present">21</span>
-                                    <span class="attendance-day holiday">22</span>
-                                    <span class="attendance-day present">23</span>
-                                    <span class="attendance-day present">24</span>
-                                    <span class="attendance-day present">0</span>
-                                    <span class="attendance-day present">26</span>
-                                    <span class="attendance-day absent">27</span>
-                                    <span class="attendance-day present">28</span>
-                                    <span class="attendance-day present">29</span>
-                                    <span class="attendance-day present">30</span>
-                                    <span class="attendance-day present">31</span>
+                                <h6 class="mb-3" id="attMonthTitle">&mdash;</h6>
+                                <div class="text-center" id="attCalendar">
+                                    <p class="text-muted py-3 mb-0">No attendance recorded yet.</p>
                                 </div>
                                 <div class="d-flex justify-content-center gap-3 mt-3">
                                     <span><span class="attendance-day present" style="width: 20px; height: 20px; line-height: 20px;"></span> Present</span>
                                     <span><span class="attendance-day absent" style="width: 20px; height: 20px; line-height: 20px;"></span> Absent</span>
-                                    <span><span class="attendance-day holiday" style="width: 20px; height: 20px; line-height: 20px;"></span> Holiday</span>
                                 </div>
                             </div>
                         </div>
@@ -1561,27 +1427,14 @@
             dropdown.classList.toggle('show');
         }
 
-        // Pay Now Function
+        // Pay Now: there is no online payment in the system — fees are paid at
+        // the school office and the admin marks the voucher Paid with a receipt.
         function payNow() {
             Swal.fire({
-                title: 'Pay Fee',
-                text: 'Enter amount to pay:',
-                input: 'number',
-                inputValue: 5000,
-                showCancelButton: true,
-                confirmButtonText: 'Pay Now',
-                confirmButtonColor: '#e31b23',
-                cancelButtonText: 'Cancel'
-            }).then((result) => {
-                if (result.isConfirmed) {
-                    Swal.fire({
-                        title: 'Success!',
-                        text: 'Payment completed successfully',
-                        icon: 'success',
-                        timer: 2000,
-                        showConfirmButton: false
-                    });
-                }
+                title: 'Pay at the school office',
+                text: 'Please pay your fee at the school office. The admin will mark your voucher as Paid and give you a receipt.',
+                icon: 'info',
+                confirmButtonColor: '#e31b23'
             });
         }
 
@@ -1638,46 +1491,114 @@ function fillUser(){
   }
   return u;
 }
-async function summary(){
-  try { var r = await api('/dashboard/summary'); return r.data || r; } catch(e){ return null; }
-}
-function emptyRow(tb, cols, msg){
-  if (tb) tb.innerHTML = '<tr><td colspan="'+cols+'" class="text-center text-muted py-4">'+msg+'</td></tr>';
-}
+function setText(id, v) { var el = document.getElementById(id); if (el) el.textContent = v; }
 
 (async function(){
   if (!requireAuth()) return;
   var user = guardRole(['student','admin']); if (!user) return;
   fillUser();
-  var tbodys = document.querySelectorAll('tbody');
+  var student = null, studentClass = '';
+  // Academic year (real record, or honest "not set yet")
   try {
-    if (user.role === 'student' && user.ref_id){
+    var ay = await api('/academic-year/current');
+    var cur = ay.data || ay;
+    setText('academicYearBadge', 'Academic Year: ' + (cur && cur.year_name ? cur.year_name : 'not set yet'));
+  } catch (e) { setText('academicYearBadge', 'Academic Year: not set yet'); }
+  // The signed-in student's own record: real class + roll number
+  try {
+    if (user.role === 'student' && user.ref_id) {
       var s = await api('/students/' + encodeURIComponent(user.ref_id));
-      var d = s.data || s;
-      var prof = document.querySelector('#profileCard, .profile-card');
-      // update welcome/profile text in place
-      document.querySelectorAll('p,span,div').forEach(function(el){
-        if (el.children.length===0 && /Roll No:/.test(el.textContent)) el.textContent = 'Roll No: ' + (d.roll_no||'');
-        if (el.children.length===0 && /Class:/.test(el.textContent)) el.textContent = 'Class: ' + (d.class||'');
-      });
+      student = s.data || s;
+      studentClass = student.class || '';
+      setText('sidebarClass', studentClass || '—');
+      setText('dropdownClass', studentClass || '—');
     }
-  } catch(e) {}
+  } catch (e) {}
+  // My subjects: real subjects for this student's class
   try {
-    var att = await apiList('/attendance/students');
-    var atb = tbodys[0];
-    if (!att.length) emptyRow(atb, 4, 'No attendance recorded yet.');
-    else atb.innerHTML = att.slice(0,20).map(function(a){
-      return '<tr><td>'+fmtDate(a.date)+'</td><td><span class="badge '+a.status+'">'+esc(a.status)+'</span></td><td>'+esc(a.remarks||'')+'</td><td></td></tr>';
-    }).join('');
-  } catch(e) {}
+    var subs = await apiList('/subjects?limit=100');
+    var mine = studentClass ? subs.filter(function (x) { return x.class_name === studentClass; }) : subs;
+    var grid = document.getElementById('subjectsGrid');
+    if (grid) {
+      grid.innerHTML = mine.length ? mine.map(function (x) {
+        var ini = (x.subject_name || '?').charAt(0).toUpperCase();
+        return '<div class="subject-card"><div class="subject-icon">' + esc(ini) + '</div><div class="subject-info"><h6>' + esc(x.subject_name) + '</h6><p>' + esc(x.teacher_name || '—') + ' &bull; ' + esc(x.credit_hours || 0) + ' Credit Hours</p></div></div>';
+      }).join('') : '<p class="text-muted py-3 mb-0">No subjects assigned yet.</p>';
+      setStat('Total Subjects', mine.length);
+    }
+  } catch (e) {}
+  // Upcoming exams: real exams for this student / class
+  try {
+    var exams = await apiList('/exams?limit=100');
+    var today = new Date().toISOString().slice(0, 10);
+    var up = exams.filter(function (x) {
+      var ok = true;
+      if (user.ref_id && x.student_id) ok = (x.student_id === user.ref_id);
+      if (studentClass && x.class_name) ok = ok && (x.class_name === studentClass);
+      return ok && (!x.exam_date || x.exam_date >= today);
+    }).sort(function (a, b) { return String(a.exam_date || '').localeCompare(String(b.exam_date || '')); });
+    var el = document.getElementById('examsList');
+    if (el) {
+      el.innerHTML = up.length ? up.slice(0, 3).map(function (x) {
+        return '<div class="exam-item"><div><h6 class="mb-2">' + esc(x.exam_name) + '</h6><div class="d-flex gap-3"><span><i class="fas fa-calendar text-muted me-1"></i> ' + fmtDate(x.exam_date) + '</span><span><i class="fas fa-clock text-muted me-1"></i> ' + esc(x.status || 'Scheduled') + '</span></div></div><div><span class="exam-badge upcoming ms-2">Upcoming</span></div></div>';
+      }).join('') : '<p class="text-muted py-3 mb-0">No upcoming exams yet &mdash; exams will appear here when they are scheduled.</p>';
+      setStat('Upcoming Exams', up.length);
+      if (up.length) setText('nextExamLabel', 'Next: ' + up[0].exam_name);
+    }
+  } catch (e) {}
+  // Fee vouchers: this student's real vouchers only
   try {
     var fees = await apiList('/fees?limit=20');
-    var fb = tbodys[1] || tbodys[0];
-    if (!fees.length) emptyRow(fb, 4, 'No fee vouchers yet.');
-    else fb.innerHTML = fees.map(function(f){
-      return '<tr><td>'+esc(f.voucher_no||('#'+f.fee_id))+'</td><td>'+esc(f.month)+' '+esc(f.year)+'</td><td>'+money(f.total_amount||f.amount)+'</td><td><span class="badge '+String(f.status).toLowerCase()+'">'+esc(f.status)+'</span></td></tr>';
-    }).join('');
-  } catch(e) {}
+    var fc = document.getElementById('feeCards');
+    var pending = fees.filter(function (f) { return f.status === 'Pending' || f.status === 'Overdue'; });
+    setStat('Pending Fees', money(pending.reduce(function (a, f) { return a + Number(f.total_amount || f.amount || 0); }, 0)));
+    if (pending.length) setText('feeDueLabel', 'Due Date: ' + fmtDate(pending[0].due_date));
+    if (fc) {
+      fc.innerHTML = fees.length ? fees.slice(0, 2).map(function (f) {
+        return '<div class="fee-card"><div class="fee-header"><div><h6 class="mb-1">' + esc(f.month) + ' ' + esc(f.year) + ' Fee</h6><small class="text-muted">Due Date: ' + fmtDate(f.due_date) + '</small></div><span class="fee-status ' + String(f.status).toLowerCase() + '">' + esc(f.status) + '</span></div><div class="d-flex justify-content-between align-items-center mb-3"><span class="fee-amount">' + money(f.total_amount || f.amount) + '</span><span><i class="fas fa-info-circle text-muted"></i> Voucher: ' + esc(f.voucher_no || '') + '</span></div>' + (f.status !== 'Paid' ? '<button class="pay-now-btn" onclick="payNow()"><i class="fas fa-credit-card me-2"></i>Pay Now</button>' : '<span class="text-success"><i class="fas fa-check-circle"></i> Payment Successful</span>') + '</div>';
+      }).join('') : '<p class="text-muted py-3 mb-0">No fee vouchers yet.</p>';
+    }
+  } catch (e) {}
+  // Attendance: this student's real records, this month
+  try {
+    var att = await apiList('/attendance/students?limit=100');
+    var now = new Date(), ym = now.getFullYear() + '-' + String(now.getMonth() + 1).padStart(2, '0');
+    var monthRows = att.filter(function (a) { return a.date && a.date.slice(0, 7) === ym; });
+    var pres = monthRows.filter(function (a) { return a.status === 'present'; }).length;
+    var abs = monthRows.filter(function (a) { return a.status === 'absent'; }).length;
+    var total = pres + abs;
+    setStat('Attendance', total ? Math.round(100 * pres / total) + '%' : '0%');
+    setText('attMonthLabel', total ? ('This Month: ' + pres + '/' + total + ' days') : 'No attendance this month');
+    var bar = document.getElementById('attPctBar');
+    if (bar) bar.style.width = (total ? Math.round(100 * pres / total) : 0) + '%';
+    setText('attPresentCount', pres);
+    setText('attAbsentCount', abs);
+    setText('attMonthTitle', now.toLocaleDateString('en-GB', { month: 'long', year: 'numeric' }));
+    var cal = document.getElementById('attCalendar');
+    if (cal) {
+      if (!monthRows.length) {
+        cal.innerHTML = '<p class="text-muted py-3 mb-0">No attendance recorded yet.</p>';
+      } else {
+        var byDay = {};
+        monthRows.forEach(function (a) { byDay[Number(a.date.slice(8, 10))] = a.status; });
+        var daysInMonth = new Date(now.getFullYear(), now.getMonth() + 1, 0).getDate();
+        var html = '';
+        for (var dnum = 1; dnum <= daysInMonth; dnum++) {
+          var st = byDay[dnum];
+          html += '<span class="attendance-day ' + (st === 'present' ? 'present' : st === 'absent' ? 'absent' : '') + '">' + dnum + '</span>';
+        }
+        cal.innerHTML = html;
+      }
+    }
+    // Recent activity = this student's real attendance records
+    var atb = document.querySelector('tbody');
+    if (atb) {
+      if (!att.length) atb.innerHTML = '<tr><td colspan="4" class="text-center text-muted py-4">No attendance recorded yet.</td></tr>';
+      else atb.innerHTML = att.slice(0, 10).map(function (a) {
+        return '<tr><td>' + fmtDate(a.date) + '</td><td>Attendance: ' + esc(a.status) + '</td><td>' + esc(a.class_name || '') + '</td><td><span class="badge ' + a.status + '">' + esc(a.status) + '</span></td></tr>';
+      }).join('');
+    }
+  } catch (e) {}
 })();
 
 </script>

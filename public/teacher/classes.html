@@ -1292,7 +1292,7 @@ body.dark-mode .hamburger-menu:hover {
     </div>
     <div class="sidebar-menu"><a href="/teacher/teacher-dashboard.html" class="sidebar-menu-item"><i class="fas fa-chart-pie"></i><span>Dashboard</span></a><a href="/teacher/classes.html" class="sidebar-menu-item active"><i class="fas fa-users"></i><span>My Classes</span></a><a href="/teacher/attendance.html" class="sidebar-menu-item"><i class="fas fa-calendar-check"></i><span>Attendance</span></a><a href="/teacher/exams.html" class="sidebar-menu-item"><i class="fas fa-pen-to-square"></i><span>Exams</span></a><a href="/teacher/subjects.html" class="sidebar-menu-item"><i class="fas fa-book-open"></i><span>Syllabus & Subjects</span></a><a href="/teacher/materials.html" class="sidebar-menu-item"><i class="fas fa-folder-open"></i><span>Study Material</span></a><a href="/teacher/salary.html" class="sidebar-menu-item"><i class="fas fa-money-bill-wave"></i><span>Salary & Payroll</span></a><a href="/teacher/leave.html" class="sidebar-menu-item"><i class="fas fa-calendar-alt"></i><span>Leave Management</span></a><a href="/teacher/profile.html" class="sidebar-menu-item"><i class="fas fa-user"></i><span>My Profile</span></a>
         <div style="margin-top: 30px; padding-top: 20px; border-top: 1px solid rgba(255,255,255,0.1);">
-            <a href="#" onclick="logout();return false" class="sidebar-menu-item"><i class="fas fa-sign-out-alt"></i><span>Logout</span></a>
+            <a href="#" data-logout onclick="logout();return false" class="sidebar-menu-item"><i class="fas fa-sign-out-alt"></i><span>Logout</span></a>
         </div>
     </div>
 </div>
@@ -1344,19 +1344,11 @@ body.dark-mode .hamburger-menu:hover {
                         <h6 class="mb-1"><span data-user-name>Admin</span></h6>
                         <small class="text-muted"><span data-user-email></span></small>
                     </div>
-                    <a href="#" class="dropdown-item">
-                        <i class="fas fa-user"></i> My Profile
-                    </a>
-                    <a href="#" class="dropdown-item">
-                        <i class="fas fa-cog"></i> Settings
-                    </a>
-                    <a href="#" class="dropdown-item">
-                        <i class="fas fa-lock"></i> Change Password
-                    </a>
+                    <a href="/teacher/profile.html" class="dropdown-item"><i class="fas fa-user"></i> My Profile</a>
+                    <a href="/teacher/profile.html" class="dropdown-item"><i class="fas fa-cog"></i> Settings</a>
+                    <a href="/student/login.html" class="dropdown-item"><i class="fas fa-lock"></i> Change Password</a>
                     <div class="dropdown-divider"></div>
-                    <a href="#" class="dropdown-item">
-                        <i class="fas fa-sign-out-alt"></i> Logout
-                    </a>
+                    <a href="#" data-logout onclick="logout();return false" class="dropdown-item"><i class="fas fa-sign-out-alt"></i> Logout</a>
                 </div>
             </div>
         </div>

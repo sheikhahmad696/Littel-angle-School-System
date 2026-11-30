@@ -18,7 +18,34 @@ function requireAuth() {
   if (!getToken()) { window.location.href = '/student/login.html'; return false; }
   return true;
 }
-function logout() { clearSession(); window.location.href = '/'; }
+function logout() {
+  try {
+    clearSession();
+    try { sessionStorage.clear(); } catch (e) {}
+    try {
+      document.cookie.split(';').forEach(function (c) {
+        var n = c.split('=')[0].trim();
+        if (n) document.cookie = n + '=;expires=Thu, 01 Jan 1970 00:00:00 GMT;path=/';
+      });
+    } catch (e) {}
+  } catch (e) {}
+  // replace() so the browser Back button cannot restore the dashboard page.
+  window.location.replace('/');
+}
+window.doLogout = logout;
+// Back/forward-cache guard: a dashboard restored from the bfcache after logout
+// must not be viewable without a session — re-check on every restore.
+window.addEventListener('pageshow', function (e) {
+  if (e.persisted && !getToken() && window.location.pathname !== '/student/login.html') {
+    window.location.replace('/student/login.html');
+  }
+});
+// Delegated backup binding: every [data-logout] link logs out even if its
+// inline handler is ever lost or another script swallows the click.
+document.addEventListener('click', function (e) {
+  var t = e.target && e.target.closest ? e.target.closest('[data-logout]') : null;
+  if (t) { e.preventDefault(); logout(); }
+});
 
 async function api(path, options = {}) {
   const res = await fetch(API_URL + path, {
@@ -100,3 +127,33 @@ async function resetUserPassword(username, label) {
     alert('Temporary password set for ' + username + ':\n' + pw + '\nThey must change it on first sign-in.');
   } catch(e){ toast(e.message, true); }
 }
+
+function downloadCSV(filename, headers, rows) {
+  var escCsv = function (v) {
+    var s = String(v == null ? '' : v);
+    return /[",\n]/.test(s) ? '"' + s.replace(/"/g, '""') + '"' : s;
+  };
+  var csv = [headers.map(escCsv).join(',')]
+    .concat(rows.map(function (r) { return r.map(escCsv).join(','); })).join('\n');
+  var blob = new Blob([csv], { type: 'text/csv;charset=utf-8' });
+  var a = document.createElement('a');
+  a.href = URL.createObjectURL(blob);
+  a.download = filename;
+  document.body.appendChild(a); a.click(); a.remove();
+  setTimeout(function () { URL.revokeObjectURL(a.href); }, 1000);
+}
+// Sidebar "School Overview" capacity card: fill from the real dashboard
+// summary (students across classes) instead of a hardcoded 75%.
+document.addEventListener('DOMContentLoaded', function () {
+  var bar = document.querySelector('[data-capacity-bar]');
+  if (!bar || !getToken()) return;
+  api('/dashboard/summary').then(function (r) {
+    var d = r.data || r;
+    var students = d.students || 0, classes = d.classes || 0;
+    var pct = classes > 0 ? Math.min(100, Math.round(100 * students / (classes * 30))) : 0;
+    bar.style.width = pct + '%';
+    document.querySelectorAll('[data-capacity-label]').forEach(function (el) {
+      el.textContent = students + ' students across ' + classes + ' classes';
+    });
+  }).catch(function () {});
+});

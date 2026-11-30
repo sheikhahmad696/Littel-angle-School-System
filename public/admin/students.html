@@ -1693,14 +1693,14 @@ body.dark-mode .admin-sidebar h5 {
             <i class="fas fa-chevron-right nxl-arrow" style="margin-left: auto; font-size: 12px;"></i>
         </div>
         <ul class="nxl-submenu">
-            <li class="nxl-item"><a class="nxl-link" href="/admin/admin-dashboard.html"><i class="fas fa-sliders me-2"></i>System Settings</a></li>
-            <li class="nxl-item"><a class="nxl-link" href="/admin/admin-dashboard.html"><i class="fas fa-clock me-2"></i>Attendance Configuration</a></li>
-            <li class="nxl-item"><a class="nxl-link" href="/admin/admin-dashboard.html"><i class="fas fa-clock me-2"></i>School Timings</a></li>
-            <li class="nxl-item"><a class="nxl-link" href="/admin/admin-dashboard.html"><i class="fas fa-hourglass-half me-2"></i>Late Threshold</a></li>
-            <li class="nxl-item"><a class="nxl-link" href="/admin/admin-dashboard.html"><i class="fas fa-briefcase me-2"></i>Working Hours</a></li>
+            <li class="nxl-item"><a class="nxl-link" href="/admin/settings.html"><i class="fas fa-sliders me-2"></i>System Settings</a></li>
+            <li class="nxl-item"><a class="nxl-link" href="/admin/settings.html"><i class="fas fa-clock me-2"></i>Attendance Configuration</a></li>
+            <li class="nxl-item"><a class="nxl-link" href="/admin/settings.html"><i class="fas fa-clock me-2"></i>School Timings</a></li>
+            <li class="nxl-item"><a class="nxl-link" href="/admin/settings.html"><i class="fas fa-hourglass-half me-2"></i>Late Threshold</a></li>
+            <li class="nxl-item"><a class="nxl-link" href="/admin/settings.html"><i class="fas fa-briefcase me-2"></i>Working Hours</a></li>
         </ul>
 
-        <a href="#" onclick="logout();return false" class="sidebar-menu-item" data-title="Logout">
+        <a href="#" data-logout onclick="logout();return false" class="sidebar-menu-item" data-title="Logout">
             <i class="fas fa-right-from-bracket"></i>
             <span>Logout</span>
         </a>
@@ -1723,10 +1723,10 @@ body.dark-mode .admin-sidebar h5 {
             </div>
         </div>
         <div class="progress mt-3">
-            <div class="progress-bar" style="width: 75%;"></div>
+            <div class="progress-bar" data-capacity-bar style="width: 0%;"></div>
         </div>
         <p class="text-white-50 small mt-2 mb-0">
-            <i class="fas fa-info-circle me-1"></i> Capacity: 75% full
+            <i class="fas fa-info-circle me-1"></i> <span data-capacity-label>&mdash;</span>
         </p>
     </div>
 </div>
@@ -1780,19 +1780,11 @@ body.dark-mode .admin-sidebar h5 {
                         <h6 class="mb-1"><span data-user-name>Admin</span></h6>
                         <small class="text-muted"><span data-user-email></span></small>
                     </div>
-                    <a href="#" class="dropdown-item">
-                        <i class="fas fa-user"></i> My Profile
-                    </a>
-                    <a href="#" class="dropdown-item">
-                        <i class="fas fa-cog"></i> Settings
-                    </a>
-                    <a href="#" class="dropdown-item">
-                        <i class="fas fa-lock"></i> Change Password
-                    </a>
+                    <a href="/admin/settings.html" class="dropdown-item"><i class="fas fa-user"></i> My Profile</a>
+                    <a href="/admin/settings.html" class="dropdown-item"><i class="fas fa-cog"></i> Settings</a>
+                    <a href="/student/login.html" class="dropdown-item"><i class="fas fa-lock"></i> Change Password</a>
                     <div class="dropdown-divider"></div>
-                    <a href="#" class="dropdown-item">
-                        <i class="fas fa-sign-out-alt"></i> Logout
-                    </a>
+                    <a href="#" data-logout onclick="logout();return false" class="dropdown-item"><i class="fas fa-sign-out-alt"></i> Logout</a>
                 </div>
             </div>
         </div>
@@ -2212,8 +2204,14 @@ function toggleStatus(id) {
     }
 }
 
-function exportStudents() {
-    alert('Exporting students list...');
+async function exportStudents() {
+    try {
+      var list = await apiList('/students?limit=100');
+      if (!list.length) { toast('No students to export yet.', true); return; }
+      downloadCSV('students.csv', ['Student ID', 'Name', 'Class', 'Roll No', 'Parent', 'Contact', 'Email', 'Status'],
+        list.map(function (s) { return [s.student_id, s.name, s.class, s.roll_no, s.parent_name, s.contact, s.email, s.status]; }));
+      toast('Students exported as CSV.');
+    } catch (e) { toast(e.message, true); }
 }
 
 // ==================== SEARCH FUNCTIONALITY ====================
@@ -2927,6 +2925,14 @@ window.toggleStatus = async function(id){
   if (!requireAuth()) return;
   var user = guardRole(['admin']); if (!user) return;
   fillUser();
+  // Class filters list the real classes from the database, not hardcoded names.
+  apiList('/classes?limit=100').then(function (cls) {
+    var opts = cls.map(function (c) { return '<option value="' + esc(c.class_name) + '">' + esc(c.class_name) + '</option>'; }).join('');
+    var cf = document.getElementById('classFilter');
+    if (cf) cf.innerHTML = '<option value="">All Classes</option>' + opts;
+    var sc = document.getElementById('studentClass');
+    if (sc) sc.innerHTML = '<option value="">Select Class</option>' + opts;
+  }).catch(function () {});
 })();
 
 </script>

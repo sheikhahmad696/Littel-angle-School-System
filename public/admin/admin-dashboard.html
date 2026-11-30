@@ -2249,7 +2249,7 @@ body.dark-mode .admin-sidebar h5 {
             <li class="nxl-item"><a class="nxl-link" href="/admin/settings.html"><i class="fas fa-briefcase me-2"></i>Working Hours</a></li>
         </ul>
 
-        <a href="#" onclick="logout();return false" class="sidebar-menu-item">
+        <a href="#" data-logout onclick="logout();return false" class="sidebar-menu-item">
             <i class="fas fa-right-from-bracket"></i>
             <span>Logout</span>
         </a>
@@ -2272,10 +2272,10 @@ body.dark-mode .admin-sidebar h5 {
             </div>
         </div>
         <div class="progress mt-3">
-            <div class="progress-bar" style="width: 75%;"></div>
+            <div class="progress-bar" data-capacity-bar style="width: 0%;"></div>
         </div>
         <p class="text-white-50 small mt-2 mb-0">
-            <i class="fas fa-info-circle me-1"></i> Capacity: 75% full
+            <i class="fas fa-info-circle me-1"></i> <span data-capacity-label>&mdash;</span>
         </p>
     </div>
 </div>
@@ -2332,17 +2332,11 @@ body.dark-mode .admin-sidebar h5 {
                         <h6 class="mb-1"><span data-user-name>Admin</span></h6>
                         <small class="text-muted"><span data-user-email></span></small>
                     </div>
-                    <a href="#" class="dropdown-item">
-                        <i class="fas fa-user"></i> My Profile
-                    </a>
-                    <a href="#" class="dropdown-item">
-                        <i class="fas fa-cog"></i> Settings
-                    </a>
-                    <a href="#" class="dropdown-item">
-                        <i class="fas fa-lock"></i> Change Password
-                    </a>
+                    <a href="/admin/settings.html" class="dropdown-item"><i class="fas fa-user"></i> My Profile</a>
+                    <a href="/admin/settings.html" class="dropdown-item"><i class="fas fa-cog"></i> Settings</a>
+                    <a href="/student/login.html" class="dropdown-item"><i class="fas fa-lock"></i> Change Password</a>
                     <div class="dropdown-divider"></div>
-                    <a href="#" onclick="logout();return false" class="dropdown-item"><i class="fas fa-sign-out-alt"></i> Logout</a>
+                    <a href="#" data-logout onclick="logout();return false" class="dropdown-item"><i class="fas fa-sign-out-alt"></i> Logout</a>
                 </div>
             </div>
         </div>
@@ -2359,7 +2353,7 @@ body.dark-mode .admin-sidebar h5 {
         </div>
         <div class="reportrange-picker">
             <i class="far fa-calendar me-2"></i>
-            <span>Feb 25, 2026 - Mar 3, 2026</span>
+            <span id="reportRange">Today</span>
         </div>
     </div>
 
@@ -2382,7 +2376,7 @@ body.dark-mode .admin-sidebar h5 {
                         <div>
                             <span style="color: var(--text-muted); font-size: 14px; font-weight: 500;">Total Students</span>
                             <h3>0</h3>
-                            <span class="text-success"><i class="fas fa-arrow-up"></i> 12% increase</span>
+                            <span class="text-muted">Updated today</span>
                         </div>
                         <div class="stat-icon">
                             <i class="fas fa-users"></i>
@@ -2397,7 +2391,7 @@ body.dark-mode .admin-sidebar h5 {
                         <div>
                             <span style="color: var(--text-muted); font-size: 14px; font-weight: 500;">Total Teachers</span>
                             <h3>0</h3>
-                            <span class="text-success"><i class="fas fa-arrow-up"></i> 5 new</span>
+                            <span class="text-muted">Updated today</span>
                         </div>
                         <div class="stat-icon">
                             <i class="fas fa-chalkboard-teacher"></i>
@@ -2412,7 +2406,7 @@ body.dark-mode .admin-sidebar h5 {
                         <div>
                             <span style="color: var(--text-muted); font-size: 14px; font-weight: 500;">Fee Collection</span>
                             <h3>0</h3>
-                            <span class="text-success"><i class="fas fa-arrow-up"></i> 15% increase</span>
+                            <span class="text-muted">Updated today</span>
                         </div>
                         <div class="stat-icon">
                             <i class="fas fa-dollar-sign"></i>
@@ -2427,7 +2421,7 @@ body.dark-mode .admin-sidebar h5 {
                         <div>
                             <span style="color: var(--text-muted); font-size: 14px; font-weight: 500;">Attendance</span>
                             <h3>0</h3>
-                            <span class="text-success">1,049/1,234 present</span>
+                            <span class="text-success" id="attPresentLabel">&mdash; present</span>
                         </div>
                         <div class="stat-icon">
                             <i class="fas fa-check-circle"></i>
@@ -2482,7 +2476,7 @@ body.dark-mode .admin-sidebar h5 {
                 <div class="card">
                     <div class="card-header bg-red">
                         <i class="fas fa-calendar-alt"></i>
-                        <h5 class="mb-0 text-white">September 2023</h5>
+                        <h5 class="mb-0 text-white" id="calTitle">Calendar</h5>
                     </div>
                     <div class="card-body calendar-container">
                         <div class="mini-calendar" id="miniCalendar"></div>
@@ -2492,18 +2486,11 @@ body.dark-mode .admin-sidebar h5 {
                             <div class="d-flex align-items-center gap-3">
                                 <div class="text-center">
                                     <div style="font-size: 14px; color: var(--primary-dark-red);">Today</div>
-                                    <div style="font-size: 28px; font-weight: 800; color: var(--primary-red);">2</div>
+                                    <div style="font-size: 28px; font-weight: 800; color: var(--primary-red);">0</div>
                                     <div style="font-size: 12px; color: var(--primary-dark-red);">Events</div>
                                 </div>
                                 <div class="flex-grow-1">
-                                    <div class="d-flex align-items-center gap-2 mb-2">
-                                        <i class="fas fa-circle" style="color: var(--primary-red); font-size: 8px;"></i>
-                                        <span style="font-size: 14px;">Children's Day - 12:00 PM</span>
-                                    </div>
-                                    <div class="d-flex align-items-center gap-2">
-                                        <i class="fas fa-circle" style="color: var(--primary-red); font-size: 8px;"></i>
-                                        <span style="font-size: 14px;">Staff Meeting - 3:00 PM</span>
-                                    </div>
+                                    <p class="text-muted mb-0" style="font-size: 14px;">No events today &mdash; the school has not added any events yet.</p>
                                 </div>
                             </div>
                         </div>
@@ -2858,8 +2845,9 @@ document.getElementById('profileUpload')?.addEventListener('change', function(e)
 });
 
 // ==================== CALENDAR GENERATION ====================
-let currentMonth = 8; // September
-let currentYear = 2023;
+var _today = new Date();
+let currentMonth = _today.getMonth();
+let currentYear = _today.getFullYear();
 
 function generateCalendar(month, year) {
     const monthNames = ["January", "February", "March", "April", "May", "June", "July", "August", "September", "October", "November", "December"];
@@ -2885,7 +2873,7 @@ function generateCalendar(month, year) {
         calendarHTML += `<div class="calendar-day other-month"></div>`;
     }
     
-    const eventDays = [1, 21, 29];
+    const eventDays = []; // No events are stored yet — days are only marked when the school adds events.
     const today = new Date();
     const isCurrentMonth = today.getMonth() === month && today.getFullYear() === year;
     
@@ -2900,6 +2888,7 @@ function generateCalendar(month, year) {
     
     calendarHTML += `</div>`;
     document.getElementById('miniCalendar').innerHTML = calendarHTML;
+    var _ct = document.getElementById('calTitle'); if (_ct) _ct.textContent = monthNames[month] + ' ' + year;
 }
 
 function changeMonth(delta) {
@@ -2915,7 +2904,7 @@ function changeMonth(delta) {
 }
 
 function showDayEvents(day) {
-    alert(`Events for September ${day}, 2023:\n• Children's Day Celebration\n• Staff Meeting`);
+    alert('No events on this day.');
 }
 
 // ==================== LOAD SAVED THEME ====================
@@ -2928,8 +2917,16 @@ document.addEventListener('DOMContentLoaded', function() {
 
     generateCalendar(currentMonth, currentYear);
 
-    // Charts
+    // Charts — axis labels are the real last 6 calendar months; values are
+    // real counts (0 until records exist), never made-up figures.
     var redColor = "#e31b23";
+    var last6Months = (function () {
+        var out = [], d = new Date();
+        for (var i = 5; i >= 0; i--) {
+            out.push(new Date(d.getFullYear(), d.getMonth() - i, 1).toLocaleString('en', { month: 'short' }));
+        }
+        return out;
+    })();
 
     // Fee Collection Chart
     new ApexCharts(document.querySelector("#feeChart"), {
@@ -2944,12 +2941,12 @@ document.addEventListener('DOMContentLoaded', function() {
             }
         },
         series: [{ 
-            name: "Collection (₹)", 
+            name: "Collection (PKR)", 
             data: [0,0,0,0,0,0] 
         }],
         colors: [redColor],
         xaxis: { 
-            categories: ["Jan", "Feb", "Mar", "Apr", "May", "Jun"],
+            categories: last6Months,
             labels: {
                 style: {
                     colors: '#6b7280',
@@ -3042,7 +3039,7 @@ document.addEventListener('DOMContentLoaded', function() {
         }],
         colors: [redColor],
         xaxis: { 
-            categories: ["2021", "2022", "2023", "2024", "2025", "2026"],
+            categories: last6Months,
             labels: {
                 style: {
                     colors: '#6b7280',
@@ -3146,6 +3143,10 @@ function emptyRow(tb, cols, msg){
     setStat('Fee Collection', money(d.fees_collected ?? 0));
     var att = (d.students ? Math.round(100*(d.present_today||0)/d.students) : 0);
     setStat('Attendance', att + '%');
+    var apl = document.getElementById('attPresentLabel');
+    if (apl) apl.textContent = (d.present_today || 0) + ' / ' + (d.students || 0) + ' present';
+    var rr = document.getElementById('reportRange');
+    if (rr) rr.textContent = new Date().toLocaleDateString('en-GB', { day: 'numeric', month: 'short', year: 'numeric' });
     var tc = document.getElementById('totalClasses'); if (tc) tc.textContent = d.classes ?? 0;
   }
   // Recent students -> Recent Activities table (first tbody)

@@ -1293,9 +1293,9 @@
             <img src="https://ui-avatars.com/api/?name=LA&background=e31b23&color=fff&size=100&bold=true" alt="Teacher" class="teacher-avatar">
             <div class="teacher-info">
                 <h5><span data-user-name>Teacher</span></h5>
-                <p><i class="fas fa-id-card me-2"></i> TCH-2024-001</p>
-                <p><i class="fas fa-book me-2"></i> Mathematics Teacher</p>
-                <span class="teacher-badge"><i class="fas fa-star me-1"></i> Senior Faculty</span>
+                <p><i class="fas fa-id-card me-2"></i> <span data-user-ref>&mdash;</span></p>
+                <p><i class="fas fa-book me-2"></i> <span data-teacher-subject>Teacher</span></p>
+                <span class="teacher-badge"><i class="fas fa-star me-1"></i> Teacher</span>
             </div>
         </div>
 
@@ -1346,7 +1346,7 @@
             </a>
 
             <div style="margin-top: 30px; padding-top: 20px; border-top: 1px solid rgba(255,255,255,0.1);">
-                <a href="#" onclick="logout();return false" class="sidebar-menu-item">
+                <a href="#" data-logout onclick="logout();return false" class="sidebar-menu-item">
                     <i class="fas fa-sign-out-alt"></i>
                     <span>Logout</span>
                 </a>
@@ -1386,19 +1386,19 @@
                     <div class="profile-dropdown" id="profileDropdown">
                         <div class="dropdown-header">
                             <h6 class="mb-1"><span data-user-name>Teacher</span></h6>
-                            <small class="text-muted">Mathematics Teacher</small>
+                            <small class="text-muted"><span data-teacher-subject>Teacher</span></small>
                         </div>
                         <a href="/teacher/profile.html" class="dropdown-item">
                             <i class="fas fa-user"></i> My Profile
                         </a>
-                        <a href="#" class="dropdown-item">
+                        <a href="/teacher/profile.html" class="dropdown-item">
                             <i class="fas fa-cog"></i> Settings
                         </a>
-                        <a href="#" class="dropdown-item">
+                        <a href="/student/login.html" class="dropdown-item">
                             <i class="fas fa-lock"></i> Change Password
                         </a>
                         <div class="dropdown-divider"></div>
-                        <a href="#" onclick="logout();return false" class="dropdown-item">
+                        <a href="#" data-logout onclick="logout();return false" class="dropdown-item">
                             <i class="fas fa-sign-out-alt"></i> Logout
                         </a>
                     </div>
@@ -1417,13 +1417,13 @@
             </div>
             <div class="date-range">
                 <i class="far fa-calendar me-2"></i>
-                <span>March 5, 2026</span>
+                <span id="todayDate">Today</span>
             </div>
         </div>
 
         <!-- Welcome Section -->
         <div class="welcome-section">
-            <h2 class="welcome-title">Welcome back, Mr. <span data-user-name>Teacher</span>! 👋</h2>
+            <h2 class="welcome-title">Welcome back, <span data-user-name>Teacher</span>! 👋</h2>
             <p class="welcome-subtitle">Here's what's happening with your classes today.</p>
         </div>
 
@@ -1435,12 +1435,12 @@
                     <i class="fas fa-chalkboard"></i>
                 </div>
                 <div class="stat-label">Assigned Classes</div>
-                <div class="stat-value">4</div>
-                <div class="stat-trend trend-up">
-                    <i class="fas fa-arrow-up"></i> +1 from last term
+                <div class="stat-value" id="statClasses">0</div>
+                <div class="stat-trend">
+                    <i class="fas fa-book-open"></i> Classes in the school
                 </div>
-                <div class="stat-footer">
-                    <i class="fas fa-book-open"></i> Mathematics, Science
+                <div class="stat-footer" id="statClassesFooter">
+                    <i class="fas fa-book-open"></i> No subjects assigned yet
                 </div>
             </div>
 
@@ -1450,12 +1450,12 @@
                     <i class="fas fa-users"></i>
                 </div>
                 <div class="stat-label">Total Students</div>
-                <div class="stat-value">98</div>
-                <div class="stat-trend trend-up">
-                    <i class="fas fa-arrow-up"></i> +5 new this month
+                <div class="stat-value" id="statStudents">0</div>
+                <div class="stat-trend">
+                    <i class="fas fa-users"></i> Enrolled students
                 </div>
                 <div class="stat-footer">
-                    <i class="fas fa-user-graduate"></i> 45 boys, 53 girls
+                    <i class="fas fa-user-graduate"></i> Across all classes
                 </div>
             </div>
 
@@ -1464,13 +1464,13 @@
                 <div class="stat-icon">
                     <i class="fas fa-calendar-day"></i>
                 </div>
-                <div class="stat-label">Today's Schedule</div>
-                <div class="stat-value">4</div>
+                <div class="stat-label">Attendance Marked Today</div>
+                <div class="stat-value" id="statMarkedToday">0</div>
                 <div class="stat-trend">
-                    <i class="fas fa-clock"></i> Classes today
+                    <i class="fas fa-clock"></i> Students marked today
                 </div>
                 <div class="stat-footer">
-                    <i class="fas fa-hourglass-half"></i> Next: 9:00 AM
+                    <i class="fas fa-hourglass-half"></i> No timetable yet
                 </div>
             </div>
 
@@ -1480,12 +1480,12 @@
                     <i class="fas fa-tasks"></i>
                 </div>
                 <div class="stat-label">Pending Tasks</div>
-                <div class="stat-value">8</div>
-                <div class="stat-trend trend-down">
-                    <i class="fas fa-exclamation-circle"></i> 3 urgent
+                <div class="stat-value" id="statTasks">0</div>
+                <div class="stat-trend">
+                    <i class="fas fa-check-circle"></i> No tasks yet
                 </div>
                 <div class="stat-footer">
-                    <i class="fas fa-clock"></i> 2 due today
+                    <i class="fas fa-clock"></i> Nothing due
                 </div>
             </div>
         </div>
@@ -1504,58 +1504,7 @@
                     </a>
                 </div>
                 <div class="schedule-list">
-                    <div class="schedule-item" onclick="viewClass('10-A')">
-                        <div class="schedule-time">
-                            <i class="far fa-clock me-1"></i> 9:00 - 10:30
-                        </div>
-                        <div class="schedule-info">
-                            <div class="schedule-class">Class 10-A</div>
-                            <div class="schedule-subject">Mathematics - Chapter 5: Quadratic Equations</div>
-                            <div class="schedule-location">
-                                <i class="fas fa-map-marker-alt"></i> Room 201
-                            </div>
-                        </div>
-                        <div class="schedule-badge">Next</div>
-                    </div>
-
-                    <div class="schedule-item" onclick="viewClass('10-B')">
-                        <div class="schedule-time">
-                            <i class="far fa-clock me-1"></i> 11:00 - 12:30
-                        </div>
-                        <div class="schedule-info">
-                            <div class="schedule-class">Class 10-B</div>
-                            <div class="schedule-subject">Mathematics - Chapter 5: Quadratic Equations</div>
-                            <div class="schedule-location">
-                                <i class="fas fa-map-marker-alt"></i> Room 203
-                            </div>
-                        </div>
-                    </div>
-
-                    <div class="schedule-item" onclick="viewClass('9-A')">
-                        <div class="schedule-time">
-                            <i class="far fa-clock me-1"></i> 1:30 - 3:00
-                        </div>
-                        <div class="schedule-info">
-                            <div class="schedule-class">Class 9-A</div>
-                            <div class="schedule-subject">Mathematics - Chapter 3: Linear Equations</div>
-                            <div class="schedule-location">
-                                <i class="fas fa-map-marker-alt"></i> Room 105
-                            </div>
-                        </div>
-                    </div>
-
-                    <div class="schedule-item" onclick="viewClass('9-B')">
-                        <div class="schedule-time">
-                            <i class="far fa-clock me-1"></i> 3:30 - 5:00
-                        </div>
-                        <div class="schedule-info">
-                            <div class="schedule-class">Class 9-B</div>
-                            <div class="schedule-subject">Mathematics - Chapter 3: Linear Equations</div>
-                            <div class="schedule-location">
-                                <i class="fas fa-map-marker-alt"></i> Room 107
-                            </div>
-                        </div>
-                    </div>
+                    <p class="text-muted py-3 mb-0">No timetable yet &mdash; classes will appear here when the school adds a timetable.</p>
                 </div>
             </div>
 
@@ -1571,75 +1520,7 @@
                     </a>
                 </div>
                 <div class="tasks-list">
-                    <div class="task-item">
-                        <div class="task-check" onclick="toggleTask(this)">
-                            <i class="fas fa-check"></i>
-                        </div>
-                        <div class="task-info">
-                            <div class="task-title">Grade Mathematics Assignments - Class 10-A</div>
-                            <div class="task-meta">
-                                <span><i class="far fa-clock"></i> Due Today</span>
-                                <span><i class="fas fa-users"></i> 25 submissions</span>
-                            </div>
-                        </div>
-                        <span class="task-priority priority-high">High</span>
-                    </div>
-
-                    <div class="task-item">
-                        <div class="task-check" onclick="toggleTask(this)">
-                            <i class="fas fa-check"></i>
-                        </div>
-                        <div class="task-info">
-                            <div class="task-title">Prepare Lesson Plan - Quadratic Equations</div>
-                            <div class="task-meta">
-                                <span><i class="far fa-clock"></i> Due Tomorrow</span>
-                                <span><i class="fas fa-book"></i> Chapter 5</span>
-                            </div>
-                        </div>
-                        <span class="task-priority priority-medium">Medium</span>
-                    </div>
-
-                    <div class="task-item">
-                        <div class="task-check" onclick="toggleTask(this)">
-                            <i class="fas fa-check"></i>
-                        </div>
-                        <div class="task-info">
-                            <div class="task-title">Parent-Teacher Meeting Preparation</div>
-                            <div class="task-meta">
-                                <span><i class="far fa-clock"></i> Due Mar 10</span>
-                                <span><i class="fas fa-users"></i> 15 parents</span>
-                            </div>
-                        </div>
-                        <span class="task-priority priority-high">High</span>
-                    </div>
-
-                    <div class="task-item">
-                        <div class="task-check" onclick="toggleTask(this)">
-                            <i class="fas fa-check"></i>
-                        </div>
-                        <div class="task-info">
-                            <div class="task-title">Submit Monthly Attendance Report</div>
-                            <div class="task-meta">
-                                <span><i class="far fa-clock"></i> Due Mar 5</span>
-                                <span><i class="fas fa-calendar"></i> February</span>
-                            </div>
-                        </div>
-                        <span class="task-priority priority-medium">Medium</span>
-                    </div>
-
-                    <div class="task-item">
-                        <div class="task-check" onclick="toggleTask(this)">
-                            <i class="fas fa-check"></i>
-                        </div>
-                        <div class="task-info">
-                            <div class="task-title">Create Question Paper - Mid Term</div>
-                            <div class="task-meta">
-                                <span><i class="far fa-clock"></i> Due Mar 12</span>
-                                <span><i class="fas fa-pen"></i> Class 10</span>
-                            </div>
-                        </div>
-                        <span class="task-priority priority-low">Low</span>
-                    </div>
+                    <p class="text-muted py-3 mb-0">No pending tasks yet.</p>
                 </div>
             </div>
         </div>
@@ -1659,58 +1540,23 @@
                 </div>
                 <div class="attendance-stats">
                     <div class="attendance-stat">
-                        <div class="attendance-value">98</div>
+                        <div class="attendance-value" id="attTotal">0</div>
                         <div class="attendance-label">Total Students</div>
                     </div>
                     <div class="attendance-stat">
-                        <div class="attendance-value">92</div>
+                        <div class="attendance-value" id="attPresent">0</div>
                         <div class="attendance-label">Present</div>
                     </div>
                     <div class="attendance-stat">
-                        <div class="attendance-value">6</div>
+                        <div class="attendance-value" id="attAbsent">0</div>
                         <div class="attendance-label">Absent</div>
                     </div>
                 </div>
-                <div class="attendance-progress">
-                    <div class="progress-item">
-                        <div class="progress-header">
-                            <span class="progress-title">Class 10-A (Mathematics)</span>
-                            <span class="progress-percentage">95%</span>
-                        </div>
-                        <div class="progress-bar-bg">
-                            <div class="progress-bar-fill" style="width: 95%;"></div>
-                        </div>
-                    </div>
-                    <div class="progress-item">
-                        <div class="progress-header">
-                            <span class="progress-title">Class 10-B (Mathematics)</span>
-                            <span class="progress-percentage">92%</span>
-                        </div>
-                        <div class="progress-bar-bg">
-                            <div class="progress-bar-fill" style="width: 92%;"></div>
-                        </div>
-                    </div>
-                    <div class="progress-item">
-                        <div class="progress-header">
-                            <span class="progress-title">Class 9-A (Mathematics)</span>
-                            <span class="progress-percentage">88%</span>
-                        </div>
-                        <div class="progress-bar-bg">
-                            <div class="progress-bar-fill" style="width: 88%;"></div>
-                        </div>
-                    </div>
-                    <div class="progress-item">
-                        <div class="progress-header">
-                            <span class="progress-title">Class 9-B (Mathematics)</span>
-                            <span class="progress-percentage">94%</span>
-                        </div>
-                        <div class="progress-bar-bg">
-                            <div class="progress-bar-fill" style="width: 94%;"></div>
-                        </div>
-                    </div>
+                <div class="attendance-progress" id="attByClass">
+                    <p class="text-muted py-3 mb-0">No attendance marked today yet.</p>
                 </div>
                 <div class="attendance-footer">
-                    <span><i class="fas fa-chart-line me-2"></i> Average: 92.25%</span>
+                    <span id="attAvg"><i class="fas fa-chart-line me-2"></i> Average: &mdash;</span>
                     <a href="/teacher/attendance.html">Mark Attendance <i class="fas fa-arrow-right ms-2"></i></a>
                 </div>
             </div>
@@ -1727,61 +1573,8 @@
                             View All <i class="fas fa-arrow-right ms-2"></i>
                         </a>
                     </div>
-                    <div class="activity-list">
-                        <div class="activity-item">
-                            <div class="activity-icon">
-                                <i class="fas fa-check-circle"></i>
-                            </div>
-                            <div class="activity-content">
-                                <div class="activity-text">Attendance marked for Class 10-A</div>
-                                <div class="activity-time">10 minutes ago</div>
-                            </div>
-                            <span class="activity-status status-success">Completed</span>
-                        </div>
-
-                        <div class="activity-item">
-                            <div class="activity-icon">
-                                <i class="fas fa-pen"></i>
-                            </div>
-                            <div class="activity-content">
-                                <div class="activity-text">Assignment uploaded for Class 9-B</div>
-                                <div class="activity-time">25 minutes ago</div>
-                            </div>
-                            <span class="activity-status status-success">Completed</span>
-                        </div>
-
-                        <div class="activity-item">
-                            <div class="activity-icon">
-                                <i class="fas fa-user-graduate"></i>
-                            </div>
-                            <div class="activity-content">
-                                <div class="activity-text">New student added to Class 10-A</div>
-                                <div class="activity-time">2 hours ago</div>
-                            </div>
-                            <span class="activity-status status-success">Completed</span>
-                        </div>
-
-                        <div class="activity-item">
-                            <div class="activity-icon">
-                                <i class="fas fa-calendar"></i>
-                            </div>
-                            <div class="activity-content">
-                                <div class="activity-text">Parent-Teacher meeting scheduled</div>
-                                <div class="activity-time">3 hours ago</div>
-                            </div>
-                            <span class="activity-status status-warning">Pending</span>
-                        </div>
-
-                        <div class="activity-item">
-                            <div class="activity-icon">
-                                <i class="fas fa-file-pdf"></i>
-                            </div>
-                            <div class="activity-content">
-                                <div class="activity-text">Study material uploaded for Class 10</div>
-                                <div class="activity-time">5 hours ago</div>
-                            </div>
-                            <span class="activity-status status-success">Completed</span>
-                        </div>
+                    <div class="activity-list" id="recentActivityList">
+                        <p class="text-muted py-3 mb-0">No recent activity yet.</p>
                     </div>
                 </div>
             </div>
@@ -1789,7 +1582,7 @@
 
         <!-- Quick Actions -->
         <div class="quick-actions">
-            <a href="/admin/attendance.html" class="quick-action-item">
+            <a href="/teacher/attendance.html" class="quick-action-item">
                 <div class="quick-action-icon">
                     <i class="fas fa-calendar-check"></i>
                 </div>
@@ -1797,23 +1590,15 @@
                 <div class="quick-action-desc">For today's classes</div>
             </a>
 
-            <a href="/teacher/teacher-dashboard.html" class="quick-action-item">
+            <a href="/teacher/exams.html" class="quick-action-item">
                 <div class="quick-action-icon">
                     <i class="fas fa-pen"></i>
                 </div>
                 <div class="quick-action-title">Enter Marks</div>
-                <div class="quick-action-desc">For assignments/exams</div>
+                <div class="quick-action-desc">For exams</div>
             </a>
 
-            <a href="/teacher/teacher-dashboard.html" class="quick-action-item">
-                <div class="quick-action-icon">
-                    <i class="fas fa-tasks"></i>
-                </div>
-                <div class="quick-action-title">Assignments</div>
-                <div class="quick-action-desc">Create or grade</div>
-            </a>
-
-            <a href="/teacher/teacher-dashboard.html" class="quick-action-item">
+            <a href="/teacher/materials.html" class="quick-action-item">
                 <div class="quick-action-icon">
                     <i class="fas fa-upload"></i>
                 </div>
@@ -1821,20 +1606,12 @@
                 <div class="quick-action-desc">Share study resources</div>
             </a>
 
-            <a href="/teacher/teacher-dashboard.html" class="quick-action-item">
-                <div class="quick-action-icon">
-                    <i class="fas fa-comment"></i>
-                </div>
-                <div class="quick-action-title">Messages</div>
-                <div class="quick-action-desc">3 unread</div>
-            </a>
-
-            <a href="/teacher/teacher-dashboard.html" class="quick-action-item">
+            <a href="/teacher/classes.html" class="quick-action-item">
                 <div class="quick-action-icon">
                     <i class="fas fa-clock"></i>
                 </div>
-                <div class="quick-action-title">Timetable</div>
-                <div class="quick-action-desc">View schedule</div>
+                <div class="quick-action-title">My Classes</div>
+                <div class="quick-action-desc">View classes</div>
             </a>
         </div>
 
@@ -1897,80 +1674,13 @@
             document.getElementById('searchModal').classList.remove('show');
         }
 
-        // Toggle Task
-        function toggleTask(element) {
-            element.classList.toggle('completed');
-            if (element.classList.contains('completed')) {
-                element.innerHTML = '<i class="fas fa-check"></i>';
-                Swal.fire({
-                    icon: 'success',
-                    title: 'Task Completed!',
-                    text: 'Great job! Keep it up.',
-                    timer: 1500,
-                    showConfirmButton: false
-                });
-            } else {
-                element.innerHTML = '';
-            }
-        }
+        // View Functions — go straight to the real pages.
+        function viewClasses() { window.location.href = '/teacher/classes.html'; }
+        function viewStudents() { window.location.href = '/teacher/attendance.html'; }
+        function viewSchedule() { window.location.href = '/teacher/classes.html'; }
+        function viewTasks() { window.location.href = '/teacher/leave.html'; }
 
-        // View Functions
-        function viewClasses() {
-            Swal.fire({
-                title: 'Assigned Classes',
-                text: 'Redirecting to classes page...',
-                icon: 'info',
-                timer: 1500,
-                showConfirmButton: false
-            }).then(() => {
-                window.location.href = 'teacher-classes.html';
-            });
-        }
-
-        function viewStudents() {
-            Swal.fire({
-                title: 'Total Students',
-                text: 'Redirecting to students page...',
-                icon: 'info',
-                timer: 1500,
-                showConfirmButton: false
-            }).then(() => {
-                window.location.href = 'teacher-students.html';
-            });
-        }
-
-        function viewSchedule() {
-            Swal.fire({
-                title: 'Today\'s Schedule',
-                text: 'Redirecting to schedule page...',
-                icon: 'info',
-                timer: 1500,
-                showConfirmButton: false
-            }).then(() => {
-                window.location.href = 'teacher-schedule.html';
-            });
-        }
-
-        function viewTasks() {
-            Swal.fire({
-                title: 'Pending Tasks',
-                text: 'Redirecting to tasks page...',
-                icon: 'info',
-                timer: 1500,
-                showConfirmButton: false
-            }).then(() => {
-                window.location.href = 'teacher-tasks.html';
-            });
-        }
-
-        function viewClass(className) {
-            Swal.fire({
-                title: `Class ${className}`,
-                text: `Viewing details for Class ${className}`,
-                icon: 'info',
-                confirmButtonColor: '#e31b23'
-            });
-        }
+        function viewClass(className) { window.location.href = '/teacher/classes.html'; }
 
         // Dropdown Toggle
         function toggleDropdown(event, element) {
@@ -2075,22 +1785,64 @@ function emptyRow(tb, cols, msg){
   if (!requireAuth()) return;
   var user = guardRole(['teacher','admin']); if (!user) return;
   fillUser();
-  var d = await summary();
-  if (d){
-    setStat('Assigned Classes', d.classes ?? 0);
-    setStat('Total Students', d.students ?? 0);
-    setStat("Today's Schedule", d.classes ?? 0);
-  }
-  var tb = document.querySelector('tbody');
+  var td = document.getElementById('todayDate');
+  if (td) td.textContent = new Date().toLocaleDateString('en-GB', { day: 'numeric', month: 'long', year: 'numeric' });
+  // Teacher's real subject / specialisation from their own record
+  // (matched by email — the login ref_id is 'T'+id, not the teacher id).
   try {
-    var list = await apiList('/students?limit=20');
-    if (!list.length) { emptyRow(tb, 4, 'No students yet.'); }
-    else {
-      tb.innerHTML = list.map(function(s){
-        return '<tr><td>'+esc(s.student_id)+'</td><td>'+esc(s.name)+'</td><td>'+esc(s.class)+'</td><td><span class="badge '+(s.status||'active')+'">'+esc(s.status||'')+'</span></td></tr>';
+    var allTeachers = await apiList('/teachers?limit=100');
+    var rec = allTeachers.filter(function (x) { return user.email && x.email === user.email; })[0] || null;
+    var subj = rec ? (rec.specialization || '') : '';
+    document.querySelectorAll('[data-teacher-subject]').forEach(function (el) { el.textContent = subj ? subj + ' Teacher' : 'Teacher'; });
+  } catch (e) {}
+  var d = await summary();
+  var set = function (id, v) { var el = document.getElementById(id); if (el) el.textContent = v; };
+  if (d) {
+    set('statClasses', d.classes ?? 0);
+    set('statStudents', d.students ?? 0);
+    set('attTotal', d.students ?? 0);
+  }
+  try {
+    var subjects = await apiList('/subjects?limit=100');
+    var mine = subjects.filter(function (s) { return user.ref_id && String(s.teacher_id) === String(user.ref_id); });
+    var names = (mine.length ? mine : subjects).map(function (s) { return s.subject_name; }).filter(function (v, i, a) { return v && a.indexOf(v) === i; }).slice(0, 3);
+    var cf = document.getElementById('statClassesFooter');
+    if (cf) cf.innerHTML = '<i class="fas fa-book-open"></i> ' + (names.length ? esc(names.join(', ')) : 'No subjects assigned yet');
+  } catch (e) {}
+  // Today's real attendance (students only — teachers mark student attendance).
+  try {
+    var today = new Date().toISOString().slice(0, 10);
+    var att = await apiList('/attendance/students?date=' + today);
+    var present = att.filter(function (a) { return a.status === 'present'; }).length;
+    var absent = att.filter(function (a) { return a.status === 'absent'; }).length;
+    set('statMarkedToday', att.length);
+    set('attPresent', present);
+    set('attAbsent', absent);
+    if (att.length) {
+      var byClass = {};
+      att.forEach(function (a) {
+        var k = a.class_name || '—';
+        byClass[k] = byClass[k] || { total: 0, present: 0 };
+        byClass[k].total++; if (a.status === 'present') byClass[k].present++;
+      });
+      var totalPct = 0, n = 0;
+      document.getElementById('attByClass').innerHTML = Object.keys(byClass).sort().map(function (k) {
+        var pct = Math.round(100 * byClass[k].present / byClass[k].total);
+        totalPct += pct; n++;
+        return '<div class="progress-item"><div class="progress-header"><span class="progress-title">' + esc(k) + '</span><span class="progress-percentage">' + pct + '%</span></div><div class="progress-bar-bg"><div class="progress-bar-fill" style="width: ' + pct + '%;"></div></div></div>';
       }).join('');
+      var avg = document.getElementById('attAvg');
+      if (avg) avg.innerHTML = '<i class="fas fa-chart-line me-2"></i> Average: ' + (n ? Math.round(totalPct / n) : 0) + '%';
     }
-  } catch(e) { emptyRow(tb, 4, 'No students yet.'); }
+    // Recent activity = the latest real attendance records.
+    var recent = await apiList('/attendance/students?limit=5');
+    var rl = document.getElementById('recentActivityList');
+    if (rl) {
+      rl.innerHTML = recent.length ? recent.map(function (a) {
+        return '<div class="activity-item"><div class="activity-icon"><i class="fas fa-check-circle"></i></div><div class="activity-content"><div class="activity-text">Attendance marked for ' + esc(a.class_name || a.name || '') + ' &mdash; ' + esc(a.status) + '</div><div class="activity-time">' + fmtDate(a.date) + '</div></div><span class="activity-status status-success">Completed</span></div>';
+      }).join('') : '<p class="text-muted py-3 mb-0">No recent activity yet.</p>';
+    }
+  } catch (e) {}
 })();
 
 </script>

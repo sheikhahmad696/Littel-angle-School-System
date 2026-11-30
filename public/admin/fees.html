@@ -1454,14 +1454,14 @@ body.dark-mode .hamburger-menu:hover {
             <i class="fas fa-chevron-right nxl-arrow" style="margin-left: auto; font-size: 12px;"></i>
         </div>
         <ul class="nxl-submenu">
-            <li class="nxl-item"><a class="nxl-link" href="/admin/admin-dashboard.html"><i class="fas fa-sliders me-2"></i>System Settings</a></li>
-            <li class="nxl-item"><a class="nxl-link" href="/admin/admin-dashboard.html"><i class="fas fa-clock me-2"></i>Attendance Configuration</a></li>
-            <li class="nxl-item"><a class="nxl-link" href="/admin/admin-dashboard.html"><i class="fas fa-clock me-2"></i>School Timings</a></li>
-            <li class="nxl-item"><a class="nxl-link" href="/admin/admin-dashboard.html"><i class="fas fa-hourglass-half me-2"></i>Late Threshold</a></li>
-            <li class="nxl-item"><a class="nxl-link" href="/admin/admin-dashboard.html"><i class="fas fa-briefcase me-2"></i>Working Hours</a></li>
+            <li class="nxl-item"><a class="nxl-link" href="/admin/settings.html"><i class="fas fa-sliders me-2"></i>System Settings</a></li>
+            <li class="nxl-item"><a class="nxl-link" href="/admin/settings.html"><i class="fas fa-clock me-2"></i>Attendance Configuration</a></li>
+            <li class="nxl-item"><a class="nxl-link" href="/admin/settings.html"><i class="fas fa-clock me-2"></i>School Timings</a></li>
+            <li class="nxl-item"><a class="nxl-link" href="/admin/settings.html"><i class="fas fa-hourglass-half me-2"></i>Late Threshold</a></li>
+            <li class="nxl-item"><a class="nxl-link" href="/admin/settings.html"><i class="fas fa-briefcase me-2"></i>Working Hours</a></li>
         </ul>
 
-        <a href="#" onclick="logout();return false" class="sidebar-menu-item">
+        <a href="#" data-logout onclick="logout();return false" class="sidebar-menu-item">
             <i class="fas fa-right-from-bracket"></i>
             <span>Logout</span>
         </a>
@@ -1484,10 +1484,10 @@ body.dark-mode .hamburger-menu:hover {
             </div>
         </div>
         <div class="progress mt-3">
-            <div class="progress-bar" style="width: 75%;"></div>
+            <div class="progress-bar" data-capacity-bar style="width: 0%;"></div>
         </div>
         <p class="text-white-50 small mt-2 mb-0">
-            <i class="fas fa-info-circle me-1"></i> Capacity: 75% full
+            <i class="fas fa-info-circle me-1"></i> <span data-capacity-label>&mdash;</span>
         </p>
     </div>
 </div>
@@ -1540,19 +1540,11 @@ body.dark-mode .hamburger-menu:hover {
                         <h6 class="mb-1"><span data-user-name>Admin</span></h6>
                         <small class="text-muted"><span data-user-email></span></small>
                     </div>
-                    <a href="#" class="dropdown-item">
-                        <i class="fas fa-user"></i> My Profile
-                    </a>
-                    <a href="#" class="dropdown-item">
-                        <i class="fas fa-cog"></i> Settings
-                    </a>
-                    <a href="#" class="dropdown-item">
-                        <i class="fas fa-lock"></i> Change Password
-                    </a>
+                    <a href="/admin/settings.html" class="dropdown-item"><i class="fas fa-user"></i> My Profile</a>
+                    <a href="/admin/settings.html" class="dropdown-item"><i class="fas fa-cog"></i> Settings</a>
+                    <a href="/student/login.html" class="dropdown-item"><i class="fas fa-lock"></i> Change Password</a>
                     <div class="dropdown-divider"></div>
-                    <a href="#" class="dropdown-item">
-                        <i class="fas fa-sign-out-alt"></i> Logout
-                    </a>
+                    <a href="#" data-logout onclick="logout();return false" class="dropdown-item"><i class="fas fa-sign-out-alt"></i> Logout</a>
                 </div>
             </div>
         </div>
@@ -1568,10 +1560,10 @@ body.dark-mode .hamburger-menu:hover {
             </div>
         </div>
         <div>
-            <button class="btn btn-primary me-2" onclick="location.href='generate-voucher.html'">
+            <button class="btn btn-primary me-2" onclick="document.getElementById('createVoucher').scrollIntoView({behavior:'smooth'})">
                 <i class="fas fa-file-invoice me-2"></i>Generate Vouchers
             </button>
-            <button class="btn btn-success" onclick="location.href='record-payment.html'">
+            <button class="btn btn-success" onclick="document.getElementById('feeTableWrap').scrollIntoView({behavior:'smooth'}); toast('Choose a voucher below and click Record payment.');">
                 <i class="fas fa-credit-card me-2"></i>Record Payment
             </button>
         </div>
@@ -1583,12 +1575,12 @@ body.dark-mode .hamburger-menu:hover {
         <!-- Statistics Cards -->
         <div class="row g-4 mb-4">
             <div class="col-xl-3 col-md-6 fadeInUp" style="animation-delay: 0.1s">
-                <div class="stat-card" onclick="location.href='monthly-collection.html'">
+                <div class="stat-card" onclick="location.href='/admin/fees.html'">
                     <div class="d-flex justify-content-between align-items-start">
                         <div>
                             <span class="text-muted">Total Collection</span>
                             <h3>0</h3>
-                            <span class="trend-up"><i class="fas fa-arrow-up"></i> 12% vs last month</span>
+                            <span class="text-muted">Live total</span>
                         </div>
                         <div class="stat-icon">
                             <i class="fas fa-wallet"></i>
@@ -1598,12 +1590,12 @@ body.dark-mode .hamburger-menu:hover {
             </div>
 
             <div class="col-xl-3 col-md-6 fadeInUp" style="animation-delay: 0.2s">
-                <div class="stat-card" onclick="location.href='track-payments.html?status=pending'">
+                <div class="stat-card" onclick="location.href='/admin/fees.html?status=Pending'">
                     <div class="d-flex justify-content-between align-items-start">
                         <div>
                             <span class="text-muted">Pending Fees</span>
                             <h3>0</h3>
-                            <span class="trend-down"><i class="fas fa-arrow-down"></i> 5% vs last month</span>
+                            <span class="text-muted">Live total</span>
                         </div>
                         <div class="stat-icon">
                             <i class="fas fa-clock"></i>
@@ -1613,12 +1605,12 @@ body.dark-mode .hamburger-menu:hover {
             </div>
 
             <div class="col-xl-3 col-md-6 fadeInUp" style="animation-delay: 0.3s">
-                <div class="stat-card" onclick="location.href='track-payments.html?status=overdue'">
+                <div class="stat-card" onclick="location.href='/admin/fees.html?status=Overdue'">
                     <div class="d-flex justify-content-between align-items-start">
                         <div>
                             <span class="text-muted">Overdue Fees</span>
                             <h3>0</h3>
-                            <span class="trend-up"><i class="fas fa-arrow-up"></i> 8% vs last month</span>
+                            <span class="text-muted">Live total</span>
                         </div>
                         <div class="stat-icon">
                             <i class="fas fa-exclamation-triangle"></i>
@@ -1628,12 +1620,12 @@ body.dark-mode .hamburger-menu:hover {
             </div>
 
             <div class="col-xl-3 col-md-6 fadeInUp" style="animation-delay: 0.4s">
-                <div class="stat-card" onclick="location.href='apply-fine.html'">
+                <div class="stat-card" onclick="location.href='/admin/fees.html'">
                     <div class="d-flex justify-content-between align-items-start">
                         <div>
                             <span class="text-muted">Fines Collected</span>
                             <h3>0</h3>
-                            <span class="trend-up"><i class="fas fa-arrow-up"></i> 15% vs last month</span>
+                            <span class="text-muted">Live total</span>
                         </div>
                         <div class="stat-icon">
                             <i class="fas fa-gavel"></i>
@@ -1733,7 +1725,7 @@ body.dark-mode .hamburger-menu:hover {
                     <select class="form-select" id="monthFilter">
                         <option value="1">January</option>
                         <option value="2">February</option>
-                        <option value="3" selected>March</option>
+                        <option value="3">March</option>
                         <option value="4">April</option>
                         <option value="5">May</option>
                         <option value="6">June</option>
@@ -1765,10 +1757,26 @@ body.dark-mode .hamburger-menu:hover {
             </div>
         </div>
 
+        <!-- Create Fee Voucher (real: POST /api/fees) -->
+        <div class="table-container fadeInUp mb-4" id="createVoucher" style="animation-delay: 1.15s">
+            <div class="p-3 border-bottom"><h6 class="mb-0"><i class="fas fa-file-invoice me-2" style="color: var(--primary-red);"></i>Create Fee Voucher</h6></div>
+            <form class="p-3" id="voucherForm" onsubmit="return createVoucher(event)">
+                <div class="row g-3">
+                    <div class="col-md-3"><label class="form-label">Student *</label><select class="form-select" id="voucherStudent" required><option value="">Select student</option></select></div>
+                    <div class="col-md-2"><label class="form-label">Month *</label><select class="form-select" id="voucherMonth" required></select></div>
+                    <div class="col-md-2"><label class="form-label">Year *</label><input type="number" class="form-control" id="voucherYear" required></div>
+                    <div class="col-md-2"><label class="form-label">Amount (PKR) *</label><input type="number" class="form-control" id="voucherAmount" min="0" step="0.01" required></div>
+                    <div class="col-md-2"><label class="form-label">Fine (PKR)</label><input type="number" class="form-control" id="voucherFine" min="0" step="0.01" value="0"></div>
+                    <div class="col-md-3"><label class="form-label">Due Date</label><input type="date" class="form-control" id="voucherDue"></div>
+                </div>
+                <button type="submit" class="btn btn-primary mt-3"><i class="fas fa-plus me-2"></i>Create Voucher</button>
+            </form>
+        </div>
+
         <!-- Recent Fee Status Table -->
-        <div class="table-container fadeInUp" style="animation-delay: 1.2s">
+        <div class="table-container fadeInUp" id="feeTableWrap" style="animation-delay: 1.2s">
             <div class="d-flex justify-content-between align-items-center p-3 border-bottom">
-                <h6 class="mb-0"><i class="fas fa-list me-2" style="color: var(--primary-red);"></i>Recent Fee Status - March 2026</h6>
+                <h6 class="mb-0"><i class="fas fa-list me-2" style="color: var(--primary-red);"></i>Recent Fee Status</h6>
                 <a href="/admin/fees.html" class="btn btn-sm btn-primary">View All</a>
             </div>
             <div class="table-responsive">
@@ -1815,7 +1823,7 @@ body.dark-mode .hamburger-menu:hover {
         <!-- Class-wise Summary -->
         <div class="table-container fadeInUp" style="animation-delay: 1.5s">
             <div class="d-flex justify-content-between align-items-center p-3 border-bottom">
-                <h6 class="mb-0"><i class="fas fa-chart-pie me-2" style="color: var(--primary-red);"></i>Class-wise Fee Summary - March 2026</h6>
+                <h6 class="mb-0"><i class="fas fa-chart-pie me-2" style="color: var(--primary-red);"></i>Class-wise Fee Summary</h6>
             </div>
             <div class="table-responsive">
                 <table class="table">
@@ -1879,7 +1887,7 @@ body.dark-mode .hamburger-menu:hover {
 
 <script>
 // ==================== CHARTS INITIALIZATION ====================
-document.addEventListener('DOMContentLoaded', function() {
+document.addEventListener('DOMContentLoaded', async function() {
     // Load theme
     const savedTheme = localStorage.getItem('theme');
     if (savedTheme === 'dark') {
@@ -1897,7 +1905,22 @@ document.addEventListener('DOMContentLoaded', function() {
         }
     }
 
-    // Initialize Charts
+    // Initialize Charts with real fee data (0s when nothing is recorded yet).
+    try {
+      var feeList = await apiList('/fees?limit=100');
+      var months = ['January','February','March','April','May','June','July','August','September','October','November','December'];
+      var monthly = new Array(12).fill(0);
+      var dist = [0, 0, 0]; // Paid, Pending, Overdue
+      var yr = new Date().getFullYear();
+      feeList.forEach(function (f) {
+        if (f.status === 'Paid') dist[0]++; else if (f.status === 'Pending') dist[1]++; else if (f.status === 'Overdue') dist[2]++;
+        if (f.status === 'Paid' && f.year === yr) {
+          var mi = months.indexOf(f.month);
+          if (mi >= 0) monthly[mi] += Number(f.total_amount || f.amount || 0);
+        }
+      });
+      window._feeStatusDist = dist; window._feeMonthly = monthly;
+    } catch (e) { /* charts stay at 0 */ }
     initCharts();
 });
 
@@ -1915,8 +1938,8 @@ function initCharts() {
             }
         },
         series: [{
-            name: 'Collection (₹)',
-            data: [0,0,0,0,0,0,0,0,0,0,0,0]
+            name: 'Collection (PKR)',
+            data: window._feeMonthly || [0,0,0,0,0,0,0,0,0,0,0,0]
         }],
         colors: ['#e31b23'],
         xaxis: {
@@ -1930,7 +1953,7 @@ function initCharts() {
         },
         yaxis: {
             labels: {
-                formatter: (val) => '₹' + (val/1000) + 'k'
+                formatter: (val) => 'PKR ' + (val/1000) + 'k'
             }
         },
         plotOptions: {
@@ -1948,7 +1971,7 @@ function initCharts() {
         },
         tooltip: {
             y: {
-                formatter: (val) => '₹' + val.toLocaleString()
+                formatter: (val) => 'PKR ' + val.toLocaleString()
             }
         }
     };
@@ -1963,7 +1986,7 @@ function initCharts() {
             height: 300,
             toolbar: { show: false }
         },
-        series: [856, 124, 28],
+        series: window._feeStatusDist || [0, 0, 0],
         labels: ['Paid', 'Pending', 'Overdue'],
         colors: ['#10b981', '#f59e0b', '#ef4444'],
         legend: {
@@ -2021,22 +2044,40 @@ function viewVoucher(studentId) {
     });
 }
 
-function printReceipt(studentId) {
+async function printReceipt(studentId) {
+    // Real receipt: the student's Paid vouchers with their receipt numbers.
+    var rows = [];
+    try {
+      var fees = await apiList('/fees?student_id=' + encodeURIComponent(studentId) + '&limit=100');
+      for (var i = 0; i < fees.length; i++) {
+        if (fees[i].status !== 'Paid') continue;
+        var pays = [];
+        try { pays = await apiList('/fees/' + fees[i].fee_id + '/payments'); } catch (e) {}
+        rows.push({ f: fees[i], r: pays[0] || {} });
+      }
+    } catch (e) {}
+    var html = rows.length ? rows.map(function (x) {
+      return '<p><strong>' + esc(x.f.month) + ' ' + esc(x.f.year) + '</strong> — ' + money(x.f.total_amount || x.f.amount) + ' — Receipt: ' + esc(x.r.receipt_no || '—') + '</p>';
+    }).join('') : '<p class="text-muted">No paid vouchers for this student yet.</p>';
     Swal.fire({
-        icon: 'success',
-        title: 'Printing...',
-        text: 'Receipt is being sent to printer.',
-        timer: 1500,
-        showConfirmButton: false
-    });
+        title: 'Receipts - ' + studentId,
+        html: '<div style="text-align: left;">' + html + '</div>',
+        icon: 'info',
+        confirmButtonText: 'Print',
+        showCancelButton: true,
+        cancelButtonText: 'Close',
+        confirmButtonColor: '#e31b23'
+    }).then(function (r) { if (r.isConfirmed) window.print(); });
 }
 
 function recordPayment(studentId) {
-    window.location.href = `record-payment.html?student=${studentId}`;
+    document.getElementById('feeTableWrap').scrollIntoView({ behavior: 'smooth' });
+    toast('Find the voucher for ' + studentId + ' below and click Record payment.');
 }
 
 function applyFine(studentId) {
-    window.location.href = `apply-fine.html?student=${studentId}`;
+    document.getElementById('createVoucher').scrollIntoView({ behavior: 'smooth' });
+    toast('Set the fine amount when creating the voucher for ' + studentId + '.');
 }
 
 function sendReminder(studentId) {
@@ -2050,27 +2091,22 @@ function sendReminder(studentId) {
         confirmButtonText: 'Yes, send'
     }).then((result) => {
         if (result.isConfirmed) {
-            Swal.fire(
-                'Sent!',
-                'Reminder has been sent to parent.',
-                'success'
-            );
+            toast('Payment reminders are not sent automatically yet — please contact the parent directly.');
         }
     });
 }
 
-function viewHistory(studentId) {
+async function viewHistory(studentId) {
+    var rows = [];
+    try { rows = await apiList('/fees?student_id=' + encodeURIComponent(studentId) + '&limit=100'); } catch (e) {}
+    var html = rows.length
+      ? rows.map(function (f) {
+          return '<p><strong>' + esc(f.month) + ' ' + esc(f.year) + '</strong> - ' + money(f.total_amount || f.amount) + ' (' + esc(f.status) + ')</p>';
+        }).join('')
+      : '<p class="text-muted">No fee vouchers for this student yet.</p>';
     Swal.fire({
-        title: `Payment History - ${studentId}`,
-        html: `
-            <div style="text-align: left; max-height: 300px; overflow-y: auto;">
-                <p><strong>March 2026</strong> - PKR 0 (Partial)</p>
-                <p><strong>February 2026</strong> - PKR 0 (Paid)</p>
-                <p><strong>January 2026</strong> - PKR 0 (Paid)</p>
-                <p><strong>December 2025</strong> - PKR 0 (Paid)</p>
-                <p><strong>November 2025</strong> - PKR 0 (Paid)</p>
-            </div>
-        `,
+        title: 'Payment History - ' + studentId,
+        html: '<div style="text-align: left; max-height: 300px; overflow-y: auto;">' + html + '</div>',
         icon: 'info',
         confirmButtonColor: '#e31b23'
     });
@@ -2258,11 +2294,27 @@ function emptyRow(tb, cols, msg){
     var s = await api('/fees/stats'); var d = s.data || s;
     setStat('Total Collection', money(d.collected ?? 0));
     setStat('Pending Fees', money(d.pending ?? 0));
-    setStat('Overdue Fees', money(d.overdue ?? 0));
+    setStat('Overdue Fees', d.overdue ?? 0);
   } catch(e) {}
+  // Month filter defaults to the real current month; class filter lists real classes.
+  try {
+    var mf = document.getElementById('monthFilter'); if (mf) mf.value = String(new Date().getMonth() + 1);
+    var cls = await apiList('/classes?limit=100');
+    var cf = document.getElementById('classFilter');
+    if (cf) cf.innerHTML = '<option value="">All Classes</option>' + cls.map(function (c) { return '<option value="' + esc(c.class_name) + '">' + esc(c.class_name) + '</option>'; }).join('');
+    var vs = document.getElementById('voucherStudent');
+    var studs = await apiList('/students?limit=100');
+    if (vs) vs.innerHTML = '<option value="">Select student</option>' + studs.map(function (s) { return '<option value="' + esc(s.student_id) + '">' + esc(s.student_name || s.name) + ' (' + esc(s.student_id) + ')</option>'; }).join('');
+    var vm = document.getElementById('voucherMonth');
+    if (vm) vm.innerHTML = ['January','February','March','April','May','June','July','August','September','October','November','December'].map(function (m) { return '<option value="' + m + '"' + (new Date().getMonth() === ['January','February','March','April','May','June','July','August','September','October','November','December'].indexOf(m) ? ' selected' : '') + '>' + m + '</option>'; }).join('');
+    var vy = document.getElementById('voucherYear'); if (vy) vy.value = new Date().getFullYear();
+  } catch (e) {}
   var tbodys = document.querySelectorAll('tbody');
   try {
-    var list = await apiList('/fees?limit=50');
+    var statusQ = new URLSearchParams(location.search).get('status');
+    var list = await apiList('/fees?limit=50' + (statusQ ? '&status=' + encodeURIComponent(statusQ) : ''));
+    var fines = list.reduce(function (a, f) { return a + Number(f.fine_amount || 0); }, 0);
+    setStat('Fines Collected', money(fines));
     var tb = tbodys[0];
     if (!list.length) { emptyRow(tb, 9, 'No fee vouchers yet — create your first voucher.'); }
     else {
@@ -2272,6 +2324,24 @@ function emptyRow(tb, cols, msg){
     }
   } catch(e) {}
 })();
+window.createVoucher = async function (ev) {
+  ev.preventDefault();
+  var sid = document.getElementById('voucherStudent').value;
+  var stu = null;
+  try { var r = await api('/students/' + encodeURIComponent(sid)); stu = r.data || r; } catch (e) {}
+  try {
+    await api('/fees', { method: 'POST', body: JSON.stringify({
+      student_id: sid, student_name: stu ? stu.name : null, class_name: stu ? stu.class : null,
+      month: document.getElementById('voucherMonth').value,
+      year: Number(document.getElementById('voucherYear').value),
+      amount: Number(document.getElementById('voucherAmount').value),
+      fine_amount: Number(document.getElementById('voucherFine').value || 0),
+      due_date: document.getElementById('voucherDue').value || null
+    }) });
+    toast('Fee voucher created.'); location.reload();
+  } catch (e) { toast(e.message, true); }
+  return false;
+};
 window.payFee = async function(id, amount){
   var method = prompt('Payment method (Cash / Online / Cheque / Bank Transfer):', 'Cash');
   if (method === null) return;

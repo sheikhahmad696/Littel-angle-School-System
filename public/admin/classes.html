@@ -1423,14 +1423,14 @@ body.dark-mode .hamburger-menu:hover {
             <i class="fas fa-chevron-right nxl-arrow" style="margin-left: auto; font-size: 12px;"></i>
         </div>
         <ul class="nxl-submenu">
-            <li class="nxl-item"><a class="nxl-link" href="/admin/admin-dashboard.html"><i class="fas fa-sliders me-2"></i>System Settings</a></li>
-            <li class="nxl-item"><a class="nxl-link" href="/admin/admin-dashboard.html"><i class="fas fa-clock me-2"></i>Attendance Configuration</a></li>
-            <li class="nxl-item"><a class="nxl-link" href="/admin/admin-dashboard.html"><i class="fas fa-clock me-2"></i>School Timings</a></li>
-            <li class="nxl-item"><a class="nxl-link" href="/admin/admin-dashboard.html"><i class="fas fa-hourglass-half me-2"></i>Late Threshold</a></li>
-            <li class="nxl-item"><a class="nxl-link" href="/admin/admin-dashboard.html"><i class="fas fa-briefcase me-2"></i>Working Hours</a></li>
+            <li class="nxl-item"><a class="nxl-link" href="/admin/settings.html"><i class="fas fa-sliders me-2"></i>System Settings</a></li>
+            <li class="nxl-item"><a class="nxl-link" href="/admin/settings.html"><i class="fas fa-clock me-2"></i>Attendance Configuration</a></li>
+            <li class="nxl-item"><a class="nxl-link" href="/admin/settings.html"><i class="fas fa-clock me-2"></i>School Timings</a></li>
+            <li class="nxl-item"><a class="nxl-link" href="/admin/settings.html"><i class="fas fa-hourglass-half me-2"></i>Late Threshold</a></li>
+            <li class="nxl-item"><a class="nxl-link" href="/admin/settings.html"><i class="fas fa-briefcase me-2"></i>Working Hours</a></li>
         </ul>
 
-        <a href="#" onclick="logout();return false" class="sidebar-menu-item">
+        <a href="#" data-logout onclick="logout();return false" class="sidebar-menu-item">
             <i class="fas fa-right-from-bracket"></i>
             <span>Logout</span>
         </a>
@@ -1453,10 +1453,10 @@ body.dark-mode .hamburger-menu:hover {
             </div>
         </div>
         <div class="progress mt-3">
-            <div class="progress-bar" style="width: 75%;"></div>
+            <div class="progress-bar" data-capacity-bar style="width: 0%;"></div>
         </div>
         <p class="text-white-50 small mt-2 mb-0">
-            <i class="fas fa-info-circle me-1"></i> Capacity: 75% full
+            <i class="fas fa-info-circle me-1"></i> <span data-capacity-label>&mdash;</span>
         </p>
     </div>
 </div>
@@ -1510,19 +1510,11 @@ body.dark-mode .hamburger-menu:hover {
                         <h6 class="mb-1"><span data-user-name>Admin</span></h6>
                         <small class="text-muted"><span data-user-email></span></small>
                     </div>
-                    <a href="#" class="dropdown-item">
-                        <i class="fas fa-user"></i> My Profile
-                    </a>
-                    <a href="#" class="dropdown-item">
-                        <i class="fas fa-cog"></i> Settings
-                    </a>
-                    <a href="#" class="dropdown-item">
-                        <i class="fas fa-lock"></i> Change Password
-                    </a>
+                    <a href="/admin/settings.html" class="dropdown-item"><i class="fas fa-user"></i> My Profile</a>
+                    <a href="/admin/settings.html" class="dropdown-item"><i class="fas fa-cog"></i> Settings</a>
+                    <a href="/student/login.html" class="dropdown-item"><i class="fas fa-lock"></i> Change Password</a>
                     <div class="dropdown-divider"></div>
-                    <a href="#" class="dropdown-item">
-                        <i class="fas fa-sign-out-alt"></i> Logout
-                    </a>
+                    <a href="#" data-logout onclick="logout();return false" class="dropdown-item"><i class="fas fa-sign-out-alt"></i> Logout</a>
                 </div>
             </div>
         </div>
@@ -1844,23 +1836,14 @@ function deleteClass(id) {
     });
 }
 
-function exportData() {
-    Swal.fire({
-        title: 'Export Classes',
-        text: 'Choose export format',
-        icon: 'question',
-        showCancelButton: true,
-        confirmButtonColor: '#e31b23',
-        cancelButtonColor: '#6b7280',
-        confirmButtonText: 'CSV',
-        cancelButtonText: 'PDF'
-    }).then((result) => {
-        if (result.isConfirmed) {
-            Swal.fire('Exported!', 'Classes exported as CSV successfully.', 'success');
-        } else if (result.dismiss === Swal.DismissReason.cancel) {
-            Swal.fire('Exported!', 'Classes exported as PDF successfully.', 'success');
-        }
-    });
+async function exportData() {
+    try {
+      var list = await apiList('/classes?limit=100');
+      if (!list.length) { toast('No classes to export yet.', true); return; }
+      downloadCSV('classes.csv', ['Class', 'Grade', 'Section', 'Capacity', 'Class Teacher'],
+        list.map(function (c) { return [c.class_name, c.grade_level, c.section, c.capacity || c.max_students, c.class_teacher]; }));
+      toast('Classes exported as CSV.');
+    } catch (e) { toast(e.message, true); }
 }
 
 // ==================== SEARCH FUNCTIONALITY ====================

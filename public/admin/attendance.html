@@ -1446,14 +1446,14 @@ body.dark-mode .hamburger-menu:hover {
             <i class="fas fa-chevron-right nxl-arrow" style="margin-left: auto; font-size: 12px;"></i>
         </div>
         <ul class="nxl-submenu">
-            <li class="nxl-item"><a class="nxl-link" href="/admin/admin-dashboard.html"><i class="fas fa-sliders me-2"></i>System Settings</a></li>
-            <li class="nxl-item"><a class="nxl-link" href="/admin/admin-dashboard.html"><i class="fas fa-clock me-2"></i>Attendance Configuration</a></li>
-            <li class="nxl-item"><a class="nxl-link" href="/admin/admin-dashboard.html"><i class="fas fa-clock me-2"></i>School Timings</a></li>
-            <li class="nxl-item"><a class="nxl-link" href="/admin/admin-dashboard.html"><i class="fas fa-hourglass-half me-2"></i>Late Threshold</a></li>
-            <li class="nxl-item"><a class="nxl-link" href="/admin/admin-dashboard.html"><i class="fas fa-briefcase me-2"></i>Working Hours</a></li>
+            <li class="nxl-item"><a class="nxl-link" href="/admin/settings.html"><i class="fas fa-sliders me-2"></i>System Settings</a></li>
+            <li class="nxl-item"><a class="nxl-link" href="/admin/settings.html"><i class="fas fa-clock me-2"></i>Attendance Configuration</a></li>
+            <li class="nxl-item"><a class="nxl-link" href="/admin/settings.html"><i class="fas fa-clock me-2"></i>School Timings</a></li>
+            <li class="nxl-item"><a class="nxl-link" href="/admin/settings.html"><i class="fas fa-hourglass-half me-2"></i>Late Threshold</a></li>
+            <li class="nxl-item"><a class="nxl-link" href="/admin/settings.html"><i class="fas fa-briefcase me-2"></i>Working Hours</a></li>
         </ul>
 
-        <a href="#" onclick="logout();return false" class="sidebar-menu-item">
+        <a href="#" data-logout onclick="logout();return false" class="sidebar-menu-item">
             <i class="fas fa-right-from-bracket"></i>
             <span>Logout</span>
         </a>
@@ -1476,10 +1476,10 @@ body.dark-mode .hamburger-menu:hover {
             </div>
         </div>
         <div class="progress mt-3">
-            <div class="progress-bar" style="width: 75%;"></div>
+            <div class="progress-bar" data-capacity-bar style="width: 0%;"></div>
         </div>
         <p class="text-white-50 small mt-2 mb-0">
-            <i class="fas fa-info-circle me-1"></i> Capacity: 75% full
+            <i class="fas fa-info-circle me-1"></i> <span data-capacity-label>&mdash;</span>
         </p>
     </div>
 </div>
@@ -1533,19 +1533,11 @@ body.dark-mode .hamburger-menu:hover {
                         <h6 class="mb-1"><span data-user-name>Admin</span></h6>
                         <small class="text-muted"><span data-user-email></span></small>
                     </div>
-                    <a href="#" class="dropdown-item">
-                        <i class="fas fa-user"></i> My Profile
-                    </a>
-                    <a href="#" class="dropdown-item">
-                        <i class="fas fa-cog"></i> Settings
-                    </a>
-                    <a href="#" class="dropdown-item">
-                        <i class="fas fa-lock"></i> Change Password
-                    </a>
+                    <a href="/admin/settings.html" class="dropdown-item"><i class="fas fa-user"></i> My Profile</a>
+                    <a href="/admin/settings.html" class="dropdown-item"><i class="fas fa-cog"></i> Settings</a>
+                    <a href="/student/login.html" class="dropdown-item"><i class="fas fa-lock"></i> Change Password</a>
                     <div class="dropdown-divider"></div>
-                    <a href="#" class="dropdown-item">
-                        <i class="fas fa-sign-out-alt"></i> Logout
-                    </a>
+                    <a href="#" data-logout onclick="logout();return false" class="dropdown-item"><i class="fas fa-sign-out-alt"></i> Logout</a>
                 </div>
             </div>
         </div>
@@ -1561,10 +1553,10 @@ body.dark-mode .hamburger-menu:hover {
             </div>
         </div>
         <div>
-            <button class="btn btn-primary me-2" onclick="location.href='student-attendance.html'">
+            <button class="btn btn-primary me-2" onclick="location.href='/teacher/attendance.html'">
                 <i class="fas fa-user-graduate me-2"></i>Mark Student Attendance
             </button>
-            <button class="btn btn-secondary" onclick="location.href='monthly-reports.html'">
+            <button class="btn btn-secondary" onclick="location.href='/admin/attendance.html'">
                 <i class="fas fa-chart-bar me-2"></i>View Reports
             </button>
         </div>
@@ -1578,7 +1570,7 @@ body.dark-mode .hamburger-menu:hover {
             <div class="row g-3 align-items-end">
                 <div class="col-md-3">
                     <label class="form-label fw600 mb-2">Select Date</label>
-                    <input type="date" class="form-control" id="attendanceDate" value="2026-03-03">
+                    <input type="date" class="form-control" id="attendanceDate">
                 </div>
                 <div class="col-md-3">
                     <label class="form-label fw600 mb-2">View</label>
@@ -1607,14 +1599,14 @@ body.dark-mode .hamburger-menu:hover {
                         <div>
                             <span class="text-muted">Student Attendance</span>
                             <h3>0</h3>
-                            <span class="trend-up"><i class="fas fa-arrow-up"></i> 2% vs yesterday</span>
+                            <span class="text-muted">Today</span>
                         </div>
                         <div class="stat-icon">
                             <i class="fas fa-user-graduate"></i>
                         </div>
                     </div>
                     <div class="mt-2">
-                        <small class="text-muted">1,049 / 1,234 present</small>
+                        <small class="text-muted" id="attStudentPresent">&mdash; present</small>
                     </div>
                 </div>
             </div>
@@ -1625,14 +1617,14 @@ body.dark-mode .hamburger-menu:hover {
                         <div>
                             <span class="text-muted">Teacher Attendance</span>
                             <h3>0</h3>
-                            <span class="trend-up"><i class="fas fa-arrow-up"></i> 1% vs yesterday</span>
+                            <span class="text-muted">Today</span>
                         </div>
                         <div class="stat-icon">
                             <i class="fas fa-chalkboard-teacher"></i>
                         </div>
                     </div>
                     <div class="mt-2">
-                        <small class="text-muted">44 / 48 present</small>
+                        <small class="text-muted" id="attTeacherPresent">&mdash; present</small>
                     </div>
                 </div>
             </div>
@@ -1643,14 +1635,14 @@ body.dark-mode .hamburger-menu:hover {
                         <div>
                             <span class="text-muted">On Leave (Students)</span>
                             <h3>0</h3>
-                            <span class="trend-down"><i class="fas fa-arrow-down"></i> 5 vs yesterday</span>
+                            <span class="text-muted">Today</span>
                         </div>
                         <div class="stat-icon">
                             <i class="fas fa-umbrella-beach"></i>
                         </div>
                     </div>
                     <div class="mt-2">
-                        <small class="text-muted">Including 12 approved leaves</small>
+                        <small class="text-muted" id="attLeaveNote">&mdash;</small>
                     </div>
                 </div>
             </div>
@@ -1661,14 +1653,14 @@ body.dark-mode .hamburger-menu:hover {
                         <div>
                             <span class="text-muted">Late Arrivals</span>
                             <h3>0</h3>
-                            <span class="trend-down"><i class="fas fa-arrow-down"></i> 3 vs yesterday</span>
+                            <span class="text-muted">Today</span>
                         </div>
                         <div class="stat-icon">
                             <i class="fas fa-clock"></i>
                         </div>
                     </div>
                     <div class="mt-2">
-                        <small class="text-muted">15 students, 3 teachers</small>
+                        <small class="text-muted" id="attLateNote">&mdash;</small>
                     </div>
                 </div>
             </div>
@@ -1856,7 +1848,39 @@ document.addEventListener('DOMContentLoaded', function() {
     initCharts();
 });
 
-function initCharts() {
+async function initCharts() {
+    // Real data for both charts (0s when nothing is recorded yet).
+    try {
+      var today = new Date().toISOString().slice(0, 10);
+      var sToday = await apiList('/attendance/students?date=' + today);
+      var tToday = await apiList('/attendance/teachers?date=' + today);
+      var count = function (list, st) { return list.filter(function (r) { return r.status === st; }).length; };
+      window._todayDist = [
+        count(sToday, 'present') + count(tToday, 'present'),
+        count(sToday, 'absent') + count(tToday, 'absent'),
+        count(sToday, 'leave') + count(tToday, 'leave') + count(sToday, 'late') + count(tToday, 'late')
+      ];
+      var days = [], sCounts = [], tCounts = [];
+      for (var i = 6; i >= 0; i--) {
+        var d = new Date(); d.setDate(d.getDate() - i);
+        days.push(d.toLocaleDateString('en-GB', { day: 'numeric', month: 'short' }));
+        var iso = d.toISOString().slice(0, 10);
+        sCounts.push(window._attByDay ? (window._attByDay.students[iso] || 0) : 0);
+        tCounts.push(window._attByDay ? (window._attByDay.teachers[iso] || 0) : 0);
+      }
+      window._weeklyDays = days; window._weeklyStudents = sCounts; window._weeklyTeachers = tCounts;
+      var sAll = await apiList('/attendance/students?limit=100');
+      var tAll = await apiList('/attendance/teachers?limit=100');
+      var byDay = { students: {}, teachers: {} };
+      sAll.forEach(function (r) { if (r.status === 'present' && r.date) byDay.students[r.date] = (byDay.students[r.date] || 0) + 1; });
+      tAll.forEach(function (r) { if (r.status === 'present' && r.date) byDay.teachers[r.date] = (byDay.teachers[r.date] || 0) + 1; });
+      window._attByDay = byDay;
+      for (var j = 0; j < 7; j++) {
+        var dd = new Date(); dd.setDate(dd.getDate() - (6 - j));
+        var k = dd.toISOString().slice(0, 10);
+        sCounts[j] = byDay.students[k] || 0; tCounts[j] = byDay.teachers[k] || 0;
+      }
+    } catch (e) { /* charts stay at 0 when data cannot load */ }
     // Weekly Trend Chart
     var weeklyOptions = {
         chart: {
@@ -1871,17 +1895,17 @@ function initCharts() {
         },
         series: [
             {
-                name: 'Students',
-                data: [0,0,0,0,0,0,0]
+                name: 'Students present',
+                data: window._weeklyStudents || [0,0,0,0,0,0,0]
             },
             {
-                name: 'Teachers',
-                data: [0,0,0,0,0,0,0]
+                name: 'Teachers present',
+                data: window._weeklyTeachers || [0,0,0,0,0,0,0]
             }
         ],
         colors: ['#e31b23', '#3b82f6'],
         xaxis: {
-            categories: ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'],
+            categories: window._weeklyDays || ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'],
             labels: {
                 style: {
                     colors: '#6b7280',
@@ -1890,9 +1914,8 @@ function initCharts() {
             }
         },
         yaxis: {
-            max: 100,
             labels: {
-                formatter: (val) => val + '%'
+                formatter: (val) => Math.round(val) + ' present'
             }
         },
         stroke: {
@@ -1909,7 +1932,7 @@ function initCharts() {
         },
         tooltip: {
             y: {
-                formatter: (val) => val + '%'
+                formatter: (val) => val + ' present'
             }
         }
     };
@@ -1924,8 +1947,8 @@ function initCharts() {
             height: 300,
             toolbar: { show: false }
         },
-        series: [1049, 153, 32],
-        labels: ['Present', 'Absent', 'On Leave'],
+        series: window._todayDist || [0, 0, 0],
+        labels: ['Present', 'Absent', 'On Leave / Late'],
         colors: ['#10b981', '#ef4444', '#f59e0b'],
         legend: {
             position: 'bottom',
@@ -1954,33 +1977,16 @@ function initCharts() {
 }
 
 // ==================== ATTENDANCE FUNCTIONS ====================
-function refreshAttendance() {
-    Swal.fire({
-        icon: 'success',
-        title: 'Refreshed',
-        text: 'Attendance data has been updated.',
-        timer: 1500,
-        showConfirmButton: false
-    });
-}
+function refreshAttendance() { location.reload(); }
 
 function exportSummary() {
-    Swal.fire({
-        title: 'Export Attendance Summary',
-        text: 'Choose export format',
-        icon: 'question',
-        showCancelButton: true,
-        confirmButtonColor: '#e31b23',
-        cancelButtonColor: '#6b7280',
-        confirmButtonText: 'PDF',
-        cancelButtonText: 'Excel'
-    }).then((result) => {
-        if (result.isConfirmed) {
-            Swal.fire('Exported!', 'Attendance summary exported as PDF.', 'success');
-        } else if (result.dismiss === Swal.DismissReason.cancel) {
-            Swal.fire('Exported!', 'Attendance summary exported as Excel.', 'success');
-        }
+    var rows = (window._todayAttendance || []).map(function (a) {
+      return [a.ref_id || '', a.name || '', a.class_name || '', a.status || '', a.date || '', a.remarks || ''];
     });
+    if (!rows.length) { toast('No attendance recorded for today yet — nothing to export.', true); return; }
+    downloadCSV('attendance-' + new Date().toISOString().slice(0, 10) + '.csv',
+      ['Student ID', 'Name', 'Class', 'Status', 'Date', 'Remarks'], rows);
+    toast('Attendance exported as CSV.');
 }
 
 function bulkAttendance() {
@@ -2000,25 +2006,16 @@ function bulkAttendance() {
         cancelButtonColor: '#6b7280',
         confirmButtonText: 'Upload',
         preConfirm: () => {
-            return Swal.fire({
-                icon: 'success',
-                title: 'Uploaded!',
-                text: 'Bulk attendance uploaded successfully.',
-                timer: 1500,
-                showConfirmButton: false
-            });
+            Swal.fire({ icon: 'info', title: 'Not available yet', text: 'Bulk upload is not available yet — please mark attendance on this page.', confirmButtonColor: '#e31b23' });
+            return false;
         }
     });
 }
 
 function downloadTemplate() {
-    Swal.fire({
-        icon: 'success',
-        title: 'Downloading...',
-        text: 'Template is being downloaded.',
-        timer: 1500,
-        showConfirmButton: false
-    });
+    downloadCSV('attendance-template.csv', ['student_id', 'name', 'class_name', 'date', 'status', 'remarks'],
+      [['ST001', 'Student Name', '10-A', new Date().toISOString().slice(0, 10), 'present', '']]);
+    toast('Template downloaded as CSV.');
 }
 
 function notifyParent(studentId) {
@@ -2032,11 +2029,7 @@ function notifyParent(studentId) {
         confirmButtonText: 'Yes, send'
     }).then((result) => {
         if (result.isConfirmed) {
-            Swal.fire(
-                'Sent!',
-                'Notification has been sent to parent.',
-                'success'
-            );
+            toast('Parent notifications are not set up yet — please contact the parent directly.');
         }
     });
 }
@@ -2219,9 +2212,28 @@ function emptyRow(tb, cols, msg){
   if (!requireAuth()) return;
   var user = guardRole(['teacher','admin']); if (!user) return;
   fillUser();
+  var todayStr = new Date().toISOString().slice(0, 10);
+  var dateInput = document.getElementById('attendanceDate'); if (dateInput) dateInput.value = todayStr;
   var tbodys = document.querySelectorAll('tbody');
   try {
-    var list = await apiList('/attendance/students?date=' + new Date().toISOString().slice(0,10));
+    var list = await apiList('/attendance/students?date=' + todayStr);
+    window._todayAttendance = list;
+    var present = list.filter(function (a) { return a.status === 'present'; }).length;
+    var late = list.filter(function (a) { return a.status === 'late'; }).length;
+    var leave = list.filter(function (a) { return a.status === 'leave'; }).length;
+    var sum = await summary();
+    var sp = document.getElementById('attStudentPresent');
+    if (sp) sp.textContent = present + ' / ' + (sum ? (sum.students || 0) : 0) + ' present';
+    var ln = document.getElementById('attLeaveNote');
+    if (ln) ln.textContent = leave ? (leave + ' on leave today') : 'No leaves today';
+    var lt = document.getElementById('attLateNote');
+    if (lt) lt.textContent = late ? (late + ' late today') : 'No late arrivals today';
+    try {
+      var tList = await apiList('/attendance/teachers?date=' + todayStr);
+      var tPresent = tList.filter(function (a) { return a.status === 'present'; }).length;
+      var tp = document.getElementById('attTeacherPresent');
+      if (tp) tp.textContent = tPresent + ' / ' + (sum ? (sum.teachers || 0) : 0) + ' present';
+    } catch (e2) {}
     var tb = tbodys[0];
     if (!list.length) { emptyRow(tb, 8, 'No attendance recorded for today yet — mark attendance to see it here.'); }
     else {
