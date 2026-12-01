@@ -36,6 +36,10 @@
       "src": "/login"
     },
     {
+      "src": "/",
+      "dest": "/School/index.html"
+    },
+    {
       "src": "/school",
       "dest": "/School/index.html"
     },
