@@ -61,13 +61,18 @@ function createApp() {
   // Static frontend (local dev). On Vercel, public/ is served by @vercel/static
   // and this fallback is only used for non-API routes.
   const publicPath = path.join(__dirname, '..', 'public');
+  const schoolPath = path.join(__dirname, '..', 'School');
   app.use(express.static(publicPath));
+  // School Website files at /school/* (same as on Vercel).
+  app.use('/school', express.static(schoolPath));
   app.get(['/admin', '/admin/'], (req, res) => res.redirect('/admin/admin-dashboard.html'));
   app.get(['/teacher', '/teacher/'], (req, res) => res.redirect('/teacher/teacher-dashboard.html'));
   app.get(['/student', '/student/'], (req, res) => res.redirect('/student/student-dashboard.html'));
   app.get(['/login', '/login/'], (req, res) => res.redirect('/student/login.html'));
-  app.get('/', (req, res) => res.sendFile(path.join(publicPath, 'index.html')));
-  app.use((req, res) => res.sendFile(path.join(publicPath, 'index.html')));
+  // The site index IS the School Website home page (the portal hub page was
+  // removed). public/index.html no longer exists, so serve School/index.html.
+  app.get('/', (req, res) => res.sendFile(path.join(schoolPath, 'index.html')));
+  app.use((req, res) => res.sendFile(path.join(schoolPath, 'index.html')));
 
   // Error handler — never leak stack traces to the client.
   // eslint-disable-next-line no-unused-vars
