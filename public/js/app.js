@@ -142,6 +142,58 @@ function downloadCSV(filename, headers, rows) {
   document.body.appendChild(a); a.click(); a.remove();
   setTimeout(function () { URL.revokeObjectURL(a.href); }, 1000);
 }
+// Shared header/sidebar helpers. Pages that define their own versions later
+// in the page override these; these fallbacks exist so header buttons and
+// sidebar dropdowns work on pages that do not define them (e.g. teachers).
+if (typeof window.toggleFullScreen === 'undefined') {
+  window.toggleFullScreen = function () {
+    if (!document.fullscreenElement) { document.documentElement.requestFullscreen && document.documentElement.requestFullscreen(); }
+    else if (document.exitFullscreen) { document.exitFullscreen(); }
+  };
+}
+if (typeof window.toggleDarkMode === 'undefined') {
+  window.toggleDarkMode = function () {
+    document.body.classList.toggle('dark-mode');
+    try { localStorage.setItem('theme', document.body.classList.contains('dark-mode') ? 'dark' : 'light'); } catch (e) {}
+    var icon = document.querySelector('.dark-toggle i');
+    if (icon) icon.className = document.body.classList.contains('dark-mode') ? 'fas fa-sun' : 'fas fa-moon';
+  };
+}
+if (typeof window.toggleDropdown === 'undefined') {
+  window.toggleDropdown = function (e, el) {
+    if (e) e.stopPropagation();
+    if (!el) return;
+    el.classList.toggle('open');
+    var sub = el.nextElementSibling;
+    if (sub && sub.classList.contains('nxl-submenu')) {
+      sub.style.maxHeight = el.classList.contains('open') ? sub.scrollHeight + 'px' : '0px';
+    }
+  };
+}
+if (typeof window.toggleSidebar === 'undefined') {
+  window.toggleSidebar = function () { var s = document.getElementById('sidebar'); if (s) s.classList.toggle('show'); };
+}
+if (typeof window.toggleProfileDropdown === 'undefined') {
+  window.toggleProfileDropdown = function (e) { if (e) e.stopPropagation(); var d = document.getElementById('profileDropdown'); if (d) d.classList.toggle('show'); };
+}
+if (typeof window.toggleNotifications === 'undefined') {
+  window.toggleNotifications = function (e) { if (e) e.stopPropagation(); var d = document.getElementById('notificationsDropdown'); if (d) d.classList.toggle('show'); };
+}
+if (typeof window.openSearch === 'undefined') {
+  window.openSearch = function (e) { if (e) e.stopPropagation(); var m = document.getElementById('searchModal'); if (m) { m.classList.add('show'); var i = document.getElementById('searchInput'); if (i) i.focus(); } };
+}
+if (typeof window.closeSearch === 'undefined') {
+  window.closeSearch = function () { var m = document.getElementById('searchModal'); if (m) m.classList.remove('show'); };
+}
+if (typeof window.markAllAsRead === 'undefined') {
+  window.markAllAsRead = function (e) {
+    if (e) e.preventDefault();
+    document.querySelectorAll('.notification-item.unread').forEach(function (it) { it.classList.remove('unread'); });
+    var c = document.getElementById('notificationCount'); if (c) c.textContent = '0';
+    var n = document.getElementById('newNotifications'); if (n) n.textContent = '0 New';
+  };
+}
+
 // Sidebar "School Overview" capacity card: fill from the real dashboard
 // summary (students across classes) instead of a hardcoded 75%.
 document.addEventListener('DOMContentLoaded', function () {

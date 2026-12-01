@@ -1368,7 +1368,7 @@ body.dark-mode .hamburger-menu:hover {
     </div>
     <div style="padding: 30px;">
 <div class="table-container fadeInUp"><div class="table-responsive">
-            <table class="table"><thead><tr><th>Class</th><th>Grade</th><th>Section</th><th>Capacity</th><th>Class Teacher</th><th>Actions</th></tr></thead>
+            <table class="table"><thead><tr><th>Class</th><th>Grade</th><th>Section</th><th>Capacity</th><th>Class Teacher</th></tr></thead>
             <tbody id="listBody"><tr><td colspan="9" class="text-center text-muted py-4">Loading…</td></tr></tbody></table>
             </div></div></div>
 <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/js/bootstrap.bundle.min.js"></script>
@@ -1390,11 +1390,10 @@ async function loadList(){
     if(!list.length){ tb.innerHTML='<tr><td colspan="9" class="text-center text-muted py-4">No records yet — add a record and it will appear here.</td></tr>'; return; }
     tb.innerHTML=list.map(function(r){
       var cells=[r.class_name, r.grade_level, r.section, r.capacity, r.class_teacher].map(function(v){ return '<td>'+esc(v==null||v===''?'—':v)+'</td>'; }).join('');
-      return '<tr>'+cells+'<td><button class="btn btn-sm btn-danger" onclick="delRecord('+r.id+')">Delete</button></td></tr>';
+      return '<tr>'+cells;
     }).join('');
   }catch(e){ tb.innerHTML='<tr><td colspan="9" class="text-center text-muted py-4">Could not load records.</td></tr>'; }
 }
-window.delRecord = function(){ toast('Deleting is done from the Admin dashboard.'); };
 </script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/gsap.min.js"></script>
