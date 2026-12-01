@@ -20,6 +20,7 @@ main,header,footer{position:relative;z-index:1}
 .status-dot{width:8px;height:8px;border-radius:50%;background:#10b981;box-shadow:0 0 10px #10b981;animation:pulse 2s infinite}
 @keyframes pulse{0%{box-shadow:0 0 0 0 rgba(16,185,129,.7)}70%{box-shadow:0 0 0 8px rgba(16,185,129,0)}100%{box-shadow:0 0 0 0 rgba(16,185,129,0)}}
 </style>
+<link href="/css/portal-design.css" rel="stylesheet">
 </head>
 <body>
 <canvas id="bg"></canvas>
@@ -76,5 +77,6 @@ fetch('/api/health').then((r) => r.json()).then((d) => {
     : '<span class="status-dot" style="background:#e31b23;box-shadow:0 0 10px #e31b23"></span> Database unavailable';
 }).catch(() => { document.getElementById('apiStatus').innerHTML = '<span class="status-dot" style="background:#e31b23;box-shadow:0 0 10px #e31b23"></span> Offline'; });
 </script>
+<script src="/js/portal-animations.js"></script>
 </body>
 </html>

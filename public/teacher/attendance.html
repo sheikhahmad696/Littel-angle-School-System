@@ -1241,6 +1241,7 @@ body.dark-mode .hamburger-menu:hover {
     }
 }
 </style>
+<link href="/css/portal-design.css" rel="stylesheet">
 </head>
 <body>
 <script src="/js/app.js"></script>
@@ -1398,5 +1399,8 @@ function openSearch(e){ if(e) e.stopPropagation(); } function closeSearch(){} fu
         async function loadMarked(){ var d=document.getElementById('attDate').value; try{ var rows=await apiList('/attendance/students?date='+d); var tb=document.getElementById('listBody'); if(!rows.length){ tb.innerHTML='<tr><td colspan="4" class="text-center text-muted py-4">No attendance marked for this date yet.</td></tr>'; return; } tb.innerHTML=rows.map(function(r){ return '<tr><td>'+fmtDate(r.date)+'</td><td>'+esc(r.name||'')+'</td><td>'+esc(r.class_name||'')+'</td><td>'+esc(r.status)+'</td></tr>'; }).join(''); }catch(e){} }
         window.saveAttendance = async function(){ var d=document.getElementById('attDate').value; var recs=[]; document.querySelectorAll('#rosterBody tr[data-sid]').forEach(function(tr){ recs.push({ref_id: tr.getAttribute('data-sid'), name: tr.getAttribute('data-name'), class_name: tr.getAttribute('data-class'), status: tr.querySelector('.att-status').value}); }); if(!recs.length){ toast('No students to mark.', true); return; } try{ await api('/attendance/students/bulk', {method:'POST', body: JSON.stringify({date:d, records:recs})}); toast('Attendance saved for '+d+'.'); loadMarked(); }catch(e){ toast(e.message, true); } };
 </script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/gsap.min.js"></script>
+<script src="/js/portal-animations.js"></script>
 </body>
 </html>

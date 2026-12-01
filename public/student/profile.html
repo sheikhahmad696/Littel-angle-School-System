@@ -1241,6 +1241,7 @@ body.dark-mode .hamburger-menu:hover {
     }
 }
 </style>
+<link href="/css/portal-design.css" rel="stylesheet">
 </head>
 <body>
 <script src="/js/app.js"></script>
@@ -1382,5 +1383,8 @@ function openSearch(e){ if(e) e.stopPropagation(); } function closeSearch(){} fu
           try{ var me=await loadMe(); document.getElementById('profileCard').innerHTML='<p><strong>Name:</strong> '+esc(me.name||me.username)+'</p><p><strong>Username:</strong> '+esc(me.username)+'</p><p><strong>Email:</strong> '+esc(me.email||'—')+'</p><p><strong>Role:</strong> '+esc(me.role)+'</p><p><strong>Reference:</strong> '+esc(me.ref_id||'—')+'</p><p><strong>Last login:</strong> '+fmtDate(me.last_login)+'</p><p class="text-muted">To change your password, sign out and use Forgot Password, or ask an administrator to reset it.</p>'; }
           catch(e){ document.getElementById('profileCard').innerHTML='<p class="text-muted">Could not load your profile.</p>'; } })();
 </script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/gsap.min.js"></script>
+<script src="/js/portal-animations.js"></script>
 </body>
 </html>

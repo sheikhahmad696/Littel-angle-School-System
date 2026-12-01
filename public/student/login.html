@@ -24,6 +24,7 @@ body{background:#0f172a;min-height:100vh;display:flex;align-items:center;justify
 .success-panel{display:none;text-align:center;padding:20px 0}
 .success-panel.show{display:block}
 </style>
+<link href="/css/portal-design.css" rel="stylesheet">
 </head>
 <body>
 <canvas id="bg"></canvas>
@@ -176,5 +177,6 @@ document.getElementById('changePwForm').addEventListener('submit', async (e) => 
   try { gsap.from('.auth-wrapper', { y: 30, opacity: 0, duration: 0.8, ease: 'power3.out' }); } catch (e) {}
 })();
 </script>
+<script src="/js/portal-animations.js"></script>
 </body>
 </html>
