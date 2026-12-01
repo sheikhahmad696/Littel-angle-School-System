@@ -1,0 +1,103 @@
+/* The Little Angel School — shared design layer for the whole public website.
+   Brand: dark navy #0f172a, primary red #e31b23, Plus Jakarta Sans / Inter.
+   This file sits ON TOP of the template's css/style.css: it re-skins sections
+   without touching the template's layout classes, so carousels, isotope
+   filtering and lightbox keep working. */
+:root {
+  --las-navy: #0f172a;
+  --las-navy-2: #16213e;
+  --las-red: #e31b23;
+  --las-red-dark: #b30f16;
+  --las-ink: #1e293b;
+  --las-muted: #64748b;
+}
+
+html { scroll-behavior: smooth; }
+body {
+  font-family: "Inter", "Nunito", sans-serif;
+  color: var(--las-ink);
+  overflow-x: hidden;
+  background: #f8fafc;
+}
+h1, h2, h3, h4, h5, .font-weight-bold, .section-title span {
+  font-family: "Plus Jakarta Sans", "Inter", sans-serif;
+}
+img { max-width: 100%; }
+
+/* Brand colours on top of the template's red */
+.bg-primary { background-color: var(--las-red) !important; }
+.text-primary { color: var(--las-red) !important; }
+.btn-primary {
+  background-color: var(--las-red) !important;
+  border-color: var(--las-red) !important;
+  font-family: "Plus Jakarta Sans", sans-serif; font-weight: 700;
+  border-radius: 999px; padding: .7rem 1.6rem;
+  box-shadow: 0 8px 20px rgba(227, 27, 35, .35);
+  transition: transform .2s ease, box-shadow .2s ease, background .2s ease;
+}
+.btn-primary:hover { background-color: var(--las-red-dark) !important; transform: translateY(-2px); }
+.btn-secondary {
+  background-color: var(--las-navy) !important; border-color: var(--las-navy) !important;
+  font-family: "Plus Jakarta Sans", sans-serif; font-weight: 700; border-radius: 999px;
+}
+.bg-secondary { background-color: var(--las-navy) !important; }
+
+/* Hero: Three.js canvas sits behind the header content */
+.las-hero { position: relative; overflow: hidden; background: linear-gradient(135deg, #0f172a 0%, #1e1b4b 55%, #7f1d1d 100%) !important; }
+.las-hero .las-three {
+  position: absolute; inset: 0; width: 100%; height: 100%;
+  pointer-events: none; opacity: .9;
+}
+.las-hero > .container, .las-hero > .row, .las-hero > div { position: relative; z-index: 1; }
+.las-hero h1, .las-hero h3 { text-shadow: 0 4px 24px rgba(0, 0, 0, .45); }
+.las-hero .btn { margin-top: .5rem; }
+
+/* Section titles + reveal animation (JS adds .las-in when visible) */
+.section-title span {
+  color: var(--las-red); font-weight: 800;
+  letter-spacing: .14em; text-transform: uppercase; font-size: .95rem;
+}
+.las-reveal { opacity: 0; transform: translateY(28px); }
+.las-reveal.las-in { opacity: 1; transform: translateY(0); transition: opacity .7s ease, transform .7s ease; }
+@media (prefers-reduced-motion: reduce) {
+  .las-reveal { opacity: 1; transform: none; }
+  html { scroll-behavior: auto; }
+}
+
+/* Cards: lift + tilt on hover, soft shadow, rounded */
+.card, .team .position-relative {
+  border-radius: 20px !important; overflow: hidden;
+  transition: transform .3s ease, box-shadow .3s ease;
+  will-change: transform;
+}
+.card:hover { transform: translateY(-8px); box-shadow: 0 22px 44px rgba(15, 23, 42, .18) !important; }
+.d-flex.bg-light.shadow-sm { border-radius: 18px; transition: transform .3s ease, box-shadow .3s ease; }
+.d-flex.bg-light.shadow-sm:hover { transform: translateY(-5px); box-shadow: 0 18px 36px rgba(15, 23, 42, .14) !important; }
+.team img { transition: transform .4s ease; }
+.team:hover img { transform: scale(1.05); }
+
+/* Footer: dark navy, real links, readable on mobile */
+.container-fluid.bg-secondary { background: linear-gradient(180deg, var(--las-navy) 0%, #0b1220 100%) !important; }
+.container-fluid.bg-secondary a.text-white:hover { color: var(--las-red) !important; text-decoration: none; }
+
+/* Forms */
+.form-control { border-radius: 12px; padding: .8rem 1rem; }
+.form-control:focus { border-color: var(--las-red); box-shadow: 0 0 0 .2rem rgba(227, 27, 35, .18); }
+
+/* Back to top */
+.back-to-top { background: var(--las-red) !important; border-radius: 50% !important; box-shadow: 0 10px 24px rgba(227, 27, 35, .45); }
+
+/* Responsive: no horizontal overflow, readable type on phones */
+@media (max-width: 767.98px) {
+  .display-3 { font-size: 2.1rem !important; line-height: 1.15; }
+  h1 { font-size: 1.7rem !important; }
+  h1.mb-4 { font-size: 1.55rem !important; }
+  .container-fluid.py-5, .container-fluid.pt-5 { padding-top: 2.25rem !important; padding-bottom: 2.25rem !important; }
+  .btn { padding: .65rem 1.2rem; }
+  .las-hero .d-flex { min-height: 300px !important; }
+  .owl-carousel .testimonial-item { padding: 0 .5rem; }
+}
+@media (max-width: 380px) {
+  .display-3 { font-size: 1.8rem !important; }
+  body { font-size: .95rem; }
+}

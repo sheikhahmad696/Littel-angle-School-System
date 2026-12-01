@@ -1,0 +1,87 @@
+/* The Little Angel School — shared navbar (ONE navbar, used on every School page).
+   Dark navy + primary red brand. Sticky, with a mobile hamburger menu.
+   Active link is set by js/navbar.js from the current page URL. */
+:root {
+  --las-navy: #0f172a;
+  --las-navy-2: #16213e;
+  --las-red: #e31b23;
+  --las-red-dark: #b30f16;
+  --las-gold: #f5b301;
+}
+
+.las-navbar-wrap {
+  position: sticky;
+  top: 0;
+  z-index: 1030;
+  background: linear-gradient(90deg, var(--las-navy) 0%, #1a2340 55%, var(--las-navy) 100%);
+  box-shadow: 0 6px 24px rgba(2, 6, 23, .45);
+  transition: box-shadow .3s ease;
+}
+.las-navbar-wrap.scrolled { box-shadow: 0 10px 32px rgba(2, 6, 23, .6); }
+.las-navbar { padding: .55rem 0; }
+.las-navbar .container { max-width: 1240px; }
+.las-brand {
+  display: flex; align-items: center; gap: 12px;
+  font-family: "Plus Jakarta Sans", "Inter", sans-serif;
+  font-weight: 800; font-size: 1.35rem; color: #fff !important;
+  text-decoration: none; line-height: 1.05; white-space: normal;
+}
+.las-brand em { font-style: normal; color: var(--las-red); }
+.las-brand small {
+  display: block; font-size: .68rem; font-weight: 600;
+  letter-spacing: .22em; text-transform: uppercase; color: #94a3b8;
+}
+.las-logo {
+  width: 52px; height: 52px; object-fit: cover; flex: 0 0 auto;
+  border-radius: 14px; border: 2px solid rgba(227, 27, 35, .7);
+  box-shadow: 0 4px 14px rgba(0, 0, 0, .35); background: #fff;
+}
+.las-nav { gap: 2px; }
+.las-nav .nav-link {
+  font-family: "Plus Jakarta Sans", "Inter", sans-serif;
+  font-weight: 700; font-size: .95rem; color: #cbd5e1 !important;
+  padding: .6rem .85rem !important; border-radius: 999px;
+  position: relative; transition: color .2s ease, background .2s ease;
+}
+.las-nav .nav-link:hover { color: #fff !important; background: rgba(255, 255, 255, .08); }
+.las-nav .nav-link.active {
+  color: #fff !important; background: var(--las-red);
+  box-shadow: 0 6px 16px rgba(227, 27, 35, .45);
+}
+.las-nav-actions { display: flex; align-items: center; gap: 10px; margin-left: 8px; }
+.las-btn-portal, .las-btn-signin {
+  font-family: "Plus Jakarta Sans", "Inter", sans-serif;
+  font-weight: 700; font-size: .88rem; border-radius: 999px;
+  padding: .55rem 1.15rem; white-space: nowrap; text-decoration: none;
+  transition: transform .2s ease, box-shadow .2s ease, background .2s ease;
+}
+.las-btn-portal { color: #fff; border: 1px solid rgba(255, 255, 255, .35); background: transparent; }
+.las-btn-portal:hover { color: #fff; background: rgba(255, 255, 255, .12); text-decoration: none; }
+.las-btn-signin { color: #fff; background: var(--las-red); box-shadow: 0 6px 16px rgba(227, 27, 35, .4); }
+.las-btn-signin:hover { color: #fff; background: var(--las-red-dark); text-decoration: none; transform: translateY(-1px); }
+.las-toggler {
+  border: 1px solid rgba(255, 255, 255, .35); border-radius: 10px;
+  padding: .5rem .6rem; background: transparent; cursor: pointer;
+}
+.las-toggler span {
+  display: block; width: 22px; height: 2px; margin: 5px 0;
+  background: #fff; border-radius: 2px; transition: transform .25s ease, opacity .25s ease;
+}
+.las-toggler[aria-expanded="true"] span:nth-child(1) { transform: translateY(7px) rotate(45deg); }
+.las-toggler[aria-expanded="true"] span:nth-child(2) { opacity: 0; }
+.las-toggler[aria-expanded="true"] span:nth-child(3) { transform: translateY(-7px) rotate(-45deg); }
+
+/* Mobile: full-width dropdown panel under the bar, big tap targets */
+@media (max-width: 991.98px) {
+  .las-brand { font-size: 1.05rem; }
+  .las-brand small { display: none; }
+  .las-logo { width: 44px; height: 44px; }
+  .las-nav { padding: .75rem 0 .25rem; }
+  .las-nav .nav-link { padding: .8rem 1rem !important; font-size: 1.02rem; }
+  .las-nav-actions { flex-direction: column; align-items: stretch; padding: .5rem 0 1rem; }
+  .las-btn-portal, .las-btn-signin { text-align: center; padding: .75rem 1rem; }
+}
+@media (max-width: 380px) {
+  .las-brand { font-size: .95rem; }
+  .las-logo { width: 40px; height: 40px; }
+}
