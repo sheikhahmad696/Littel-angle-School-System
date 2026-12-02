@@ -204,8 +204,8 @@
             border-radius: 12px;
         }
 
-        .nxl-hasmenu.open .nxl-submenu {
-            max-height: 300px;
+        .nxl-hasmenu.open + .nxl-submenu {
+            max-height: 600px;
             padding: 10px 0 10px 57px;
         }
 
@@ -1684,30 +1684,6 @@
         function viewClass(className) { window.location.href = '/teacher/classes.html'; }
 
         // Dropdown Toggle
-        function toggleDropdown(event, element) {
-            event.stopPropagation();
-            
-            document.querySelectorAll('.nxl-hasmenu').forEach(item => {
-                if (item !== element && item.classList.contains('open')) {
-                    item.classList.remove('open');
-                    let submenu = item.nextElementSibling;
-                    if (submenu && submenu.classList.contains('nxl-submenu')) {
-                        submenu.style.maxHeight = null;
-                    }
-                }
-            });
-            
-            element.classList.toggle('open');
-            let submenu = element.nextElementSibling;
-            
-            if (submenu && submenu.classList.contains('nxl-submenu')) {
-                if (submenu.style.maxHeight) {
-                    submenu.style.maxHeight = null;
-                } else {
-                    submenu.style.maxHeight = submenu.scrollHeight + "px";
-                }
-            }
-        }
 
         // Dark Mode
         function toggleDarkMode() {

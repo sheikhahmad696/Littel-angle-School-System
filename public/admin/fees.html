@@ -228,8 +228,8 @@ h1, h2, h3, h4, h5, h6 {
     border-radius: 12px;
 }
 
-.nxl-hasmenu.open .nxl-submenu {
-    max-height: 300px;
+.nxl-hasmenu.open + .nxl-submenu {
+    max-height: 600px;
     padding: 10px 0 10px 57px;
 }
 
@@ -1473,15 +1473,15 @@ body.dark-mode .hamburger-menu:hover {
         <div class="row text-center g-2">
             <div class="col-4">
                 <small>Students</small>
-                <h5 class="text-white mb-0">0</h5>
+                <h5 class="text-white mb-0" data-sidebar-count="students">—</h5>
             </div>
             <div class="col-4">
                 <small>Teachers</small>
-                <h5 class="text-white mb-0">0</h5>
+                <h5 class="text-white mb-0" data-sidebar-count="teachers">—</h5>
             </div>
             <div class="col-4">
                 <small>Classes</small>
-                <h5 class="text-white mb-0" id="totalClasses">0</h5>
+                <h5 class="text-white mb-0" id="totalClasses" data-sidebar-count="classes">—</h5>
             </div>
         </div>
         <div class="progress mt-3">
@@ -1795,7 +1795,7 @@ body.dark-mode .hamburger-menu:hover {
                             <th>Actions</th>
                         </tr>
                     </thead>
-                    <tbody><tr><td colspan="9" class="text-center text-muted py-4">No records yet — add a record and it will appear here.</td></tr></tbody>
+                    <tbody><tr><td colspan="9" class="text-center text-muted py-4"><span class="spinner-border spinner-border-sm me-2" role="status" aria-hidden="true"></span>Loading&hellip;</td></tr></tbody>
                 </table>
             </div>
         </div>
@@ -1839,7 +1839,7 @@ body.dark-mode .hamburger-menu:hover {
                             <th>Status</th>
                         </tr>
                     </thead>
-                    <tbody><tr><td colspan="9" class="text-center text-muted py-4">No records yet — add a record and it will appear here.</td></tr></tbody>
+                    <tbody><tr><td colspan="9" class="text-center text-muted py-4"><span class="spinner-border spinner-border-sm me-2" role="status" aria-hidden="true"></span>Loading&hellip;</td></tr></tbody>
                 </table>
             </div>
         </div>
@@ -1865,7 +1865,7 @@ body.dark-mode .hamburger-menu:hover {
                                     <th>Action</th>
                                 </tr>
                             </thead>
-                            <tbody><tr><td colspan="9" class="text-center text-muted py-4">No records yet — add a record and it will appear here.</td></tr></tbody>
+                            <tbody><tr><td colspan="9" class="text-center text-muted py-4"><span class="spinner-border spinner-border-sm me-2" role="status" aria-hidden="true"></span>Loading&hellip;</td></tr></tbody>
                         </table>
                     </div>
                 </div>
@@ -1896,16 +1896,7 @@ document.addEventListener('DOMContentLoaded', async function() {
         document.querySelector('.dark-toggle i').className = 'fas fa-sun';
     }
 
-    // Set Fee Management dropdown as open by default
-    const feeDropdown = document.querySelector('.sidebar-menu-item.nxl-hasmenu .fa-dollar-sign')?.closest('.nxl-hasmenu');
-    if (feeDropdown) {
-        feeDropdown.classList.add('open');
-        let submenu = feeDropdown.nextElementSibling;
-        if (submenu && submenu.classList.contains('nxl-submenu')) {
-            submenu.style.maxHeight = submenu.scrollHeight + "px";
-        }
-    }
-
+    
     // Initialize Charts with real fee data (0s when nothing is recorded yet).
     try {
       var feeList = await apiList('/fees?limit=100');
@@ -2147,30 +2138,6 @@ function toggleProfileDropdown(event) {
 }
 
 // ==================== DROPDOWN TOGGLE ====================
-function toggleDropdown(event, element) {
-    if (event) event.stopPropagation();
-    
-    document.querySelectorAll('.nxl-hasmenu').forEach(item => {
-        if (item !== element && item.classList.contains('open')) {
-            item.classList.remove('open');
-            let submenu = item.nextElementSibling;
-            if (submenu && submenu.classList.contains('nxl-submenu')) {
-                submenu.style.maxHeight = null;
-            }
-        }
-    });
-    
-    element.classList.toggle('open');
-    
-    let submenu = element.nextElementSibling;
-    if (submenu && submenu.classList.contains('nxl-submenu')) {
-        if (submenu.style.maxHeight) {
-            submenu.style.maxHeight = null;
-        } else {
-            submenu.style.maxHeight = submenu.scrollHeight + "px";
-        }
-    }
-}
 
 // ==================== THEME TOGGLE ====================
 function toggleDarkMode() {

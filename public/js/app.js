@@ -240,17 +240,33 @@ if (typeof window.toggleDarkMode === 'undefined') {
     if (icon) icon.className = document.body.classList.contains('dark-mode') ? 'fas fa-sun' : 'fas fa-moon';
   };
 }
-if (typeof window.toggleDropdown === 'undefined') {
-  window.toggleDropdown = function (e, el) {
-    if (e) e.stopPropagation();
-    if (!el) return;
-    el.classList.toggle('open');
+// Sidebar accordion — THE single canonical implementation. Per-page copies
+// were removed: several of them only toggled the clicked section, and the
+// accordion ones "closed" others with submenu.style.maxHeight = null, which
+// the browser ignores as an invalid value, so the old section stayed open.
+// Closing now uses maxHeight = '' (empty string removes the inline style)
+// and the .open class, which the CSS sibling rule
+// (.nxl-hasmenu.open + .nxl-submenu) also honours. Handles both call
+// shapes: toggleDropdown(event, el) from onclick, and toggleDropdown(el).
+window.toggleDropdown = function (a, b) {
+  var el = null;
+  if (a && a.nodeType === 1) el = a;
+  else if (b && b.nodeType === 1) el = b;
+  else if (a && a.currentTarget) el = a.currentTarget;
+  if (!el) return;
+  if (a && a.stopPropagation) a.stopPropagation();
+  var wasOpen = el.classList.contains('open');
+  document.querySelectorAll('.nxl-hasmenu').forEach(function (item) {
+    item.classList.remove('open');
+    var sub = item.nextElementSibling;
+    if (sub && sub.classList.contains('nxl-submenu')) sub.style.maxHeight = '';
+  });
+  if (!wasOpen) {
+    el.classList.add('open');
     var sub = el.nextElementSibling;
-    if (sub && sub.classList.contains('nxl-submenu')) {
-      sub.style.maxHeight = el.classList.contains('open') ? sub.scrollHeight + 'px' : '0px';
-    }
-  };
-}
+    if (sub && sub.classList.contains('nxl-submenu')) sub.style.maxHeight = sub.scrollHeight + 'px';
+  }
+};
 if (typeof window.toggleSidebar === 'undefined') {
   window.toggleSidebar = function () { var s = document.getElementById('sidebar'); if (s) s.classList.toggle('show'); };
 }
@@ -302,18 +318,39 @@ document.addEventListener('DOMContentLoaded', function () {
   } catch (e) {}
 });
 
-// Sidebar "School Overview" capacity card: fill from the real dashboard
-// summary (students across classes) instead of a hardcoded 75%.
+// Sidebar "School Overview" card: fill the Students / Teachers / Classes
+// counters AND the capacity bar from the real dashboard summary (the same
+// source as the dashboard cards), instead of hardcoded 0s / 75%. The static
+// markup starts at '—'; on any failure the counters stay '—' rather than
+// showing a wrong 0.
 document.addEventListener('DOMContentLoaded', function () {
   var bar = document.querySelector('[data-capacity-bar]');
-  if (!bar || !getToken()) return;
+  var counters = document.querySelectorAll('[data-sidebar-count]');
+  function setCounter(key, val) {
+    document.querySelectorAll('[data-sidebar-count="' + key + '"]').forEach(function (el) {
+      el.textContent = val;
+    });
+  }
+  function setAllCounters(val) {
+    ['students', 'teachers', 'classes'].forEach(function (k) { setCounter(k, val); });
+  }
+  if ((!bar && !counters.length) || !getToken()) return;
   api('/dashboard/summary').then(function (r) {
     var d = r.data || r;
-    var students = d.students || 0, classes = d.classes || 0;
-    var pct = classes > 0 ? Math.min(100, Math.round(100 * students / (classes * 30))) : 0;
-    bar.style.width = pct + '%';
-    document.querySelectorAll('[data-capacity-label]').forEach(function (el) {
-      el.textContent = students + ' students across ' + classes + ' classes';
-    });
-  }).catch(function () {});
+    var students = typeof d.students === 'number' ? d.students : '—';
+    var teachers = typeof d.teachers === 'number' ? d.teachers : '—';
+    var classes = typeof d.classes === 'number' ? d.classes : '—';
+    setCounter('students', students);
+    setCounter('teachers', teachers);
+    setCounter('classes', classes);
+    if (bar) {
+      var sNum = typeof students === 'number' ? students : 0;
+      var cNum = typeof classes === 'number' ? classes : 0;
+      var pct = cNum > 0 ? Math.min(100, Math.round(100 * sNum / (cNum * 30))) : 0;
+      bar.style.width = pct + '%';
+      document.querySelectorAll('[data-capacity-label]').forEach(function (el) {
+        el.textContent = sNum + ' students across ' + cNum + ' classes';
+      });
+    }
+  }).catch(function () { setAllCounters('—'); });
 });

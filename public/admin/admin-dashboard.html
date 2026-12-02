@@ -230,8 +230,8 @@ h1, h2, h3, h4, h5, h6 {
     border-radius: 12px;
 }
 
-.nxl-hasmenu.open .nxl-submenu {
-    max-height: 300px;
+.nxl-hasmenu.open + .nxl-submenu {
+    max-height: 600px;
     padding: 10px 0 10px 57px;
 }
 
@@ -2261,15 +2261,15 @@ body.dark-mode .admin-sidebar h5 {
         <div class="row text-center g-2">
             <div class="col-4">
                 <small>Students</small>
-                <h5 class="text-white mb-0">0</h5>
+                <h5 class="text-white mb-0" data-sidebar-count="students">—</h5>
             </div>
             <div class="col-4">
                 <small>Teachers</small>
-                <h5 class="text-white mb-0">0</h5>
+                <h5 class="text-white mb-0" data-sidebar-count="teachers">—</h5>
             </div>
             <div class="col-4">
                 <small>Classes</small>
-                <h5 class="text-white mb-0" id="totalClasses">0</h5>
+                <h5 class="text-white mb-0" id="totalClasses" data-sidebar-count="classes">—</h5>
             </div>
         </div>
         <div class="progress mt-3">
@@ -2547,7 +2547,7 @@ body.dark-mode .admin-sidebar h5 {
                                         <th>Status</th>
                                     </tr>
                                 </thead>
-                                <tbody><tr><td colspan="9" class="text-center text-muted py-4">No records yet — add a record and it will appear here.</td></tr></tbody>
+                                <tbody><tr><td colspan="9" class="text-center text-muted py-4"><span class="spinner-border spinner-border-sm me-2" role="status" aria-hidden="true"></span>Loading&hellip;</td></tr></tbody>
                             </table>
                         </div>
                     </div>
@@ -2809,40 +2809,6 @@ function toggleSidebar() {
 
 // ==================== DROPDOWN TOGGLE ====================
 // ==================== FIXED DROPDOWN TOGGLE ====================
-function toggleDropdown(event, element) {
-    // Stop event from bubbling up to parent elements
-    if (event) {
-        event.stopPropagation();
-    }
-    
-    // Close other open dropdowns
-    document.querySelectorAll('.nxl-hasmenu').forEach(item => {
-        if (item !== element && item.classList.contains('open')) {
-            item.classList.remove('open');
-            
-            // Get next submenu
-            let submenu = item.nextElementSibling;
-            if (submenu && submenu.classList.contains('nxl-submenu')) {
-                submenu.style.maxHeight = null;
-            }
-        }
-    });
-    
-    // Toggle current
-    element.classList.toggle('open');
-    
-    // Get next submenu
-    let submenu = element.nextElementSibling;
-    
-    if (submenu && submenu.classList.contains('nxl-submenu')) {
-        // Toggle height animation
-        if (submenu.style.maxHeight) {
-            submenu.style.maxHeight = null;
-        } else {
-            submenu.style.maxHeight = submenu.scrollHeight + "px";
-        }
-    }
-}
 
 // Initialize on page load
 document.addEventListener('DOMContentLoaded', function() {
@@ -2854,9 +2820,9 @@ document.addEventListener('DOMContentLoaded', function() {
         dashboardLink.classList.add('active');
     }
     
-    // Close all dropdowns initially
+    // Close all dropdowns initially ('' removes the inline style; null is ignored)
     document.querySelectorAll('.nxl-submenu').forEach(submenu => {
-        submenu.style.maxHeight = null;
+        submenu.style.maxHeight = '';
     });
     
     document.querySelectorAll('.nxl-hasmenu').forEach(item => {

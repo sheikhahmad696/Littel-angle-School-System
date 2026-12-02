@@ -223,8 +223,8 @@ h1, h2, h3, h4, h5, h6 {
     border-radius: 12px;
 }
 
-.nxl-hasmenu.open .nxl-submenu {
-    max-height: 300px;
+.nxl-hasmenu.open + .nxl-submenu {
+    max-height: 600px;
     padding: 10px 0 10px 57px;
 }
 
@@ -1442,15 +1442,15 @@ body.dark-mode .hamburger-menu:hover {
         <div class="row text-center g-2">
             <div class="col-4">
                 <small>Students</small>
-                <h5 class="text-white mb-0">0</h5>
+                <h5 class="text-white mb-0" data-sidebar-count="students">—</h5>
             </div>
             <div class="col-4">
                 <small>Teachers</small>
-                <h5 class="text-white mb-0">0</h5>
+                <h5 class="text-white mb-0" data-sidebar-count="teachers">—</h5>
             </div>
             <div class="col-4">
                 <small>Classes</small>
-                <h5 class="text-white mb-0" id="totalClasses">0</h5>
+                <h5 class="text-white mb-0" id="totalClasses" data-sidebar-count="classes">—</h5>
             </div>
         </div>
         <div class="progress mt-3">
@@ -1471,7 +1471,7 @@ body.dark-mode .hamburger-menu:hover {
             <div class="hamburger-menu" id="menuToggle" onclick="toggleSidebar()">
                 <i class="fas fa-bars"></i>
             </div>
-            <h4 class="mb-0">Class Management</h4>
+            <h4 class="mb-0">Payroll</h4>
         </div>
         
         <div class="header-right">
@@ -1551,7 +1551,6 @@ body.dark-mode .hamburger-menu:hover {
 <script>
 function setStat(label, value){ var els=document.querySelectorAll('span'); for(var i=0;i<els.length;i++){ if(els[i].textContent.trim()===label){ var p=els[i].parentElement; var h=p?p.querySelector('h3'):null; if(h){h.textContent=value; return true;} } } return false; }
 function fillUser(){ try{ setUserChip(); }catch(e){} }
-function toggleDropdown(e, el){ if(e) e.stopPropagation(); if(el) el.classList.toggle('open'); }
 function toggleSidebar(){ var s=document.getElementById('sidebar'); if(s) s.classList.toggle('show'); }
 function toggleDarkMode(){ document.body.classList.toggle('dark-mode'); }
 function toggleProfileDropdown(e){ if(e) e.stopPropagation(); var d=document.getElementById('profileDropdown'); if(d) d.classList.toggle('show'); }
