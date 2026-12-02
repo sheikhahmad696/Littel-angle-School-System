@@ -145,6 +145,70 @@ function check(name, cond, extra = '') {
   r = await call('/api/events', auth);
   check('events list is empty again', r.status === 200 && r.body.data.length === 0, JSON.stringify(r.body.data));
 
+  // 15. Fee challans: setup upsert, generation, arrears, idempotency, access.
+  const MONTH_NAMES = ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'];
+  const nowMonth = MONTH_NAMES[new Date().getMonth()];
+  r = await call('/api/students', { ...auth, method: 'POST', body: JSON.stringify({ name: 'Challan Student', class: '5A', roll_no: '2', parent_name: 'P', contact: '03000000002' }) });
+  check('create challan student -> 201', r.status === 201 && r.body.data, `got ${r.status} ${JSON.stringify(r.body)}`);
+  const sidB = r.body.data.student_id;
+  r = await call('/api/fees/setup', { ...auth, method: 'POST', body: JSON.stringify({ student_id: sidB, tuition_fee: 8500, computer_lab_fee: 600, science_lab_fee: 500, transport_fee: 2200, transport_route: 'Route 4', exam_fee: 900 }) });
+  check('fee setup upsert -> 201', r.status === 201 && r.body.data && Number(r.body.data.tuition_fee) === 8500, `got ${r.status} ${JSON.stringify(r.body)}`);
+  r = await call(`/api/fees/setup/${sidB}`, auth);
+  check('get fee setup -> 200', r.status === 200 && Number(r.body.data.tuition_fee) === 8500, `got ${r.status} ${JSON.stringify(r.body)}`);
+  r = await call('/api/fees/setup', { ...auth, method: 'POST', body: JSON.stringify({ student_id: sidB, tuition_fee: 8600, computer_lab_fee: 600, science_lab_fee: 500, transport_fee: 2200, transport_route: 'Route 4', exam_fee: 900 }) });
+  check('fee setup upsert updates', r.status === 201 && Number(r.body.data.tuition_fee) === 8600, `got ${r.status} ${JSON.stringify(r.body)}`);
+  r = await call('/api/fees/setup/ST999', auth);
+  check('fee setup for unknown student -> 404', r.status === 404, `got ${r.status}`);
+  // November challan: heads 8600+600+500+2200+900 = 12800, no arrears yet.
+  r = await call('/api/fees/generate', { ...auth, method: 'POST', body: JSON.stringify({ student_id: sidB, month: 'November', year: 2026 }) });
+  check('generate Nov challan -> 201 FV-26-11-NNNN', r.status === 201 && r.body.data && /^FV-26-11-\d{4}$/.test(r.body.data.challan_no), `got ${r.status} ${JSON.stringify(r.body)}`);
+  const novFee = r.body.data;
+  check('Nov challan due 10th + total = heads', novFee && novFee.due_date && novFee.due_date.slice(0, 10) === '2026-11-10' && Number(novFee.total_amount) === 12800 && Number(novFee.arrears) === 0, JSON.stringify(novFee));
+  r = await call('/api/fees/generate', { ...auth, method: 'POST', body: JSON.stringify({ student_id: sidB, month: 'November', year: 2026 }) });
+  check('generate same month twice -> 400', r.status === 400, `got ${r.status}`);
+  r = await call(`/api/fees?student_id=${sidB}`, auth);
+  check('only one Nov voucher exists', r.status === 200 && r.body.data.filter((f) => f.month === 'November').length === 1, JSON.stringify(r.body.data));
+  // December challan: unpaid November (12800) counts as arrears.
+  r = await call('/api/fees/generate', { ...auth, method: 'POST', body: JSON.stringify({ student_id: sidB, month: 'December', year: 2026 }) });
+  check('generate Dec challan -> 201 FV-26-12-NNNN', r.status === 201 && r.body.data && /^FV-26-12-\d{4}$/.test(r.body.data.challan_no), `got ${r.status} ${JSON.stringify(r.body)}`);
+  const decFee = r.body.data;
+  check('Dec challan arrears = unpaid Nov, total = heads + arrears', decFee && Number(decFee.arrears) === 12800 && Number(decFee.total_amount) === 25600 && decFee.due_date.slice(0, 10) === '2026-12-10', JSON.stringify(decFee));
+  r = await call(`/api/fees/${decFee.fee_id}/challan`, auth);
+  check('challan endpoint -> after-due total + roll no', r.status === 200 && r.body.data && Number(r.body.data.after_due_total) === 25900 && r.body.data.student.roll_no === '2', `got ${r.status} ${JSON.stringify(r.body)}`);
+  // A second student + student logins, to test challan access control.
+  r = await call('/api/students', { ...auth, method: 'POST', body: JSON.stringify({ name: 'Second Student', class: '5A', roll_no: '3', parent_name: 'P', contact: '03000000003' }) });
+  const sidC = r.body.data.student_id;
+  await call('/api/fees/setup', { ...auth, method: 'POST', body: JSON.stringify({ student_id: sidC, tuition_fee: 5000 }) });
+  for (const [sid, em] of [[sidB, 'b@student.test'], [sidC, 'c@student.test']]) {
+    await call('/api/auth/users', { ...auth, method: 'POST', body: JSON.stringify({ username: sid, email: em, password: 'StudentPass123', role: 'student', name: 'S', ref_id: sid }) });
+  }
+  r = await call('/api/auth/login', { method: 'POST', body: JSON.stringify({ username: sidB, password: 'StudentPass123' }) });
+  check('student B login works', r.status === 200 && !!r.body.token, `got ${r.status}`);
+  const authB = { headers: { Authorization: `Bearer ${r.body.token}` } };
+  r = await call(`/api/fees/${decFee.fee_id}/challan`, authB);
+  check('student can open own challan', r.status === 200, `got ${r.status}`);
+  r = await call('/api/fees/generate-monthly', { method: 'POST' });
+  check('unauthenticated generate-monthly -> 401', r.status === 401, `got ${r.status}`);
+  r = await call('/api/fees/generate-monthly', { ...authB, method: 'POST' });
+  check('student cannot run generate-monthly -> 403', r.status === 403, `got ${r.status}`);
+  r = await call('/api/fees/generate-monthly', { ...auth, method: 'POST' });
+  check('generate-monthly -> 200, creates for setup students', r.status === 200 && r.body.data && r.body.data.generated >= 1, `got ${r.status} ${JSON.stringify(r.body)}`);
+  const gen1 = r.body.data;
+  check('generate-monthly created current-month challan for student C', gen1.created.some((f) => f.student_id === sidC), JSON.stringify(gen1.created));
+  r = await call('/api/fees/generate-monthly', { ...auth, method: 'POST' });
+  check('generate-monthly is idempotent (second run generates 0)', r.status === 200 && r.body.data.generated === 0, `got ${r.status} ${JSON.stringify(r.body)}`);
+  r = await call(`/api/fees?student_id=${sidC}`, auth);
+  check('student C has exactly one current-month voucher', r.status === 200 && r.body.data.filter((f) => f.month === nowMonth).length === 1, JSON.stringify(r.body.data));
+  const cCur = r.body.data.find((f) => f.month === nowMonth);
+  if (cCur) {
+    r = await call(`/api/fees/${cCur.fee_id}/challan`, authB);
+    check('student cannot open another student challan -> 403', r.status === 403, `got ${r.status}`);
+  } else {
+    check('student cannot open another student challan -> 403', false, 'no current-month voucher for C to test with');
+  }
+  await call(`/api/students/${sidB}`, { ...auth, method: 'DELETE' });
+  await call(`/api/students/${sidC}`, { ...auth, method: 'DELETE' });
+
   // 14. Public registration is disabled.
   r = await call('/api/auth/register', { method: 'POST', body: JSON.stringify({ username: 'x', email: 'x@example.com', password: 'TestPass123' }) });
   check('public register -> 403', r.status === 403, `got ${r.status}`);

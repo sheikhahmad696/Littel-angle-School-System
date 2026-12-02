@@ -1368,8 +1368,8 @@ body.dark-mode .hamburger-menu:hover {
     </div>
     <div style="padding: 30px;">
 <div class="table-container fadeInUp"><div class="table-responsive">
-            <table class="table"><thead><tr><th>Voucher</th><th>Month</th><th>Year</th><th>Amount</th><th>Total</th><th>Status</th><th>Payment Date</th></tr></thead>
-            <tbody id="listBody"><tr><td colspan="9" class="text-center text-muted py-4">Loading…</td></tr></tbody></table>
+            <table class="table"><thead><tr><th>Challan No.</th><th>Fee Month</th><th>Due Date</th><th>Payable by Due Date</th><th>After Due Date</th><th>Status</th><th>Payment Date</th><th>Actions</th></tr></thead>
+            <tbody id="listBody"><tr><td colspan="8" class="text-center text-muted py-4">Loading…</td></tr></tbody></table>
             </div></div></div>
 <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/js/bootstrap.bundle.min.js"></script>
 <script>
@@ -1386,12 +1386,24 @@ async function loadList(){
   var tb=document.getElementById('listBody'); if(!tb) return;
   try{
     var list=await apiList('/fees?limit=100');
-    if(!list.length){ tb.innerHTML='<tr><td colspan="9" class="text-center text-muted py-4">No records yet — add a record and it will appear here.</td></tr>'; return; }
+    if(!list.length){ tb.innerHTML='<tr><td colspan="8" class="text-center text-muted py-4">No fee challans yet — your challan will appear here once it is generated.</td></tr>'; return; }
     tb.innerHTML=list.map(function(r){
-      var cells=[r.voucher_no, r.month, r.year, r.amount, r.total_amount, r.status, r.payment_date].map(function(v){ return '<td>'+esc(v==null||v===''?'—':v)+'</td>'; }).join('');
-      return '<tr>'+cells;
+      var afterDue = Number(r.total_amount || 0) + Number(r.late_fee || 300);
+      var payable = r.status === 'Paid' ? '—' : 'PKR ' + Number(r.total_amount || 0).toLocaleString();
+      var after = r.status === 'Paid' ? '—' : 'PKR ' + afterDue.toLocaleString();
+      return '<tr>'
+        + '<td>' + esc(r.challan_no || r.voucher_no || ('#' + r.fee_id)) + '</td>'
+        + '<td>' + esc((r.month || '') + ' ' + (r.year || '')) + '</td>'
+        + '<td>' + esc(r.due_date ? new Date(r.due_date).toLocaleDateString() : '—') + '</td>'
+        + '<td>' + payable + '</td>'
+        + '<td>' + after + '</td>'
+        + '<td>' + esc(r.status) + '</td>'
+        + '<td>' + esc(r.payment_date ? new Date(r.payment_date).toLocaleDateString() : '—') + '</td>'
+        + '<td><a class="btn btn-sm btn-outline-primary me-1" href="/student/challan.html?id=' + r.fee_id + '" target="_blank">View</a>'
+        + '<button class="btn btn-sm btn-outline-secondary" onclick="window.open(\'/student/challan.html?id=' + r.fee_id + '\', \'_blank\')">Print</button></td>'
+        + '</tr>';
     }).join('');
-  }catch(e){ tb.innerHTML='<tr><td colspan="9" class="text-center text-muted py-4">Could not load records.</td></tr>'; }
+  }catch(e){ tb.innerHTML='<tr><td colspan="8" class="text-center text-muted py-4">Could not load records.</td></tr>'; }
 }
 </script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>

@@ -1,0 +1,173 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Fee Challan | The Little Angel School System</title>
+<link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet">
+<link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.2/css/all.min.css" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<link href="/css/portal-design.css" rel="stylesheet">
+<script src="/js/app.js"></script>
+<style>
+  body { background: #0f172a; font-family: 'Inter', sans-serif; color: #0f172a; }
+  .challan-topbar { background: #0f172a; color: #fff; }
+  .challan-topbar .btn { border-radius: 999px; }
+  .challan-sheet { background: #eef2f7; padding: 28px 20px 40px; min-height: 100vh; }
+  .challan-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 0; max-width: 1500px; margin: 0 auto; background: #fff; border: 1px solid #cbd5e1; box-shadow: 0 10px 30px rgba(0,0,0,.25); }
+  .challan-copy { padding: 0 18px 18px; background: #fff; }
+  .challan-copy + .challan-copy { border-left: 2px dashed #94a3b8; }
+  .challan-head { background: linear-gradient(135deg, #1e3a8a, #1d4ed8); color: #fff; margin: 0 -18px 14px; padding: 12px 16px; display: flex; align-items: center; gap: 12px; border-radius: 0 0 14px 14px; }
+  .challan-logo { width: 44px; height: 44px; flex: 0 0 44px; border: 2px solid #fff; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-family: 'Plus Jakarta Sans', sans-serif; font-weight: 800; font-size: 15px; background: rgba(255,255,255,.12); }
+  .challan-head h2 { font-family: 'Plus Jakarta Sans', sans-serif; font-size: 17px; font-weight: 700; margin: 0; line-height: 1.2; }
+  .challan-head small { font-size: 11px; opacity: .85; }
+  .copy-pill { text-align: center; color: #fff; font-weight: 700; letter-spacing: 2px; font-size: 13px; padding: 7px 0; border-radius: 999px; margin-bottom: 14px; }
+  .copy-pill.bank { background: #1e3a8a; }
+  .copy-pill.school { background: #16a34a; }
+  .copy-pill.student { background: #ea580c; }
+  .challan-fields { font-size: 13px; }
+  .challan-fields .row { padding: 3px 0; }
+  .challan-fields .lbl { font-weight: 600; color: #334155; }
+  .fee-table { width: 100%; border-collapse: collapse; font-size: 13px; margin-top: 10px; }
+  .fee-table th, .fee-table td { border: 1px solid #cbd5e1; padding: 6px 8px; }
+  .fee-table thead th { background: #f1f5f9; font-weight: 700; }
+  .fee-table td.num, .fee-table th.num { text-align: right; white-space: nowrap; }
+  .fee-table tr.total td { font-weight: 700; background: #f8fafc; }
+  .fee-table tr.after td { font-weight: 700; background: #fef3c7; }
+  .words { font-style: italic; font-size: 13px; margin: 10px 0 4px; color: #1e293b; }
+  .bank-line { font-size: 12px; color: #475569; margin: 10px 0 16px; }
+  .stamp-row { display: flex; justify-content: space-between; gap: 10px; margin-top: 18px; }
+  .stamp-box { width: 46%; height: 74px; border: 1px dashed #94a3b8; border-radius: 4px; position: relative; }
+  .stamp-box span { position: absolute; bottom: -18px; left: 0; right: 0; text-align: center; font-size: 10px; letter-spacing: 1px; color: #64748b; font-weight: 600; }
+  @media (max-width: 991px) {
+    .challan-grid { grid-template-columns: 1fr; }
+    .challan-copy + .challan-copy { border-left: none; border-top: 2px dashed #94a3b8; }
+  }
+  @media print {
+    @page { size: landscape; margin: 8mm; }
+    body { background: #fff !important; }
+    .no-print { display: none !important; }
+    .challan-sheet { background: #fff; padding: 0; min-height: 0; }
+    .challan-grid { grid-template-columns: repeat(3, 1fr); max-width: none; box-shadow: none; border: none; }
+    .challan-copy + .challan-copy { border-left: 2px dashed #94a3b8; border-top: none; }
+    .challan-copy { padding: 0 10px 14px; }
+    .challan-head { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+    .copy-pill { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+    .fee-table tr.after td { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+  }
+</style>
+</head>
+<body>
+<div class="challan-topbar no-print">
+  <div class="container-fluid d-flex flex-wrap align-items-center gap-2 py-3 px-3 px-md-4">
+    <a id="backLink" href="/student/fees.html" class="btn btn-outline-light btn-sm"><i class="fas fa-arrow-left me-1"></i> Back to Fees</a>
+    <h5 class="mb-0 ms-2" style="font-family:'Plus Jakarta Sans',sans-serif;font-weight:700;">Fee Challan</h5>
+    <span id="challanBadge" class="badge bg-danger ms-2"></span>
+    <div class="ms-auto d-flex gap-2">
+      <button class="btn btn-light btn-sm" onclick="window.print()"><i class="fas fa-print me-1"></i> Print</button>
+      <button class="btn btn-danger btn-sm" onclick="window.print()"><i class="fas fa-file-pdf me-1"></i> Download PDF</button>
+    </div>
+  </div>
+</div>
+
+<div class="challan-sheet">
+  <div id="challanWrap">
+    <div class="text-center text-muted py-5"><span class="spinner-border me-2"></span>Loading challan…</div>
+  </div>
+  <p class="text-center text-muted small mt-3 no-print">Tip: “Download PDF” opens the print dialog — choose <strong>Save as PDF</strong> as the destination.</p>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/js/bootstrap.bundle.min.js"></script>
+<script>
+// Number to words (international system, up to 999,999,999) — e.g. 12700 ->
+// "Twelve Thousand Seven Hundred".
+function numberToWords(n) {
+  n = Math.round(Number(n) || 0);
+  if (n === 0) return 'Zero';
+  var ones = ['', 'One', 'Two', 'Three', 'Four', 'Five', 'Six', 'Seven', 'Eight', 'Nine', 'Ten',
+    'Eleven', 'Twelve', 'Thirteen', 'Fourteen', 'Fifteen', 'Sixteen', 'Seventeen', 'Eighteen', 'Nineteen'];
+  var tens = ['', '', 'Twenty', 'Thirty', 'Forty', 'Fifty', 'Sixty', 'Seventy', 'Eighty', 'Ninety'];
+  function belowThousand(x) {
+    var out = '';
+    if (x >= 100) { out += ones[Math.floor(x / 100)] + ' Hundred'; x %= 100; if (x) out += ' '; }
+    if (x >= 20) { out += tens[Math.floor(x / 10)]; if (x % 10) out += ' ' + ones[x % 10]; }
+    else if (x > 0) { out += ones[x]; }
+    return out;
+  }
+  var parts = [];
+  var millions = Math.floor(n / 1000000);
+  var thousands = Math.floor((n % 1000000) / 1000);
+  var rest = n % 1000;
+  if (millions) parts.push(belowThousand(millions) + ' Million');
+  if (thousands) parts.push(belowThousand(thousands) + ' Thousand');
+  if (rest) parts.push(belowThousand(rest));
+  return parts.join(' ');
+}
+function fmtMoney(v) { return Number(v || 0).toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 }); }
+function fmtDateDMY(d) {
+  if (!d) return '—';
+  var dt = new Date(d);
+  if (isNaN(dt)) return '—';
+  return String(dt.getDate()).padStart(2, '0') + '-' + String(dt.getMonth() + 1).padStart(2, '0') + '-' + dt.getFullYear();
+}
+function copyHtml(copy, c, s, monthShort) {
+  var rows = '';
+  function head(label, val) {
+    if (val === null || val === undefined || Number(val) === 0) return '';
+    rows += '<tr><td>' + esc(label) + '</td><td class="num">' + fmtMoney(val) + '</td></tr>';
+  }
+  head('Tuition fee (' + monthShort + ')', c.tuition_fee);
+  head('Computer lab fee', c.computer_lab_fee);
+  head('Science lab fee', c.science_lab_fee);
+  if (Number(c.transport_fee) > 0) head('Transport' + (c.transport_route ? ' (' + c.transport_route + ')' : ''), c.transport_fee);
+  if (Number(c.exam_fee) > 0) head('Exam fee (term 2)', c.exam_fee);
+  rows += '<tr><td>Arrears</td><td class="num">' + fmtMoney(c.arrears) + '</td></tr>';
+  var pillClass = copy.cls, pillLabel = copy.label;
+  return '<div class="challan-copy">'
+    + '<div class="challan-head"><div class="challan-logo">LA</div><div><h2>The Little Angel School</h2><small>Gulberg Campus, Lahore</small></div></div>'
+    + '<div class="copy-pill ' + pillClass + '">' + pillLabel + '</div>'
+    + '<div class="challan-fields">'
+    + '<div class="row"><div class="col-4 lbl">Challan no.</div><div class="col-8">' + esc(c.challan_no || c.voucher_no || ('#' + c.fee_id)) + '</div></div>'
+    + '<div class="row"><div class="col-4 lbl">Student</div><div class="col-8">' + esc(s.name || c.student_name || '') + '</div></div>'
+    + '<div class="row"><div class="col-4 lbl">Roll no.</div><div class="col-8">' + esc(s.roll_no || '') + '</div></div>'
+    + '<div class="row"><div class="col-4 lbl">Class</div><div class="col-8">' + esc(s.class || c.class_name || '') + '</div></div>'
+    + '<div class="row"><div class="col-4 lbl">Fee month</div><div class="col-8">' + esc(c.month + ' ' + c.year) + '</div></div>'
+    + '<div class="row"><div class="col-4 lbl">Due date</div><div class="col-8">' + fmtDateDMY(c.due_date) + '</div></div>'
+    + '</div>'
+    + '<table class="fee-table"><thead><tr><th>Fee head</th><th class="num">Rs.</th></tr></thead><tbody>'
+    + rows
+    + '<tr class="total"><td>Total payable by due date</td><td class="num">' + fmtMoney(c.total_amount) + '</td></tr>'
+    + '<tr class="after"><td>After due date (+Rs. ' + fmtMoney(c.late_fee || 300) + ')</td><td class="num">' + fmtMoney(window.__afterDueTotal) + '</td></tr>'
+    + '</tbody></table>'
+    + '<p class="words">Rupees ' + numberToWords(c.total_amount) + ' only</p>'
+    + '<p class="bank-line">Pay at any Metro Commercial Bank branch &nbsp;·&nbsp; A/c 0042-7791-03</p>'
+    + '<div class="stamp-row"><div class="stamp-box"><span>Bank stamp</span></div><div class="stamp-box"><span>CASHIER / OFFICER</span></div></div>'
+    + '</div>';
+}
+(async function () {
+  if (!requireAuth()) return;
+  var u = guardRole(['student', 'admin']); if (!u) return;
+  var back = document.getElementById('backLink');
+  if (back && u.role === 'admin') back.href = '/admin/fees.html';
+  var id = new URLSearchParams(location.search).get('id');
+  var wrap = document.getElementById('challanWrap');
+  if (!id) { wrap.innerHTML = '<div class="alert alert-warning text-center">No challan selected. Open a challan from the Fees page.</div>'; return; }
+  try {
+    var r = await api('/fees/' + encodeURIComponent(id) + '/challan');
+    var d = r.data || r;
+    var c = d.challan, s = d.student || {};
+    window.__afterDueTotal = d.after_due_total;
+    document.getElementById('challanBadge').textContent = (c.challan_no || c.voucher_no || '') + ' · ' + c.month + ' ' + c.year + ' · ' + c.status;
+    var copies = [
+      { label: 'BANK COPY', cls: 'bank' },
+      { label: 'SCHOOL COPY', cls: 'school' },
+      { label: 'STUDENT COPY', cls: 'student' },
+    ];
+    wrap.innerHTML = '<div class="challan-grid">' + copies.map(function (cp) { return copyHtml(cp, c, s, d.month_short || (c.month || '').slice(0, 3)); }).join('') + '</div>';
+  } catch (e) {
+    wrap.innerHTML = '<div class="alert alert-danger text-center">' + esc(e.message || 'Could not load this challan.') + '</div>';
+  }
+})();
+</script>
+</body>
+</html>

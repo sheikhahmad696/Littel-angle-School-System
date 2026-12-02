@@ -119,6 +119,7 @@ CREATE TABLE IF NOT EXISTS fees (
   fee_id SERIAL PRIMARY KEY,
   voucher_no VARCHAR(30) UNIQUE NOT NULL
     DEFAULT ('VCH-' || LPAD(nextval('student_seq')::text, 6, '0')),
+  challan_no VARCHAR(30) UNIQUE,
   student_id VARCHAR(20) NOT NULL REFERENCES students(student_id) ON DELETE CASCADE,
   student_name VARCHAR(100),
   class_name VARCHAR(20),
@@ -134,8 +135,29 @@ CREATE TABLE IF NOT EXISTS fees (
   status VARCHAR(20) DEFAULT 'Pending'
     CHECK (status IN ('Paid','Pending','Overdue')),
   transaction_id VARCHAR(100),
+  tuition_fee NUMERIC(10,2) DEFAULT 0.00,
+  computer_lab_fee NUMERIC(10,2) DEFAULT 0.00,
+  science_lab_fee NUMERIC(10,2) DEFAULT 0.00,
+  transport_fee NUMERIC(10,2) DEFAULT 0.00,
+  transport_route VARCHAR(50),
+  exam_fee NUMERIC(10,2) DEFAULT 0.00,
+  arrears NUMERIC(10,2) DEFAULT 0.00,
+  late_fee NUMERIC(10,2) DEFAULT 300.00,
   created_at TIMESTAMPTZ DEFAULT NOW(),
   UNIQUE (student_id, month, year)
+);
+
+-- Per-student monthly fee setup: the fee heads entered when a student is
+-- created (or edited). Monthly challans are generated from this setup.
+CREATE TABLE IF NOT EXISTS student_fee_setup (
+  student_id VARCHAR(20) PRIMARY KEY REFERENCES students(student_id) ON DELETE CASCADE,
+  tuition_fee NUMERIC(10,2) NOT NULL DEFAULT 0,
+  computer_lab_fee NUMERIC(10,2) NOT NULL DEFAULT 0,
+  science_lab_fee NUMERIC(10,2) NOT NULL DEFAULT 0,
+  transport_fee NUMERIC(10,2) NOT NULL DEFAULT 0,
+  transport_route VARCHAR(50),
+  exam_fee NUMERIC(10,2) NOT NULL DEFAULT 0,
+  updated_at TIMESTAMPTZ DEFAULT NOW()
 );
 
 CREATE TABLE IF NOT EXISTS payment_transactions (

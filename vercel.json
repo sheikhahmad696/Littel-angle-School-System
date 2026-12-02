@@ -52,5 +52,11 @@
       "src": "/(.*)"
     }
   ],
-  "version": 2
+  "version": 2,
+  "crons": [
+    {
+      "path": "/api/fees/generate-monthly",
+      "schedule": "0 0 1 * *"
+    }
+  ]
 }

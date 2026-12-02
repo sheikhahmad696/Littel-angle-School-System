@@ -1943,6 +1943,40 @@ body.dark-mode .admin-sidebar h5 {
                                 <button type="button" class="btn btn-outline-secondary" onclick="document.getElementById('studentPassword').value = genPassword()">Generate</button>
                             </div>
                         </div>
+                        <div class="col-12">
+                            <hr>
+                            <h6 class="mb-1"><i class="fas fa-coins me-2" style="color:var(--primary-red)"></i>Monthly Fee (PKR)</h6>
+                            <small class="text-muted d-block mb-2">The fee challan is generated from these amounts — every month on the 1st, due on the 10th.</small>
+                            <div class="row g-3">
+                                <div class="col-md-4">
+                                    <label class="form-label">Tuition fee *</label>
+                                    <input type="number" class="form-control fee-input" id="feeTuition" min="0" step="0.01" value="" placeholder="e.g. 8500" required>
+                                </div>
+                                <div class="col-md-4">
+                                    <label class="form-label">Computer lab fee</label>
+                                    <input type="number" class="form-control fee-input" id="feeComputer" min="0" step="0.01" value="0">
+                                </div>
+                                <div class="col-md-4">
+                                    <label class="form-label">Science lab fee</label>
+                                    <input type="number" class="form-control fee-input" id="feeScience" min="0" step="0.01" value="0">
+                                </div>
+                                <div class="col-md-4">
+                                    <label class="form-label">Transport fee</label>
+                                    <input type="number" class="form-control fee-input" id="feeTransport" min="0" step="0.01" value="0">
+                                </div>
+                                <div class="col-md-4">
+                                    <label class="form-label">Transport route</label>
+                                    <input type="text" class="form-control" id="feeRoute" placeholder="e.g. Route 4">
+                                </div>
+                                <div class="col-md-4">
+                                    <label class="form-label">Exam fee</label>
+                                    <input type="number" class="form-control fee-input" id="feeExam" min="0" step="0.01" value="0">
+                                </div>
+                                <div class="col-12">
+                                    <div class="alert alert-info mb-0 py-2">Monthly total: <strong id="feeTotal">PKR 0</strong></div>
+                                </div>
+                            </div>
+                        </div>
                         <div class="col-12"><div id="studentCreds" class="alert alert-success" style="display:none"></div></div>
                         <div class="col-md-6">
                             <label class="form-label">Status</label>
@@ -1984,6 +2018,7 @@ function openAddStudentModal() {
     var creds = document.getElementById('studentCreds'); if (creds) creds.style.display = 'none';
     const modal = new bootstrap.Modal(document.getElementById('addStudentModal'));
     modal.show();
+    updateFeeTotal();
 }
 
 
@@ -2602,6 +2637,39 @@ function emptyRow(tb, cols, msg){
   if (tb) tb.innerHTML = '<tr><td colspan="'+cols+'" class="text-center text-muted py-4">'+msg+'</td></tr>';
 }
 
+// ---- Monthly fee setup (fee challan) ----
+// Reads the Monthly Fee section of the Add/Edit Student form.
+function readFeeSetup() {
+  var v = function (id) { var el = document.getElementById(id); return el ? Number(el.value || 0) : 0; };
+  var routeEl = document.getElementById('feeRoute');
+  var s = {
+    tuition_fee: v('feeTuition'), computer_lab_fee: v('feeComputer'), science_lab_fee: v('feeScience'),
+    transport_fee: v('feeTransport'), transport_route: routeEl ? routeEl.value.trim() : '', exam_fee: v('feeExam'),
+  };
+  s.total = s.tuition_fee + s.computer_lab_fee + s.science_lab_fee + s.transport_fee + s.exam_fee;
+  return s;
+}
+function updateFeeTotal() {
+  var el = document.getElementById('feeTotal');
+  if (el) el.textContent = 'PKR ' + readFeeSetup().total.toLocaleString();
+}
+document.addEventListener('DOMContentLoaded', function () {
+  document.querySelectorAll('.fee-input').forEach(function (inp) { inp.addEventListener('input', updateFeeTotal); });
+  updateFeeTotal();
+});
+// Saves the fee setup for a student. Returns true when a setup was saved.
+// Pass a setup object already read from the form when the form may have
+// been reset already (e.g. after closeAndReset in the create flow).
+async function saveFeeSetup(sid, s) {
+  s = s || readFeeSetup();
+  if (!sid || s.total <= 0) return false;
+  await api('/fees/setup', { method: 'POST', body: JSON.stringify({
+    student_id: sid, tuition_fee: s.tuition_fee, computer_lab_fee: s.computer_lab_fee,
+    science_lab_fee: s.science_lab_fee, transport_fee: s.transport_fee,
+    transport_route: s.transport_route || undefined, exam_fee: s.exam_fee }) });
+  return true;
+}
+
 // Override the original local-only save/delete/toggle with real API calls.
 window.saveStudent = async function(){
   var saveBtn = document.getElementById('saveStudentBtn');
@@ -2624,6 +2692,8 @@ window.saveStudent = async function(){
     if (titleEl) titleEl.textContent = 'Add New Student';
     var creds = document.getElementById('studentCreds'); if (creds) creds.style.display = 'none';
     window._editingStudentId = null; window._editingStudentSid = null;
+    window._hasFeeSetup = false;
+    updateFeeTotal();
   };
   var name = document.getElementById('studentName').value.trim();
   var cls = document.getElementById('studentClass').value;
@@ -2642,6 +2712,11 @@ window.saveStudent = async function(){
       if (pw && pw.length >= 8 && window._editingStudentSid) {
         try { await api('/auth/reset-password', { method:'POST', body: JSON.stringify({ username: window._editingStudentSid, temporaryPassword: pw }) }); } catch(e2){ toast('Student updated, but the new password could not be set: ' + e2.message, true); }
       }
+      // Save the monthly fee setup too (so existing students can get one).
+      try {
+        var fs = readFeeSetup();
+        if (fs.total > 0 || window._hasFeeSetup) await saveFeeSetup(window._editingStudentId, fs);
+      } catch(e2) { toast('Student updated, but the monthly fee could not be saved: ' + e2.message, true); }
       toast('Student updated.');
       closeAndReset();
       if (typeof displayStudents === 'function') displayStudents();
@@ -2649,6 +2724,8 @@ window.saveStudent = async function(){
     return;
   }
   if (!pw || pw.length < 8) { toast('Set a portal password of at least 8 characters.', true); return; }
+  var feeSetup = readFeeSetup();
+  if (!feeSetup.tuition_fee || feeSetup.tuition_fee <= 0) { toast('Enter the monthly tuition fee.', true); return; }
   setSaving(true);
   try {
     var r = await api('/students', { method:'POST', body: JSON.stringify({ name:name, class:cls, roll_no:roll, parent_name:parent, contact:contact, email:email||undefined, status:status }) });
@@ -2667,6 +2744,24 @@ window.saveStudent = async function(){
     closeAndReset();
     if (typeof displayStudents === 'function') displayStudents();
     showCredentialsModal(sid, pw, credsNote);
+    // Monthly fee: save the setup, then generate this month's challan at once.
+    var challan = null;
+    try {
+      await saveFeeSetup(sid, feeSetup);
+      var g = await api('/fees/generate', { method: 'POST', body: JSON.stringify({ student_id: sid }) });
+      challan = g.data || g;
+    } catch (e2) { toast('Login created, but the first challan could not be generated: ' + e2.message, true); }
+    if (challan) {
+      var cb = document.getElementById('lasCredsModal-body');
+      if (cb) cb.insertAdjacentHTML('beforeend', '<p class="mb-0">First fee challan generated: <strong>' + esc(challan.challan_no || '') + '</strong> — ' + esc(challan.month || '') + ' ' + esc(challan.year || '') + ', PKR ' + Number(challan.total_amount || 0).toLocaleString() + ', due ' + esc(challan.due_date || '') + '.</p>');
+      var acts = document.getElementById('lasCredsModal-actions');
+      if (acts) {
+        var vb = document.createElement('button');
+        vb.type = 'button'; vb.className = 'btn btn-primary'; vb.textContent = 'View Challan';
+        vb.addEventListener('click', function () { window.open('/student/challan.html?id=' + challan.fee_id, '_blank'); });
+        acts.appendChild(vb);
+      }
+    }
   } catch(e){ toast(e.message, true); } finally { setSaving(false); }
 };
 window.resetStudentPassword = async function(username){ await resetUserPassword(username, 'student ' + username); };
@@ -2711,6 +2806,18 @@ window.editStudent = async function(id){
     var creds = document.getElementById('studentCreds'); if (creds) creds.style.display = 'none';
     var titleEl = document.querySelector('#addStudentModal .modal-title');
     if (titleEl) titleEl.textContent = 'Edit Student';
+    // Pre-fill the monthly fee from the student's fee setup (if any).
+    window._hasFeeSetup = false;
+    var setFee = function (id, v) { var el = document.getElementById(id); if (el) el.value = (v === null || v === undefined) ? '' : v; };
+    try {
+      var fr = await api('/fees/setup/' + encodeURIComponent(st.student_id || id));
+      var fs = fr.data || fr;
+      window._hasFeeSetup = true;
+      setFee('feeTuition', fs.tuition_fee); setFee('feeComputer', fs.computer_lab_fee);
+      setFee('feeScience', fs.science_lab_fee); setFee('feeTransport', fs.transport_fee);
+      setFee('feeRoute', fs.transport_route); setFee('feeExam', fs.exam_fee);
+    } catch (e) { setFee('feeTuition', ''); setFee('feeComputer', 0); setFee('feeScience', 0); setFee('feeTransport', 0); setFee('feeRoute', ''); setFee('feeExam', 0); }
+    updateFeeTotal();
     new bootstrap.Modal(document.getElementById('addStudentModal')).show();
   } catch(e){ toast(e.message, true); }
 };

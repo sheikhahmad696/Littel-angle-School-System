@@ -1561,6 +1561,9 @@ body.dark-mode .hamburger-menu:hover {
             </div>
         </div>
         <div>
+            <button class="btn btn-danger me-2" id="generateMonthlyBtn" onclick="generateMonthlyFees()">
+                <i class="fas fa-calendar-plus me-2"></i>Generate This Month's Fees
+            </button>
             <button class="btn btn-primary me-2" onclick="document.getElementById('createVoucher').scrollIntoView({behavior:'smooth'})">
                 <i class="fas fa-file-invoice me-2"></i>Generate Vouchers
             </button>
@@ -1784,18 +1787,17 @@ body.dark-mode .hamburger-menu:hover {
                 <table class="table">
                     <thead>
                         <tr>
-                            <th>Student ID</th>
-                            <th>Student Name</th>
+                            <th>Challan No.</th>
+                            <th>Student</th>
                             <th>Class</th>
-                            <th>Fee Amount</th>
-                            <th>Paid Amount</th>
+                            <th>Fee Month</th>
+                            <th>Amount</th>
                             <th>Due Date</th>
                             <th>Status</th>
-                            <th>Fine</th>
                             <th>Actions</th>
                         </tr>
                     </thead>
-                    <tbody><tr><td colspan="9" class="text-center text-muted py-4"><span class="spinner-border spinner-border-sm me-2" role="status" aria-hidden="true"></span>Loading&hellip;</td></tr></tbody>
+                    <tbody><tr><td colspan="8" class="text-center text-muted py-4"><span class="spinner-border spinner-border-sm me-2" role="status" aria-hidden="true"></span>Loading&hellip;</td></tr></tbody>
                 </table>
             </div>
         </div>
@@ -2278,21 +2280,41 @@ function emptyRow(tb, cols, msg){
     var vy = document.getElementById('voucherYear'); if (vy) vy.value = new Date().getFullYear();
   } catch (e) {}
   var tbodys = document.querySelectorAll('tbody');
-  setTableLoading(tbodys[0], 9, 'Loading fee vouchers…');
+  setTableLoading(tbodys[0], 8, 'Loading fee vouchers…');
   try {
     var statusQ = new URLSearchParams(location.search).get('status');
     var list = await apiList('/fees?limit=50' + (statusQ ? '&status=' + encodeURIComponent(statusQ) : ''));
     var fines = list.reduce(function (a, f) { return a + Number(f.fine_amount || 0); }, 0);
     setStat('Fines Collected', money(fines));
     var tb = tbodys[0];
-    if (!list.length) { emptyRow(tb, 9, 'No fee vouchers yet — create your first voucher.'); }
+    if (!list.length) { emptyRow(tb, 8, 'No fee vouchers yet — create your first voucher.'); }
     else {
       tb.innerHTML = list.map(function(f){
-        return '<tr><td>'+esc(f.voucher_no||('#'+f.fee_id))+'</td><td>'+esc(f.student_name||f.student_id)+'</td><td>'+esc(f.class_name||'')+'</td><td>'+money(f.total_amount||f.amount)+'</td><td>'+money(f.status==='Paid'?(f.total_amount||f.amount):0)+'</td><td>'+fmtDate(f.due_date)+'</td><td><span class="badge '+String(f.status).toLowerCase()+'">'+esc(f.status)+'</span></td><td>'+money(f.fine_amount||0)+'</td><td>'+(f.status!=='Paid'?'<button class="btn btn-sm btn-primary" onclick="payFee('+f.fee_id+','+Number(f.total_amount||f.amount)+')">Record payment</button>':'')+'</td></tr>';
+        var challan = esc(f.challan_no || f.voucher_no || ('#' + f.fee_id));
+        var actions = '<a class="btn btn-sm btn-outline-primary me-1" href="/student/challan.html?id=' + f.fee_id + '" target="_blank">View Challan</a>'
+          + '<button class="btn btn-sm btn-outline-secondary me-1" onclick="window.open(\'/student/challan.html?id=' + f.fee_id + '\', \'_blank\')">Print</button>'
+          + (f.status !== 'Paid' ? '<button class="btn btn-sm btn-primary" onclick="payFee(' + f.fee_id + ',' + Number(f.total_amount || f.amount) + ')">Record payment</button>' : '');
+        return '<tr><td>' + challan + '</td><td>' + esc(f.student_name || f.student_id) + '<br><small class="text-muted">' + esc(f.student_id) + '</small></td><td>' + esc(f.class_name || '') + '</td><td>' + esc(f.month || '') + ' ' + esc(f.year || '') + '</td><td>' + money(f.total_amount || f.amount) + '</td><td>' + fmtDate(f.due_date) + '</td><td><span class="badge ' + String(f.status).toLowerCase() + '">' + esc(f.status) + '</span></td><td>' + actions + '</td></tr>';
       }).join('');
     }
   } catch(e) {}
 })();
+// Generate this month's challans for every active student with a fee setup.
+window.generateMonthlyFees = async function () {
+  var btn = document.getElementById('generateMonthlyBtn');
+  if (btn) { btn.disabled = true; btn.innerHTML = '<span class="spinner-border spinner-border-sm me-2"></span>Generating…'; }
+  try {
+    var r = await api('/fees/generate-monthly', { method: 'POST' });
+    var d = r.data || r;
+    var msg = 'Generated ' + (d.generated || 0) + ' challan(s) for ' + (d.month || '') + ' ' + (d.year || '') + '.';
+    if (d.skipped && d.skipped.length) {
+      msg += ' Skipped ' + d.skipped.length + ': ' + d.skipped.map(function (s) { return s.student_id + ' (' + s.reason + ')'; }).join(', ') + '.';
+    }
+    showInfoModal('Monthly fees generated', msg);
+    setTimeout(function () { location.reload(); }, 1200);
+  } catch (e) { toast(e.message, true); }
+  finally { if (btn) { btn.disabled = false; btn.innerHTML = '<i class="fas fa-calendar-plus me-2"></i>Generate This Month\'s Fees'; } }
+};
 window.createVoucher = async function (ev) {
   ev.preventDefault();
   var sid = document.getElementById('voucherStudent').value;
