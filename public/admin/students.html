@@ -2712,10 +2712,22 @@ window.saveStudent = async function(){
       if (pw && pw.length >= 8 && window._editingStudentSid) {
         try { await api('/auth/reset-password', { method:'POST', body: JSON.stringify({ username: window._editingStudentSid, temporaryPassword: pw }) }); } catch(e2){ toast('Student updated, but the new password could not be set: ' + e2.message, true); }
       }
-      // Save the monthly fee setup too (so existing students can get one).
+      // Save the monthly fee setup too (so existing students can get one),
+      // then generate this month's challan at once — the same as creating
+      // a student does. If a challan already exists for this month the
+      // server says so, and that is fine, not an error.
       try {
         var fs = readFeeSetup();
-        if (fs.total > 0 || window._hasFeeSetup) await saveFeeSetup(window._editingStudentId, fs);
+        if (fs.total > 0 || window._hasFeeSetup) {
+          var feeSaved = await saveFeeSetup(window._editingStudentId, fs);
+          if (feeSaved) {
+            try {
+              var g2 = await api('/fees/generate', { method: 'POST', body: JSON.stringify({ student_id: window._editingStudentId }) });
+              var ch2 = g2.data || g2;
+              if (ch2 && ch2.challan_no) toast("This month's challan generated: " + ch2.challan_no + '.');
+            } catch (e3) { if (!/already exists/.test(e3.message || '')) toast('Monthly fee saved, but the challan could not be generated: ' + e3.message, true); }
+          }
+        }
       } catch(e2) { toast('Student updated, but the monthly fee could not be saved: ' + e2.message, true); }
       toast('Student updated.');
       closeAndReset();
