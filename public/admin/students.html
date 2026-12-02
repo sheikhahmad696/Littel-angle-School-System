@@ -2753,7 +2753,7 @@ window.saveStudent = async function(){
     } catch (e2) { toast('Login created, but the first challan could not be generated: ' + e2.message, true); }
     if (challan) {
       var cb = document.getElementById('lasCredsModal-body');
-      if (cb) cb.insertAdjacentHTML('beforeend', '<p class="mb-0">First fee challan generated: <strong>' + esc(challan.challan_no || '') + '</strong> — ' + esc(challan.month || '') + ' ' + esc(challan.year || '') + ', PKR ' + Number(challan.total_amount || 0).toLocaleString() + ', due ' + esc(challan.due_date || '') + '.</p>');
+      if (cb) cb.insertAdjacentHTML('beforeend', '<p class="mb-0">First fee challan generated: <strong>' + esc(challan.challan_no || '') + '</strong> — ' + esc(challan.month || '') + ' ' + esc(challan.year || '') + ', PKR ' + Number(challan.total_amount || 0).toLocaleString() + ', due ' + esc(fmtDate(challan.due_date)) + '.</p>');
       var acts = document.getElementById('lasCredsModal-actions');
       if (acts) {
         var vb = document.createElement('button');
