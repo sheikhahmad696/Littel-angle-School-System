@@ -114,18 +114,99 @@ function genPassword() {
   return s;
 }
 function showCredentials(el, username, password, note) {
-  if (!el) { alert('Login created.\nUsername: ' + username + '\nPassword: ' + password + '\n' + (note||'')); return; }
+  if (!el) { showCredentialsModal(username, password, note); return; }
   el.style.display = 'block';
   el.innerHTML = '<strong>Login created — share these with the user:</strong><br>Username: <strong>' + esc(username) + '</strong><br>Password: <strong>' + esc(password) + '</strong><br><small class="text-muted">' + esc(note || 'They must change this password on first sign-in.') + '</small>';
 }
+
+/* ---- Shared modals (plain DOM, no Bootstrap dependency) ----
+   Replaces every native browser dialog in the project.
+   showConfirmModal(title, message) -> Promise<boolean>
+   showInfoModal(title, message) -> shows an info modal
+   showInputModal(title, label, defaultValue) -> Promise<string|null>
+   showCredentialsModal(username, password, note) -> shows login credentials */
+function _lasModalShell(id) {
+  var m = document.getElementById(id);
+  if (m) return m;
+  m = document.createElement('div');
+  m.id = id;
+  m.style.cssText = 'display:none;position:fixed;inset:0;z-index:2000;background:rgba(15,23,42,.6);align-items:center;justify-content:center;padding:16px;';
+  m.innerHTML = '<div style="background:#fff;color:#0f172a;border-radius:16px;max-width:480px;width:100%;padding:24px;box-shadow:0 20px 50px rgba(0,0,0,.35);">'
+    + '<h5 id="' + id + '-title" style="font-weight:700;margin:0 0 12px;"></h5>'
+    + '<div id="' + id + '-body" style="font-size:15px;color:#475569;"></div>'
+    + '<div id="' + id + '-actions" style="display:flex;gap:10px;justify-content:flex-end;margin-top:20px;"></div></div>';
+  document.body.appendChild(m);
+  return m;
+}
+function _lasModalOpen(id) { var m = _lasModalShell(id); m.style.display = 'flex'; return m; }
+function _lasModalClose(id) { var m = document.getElementById(id); if (m) m.style.display = 'none'; }
+function _lasModalBtn(label, cls, onClick) {
+  var b = document.createElement('button');
+  b.type = 'button'; b.className = 'btn ' + (cls || 'btn-secondary'); b.textContent = label;
+  b.addEventListener('click', onClick);
+  return b;
+}
+function showInfoModal(title, message) {
+  var m = _lasModalOpen('lasInfoModal');
+  document.getElementById('lasInfoModal-title').textContent = title;
+  document.getElementById('lasInfoModal-body').textContent = message;
+  var a = document.getElementById('lasInfoModal-actions'); a.innerHTML = '';
+  a.appendChild(_lasModalBtn('OK', 'btn-danger', function () { _lasModalClose('lasInfoModal'); }));
+}
+function showConfirmModal(title, message, confirmLabel) {
+  return new Promise(function (resolve) {
+    var m = _lasModalOpen('lasConfirmModal');
+    document.getElementById('lasConfirmModal-title').textContent = title;
+    document.getElementById('lasConfirmModal-body').textContent = message;
+    var a = document.getElementById('lasConfirmModal-actions'); a.innerHTML = '';
+    a.appendChild(_lasModalBtn('Cancel', 'btn-secondary', function () { _lasModalClose('lasConfirmModal'); resolve(false); }));
+    a.appendChild(_lasModalBtn(confirmLabel || 'Delete', 'btn-danger', function () { _lasModalClose('lasConfirmModal'); resolve(true); }));
+  });
+}
+function showInputModal(title, label, defaultValue) {
+  return new Promise(function (resolve) {
+    var m = _lasModalOpen('lasInputModal');
+    document.getElementById('lasInputModal-title').textContent = title;
+    var body = document.getElementById('lasInputModal-body'); body.innerHTML = '';
+    var lab = document.createElement('label'); lab.className = 'form-label'; lab.textContent = label; body.appendChild(lab);
+    var wrap = document.createElement('div'); wrap.className = 'input-group';
+    var input = document.createElement('input'); input.type = 'text'; input.className = 'form-control'; input.value = defaultValue || '';
+    var gen = document.createElement('button'); gen.type = 'button'; gen.className = 'btn btn-outline-secondary'; gen.textContent = 'Generate';
+    gen.addEventListener('click', function () { input.value = genPassword(); });
+    wrap.appendChild(input); wrap.appendChild(gen); body.appendChild(wrap);
+    var a = document.getElementById('lasInputModal-actions'); a.innerHTML = '';
+    a.appendChild(_lasModalBtn('Cancel', 'btn-secondary', function () { _lasModalClose('lasInputModal'); resolve(null); }));
+    a.appendChild(_lasModalBtn('Save', 'btn-danger', function () { var v = input.value.trim(); _lasModalClose('lasInputModal'); resolve(v || null); }));
+    setTimeout(function () { input.focus(); input.select(); }, 50);
+  });
+}
+function showCredentialsModal(username, password, note) {
+  var m = _lasModalOpen('lasCredsModal');
+  document.getElementById('lasCredsModal-title').textContent = 'Login created';
+  document.getElementById('lasCredsModal-body').innerHTML =
+    '<p class="mb-1">Share these credentials with the user:</p>'
+    + '<p class="mb-1">Username: <strong>' + esc(username) + '</strong></p>'
+    + '<p class="mb-1">Password: <strong>' + esc(password) + '</strong></p>'
+    + '<p class="text-muted small mb-0">' + esc(note || 'They must change this password on first sign-in.') + '</p>';
+  var a = document.getElementById('lasCredsModal-actions'); a.innerHTML = '';
+  a.appendChild(_lasModalBtn('Copy password', 'btn-outline-secondary', function () {
+    try { navigator.clipboard.writeText(password); toast('Password copied.'); } catch (e) { toast('Copy failed — select the password manually.', true); }
+  }));
+  a.appendChild(_lasModalBtn('Done', 'btn-danger', function () { _lasModalClose('lasCredsModal'); }));
+}
 async function resetUserPassword(username, label) {
-  var pw = prompt('New temporary password for ' + (label || username) + ' (min 8 characters):', genPassword());
+  var pw = await showInputModal('Reset password', 'New temporary password for ' + (label || username) + ' (min 8 characters):', genPassword());
   if (!pw) return;
   if (pw.length < 8) { toast('Password must be at least 8 characters.', true); return; }
   try {
     await api('/auth/reset-password', { method:'POST', body: JSON.stringify({ username: username, temporaryPassword: pw }) });
-    alert('Temporary password set for ' + username + ':\n' + pw + '\nThey must change it on first sign-in.');
+    showCredentialsModal(username, pw, 'They must change it on first sign-in.');
   } catch(e){ toast(e.message, true); }
+}
+/* Loading row for tables/lists while an API call is in flight. */
+function setTableLoading(tbody, cols, text) {
+  if (!tbody) return;
+  tbody.innerHTML = '<tr><td colspan="' + (cols || 9) + '" class="text-center text-muted py-4"><span class="spinner-border spinner-border-sm me-2" role="status" aria-hidden="true"></span>' + esc(text || 'Loading…') + '</td></tr>';
 }
 
 function downloadCSV(filename, headers, rows) {
@@ -193,6 +274,33 @@ if (typeof window.markAllAsRead === 'undefined') {
     var n = document.getElementById('newNotifications'); if (n) n.textContent = '0 New';
   };
 }
+
+// Sidebar: on page load, open ONLY the dropdown section that contains the
+// current page's link (e.g. Students stays open on the Students page), and
+// keep it open until the user clicks another section. Previously the Classes
+// submenu was hardcoded open on every page via an inline max-height style.
+document.addEventListener('DOMContentLoaded', function () {
+  try {
+    var path = window.location.pathname.replace(/\/$/, '') || '/';
+    var links = document.querySelectorAll('.nxl-submenu a.nxl-link');
+    var current = null;
+    links.forEach(function (a) {
+      var href = (a.getAttribute('href') || '').split('?')[0].split('#')[0];
+      if (href && href === path) current = a;
+    });
+    if (!current) return;
+    document.querySelectorAll('.nxl-hasmenu.open').forEach(function (el) { el.classList.remove('open'); });
+    document.querySelectorAll('.nxl-submenu').forEach(function (ul) { ul.style.maxHeight = ''; });
+    var ul = current.closest('.nxl-submenu');
+    if (!ul) return;
+    var head = ul.previousElementSibling;
+    if (head && head.classList && head.classList.contains('nxl-hasmenu')) {
+      head.classList.add('open');
+      ul.style.maxHeight = ul.scrollHeight + 'px';
+    }
+    current.classList.add('active');
+  } catch (e) {}
+});
 
 // Sidebar "School Overview" capacity card: fill from the real dashboard
 // summary (students across classes) instead of a hardcoded 75%.

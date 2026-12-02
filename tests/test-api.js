@@ -128,7 +128,24 @@ function check(name, cond, extra = '') {
   r = await call('/api/students', auth);
   check('students list is empty again', r.status === 200 && r.body.data.length === 0, JSON.stringify(r.body.data));
 
-  // 13. Public registration is disabled.
+  // 13. Events: unauthenticated access is rejected, then create/list/delete.
+  r = await call('/api/events');
+  check('unauthenticated GET /api/events -> 401', r.status === 401, `got ${r.status}`);
+  r = await call('/api/events', { method: 'POST', body: JSON.stringify({ title: 'X', event_date: '2026-12-10' }) });
+  check('unauthenticated POST /api/events -> 401', r.status === 401, `got ${r.status}`);
+  r = await call('/api/events', auth);
+  check('events list starts empty', r.status === 200 && Array.isArray(r.body.data) && r.body.data.length === 0, JSON.stringify(r.body).slice(0, 200));
+  r = await call('/api/events', { ...auth, method: 'POST', body: JSON.stringify({ title: 'Annual Day', description: 'School annual day', event_date: '2026-12-10', event_time: '10:00', location: 'Main Hall' }) });
+  check('create event -> 201', r.status === 201 && r.body.data && r.body.data.event_id, `got ${r.status} ${JSON.stringify(r.body)}`);
+  const eventId = r.body.data && r.body.data.event_id;
+  r = await call('/api/events', auth);
+  check('events list has the new event', r.status === 200 && r.body.data.length === 1 && r.body.data[0].title === 'Annual Day', JSON.stringify(r.body.data));
+  r = await call(`/api/events/${eventId}`, { ...auth, method: 'DELETE' });
+  check('delete event -> 200', r.status === 200, `got ${r.status}`);
+  r = await call('/api/events', auth);
+  check('events list is empty again', r.status === 200 && r.body.data.length === 0, JSON.stringify(r.body.data));
+
+  // 14. Public registration is disabled.
   r = await call('/api/auth/register', { method: 'POST', body: JSON.stringify({ username: 'x', email: 'x@example.com', password: 'TestPass123' }) });
   check('public register -> 403', r.status === 403, `got ${r.status}`);
 

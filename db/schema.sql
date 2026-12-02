@@ -194,6 +194,16 @@ CREATE TABLE IF NOT EXISTS users (
   created_at TIMESTAMPTZ DEFAULT NOW()
 );
 
+CREATE TABLE IF NOT EXISTS events (
+  event_id SERIAL PRIMARY KEY,
+  title VARCHAR(200) NOT NULL,
+  description TEXT,
+  event_date DATE NOT NULL,
+  event_time VARCHAR(10),
+  location VARCHAR(200),
+  created_at TIMESTAMPTZ DEFAULT NOW()
+);
+
 CREATE TABLE IF NOT EXISTS settings (
   setting_id SERIAL PRIMARY KEY,
   setting_key VARCHAR(50) UNIQUE NOT NULL,

@@ -1632,7 +1632,7 @@ body.dark-mode .admin-sidebar h5 {
             <span>Classes</span>
             <i class="fas fa-chevron-right nxl-arrow" style="margin-left: auto; font-size: 12px;"></i>
         </div>
-        <ul class="nxl-submenu" style="max-height: 300px; padding: 10px 0 10px 57px;">
+        <ul class="nxl-submenu">
             <li class="nxl-item"><a class="nxl-link" href="/admin/classes.html"><i class="fas fa-cog me-2"></i>Class Management</a></li>
             <li class="nxl-item"><a class="nxl-link" href="/admin/classes.html"><i class="fas fa-list me-2"></i>All Classes</a></li>
             <li class="nxl-item"><a class="nxl-link" href="/admin/classes.html"><i class="fas fa-plus-circle me-2"></i>Create Class</a></li>
@@ -1956,7 +1956,7 @@ body.dark-mode .admin-sidebar h5 {
             </div>
             <div class="modal-footer">
                 <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancel</button>
-                <button type="button" class="btn btn-primary" onclick="saveStudent()">Save Student</button>
+                <button type="button" class="btn btn-primary" id="saveStudentBtn" onclick="saveStudent()">Save Student</button>
             </div>
         </div>
     </div>
@@ -1968,242 +1968,24 @@ const API_BASE_URL = (typeof window !== 'undefined' && window.location.origin &&
 // ==================== STUDENTS DATA ====================
 let students = [];
 
-let filteredStudents = [...students];
 let currentPage = 1;
-const itemsPerPage = 5;
 
-// ==================== DISPLAY STUDENTS ====================
-function displayStudents() {
-    const tbody = document.getElementById('studentsTableBody');
-    const start = (currentPage - 1) * itemsPerPage;
-    const end = start + itemsPerPage;
-    const paginatedStudents = filteredStudents.slice(start, end);
-    
-    let html = '';
-    paginatedStudents.forEach(student => {
-        const statusClass = student.status === 'active' ? 'active' : 'inactive';
-        const statusText = student.status === 'active' ? 'Active' : 'Inactive';
-        const feeClass = student.feesStatus === 'Paid' ? 'paid' : 'pending';
-        
-        // Determine attendance bar color
-        let attendanceBarClass = 'high';
-        if (student.attendance < 75) attendanceBarClass = 'low';
-        else if (student.attendance < 85) attendanceBarClass = 'medium';
-        
-        html += `
-            <tr>
-                <td><strong>#${student.id}</strong></td>
-                <td>
-                    <div class="student-info">
-                        <div class="student-avatar">
-                            ${student.initials}
-                        </div>
-                        <div class="student-details">
-                            <div class="student-name">${student.name}</div>
-                            <div class="student-roll">Roll No: ${student.rollNo}</div>
-                        </div>
-                    </div>
-                </td>
-                <td><strong>${student.class}</strong></td>
-                <td>${student.parentName}</td>
-                <td>${student.contact}</td>
-                <td>
-                    <div class="attendance-cell">
-                        <span class="attendance-percent">${student.attendance}%</span>
-                        <div class="attendance-progress">
-                            <div class="attendance-progress-bar ${attendanceBarClass}" style="width: ${student.attendance}%"></div>
-                        </div>
-                    </div>
-                </td>
-                <td><span class="fee-badge ${feeClass}">${student.feesStatus}</span></td>
-                <td><span class="status-badge ${statusClass}">${statusText}</span></td>
-                <td>
-                    <div class="action-icons">
-                        <a href="#" class="action-icon" onclick="viewStudent('${student.id}')" title="View"><i class="fas fa-eye"></i></a>
-                        <a href="#" class="action-icon" onclick="editStudent('${student.id}')" title="Edit"><i class="fas fa-edit"></i></a>
-                        <a href="#" class="action-icon" onclick="deleteStudent('${student.id}')" title="Delete"><i class="fas fa-trash"></i></a>
-                        <a href="#" class="action-icon" onclick="resetStudentPassword('${student.student_id || student.id}')" title="Reset login password"><i class="fas fa-key"></i></a>
-                        <a href="#" class="action-icon" onclick="toggleStatus('${student.id}')" title="Toggle Status">
-                            <i class="fas fa-${student.status === 'active' ? 'toggle-on' : 'toggle-off'}"></i>
-                        </a>
-                    </div>
-                </td>
-            </tr>
-        `;
-    });
-    
-    tbody.innerHTML = html;
-    document.getElementById('totalStudents').textContent = students.length;
-    updatePagination();
-    updateShowingInfo();
-}
 
-// ==================== PAGINATION ====================
-function updatePagination() {
-    const totalPages = Math.ceil(filteredStudents.length / itemsPerPage);
-    const pagination = document.getElementById('pagination');
-    let html = '';
-    
-    // Previous button
-    html += `<li class="page-item ${currentPage === 1 ? 'disabled' : ''}">
-        <a class="page-link" href="#" onclick="changePage('prev')">Previous</a>
-    </li>`;
-    
-    // Page numbers
-    for (let i = 1; i <= totalPages; i++) {
-        html += `<li class="page-item ${currentPage === i ? 'active' : ''}">
-            <a class="page-link" href="#" onclick="changePage(${i})">${i}</a>
-        </li>`;
-    }
-    
-    // Next button
-    html += `<li class="page-item ${currentPage === totalPages ? 'disabled' : ''}">
-        <a class="page-link" href="#" onclick="changePage('next')">Next</a>
-    </li>`;
-    
-    pagination.innerHTML = html;
-}
-
-function updateShowingInfo() {
-    const start = (currentPage - 1) * itemsPerPage + 1;
-    const end = Math.min(currentPage * itemsPerPage, filteredStudents.length);
-    document.getElementById('showingInfo').textContent = 
-        `Showing ${start} to ${end} of ${filteredStudents.length} entries`;
-}
-
-function changePage(page) {
-    const totalPages = Math.ceil(filteredStudents.length / itemsPerPage);
-    
-    if (page === 'prev' && currentPage > 1) {
-        currentPage--;
-    } else if (page === 'next' && currentPage < totalPages) {
-        currentPage++;
-    } else if (typeof page === 'number' && page >= 1 && page <= totalPages) {
-        currentPage = page;
-    }
-    
-    displayStudents();
-}
-
-// ==================== FILTERS ====================
-function filterStudents() {
-    const classFilter = document.getElementById('classFilter').value;
-    const statusFilter = document.getElementById('statusFilter').value;
-    
-    filteredStudents = students.filter(student => {
-        let match = true;
-        if (classFilter && student.class !== classFilter) match = false;
-        if (statusFilter && student.status !== statusFilter) match = false;
-        return match;
-    });
-    
-    currentPage = 1;
-    displayStudents();
-}
-
-function searchStudents() {
-    const searchTerm = document.getElementById('searchBox').value.toLowerCase().trim();
-    
-    if (searchTerm === '') {
-        filteredStudents = [...students];
-    } else {
-        filteredStudents = students.filter(student => {
-            return student.name.toLowerCase().includes(searchTerm) ||
-                   student.id.toLowerCase().includes(searchTerm) ||
-                   student.parentName.toLowerCase().includes(searchTerm) ||
-                   student.contact.includes(searchTerm) ||
-                   student.rollNo.includes(searchTerm);
-        });
-    }
-    
-    currentPage = 1;
-    displayStudents();
-}
 
 // ==================== CRUD OPERATIONS ====================
 function openAddStudentModal() {
+    // Always start clean: a cancelled edit must not turn the next add into an update.
+    window._editingStudentId = null; window._editingStudentSid = null;
+    document.getElementById('addStudentForm').reset();
+    var pwEl = document.getElementById('studentPassword');
+    if (pwEl) { pwEl.setAttribute('required', ''); pwEl.placeholder = 'Set a password'; }
+    var titleEl = document.querySelector('#addStudentModal .modal-title');
+    if (titleEl) titleEl.textContent = 'Add New Student';
+    var creds = document.getElementById('studentCreds'); if (creds) creds.style.display = 'none';
     const modal = new bootstrap.Modal(document.getElementById('addStudentModal'));
     modal.show();
 }
 
-function saveStudent() {
-    const name = document.getElementById('studentName').value;
-    const studentClass = document.getElementById('studentClass').value;
-    const rollNo = document.getElementById('rollNumber').value;
-    const parentName = document.getElementById('parentName').value;
-    const contact = document.getElementById('contactNumber').value;
-    const status = document.getElementById('studentStatus').value;
-    
-    if (!name || !studentClass || !rollNo || !parentName || !contact) {
-        alert('Please fill all required fields');
-        return;
-    }
-    
-    // Generate new ID
-    const newId = 'ST' + String(students.length + 1).padStart(3, '0');
-    
-    // Get initials
-    const initials = name.split(' ').map(n => n[0]).join('').toUpperCase().substring(0, 2);
-    
-    const newStudent = {
-        id: newId,
-        name: name,
-        class: studentClass,
-        rollNo: rollNo,
-        parentName: parentName,
-        contact: contact,
-        attendance: Math.floor(Math.random() * 20) + 80, // Random attendance between 80-100
-        feesStatus: 'Pending',
-        status: status,
-        initials: initials
-    };
-    
-    students.push(newStudent);
-    filteredStudents = [...students];
-    
-    // Close modal
-    bootstrap.Modal.getInstance(document.getElementById('addStudentModal')).hide();
-    
-    // Reset form
-    document.getElementById('addStudentForm').reset();
-    
-    // Refresh display
-    displayStudents();
-    
-    // Add notification
-    addNotification('New Student Added', `${name} enrolled in Class ${studentClass}`);
-}
-
-function editStudent(id) {
-    const student = students.find(s => s.id === id);
-    if (student) {
-        alert('Edit functionality for student: ' + student.name);
-        // In real implementation, open edit modal with pre-filled data
-    }
-}
-
-function deleteStudent(id) {
-    if (confirm('Are you sure you want to delete this student?')) {
-        students = students.filter(s => s.id !== id);
-        filteredStudents = filteredStudents.filter(s => s.id !== id);
-        displayStudents();
-    }
-}
-
-function viewStudent(id) {
-    const student = students.find(s => s.id === id);
-    alert('Viewing details for: ' + student.name);
-    // In real implementation, redirect to student-details.html?id=id
-}
-
-function toggleStatus(id) {
-    const student = students.find(s => s.id === id);
-    if (student) {
-        student.status = student.status === 'active' ? 'inactive' : 'active';
-        filteredStudents = filteredStudents.map(s => s.id === id ? student : s);
-        displayStudents();
-    }
-}
 
 async function exportStudents() {
     try {
@@ -2241,13 +2023,13 @@ function showSearchResults(query) {
         return;
     }
     
-    const filteredResults = students.filter(student => 
-        student.name.toLowerCase().includes(query.toLowerCase()) ||
-        student.id.toLowerCase().includes(query.toLowerCase())
+    const filteredResults = students.filter(student =>
+        (student.name || '').toLowerCase().includes(query.toLowerCase()) ||
+        (student.student_id || student.id || '').toLowerCase().includes(query.toLowerCase())
     ).map(student => ({
         type: 'student',
         title: student.name,
-        subtitle: `Class ${student.class}, Roll No: ${student.rollNo}`,
+        subtitle: `Class ${student.class}, Roll No: ${student.roll_no || student.rollNo || ''}`,
         icon: 'fa-user-graduate'
     }));
     
@@ -2439,9 +2221,6 @@ document.addEventListener('DOMContentLoaded', function() {
         document.body.classList.add('dark-mode');
         document.querySelector('.dark-toggle i').className = 'fas fa-sun';
     }
-    
-    // Display students
-    displayStudents();
 });
 function toggleSidebar() {
     const sidebar = document.getElementById("sidebar");
@@ -2529,9 +2308,6 @@ window.onload = function () {
         const darkToggleIcon = document.querySelector('.dark-toggle i');
         if (darkToggleIcon) darkToggleIcon.className = 'fas fa-sun';
     }
-    
-    // Display students
-    displayStudents();
 };
 // API Configuration
 /* duplicate API_BASE_URL removed */
@@ -2637,30 +2413,68 @@ async function fetchStats() {
 let currentFilters = { class: '', status: '', search: '' };
 
 async function displayStudents() {
-    const result = await fetchStudents(currentPage, currentFilters);
-    const students = result.students;
-    const pagination = result.pagination;
-    
     const tbody = document.getElementById('studentsTableBody');
     if (!tbody) return;
-    
+    setTableLoading(tbody, 9, 'Loading students…');
+
+    const result = await fetchStudents(currentPage, currentFilters);
+    students = result.students || [];
+    const pagination = result.pagination;
+
+    // Real attendance + fee status per student (the /students API returns
+    // neither). Fetched once per load; any failure falls back to '—'.
+    var attendanceByStudent = {};
+    var latestFeeByStudent = {};
+    try {
+        const [attRows, feeRows] = await Promise.all([
+            apiList('/attendance/students?limit=1000').catch(function () { return []; }),
+            apiList('/fees?limit=1000').catch(function () { return []; })
+        ]);
+        attRows.forEach(function (r) {
+            var sid = r.ref_id || r.student_id;
+            if (!sid) return;
+            var rec = attendanceByStudent[sid] || (attendanceByStudent[sid] = { total: 0, present: 0 });
+            rec.total++;
+            if (r.status === 'present' || r.status === 'late') rec.present++;
+        });
+        // /fees is ordered newest first, so the first row per student is the latest voucher.
+        feeRows.forEach(function (f) {
+            if (f.student_id && !latestFeeByStudent[f.student_id]) latestFeeByStudent[f.student_id] = f;
+        });
+    } catch (e) { /* keep the '—' fallbacks below */ }
+
     if (students.length === 0) {
-        tbody.innerHTML = '<tr><td colspan="9" class="text-center">No students found</td></tr>';
+        emptyRow(tbody, 9, 'No students found');
+        updatePagination(pagination);
         return;
     }
-    
+
     let html = '';
     students.forEach(student => {
         const statusClass = student.status === 'active' ? 'active' : 'inactive';
         const statusText = student.status === 'active' ? 'Active' : 'Inactive';
-        const feeClass = student.fees_status === 'Paid' ? 'paid' : 'pending';
-        
+
+        // Attendance % from real records ('present' and 'late' count as present);
+        // '—' with an empty bar when the student has no attendance records.
+        const att = attendanceByStudent[student.student_id];
+        const attPct = att && att.total > 0 ? Math.round(100 * att.present / att.total) : null;
         let attendanceBarClass = 'high';
-        if (student.attendance < 75) attendanceBarClass = 'low';
-        else if (student.attendance < 85) attendanceBarClass = 'medium';
-        
-        const initials = student.name.split(' ').map(n => n[0]).join('').toUpperCase().substring(0, 2);
-        
+        if (attPct !== null) {
+            if (attPct < 75) attendanceBarClass = 'low';
+            else if (attPct < 85) attendanceBarClass = 'medium';
+        }
+        const attCell = attPct === null
+            ? '<span class="attendance-percent">—</span><div class="attendance-progress"><div class="attendance-progress-bar" style="width: 0%"></div></div>'
+            : '<span class="attendance-percent">' + attPct + '%</span><div class="attendance-progress"><div class="attendance-progress-bar ' + attendanceBarClass + '" style="width: ' + attPct + '%"></div></div>';
+
+        // Fee status of the student's most recent voucher; '—' when there is none.
+        const fee = latestFeeByStudent[student.student_id];
+        const feeCell = !fee
+            ? '<span class="fee-badge" style="background:#f3f4f6;color:#6b7280">—</span>'
+            : '<span class="fee-badge ' + (fee.status === 'Paid' ? 'paid' : 'pending') + '">' + escapeHtml(fee.status) + '</span>';
+
+        const initials = (student.name || '').split(' ').map(n => n[0]).join('').toUpperCase().substring(0, 2);
+
         html += `
             <tr>
                 <td><strong>#${student.student_id}</strong></td>
@@ -2678,13 +2492,10 @@ async function displayStudents() {
                 <td>${student.contact}</td>
                 <td>
                     <div class="attendance-cell">
-                        <span class="attendance-percent">${student.attendance}%</span>
-                        <div class="attendance-progress">
-                            <div class="attendance-progress-bar ${attendanceBarClass}" style="width: ${student.attendance}%"></div>
-                        </div>
+                        ${attCell}
                     </div>
                 </td>
-                <td><span class="fee-badge ${feeClass}">${student.fees_status}</span></td>
+                <td>${feeCell}</td>
                 <td><span class="status-badge ${statusClass}">${statusText}</span></td>
                 <td>
                     <div class="action-icons">
@@ -2699,7 +2510,7 @@ async function displayStudents() {
             </tr>
         `;
     });
-    
+
     tbody.innerHTML = html;
     updatePagination(pagination);
 }
@@ -2762,78 +2573,6 @@ async function searchStudents() {
     await displayStudents();
 }
 
-// ==================== CRUD OPERATIONS ====================
-async function saveStudent() {
-    const studentData = {
-        name: document.getElementById('studentName')?.value,
-        class: document.getElementById('studentClass')?.value,
-        roll_no: document.getElementById('rollNumber')?.value,
-        parent_name: document.getElementById('parentName')?.value,
-        contact: document.getElementById('contactNumber')?.value,
-        status: document.getElementById('studentStatus')?.value
-    };
-    
-    if (!studentData.name || !studentData.class || !studentData.roll_no || 
-        !studentData.parent_name || !studentData.contact) {
-        alert('Please fill all required fields');
-        return;
-    }
-    
-    const result = await createStudent(studentData);
-    
-    if (result.success) {
-        bootstrap.Modal.getInstance(document.getElementById('addStudentModal')).hide();
-        document.getElementById('addStudentForm')?.reset();
-        await displayStudents();
-        alert('Student added successfully!');
-    } else {
-        alert('Error: ' + result.message);
-    }
-}
-
-async function editStudent(studentId) {
-    try {
-        const response = await fetch(`${API_BASE_URL}/students/${studentId}`, { headers: authHeaders() });
-        const result = await response.json();
-        
-        if (result.success) {
-            const student = result.data;
-            // Open edit modal with student data
-            alert(`Edit student: ${student.name}\nYou can implement an edit modal here.`);
-        }
-    } catch (error) {
-        console.error('Error fetching student:', error);
-        alert('Failed to fetch student details');
-    }
-}
-
-async function deleteStudent(studentId) {
-    if (confirm('Are you sure you want to delete this student?')) {
-        const result = await deleteStudentApi(studentId);
-        
-        if (result.success) {
-            await displayStudents();
-            alert('Student deleted successfully!');
-        } else {
-            alert('Error: ' + result.message);
-        }
-    }
-}
-
-async function toggleStatus(studentId) {
-    const result = await toggleStatusApi(studentId);
-    
-    if (result.success) {
-        await displayStudents();
-        alert(result.message);
-    } else {
-        alert('Error: ' + result.message);
-    }
-}
-
-function viewStudent(studentId) {
-    window.location.href = `student-details.html?id=${studentId}`;
-}
 
 // ==================== LOAD STATS ====================
 async function loadStats() {
@@ -2893,6 +2632,27 @@ function emptyRow(tb, cols, msg){
 
 // Override the original local-only save/delete/toggle with real API calls.
 window.saveStudent = async function(){
+  var saveBtn = document.getElementById('saveStudentBtn');
+  var setSaving = function (on) {
+    if (!saveBtn) return;
+    saveBtn.disabled = on;
+    saveBtn.textContent = on ? 'Saving…' : 'Save Student';
+  };
+  // Close the modal and leave it clean for the next add.
+  var closeAndReset = function () {
+    var em = document.getElementById('addStudentModal');
+    if (em && window.bootstrap) {
+      var inst = bootstrap.Modal.getInstance(em);
+      if (inst) inst.hide();
+    }
+    document.getElementById('addStudentForm').reset();
+    var pwEl = document.getElementById('studentPassword');
+    if (pwEl) { pwEl.setAttribute('required', ''); pwEl.placeholder = 'Set a password'; }
+    var titleEl = document.querySelector('#addStudentModal .modal-title');
+    if (titleEl) titleEl.textContent = 'Add New Student';
+    var creds = document.getElementById('studentCreds'); if (creds) creds.style.display = 'none';
+    window._editingStudentId = null; window._editingStudentSid = null;
+  };
   var name = document.getElementById('studentName').value.trim();
   var cls = document.getElementById('studentClass').value;
   var roll = document.getElementById('rollNumber').value.trim();
@@ -2904,43 +2664,38 @@ window.saveStudent = async function(){
   if (!name || !cls || !roll || !parent || !contact) { toast('Please fill all required fields.', true); return; }
   // Edit mode: update the existing student instead of creating a new one.
   if (window._editingStudentId) {
+    setSaving(true);
     try {
       await api('/students/' + encodeURIComponent(window._editingStudentId), { method:'PUT', body: JSON.stringify({ name:name, class:cls, roll_no:roll, parent_name:parent, contact:contact, email:email||undefined, status:status }) });
       if (pw && pw.length >= 8 && window._editingStudentSid) {
         try { await api('/auth/reset-password', { method:'POST', body: JSON.stringify({ username: window._editingStudentSid, temporaryPassword: pw }) }); } catch(e2){ toast('Student updated, but the new password could not be set: ' + e2.message, true); }
       }
       toast('Student updated.');
-      window._editingStudentId = null; window._editingStudentSid = null;
-      var em = document.getElementById('addStudentModal');
-      if (em && window.bootstrap && bootstrap.Modal.getInstance(em)) bootstrap.Modal.getInstance(em).hide();
-      document.getElementById('addStudentForm').reset();
-      var pwEl = document.getElementById('studentPassword');
-      if (pwEl) { pwEl.setAttribute('required', ''); pwEl.placeholder = 'Set a password'; }
-      var titleEl = document.querySelector('#addStudentModal .modal-title');
-      if (titleEl) titleEl.textContent = 'Add New Student';
+      closeAndReset();
       if (typeof displayStudents === 'function') displayStudents();
-    } catch(e){ toast(e.message, true); }
+    } catch(e){ toast(e.message, true); } finally { setSaving(false); }
     return;
   }
   if (!pw || pw.length < 8) { toast('Set a portal password of at least 8 characters.', true); return; }
+  setSaving(true);
   try {
     var r = await api('/students', { method:'POST', body: JSON.stringify({ name:name, class:cls, roll_no:roll, parent_name:parent, contact:contact, email:email||undefined, status:status }) });
     var created = r.data || r;
     var sid = created.student_id || created.studentId || '';
     // Create the student portal login: username = student_id (e.g. ST001)
+    var credsNote = 'Student signs in at /student/login.html with username ' + sid + '. They must change this password on first sign-in.';
     try {
       var loginEmail = (email || (sid ? sid.toLowerCase() + '@student.littleangel.school' : ''));
       await api('/auth/users', { method:'POST', body: JSON.stringify({ username: sid, email: loginEmail, password: pw, role: 'student', name: name, ref_id: sid }) });
-      showCredentials(document.getElementById('studentCreds'), sid, pw, 'Student signs in at /student/login.html with username ' + sid + '. They must change this password on first sign-in.');
       toast('Student added and portal login created.');
     } catch(e2) {
       toast('Student added, but portal login failed: ' + e2.message, true);
-      showCredentials(document.getElementById('studentCreds'), sid, pw, 'Portal login was NOT created: ' + e2.message);
+      credsNote = 'Portal login was NOT created: ' + e2.message;
     }
-    var m = document.getElementById('addStudentModal');
-    if (m && window.bootstrap) { /* keep modal open so the credentials panel can be read */ }
+    closeAndReset();
     if (typeof displayStudents === 'function') displayStudents();
-  } catch(e){ toast(e.message, true); }
+    showCredentialsModal(sid, pw, credsNote);
+  } catch(e){ toast(e.message, true); } finally { setSaving(false); }
 };
 window.resetStudentPassword = async function(username){ await resetUserPassword(username, 'student ' + username); };
 // View / Edit student with real data — replaces the old alert-only versions.
@@ -2988,7 +2743,7 @@ window.editStudent = async function(id){
   } catch(e){ toast(e.message, true); }
 };
 window.deleteStudent = async function(id){
-  if (!confirm('Delete this student? This cannot be undone.')) return;
+  if (!(await showConfirmModal('Delete student', 'Delete this student? This cannot be undone.'))) return;
   try { await api('/students/'+encodeURIComponent(id), { method:'DELETE' }); toast('Student deleted.'); if (typeof displayStudents==='function') displayStudents(); } catch(e){ toast(e.message, true); }
 };
 window.toggleStatus = async function(id){

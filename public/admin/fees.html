@@ -1393,7 +1393,7 @@ body.dark-mode .hamburger-menu:hover {
             <span>Classes</span>
             <i class="fas fa-chevron-right nxl-arrow" style="margin-left: auto; font-size: 12px;"></i>
         </div>
-        <ul class="nxl-submenu" style="max-height: 300px; padding: 10px 0 10px 57px;">
+        <ul class="nxl-submenu">
             <li class="nxl-item"><a class="nxl-link active" href="/admin/classes.html"><i class="fas fa-cog me-2"></i>Class Management</a></li>
             <li class="nxl-item"><a class="nxl-link" href="/admin/classes.html"><i class="fas fa-list me-2"></i>All Classes</a></li>
             <li class="nxl-item"><a class="nxl-link" href="/admin/classes.html"><i class="fas fa-plus-circle me-2"></i>Create Class</a></li>
@@ -2311,6 +2311,7 @@ function emptyRow(tb, cols, msg){
     var vy = document.getElementById('voucherYear'); if (vy) vy.value = new Date().getFullYear();
   } catch (e) {}
   var tbodys = document.querySelectorAll('tbody');
+  setTableLoading(tbodys[0], 9, 'Loading fee vouchers…');
   try {
     var statusQ = new URLSearchParams(location.search).get('status');
     var list = await apiList('/fees?limit=50' + (statusQ ? '&status=' + encodeURIComponent(statusQ) : ''));
@@ -2344,7 +2345,7 @@ window.createVoucher = async function (ev) {
   return false;
 };
 window.payFee = async function(id, amount){
-  var method = prompt('Payment method (Cash / Online / Cheque / Bank Transfer):', 'Cash');
+  var method = await showInputModal('Payment method', 'Payment method (Cash / Online / Cheque / Bank Transfer):', 'Cash');
   if (method === null) return;
   try { var r = await api('/fees/'+id+'/pay', { method:'POST', body: JSON.stringify({ amount: amount, payment_method: method||'Cash' }) }); toast('Payment recorded. Receipt: ' + (r.data && r.data.receipt_no || '')); location.reload(); } catch(e){ toast(e.message, true); }
 };

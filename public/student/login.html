@@ -69,7 +69,7 @@ body{background:#0f172a;min-height:100vh;display:flex;align-items:center;justify
 <div class="mt-4 p-3 rounded-3" style="background:#f8fafc;border:1px dashed #cbd5e1;font-size:13px;color:#64748b">
 <i class="fas fa-shield-alt text-success me-1"></i> <strong>Real accounts only.</strong> There are no demo logins. If you do not have an account yet, ask an administrator to create one for you.
 </div>
-<div class="text-center mt-4"><span class="muted small">New student or parent? </span><a href="#" onclick="alert('Ask an administrator to create your account. Public sign-up is disabled.');return false;" style="color:#e31b23;font-weight:600" class="small">Request an Account <i class="fas fa-arrow-right ms-1"></i></a></div>
+<div class="text-center mt-4"><span class="muted small">New student or parent? </span><a href="#" onclick="showInfoModal('Request an Account', 'Ask an administrator to create your account. Public sign-up is disabled.');return false;" style="color:#e31b23;font-weight:600" class="small">Request an Account <i class="fas fa-arrow-right ms-1"></i></a></div>
 </div>
 <div class="success-panel" id="successView">
 <i class="fas fa-check-circle" style="font-size:56px;color:#16a34a"></i>
@@ -117,7 +117,7 @@ document.getElementById('password').addEventListener('keyup', (e) => {
 function showError(msg) { const b = document.getElementById('errorBox'); b.textContent = msg; b.classList.add('show'); }
 function forgotPassword(e) {
   e.preventDefault();
-  alert('Forgot your password? Ask an administrator to reset it. They will give you a temporary password, and you will be asked to change it when you sign in.');
+  showInfoModal('Forgot your password?', 'Ask an administrator to reset it. They will give you a temporary password, and you will be asked to change it when you sign in.');
 }
 function signOut() { clearSession(); location.reload(); }
 document.getElementById('authForm').addEventListener('submit', async (e) => {

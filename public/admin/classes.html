@@ -1362,7 +1362,7 @@ body.dark-mode .hamburger-menu:hover {
             <span>Classes</span>
             <i class="fas fa-chevron-right nxl-arrow" style="margin-left: auto; font-size: 12px;"></i>
         </div>
-        <ul class="nxl-submenu" style="max-height: 300px; padding: 10px 0 10px 57px;">
+        <ul class="nxl-submenu">
             <li class="nxl-item"><a class="nxl-link active" href="/admin/classes.html"><i class="fas fa-cog me-2"></i>Class Management</a></li>
             <li class="nxl-item"><a class="nxl-link" href="/admin/classes.html"><i class="fas fa-list me-2"></i>All Classes</a></li>
             <li class="nxl-item"><a class="nxl-link" href="/admin/classes.html"><i class="fas fa-plus-circle me-2"></i>Create Class</a></li>
@@ -1749,6 +1749,7 @@ let assignClassId = null;
 let capacityClassId = null;
 
 async function loadClasses() {
+    setTableLoading(document.getElementById('classesTableBody'), 8, 'Loading classes…');
     try {
         const results = await Promise.all([
             apiList('/classes?limit=100'),
@@ -2001,7 +2002,7 @@ function viewClass(id) {
 }
 async function delClass(id) {
     const cls = allClasses.find(function (c) { return c.class_id === id; });
-    if (!confirm('Delete class ' + (cls ? cls.class_name : id) + '? This cannot be undone.')) return;
+    if (!(await showConfirmModal('Delete record', 'Delete class ' + (cls ? cls.class_name : id) + '? This cannot be undone.'))) return;
     try {
         await api('/classes/' + id, { method: 'DELETE' });
         toast('Class deleted.');
