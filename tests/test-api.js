@@ -145,6 +145,10 @@ function check(name, cond, extra = '') {
   r = await call('/api/events', auth);
   check('events list is empty again', r.status === 200 && r.body.data.length === 0, JSON.stringify(r.body.data));
 
+  // 16. Settings endpoint removed (route deleted with the Settings pages).
+  r = await call('/api/settings', auth);
+  check('GET /api/settings -> 404 (removed)', r.status === 404, `got ${r.status}`);
+
   // 15. Fee challans: setup upsert, generation, arrears, idempotency, access.
   const MONTH_NAMES = ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'];
   const nowMonth = MONTH_NAMES[new Date().getMonth()];

@@ -14,7 +14,6 @@ const attendanceRoutes = require('./routes/attendance');
 const payrollRoutes = require('./routes/payroll');
 const academicRoutes = require('./routes/academic');
 const dashboardRoutes = require('./routes/dashboard');
-const settingsRoutes = require('./routes/settings');
 const eventsRoutes = require('./routes/events');
 const db = require('./db');
 
@@ -36,7 +35,7 @@ function createApp() {
   app.get('/api/health', async (req, res) => {
     try {
       await db.checkConnection();
-      res.json({ success: true, status: 'OK', message: 'The Little Angel School Management API is active and running', database: 'Postgres Connected', endpoints: ['/api/students', '/api/teachers', '/api/classes', '/api/subjects', '/api/exams', '/api/fees', '/api/attendance', '/api/payroll', '/api/academic-year', '/api/auth', '/api/dashboard', '/api/settings', '/api/events'] });
+      res.json({ success: true, status: 'OK', message: 'The Little Angel School Management API is active and running', database: 'Postgres Connected', endpoints: ['/api/students', '/api/teachers', '/api/classes', '/api/subjects', '/api/exams', '/api/fees', '/api/attendance', '/api/payroll', '/api/academic-year', '/api/auth', '/api/dashboard', '/api/events'] });
     } catch (e) {
       res.status(503).json({ success: false, status: 'ERROR', message: 'Database unavailable. Check DATABASE_URL.', database: 'Postgres Unreachable' });
     }
@@ -55,7 +54,6 @@ function createApp() {
   app.use('/api/payroll', payrollRoutes);
   app.use('/api/academic-year', academicRoutes);
   app.use('/api/dashboard', dashboardRoutes);
-  app.use('/api/settings', settingsRoutes);
   app.use('/api/events', eventsRoutes);
 
   app.use('/api/*', (req, res) => res.status(404).json({ success: false, message: `API route not found: ${req.originalUrl}` }));
