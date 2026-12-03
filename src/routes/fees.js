@@ -62,8 +62,8 @@ async function generateChallan(student, month, year) {
   const setupRes = await db.query('SELECT * FROM student_fee_setup WHERE student_id = $1', [student.student_id]);
   const setup = setupRes.rows[0];
   if (!setup) return { row: null, reason: 'no fee setup' };
-  const heads = num(setup.tuition_fee) + num(setup.computer_lab_fee) + num(setup.science_lab_fee)
-    + num(setup.transport_fee) + num(setup.exam_fee);
+  // Tuition fee only — other fee heads are no longer charged.
+  const heads = num(setup.tuition_fee);
   if (heads <= 0) return { row: null, reason: 'fee setup is zero' };
   const existing = await db.query(
     'SELECT fee_id FROM fees WHERE student_id = $1 AND month = $2 AND year = $3',
@@ -90,12 +90,11 @@ async function generateChallan(student, month, year) {
            amount, fine_amount, total_amount, due_date, status,
            tuition_fee, computer_lab_fee, science_lab_fee, transport_fee, transport_route,
            exam_fee, arrears, late_fee)
-         VALUES ($1,$2,$3,$4,$5,$6,$7,0,$8,$9,'Pending',$10,$11,$12,$13,$14,$15,$16,$17)
+         VALUES ($1,$2,$3,$4,$5,$6,$7,0,$8,$9,'Pending',$10,0,0,0,NULL,0,$11,$12)
          RETURNING *`,
         [challanNo, student.student_id, student.name || null, student.class || null, month, year,
          heads, total, dueDate,
-         num(setup.tuition_fee), num(setup.computer_lab_fee), num(setup.science_lab_fee),
-         num(setup.transport_fee), setup.transport_route || null, num(setup.exam_fee),
+         num(setup.tuition_fee),
          arrears, LATE_FEE]);
       return { row: rows[0] };
     } catch (e) {
@@ -167,17 +166,16 @@ router.get('/stats', asyncHandler(async (req, res) => {
   return ok(res, rows[0]);
 }));
 
-// --- Per-student monthly fee setup ---
+// --- Per-student monthly fee setup (tuition fee only) ---
+// Only tuition_fee is accepted and stored. Any other fee fields sent by an
+// old client are ignored (not an error, not stored). The other columns stay
+// in the table with their old values untouched — they are simply unused now.
 router.post('/setup', checkRole('admin'), asyncHandler(async (req, res) => {
   const b = req.body || {};
   const missing = requireFields(b, ['student_id']);
   if (missing) return fail(res, 400, missing);
-  const fields = {
-    tuition_fee: num(b.tuition_fee), computer_lab_fee: num(b.computer_lab_fee),
-    science_lab_fee: num(b.science_lab_fee), transport_fee: num(b.transport_fee),
-    transport_route: b.transport_route || null, exam_fee: num(b.exam_fee),
-  };
-  if (Object.values(fields).some((v) => typeof v === 'number' && v < 0)) {
+  const tuition = num(b.tuition_fee);
+  if (tuition < 0) {
     return fail(res, 400, 'Fee amounts cannot be negative.');
   }
   const exists = await db.query('SELECT student_id FROM student_fee_setup WHERE student_id = $1', [b.student_id]);
@@ -185,19 +183,15 @@ router.post('/setup', checkRole('admin'), asyncHandler(async (req, res) => {
     let row;
     if (exists.rows[0]) {
       const r = await db.query(
-        `UPDATE student_fee_setup SET tuition_fee=$2, computer_lab_fee=$3, science_lab_fee=$4,
-         transport_fee=$5, transport_route=$6, exam_fee=$7, updated_at=NOW()
+        `UPDATE student_fee_setup SET tuition_fee=$2, updated_at=NOW()
          WHERE student_id=$1 RETURNING *`,
-        [b.student_id, fields.tuition_fee, fields.computer_lab_fee, fields.science_lab_fee,
-         fields.transport_fee, fields.transport_route, fields.exam_fee]);
+        [b.student_id, tuition]);
       row = r.rows[0];
     } else {
       const r = await db.query(
-        `INSERT INTO student_fee_setup (student_id, tuition_fee, computer_lab_fee, science_lab_fee,
-         transport_fee, transport_route, exam_fee)
-         VALUES ($1,$2,$3,$4,$5,$6,$7) RETURNING *`,
-        [b.student_id, fields.tuition_fee, fields.computer_lab_fee, fields.science_lab_fee,
-         fields.transport_fee, fields.transport_route, fields.exam_fee]);
+        `INSERT INTO student_fee_setup (student_id, tuition_fee)
+         VALUES ($1,$2) RETURNING *`,
+        [b.student_id, tuition]);
       row = r.rows[0];
     }
     return res.status(201).json({ success: true, message: 'Monthly fee saved.', data: row });

@@ -21,13 +21,16 @@ body{background:#0f172a;min-height:100vh;display:flex;align-items:center;justify
 .btn-submit:disabled{opacity:.7;cursor:not-allowed}
 .error-box{display:none;background:#fee2e2;color:#991b1b;border-radius:10px;padding:11px 14px;font-size:14px;margin-bottom:16px}
 .error-box.show{display:block}
-.success-panel{display:none;text-align:center;padding:20px 0}
-.success-panel.show{display:block}
+.home-btn-top{position:fixed;top:20px;left:20px;z-index:2;display:inline-flex;align-items:center;gap:8px;padding:10px 18px;border-radius:999px;background:rgba(255,255,255,.08);border:1px solid rgba(255,255,255,.18);color:#fff;text-decoration:none;font-weight:600;font-size:14px;backdrop-filter:blur(8px);transition:background .2s,transform .2s}
+.home-btn-top:hover{background:rgba(227,27,35,.85);color:#fff;transform:translateY(-1px)}
+.home-btn-top i{font-size:13px}
+@media (max-width:576px){.home-btn-top{top:12px;left:12px;padding:8px 14px;font-size:13px}}
 </style>
 <link href="/css/portal-design.css" rel="stylesheet">
 </head>
 <body>
 <canvas id="bg"></canvas>
+<a href="/" class="home-btn-top"><i class="fas fa-arrow-left"></i> Home</a>
 <div class="auth-wrapper"><div class="row g-0">
 <div class="col-lg-5 brand-panel">
 <div>
@@ -40,7 +43,6 @@ body{background:#0f172a;min-height:100vh;display:flex;align-items:center;justify
 <div class="d-flex gap-3 align-items-center p-3 rounded-3" style="background:rgba(255,255,255,.04);border:1px solid rgba(255,255,255,.06)"><i class="fas fa-receipt" style="color:#34d399"></i> Instant Online Fee Vouchers &amp; Payment History</div>
 </div>
 </div>
-<div style="font-size:13px;color:#64748b"><a href="/" style="color:#94a3b8"><i class="fas fa-arrow-left me-1"></i> Home</a></div>
 </div>
 <div class="col-lg-7 form-panel">
 <div id="loginView">
@@ -70,13 +72,6 @@ body{background:#0f172a;min-height:100vh;display:flex;align-items:center;justify
 <i class="fas fa-shield-alt text-success me-1"></i> <strong>Real accounts only.</strong> There are no demo logins. If you do not have an account yet, ask an administrator to create one for you.
 </div>
 <div class="text-center mt-4"><span class="muted small">New student or parent? </span><a href="#" onclick="showInfoModal('Request an Account', 'Ask an administrator to create your account. Public sign-up is disabled.');return false;" style="color:#e31b23;font-weight:600" class="small">Request an Account <i class="fas fa-arrow-right ms-1"></i></a></div>
-</div>
-<div class="success-panel" id="successView">
-<i class="fas fa-check-circle" style="font-size:56px;color:#16a34a"></i>
-<h3 class="mt-3" id="welcomeName">Welcome!</h3>
-<p class="muted" id="welcomeRole"></p>
-<button class="btn-submit" id="continueBtn">Continue to Dashboard <i class="fas fa-arrow-right ms-2"></i></button>
-<button class="btn secondary w-100 mt-2" onclick="signOut()">Sign Out</button>
 </div>
 <div class="mt-4" id="changePwView" style="display:none">
 <h4>Change your password</h4>
@@ -119,7 +114,6 @@ function forgotPassword(e) {
   e.preventDefault();
   showInfoModal('Forgot your password?', 'Ask an administrator to reset it. They will give you a temporary password, and you will be asked to change it when you sign in.');
 }
-function signOut() { clearSession(); location.reload(); }
 document.getElementById('authForm').addEventListener('submit', async (e) => {
   e.preventDefault();
   const btn = document.getElementById('submitBtn'), btnText = document.getElementById('btnText');
@@ -136,10 +130,8 @@ document.getElementById('authForm').addEventListener('submit', async (e) => {
       document.getElementById('loginView').style.display = 'none';
       document.getElementById('changePwView').style.display = 'block';
     } else {
-      document.getElementById('loginView').style.display = 'none';
-      document.getElementById('welcomeName').textContent = 'Welcome, ' + (data.user.name || data.user.username) + '!';
-      document.getElementById('welcomeRole').textContent = 'Signed in as ' + data.user.role + '.';
-      document.getElementById('successView').classList.add('show');
+      // No intermediate screen — go straight to the role dashboard.
+      window.location.href = pendingRedirect;
     }
   } catch (err) {
     showError(err.message);
@@ -147,7 +139,6 @@ document.getElementById('authForm').addEventListener('submit', async (e) => {
     btn.disabled = false; btnText.innerHTML = '<i class="fas fa-sign-in-alt me-2"></i>Sign In';
   }
 });
-document.getElementById('continueBtn').addEventListener('click', () => { window.location.href = pendingRedirect; });
 document.getElementById('changePwForm').addEventListener('submit', async (e) => {
   e.preventDefault();
   const box = document.getElementById('pwErrorBox'); box.classList.remove('show');

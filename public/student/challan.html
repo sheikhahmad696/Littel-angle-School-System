@@ -116,11 +116,9 @@ function copyHtml(copy, c, s, monthShort) {
     if (val === null || val === undefined || Number(val) === 0) return '';
     rows += '<tr><td>' + esc(label) + '</td><td class="num">' + fmtMoney(val) + '</td></tr>';
   }
+  // Tuition fee only — the other fee heads are no longer charged. An old
+  // challan that still carries other head values renders only its tuition.
   head('Tuition fee (' + monthShort + ')', c.tuition_fee);
-  head('Computer lab fee', c.computer_lab_fee);
-  head('Science lab fee', c.science_lab_fee);
-  if (Number(c.transport_fee) > 0) head('Transport' + (c.transport_route ? ' (' + c.transport_route + ')' : ''), c.transport_fee);
-  if (Number(c.exam_fee) > 0) head('Exam fee (term 2)', c.exam_fee);
   rows += '<tr><td>Arrears</td><td class="num">' + fmtMoney(c.arrears) + '</td></tr>';
   var pillClass = copy.cls, pillLabel = copy.label;
   return '<div class="challan-copy">'
