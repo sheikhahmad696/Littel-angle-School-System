@@ -16,6 +16,7 @@ const academicRoutes = require('./routes/academic');
 const dashboardRoutes = require('./routes/dashboard');
 const eventsRoutes = require('./routes/events');
 const db = require('./db');
+const { ensureSchema } = require('./migrate');
 
 function createApp() {
   const app = express();
@@ -29,8 +30,10 @@ function createApp() {
     methods: ['GET', 'POST', 'PUT', 'DELETE', 'OPTIONS'],
     allowedHeaders: ['Content-Type', 'Authorization'],
   }));
-  app.use(express.json({ limit: '5mb' }));
-  app.use(express.urlencoded({ extended: true, limit: '5mb' }));
+  // Student photos arrive as data URLs (~500 KB max, validated in the
+  // students route) — the default 100 KB JSON limit would reject them.
+  app.use(express.json({ limit: '2mb' }));
+  app.use(express.urlencoded({ extended: true }));
 
   app.get('/api/health', async (req, res) => {
     try {
@@ -39,6 +42,13 @@ function createApp() {
     } catch (e) {
       res.status(503).json({ success: false, status: 'ERROR', message: 'Database unavailable. Check DATABASE_URL.', database: 'Postgres Unreachable' });
     }
+  });
+
+  // Additive column migration (photo/session/LA-roll index), once per
+  // process, before any API route touches the students table.
+  app.use('/api', async (req, res, next) => {
+    try { await ensureSchema(); } catch (e) { /* logged in migrate.js */ }
+    next();
   });
 
   // Public auth only: login (+ disabled register). Everything else is protected
@@ -77,11 +87,11 @@ function createApp() {
   // Error handler — never leak stack traces to the client.
   // eslint-disable-next-line no-unused-vars
   app.use((err, req, res, next) => {
-    if (err && (err.type === 'entity.too.large' || err.status === 413)) {
-      return res.status(413).json({ success: false, message: 'Uploaded file payload is too large. Please upload a smaller file.' });
+    if (err && err.type === 'entity.too.large') {
+      return res.status(413).json({ success: false, message: 'That upload is too large. Please use a smaller photo.' });
     }
     if (err && err.type === 'entity.parse.failed') {
-      return res.status(400).json({ success: false, message: 'Invalid JSON request body.' });
+      return res.status(400).json({ success: false, message: 'The request could not be read. Please try again.' });
     }
     console.error('Server Error:', err);
     res.status(500).json({ success: false, message: 'Internal Server Error' });

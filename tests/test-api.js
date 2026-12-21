@@ -91,13 +91,15 @@ function check(name, cond, extra = '') {
   check('dashboard summary starts at 0', r.status === 200 && r.body.data.students === 0, JSON.stringify(r.body));
 
   // 7. Create a student (sequence-based ID, no COUNT+1).
-  r = await call('/api/students', { ...auth, method: 'POST', body: JSON.stringify({ name: 'Test Student', class: '5A', roll_no: '1', parent_name: 'Test Parent', contact: '03000000000' }) });
+  r = await call('/api/students', { ...auth, method: 'POST', body: JSON.stringify({ name: 'Test Student', class: '5A', parent_name: 'Test Parent', contact: '03000000000' }) });
   check('create student -> 201 with ST id', r.status === 201 && r.body.data && /^ST\d+$/.test(r.body.data.student_id), `got ${r.status} ${JSON.stringify(r.body)}`);
+  check('roll number auto-generated as LA-0001', r.body.data && r.body.data.roll_no === 'LA-0001', JSON.stringify(r.body.data));
   const sid = r.body.data.student_id;
 
-  // 8. Duplicate class+roll is rejected.
-  r = await call('/api/students', { ...auth, method: 'POST', body: JSON.stringify({ name: 'Dup', class: '5A', roll_no: '1', parent_name: 'P', contact: '03000000001' }) });
-  check('duplicate roll in class -> 400', r.status === 400, `got ${r.status}`);
+  // 8. Next student gets the next LA roll number (no manual roll needed).
+  r = await call('/api/students', { ...auth, method: 'POST', body: JSON.stringify({ name: 'Dup', class: '5A', parent_name: 'P', contact: '03000000001' }) });
+  check('second student -> LA-0002', r.status === 201 && r.body.data && r.body.data.roll_no === 'LA-0002', `got ${r.status} ${JSON.stringify(r.body)}`);
+  if (r.body.data) await call(`/api/students/${r.body.data.student_id}`, { ...auth, method: 'DELETE' });
 
   // 9. Fee voucher + real payment (receipt + status Paid).
   r = await call('/api/fees', { ...auth, method: 'POST', body: JSON.stringify({ student_id: sid, student_name: 'Test Student', class_name: '5A', month: 'November', year: 2026, amount: 5000 }) });
@@ -152,9 +154,10 @@ function check(name, cond, extra = '') {
   // 15. Fee challans: setup upsert, generation, arrears, idempotency, access.
   const MONTH_NAMES = ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'];
   const nowMonth = MONTH_NAMES[new Date().getMonth()];
-  r = await call('/api/students', { ...auth, method: 'POST', body: JSON.stringify({ name: 'Challan Student', class: '5A', roll_no: '2', parent_name: 'P', contact: '03000000002' }) });
+  r = await call('/api/students', { ...auth, method: 'POST', body: JSON.stringify({ name: 'Challan Student', class: '5A', parent_name: 'P', contact: '03000000002' }) });
   check('create challan student -> 201', r.status === 201 && r.body.data, `got ${r.status} ${JSON.stringify(r.body)}`);
   const sidB = r.body.data.student_id;
+  const rollB = r.body.data.roll_no;
   r = await call('/api/fees/setup', { ...auth, method: 'POST', body: JSON.stringify({ student_id: sidB, tuition_fee: 8500, computer_lab_fee: 600, science_lab_fee: 500, transport_fee: 2200, transport_route: 'Route 4', exam_fee: 900 }) });
   check('fee setup upsert -> 201', r.status === 201 && r.body.data && Number(r.body.data.tuition_fee) === 8500, `got ${r.status} ${JSON.stringify(r.body)}`);
   check('extra fee heads are ignored, not stored', r.status === 201 && Number(r.body.data.computer_lab_fee) === 0 && Number(r.body.data.exam_fee) === 0, JSON.stringify(r.body.data));
@@ -179,9 +182,9 @@ function check(name, cond, extra = '') {
   const decFee = r.body.data;
   check('Dec challan arrears = unpaid Nov, total = tuition + arrears', decFee && Number(decFee.arrears) === 8600 && Number(decFee.total_amount) === 17200 && decFee.due_date.slice(0, 10) === '2026-12-10', JSON.stringify(decFee));
   r = await call(`/api/fees/${decFee.fee_id}/challan`, auth);
-  check('challan endpoint -> after-due total + roll no', r.status === 200 && r.body.data && Number(r.body.data.after_due_total) === 17500 && r.body.data.student.roll_no === '2', `got ${r.status} ${JSON.stringify(r.body)}`);
+  check('challan endpoint -> after-due total + roll no', r.status === 200 && r.body.data && Number(r.body.data.after_due_total) === 17500 && r.body.data.student.roll_no === rollB, `got ${r.status} ${JSON.stringify(r.body)}`);
   // A second student + student logins, to test challan access control.
-  r = await call('/api/students', { ...auth, method: 'POST', body: JSON.stringify({ name: 'Second Student', class: '5A', roll_no: '3', parent_name: 'P', contact: '03000000003' }) });
+  r = await call('/api/students', { ...auth, method: 'POST', body: JSON.stringify({ name: 'Second Student', class: '5A', parent_name: 'P', contact: '03000000003' }) });
   const sidC = r.body.data.student_id;
   await call('/api/fees/setup', { ...auth, method: 'POST', body: JSON.stringify({ student_id: sidC, tuition_fee: 5000 }) });
   for (const [sid, em] of [[sidB, 'b@student.test'], [sidC, 'c@student.test']]) {
@@ -213,116 +216,6 @@ function check(name, cond, extra = '') {
   }
   await call(`/api/students/${sidB}`, { ...auth, method: 'DELETE' });
   await call(`/api/students/${sidC}`, { ...auth, method: 'DELETE' });
-
-  // 16. Extended Add New Student fields, profile picture, multi-document upload.
-  const tinyPng = 'data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mP8z8BQDwAEhQGAhKmMIQAAAABJRU5ErkJggg==';
-  const tinyPdf = 'data:application/pdf;base64,' + Buffer.from('%PDF-1.4\n%test\n').toString('base64');
-  const tinyTxt = 'data:text/plain;base64,' + Buffer.from('Transfer certificate').toString('base64');
-
-  // Invalid B-form rejected
-  r = await call('/api/students', { ...auth, method: 'POST', body: JSON.stringify({
-    first_name: 'Bad', last_name: 'Form', class: '6A', roll_no: '99',
-    parent_name: 'Father', contact: '03001112222', b_form_number: 'INVALID!!'
-  }) });
-  check('invalid b_form_number -> 400', r.status === 400, `got ${r.status}`);
-
-  // Invalid profile picture rejected
-  r = await call('/api/students', { ...auth, method: 'POST', body: JSON.stringify({
-    first_name: 'Bad', last_name: 'Pic', class: '6A', roll_no: '98',
-    parent_name: 'Father', contact: '03001112222', profile_picture: 'data:text/plain;base64,aGVsbG8='
-  }) });
-  check('invalid profile picture mime -> 400', r.status === 400, `got ${r.status}`);
-
-  // Full create with all sections A, B, C, D
-  r = await call('/api/students', { ...auth, method: 'POST', body: JSON.stringify({
-    first_name: 'Ayesha',
-    last_name: 'Khan',
-    class: '6A',
-    roll_no: '10',
-    parent_name: 'Muhammad Khan',
-    mother_name: 'Fatima Khan',
-    contact: '03001234567',
-    email: 'ayesha@example.com',
-    address: 'House 12, Street 4, Lahore',
-    b_form_number: '35202-1234567-2',
-    profile_picture: tinyPng,
-    emergency_contact_name: 'Tariq Khan',
-    emergency_contact: '03217654321',
-    emergency_contact_address: 'House 5, Gulberg, Lahore',
-    pickup_person_name: 'Imran Ahmed',
-    pickup_person_contact: '03339876543',
-    tuition_fee: 9500,
-    status: 'active',
-    notes: 'Allergic to peanuts',
-  }) });
-  check('create full student -> 201 + auto-synced name',
-    r.status === 201 && r.body.data && r.body.data.name === 'Ayesha Khan' && r.body.data.b_form_number === '35202-1234567-2' && r.body.data.pickup_person_name === 'Imran Ahmed',
-    `got ${r.status} ${JSON.stringify(r.body)}`);
-  const sidFull = r.body.data && r.body.data.student_id;
-
-  // Upload multiple documents at once
-  r = await call(`/api/students/${sidFull}/documents`, { ...auth, method: 'POST', body: JSON.stringify({
-    documents: [
-      { file_name: 'b-form.pdf', mime_type: 'application/pdf', file_data: tinyPdf },
-      { file_name: 'tc.txt', mime_type: 'text/plain', file_data: tinyTxt },
-    ]
-  }) });
-  check('upload multiple documents -> 201 with 2 docs',
-    r.status === 201 && Array.isArray(r.body.data) && r.body.data.length === 2,
-    `got ${r.status} ${JSON.stringify(r.body)}`);
-  const doc1Id = r.body.data && r.body.data[0] && r.body.data[0].document_id;
-
-  // Unsupported doc type rejected
-  r = await call(`/api/students/${sidFull}/documents`, { ...auth, method: 'POST', body: JSON.stringify({
-    file_name: 'bad.exe', mime_type: 'application/x-msdownload', file_data: 'data:application/x-msdownload;base64,TVqQ'
-  }) });
-  check('unsupported document mime -> 400', r.status === 400, `got ${r.status}`);
-
-  // List omits profile_picture blob, exposes has_profile_picture, doc_count, tuition_fee
-  r = await call('/api/students?search=35202-1234567-2', auth);
-  const listed = r.body.data && r.body.data[0];
-  check('search by b_form_number + list excludes blob',
-    r.status === 200 && listed && listed.student_id === sidFull && listed.profile_picture === undefined && listed.has_profile_picture === true && listed.doc_count === 2 && Number(listed.tuition_fee) === 9500,
-    JSON.stringify(r.body.data));
-
-  // Single get returns full fields + docs metadata (no file_data)
-  r = await call(`/api/students/${sidFull}`, auth);
-  const full = r.body.data;
-  check('get full student returns all fields + docs meta',
-    r.status === 200 && full.mother_name === 'Fatima Khan' && full.emergency_contact_name === 'Tariq Khan' && full.notes === 'Allergic to peanuts' && full.profile_picture === tinyPng && Array.isArray(full.documents) && full.documents.length === 2 && full.documents[0].file_data === undefined,
-    JSON.stringify(full && { ...full, profile_picture: '[omitted]' }));
-
-  // Photo binary endpoint
-  const photoRes = await fetch(`${base}/api/students/${sidFull}/photo`, { headers: { Authorization: `Bearer ${token}` } });
-  check('GET /students/:id/photo returns image/png',
-    photoRes.status === 200 && (photoRes.headers.get('content-type') || '').includes('image/png'),
-    `got ${photoRes.status} ${photoRes.headers.get('content-type')}`);
-
-  // Document download endpoint
-  const dlRes = await fetch(`${base}/api/students/${sidFull}/documents/${doc1Id}?download=1`, { headers: { Authorization: `Bearer ${token}` } });
-  check('GET /students/:id/documents/:docId?download=1 returns attachment',
-    dlRes.status === 200 && (dlRes.headers.get('content-disposition') || '').includes('b-form.pdf'),
-    `got ${dlRes.status} ${dlRes.headers.get('content-disposition')}`);
-
-  // Update first/last name syncs name & profile_picture: null clears photo
-  r = await call(`/api/students/${sidFull}`, { ...auth, method: 'PUT', body: JSON.stringify({
-    first_name: 'Aisha', last_name: 'Malik', profile_picture: null, notes: 'Updated note'
-  }) });
-  check('update student extended fields -> 200', r.status === 200, `got ${r.status} ${JSON.stringify(r.body)}`);
-  r = await call(`/api/students/${sidFull}`, auth);
-  check('updated name synced + photo cleared',
-    r.status === 200 && r.body.data.name === 'Aisha Malik' && r.body.data.profile_picture === null && r.body.data.notes === 'Updated note',
-    JSON.stringify(r.body.data && { name: r.body.data.name, pic: r.body.data.profile_picture, notes: r.body.data.notes }));
-
-  // Delete one document
-  r = await call(`/api/students/${sidFull}/documents/${doc1Id}`, { ...auth, method: 'DELETE' });
-  check('delete document -> 200', r.status === 200, `got ${r.status}`);
-  r = await call(`/api/students/${sidFull}/documents`, auth);
-  check('documents list now has 1 doc', r.status === 200 && r.body.data.length === 1, JSON.stringify(r.body.data));
-
-  // Cleanup student (cascades remaining docs)
-  r = await call(`/api/students/${sidFull}`, { ...auth, method: 'DELETE' });
-  check('delete full student -> 200', r.status === 200, `got ${r.status}`);
 
   // 14. Public registration is disabled.
   r = await call('/api/auth/register', { method: 'POST', body: JSON.stringify({ username: 'x', email: 'x@example.com', password: 'TestPass123' }) });

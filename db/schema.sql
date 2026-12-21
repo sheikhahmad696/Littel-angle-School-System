@@ -53,8 +53,6 @@ CREATE TABLE IF NOT EXISTS students (
   student_id VARCHAR(20) UNIQUE NOT NULL
     DEFAULT ('ST' || LPAD(nextval('student_seq')::text, 3, '0')),
   name VARCHAR(100) NOT NULL,
-  first_name VARCHAR(50),
-  last_name VARCHAR(50),
   class VARCHAR(20) NOT NULL,
   class_id INT REFERENCES classes(class_id) ON DELETE SET NULL,
   roll_no VARCHAR(20) NOT NULL,
@@ -62,8 +60,6 @@ CREATE TABLE IF NOT EXISTS students (
   contact VARCHAR(20) NOT NULL,
   email VARCHAR(100),
   address TEXT,
-  b_form_number VARCHAR(25),
-  profile_picture TEXT,
   gender VARCHAR(10) DEFAULT 'Male' CHECK (gender IN ('Male','Female','Other')),
   dob DATE,
   blood_group VARCHAR(5),
@@ -72,25 +68,12 @@ CREATE TABLE IF NOT EXISTS students (
   father_occupation VARCHAR(100),
   mother_name VARCHAR(100),
   emergency_contact VARCHAR(20),
-  emergency_contact_name VARCHAR(100),
-  emergency_contact_address TEXT,
-  pickup_person_name VARCHAR(100),
-  pickup_person_contact VARCHAR(20),
-  notes TEXT,
+  photo TEXT,               -- JPEG data URL (resized client-side), shown on the ID card
+  session VARCHAR(20),      -- academic session, e.g. '2026-2027'
   status VARCHAR(20) DEFAULT 'active' CHECK (status IN ('active','inactive')),
   created_at TIMESTAMPTZ DEFAULT NOW(),
   updated_at TIMESTAMPTZ DEFAULT NOW(),
   UNIQUE (class, roll_no)
-);
-
-CREATE TABLE IF NOT EXISTS student_documents (
-  document_id SERIAL PRIMARY KEY,
-  student_id VARCHAR(20) NOT NULL REFERENCES students(student_id) ON DELETE CASCADE,
-  file_name VARCHAR(255) NOT NULL,
-  mime_type VARCHAR(120) NOT NULL,
-  file_size INT NOT NULL DEFAULT 0,
-  file_data TEXT NOT NULL,
-  uploaded_at TIMESTAMPTZ DEFAULT NOW()
 );
 
 CREATE TABLE IF NOT EXISTS subjects (
@@ -252,7 +235,13 @@ CREATE TABLE IF NOT EXISTS settings (
 );
 
 CREATE INDEX IF NOT EXISTS idx_students_class ON students(class);
-CREATE INDEX IF NOT EXISTS idx_student_documents_student ON student_documents(student_id);
+-- Auto roll numbers (LA-0001, …) are unique school-wide; old hand-typed
+-- roll numbers are not affected. src/migrate.js applies the same steps to
+-- an already-live database on first API request after deploy.
+ALTER TABLE students ADD COLUMN IF NOT EXISTS photo TEXT;
+ALTER TABLE students ADD COLUMN IF NOT EXISTS session VARCHAR(20);
+CREATE UNIQUE INDEX IF NOT EXISTS idx_students_la_roll_unique
+  ON students (roll_no) WHERE roll_no LIKE 'LA-%';
 CREATE INDEX IF NOT EXISTS idx_fees_student ON fees(student_id);
 CREATE INDEX IF NOT EXISTS idx_attendance_date ON attendance(date);
 CREATE INDEX IF NOT EXISTS idx_attendance_ref ON attendance(type, ref_id);

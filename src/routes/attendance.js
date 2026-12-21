@@ -2,6 +2,7 @@ const express = require('express');
 const db = require('../db');
 const { verifyToken, checkRole } = require('../auth');
 const { ok, fail, asyncHandler, requireFields } = require('../utils');
+const cardToken = require('../cardToken');
 
 const router = express.Router();
 router.use(verifyToken);
@@ -40,6 +41,94 @@ router.get('/stats', asyncHandler(async (req, res) => {
     COUNT(*) FILTER (WHERE status='late')::int AS late,
     COUNT(*) FILTER (WHERE status='leave')::int AS leave FROM attendance`);
   return ok(res, rows[0]);
+}));
+
+
+// ---- QR ID-card scan -------------------------------------------------------
+// POST /api/attendance/scan  { payload }  (admin/teacher)
+// payload is either the signed QR text from the student ID card
+// (LAS1.<student_id>.<roll_no>.<signature>) or, as a manual fallback when
+// the camera cannot be used, a typed roll number (LA-0001) / student ID.
+// Marks the student present for today (Asia/Karachi). Scanning the same
+// card twice in a day is safe: it returns already_marked=true with the
+// student info instead of erroring or creating a duplicate row.
+function todayKarachi() {
+  // en-CA gives YYYY-MM-DD.
+  return new Intl.DateTimeFormat('en-CA', { timeZone: 'Asia/Karachi' }).format(new Date());
+}
+
+router.post('/scan', checkRole('admin', 'teacher'), asyncHandler(async (req, res) => {
+  const payload = String((req.body || {}).payload || '').trim();
+  if (!payload) return fail(res, 400, 'Scan a student ID card, or type a roll number.');
+
+  let student = null;
+  if (cardToken.isCardPayload(payload)) {
+    const verified = cardToken.verify(payload);
+    if (!verified) return fail(res, 400, 'This QR code is not a valid Little Angel ID card.');
+    const { rows } = await db.query(
+      'SELECT student_id, name, class, roll_no, photo, status FROM students WHERE student_id = $1',
+      [verified.student_id]
+    );
+    student = rows[0] || null;
+    // A genuine card always matches the stored roll; a mismatch means the
+    // card was re-issued/edited — refuse rather than mark the wrong child.
+    if (student && student.roll_no !== verified.roll_no) {
+      return fail(res, 400, 'This ID card no longer matches the student record. Please print a new card.');
+    }
+  } else {
+    // Manual fallback: roll number (LA-0001) or student ID (ST027).
+    const { rows } = await db.query(
+      `SELECT student_id, name, class, roll_no, photo, status FROM students
+        WHERE UPPER(roll_no) = UPPER($1) OR UPPER(student_id) = UPPER($1) LIMIT 1`,
+      [payload]
+    );
+    student = rows[0] || null;
+  }
+  if (!student) return fail(res, 404, 'No student found for that card / roll number.');
+  if (student.status !== 'active') return fail(res, 400, `${student.name} is marked inactive, so attendance was not recorded.`);
+
+  const date = todayKarachi();
+  const existing = await db.query(
+    `SELECT * FROM attendance WHERE type = 'student' AND ref_id = $1 AND date = $2`,
+    [student.student_id, date]
+  );
+  let alreadyMarked = false;
+  if (existing.rows[0] && existing.rows[0].status === 'present') {
+    alreadyMarked = true;
+  } else if (existing.rows[0]) {
+    // Was absent/late/leave — the scan at the gate wins: now present.
+    await db.query(
+      `UPDATE attendance SET status = 'present', remarks = 'QR scan' WHERE attendance_id = $1`,
+      [existing.rows[0].attendance_id]
+    );
+  } else {
+    try {
+      await db.query(
+        `INSERT INTO attendance (type, ref_id, name, class_name, date, status, remarks)
+         VALUES ('student', $1, $2, $3, $4, 'present', 'QR scan')`,
+        [student.student_id, student.name, student.class, date]
+      );
+    } catch (e) {
+      if (e.code === '23505') alreadyMarked = true; // two scanners raced
+      else throw e;
+    }
+  }
+
+  return ok(res, {
+    student: {
+      student_id: student.student_id,
+      name: student.name,
+      class: student.class,
+      roll_no: student.roll_no,
+      photo: student.photo || null,
+    },
+    date,
+    status: 'present',
+    already_marked: alreadyMarked,
+    message: alreadyMarked
+      ? `${student.name} is already marked present today.`
+      : `${student.name} marked present.`,
+  });
 }));
 
 // Mark one student's attendance. One row per student per day (unique key).
