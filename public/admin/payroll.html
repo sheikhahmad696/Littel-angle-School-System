@@ -223,8 +223,8 @@ h1, h2, h3, h4, h5, h6 {
     border-radius: 12px;
 }
 
-.nxl-hasmenu.open .nxl-submenu {
-    max-height: 300px;
+.nxl-hasmenu.open + .nxl-submenu {
+    max-height: 600px;
     padding: 10px 0 10px 57px;
 }
 
@@ -1311,13 +1311,13 @@ body.dark-mode .hamburger-menu:hover {
         </div>
         <ul class="nxl-submenu">
             <li class="nxl-item"><a class="nxl-link" href="/admin/students.html"><i class="fas fa-cog me-2"></i>Student Management</a></li>
-            <li class="nxl-item"><a class="nxl-link" href="/admin/classes.html"><i class="fas fa-list me-2"></i>All Students</a></li>
-            <li class="nxl-item"><a class="nxl-link" href="/admin/classes.html"><i class="fas fa-user-plus me-2"></i>Add New Student</a></li>
-            <li class="nxl-item"><a class="nxl-link" href="/admin/students.html"><i class="fas fa-calendar-check me-2"></i>Attendance</a></li>
-            <li class="nxl-item"><a class="nxl-link" href="/admin/students.html"><i class="fas fa-coins me-2"></i>Fees</a></li>
+            <!-- <li class="nxl-item"><a class="nxl-link" href="/admin/students.html"><i class="fas fa-list me-2"></i>All Students</a></li> -->
+            <li class="nxl-item"><a class="nxl-link" href="/admin/students.html"><i class="fas fa-user-plus me-2"></i>Add New Student</a></li>
+            <!-- <li class="nxl-item"><a class="nxl-link" href="/admin/attendance.html"><i class="fas fa-calendar-check me-2"></i>Attendance</a></li>
+            <li class="nxl-item"><a class="nxl-link" href="/admin/fees.html"><i class="fas fa-coins me-2"></i>Fees</a></li>
             <li class="nxl-item"><a class="nxl-link" href="/admin/classes.html"><i class="fas fa-layer-group me-2"></i>Assign Class</a></li>
-            <li class="nxl-item"><a class="nxl-link" href="/admin/students.html"><i class="fas fa-chart-line me-2"></i>Exam Results</a></li>
-            <li class="nxl-item"><a class="nxl-link" href="/admin/students.html"><i class="fas fa-id-card me-2"></i>Student Details</a></li>
+            <li class="nxl-item"><a class="nxl-link" href="/admin/exams.html"><i class="fas fa-chart-line me-2"></i>Exam Results</a></li> -->
+            <!-- <li class="nxl-item"><a class="nxl-link" href="/admin/students.html"><i class="fas fa-id-card me-2"></i>Student Details</a></li> -->
         </ul>
 
         <!-- Teachers Dropdown with Icons -->
@@ -1330,12 +1330,12 @@ body.dark-mode .hamburger-menu:hover {
             <li class="nxl-item"><a class="nxl-link" href="/admin/teachers.html"><i class="fas fa-cog me-2"></i>Teacher Management</a></li>
             <li class="nxl-item"><a class="nxl-link" href="/admin/teachers.html"><i class="fas fa-list me-2"></i>All Teachers</a></li>
             <li class="nxl-item"><a class="nxl-link" href="/admin/teachers.html"><i class="fas fa-user-plus me-2"></i>Add New Teacher</a></li>
-            <li class="nxl-item"><a class="nxl-link" href="/admin/teachers.html"><i class="fas fa-layer-group me-2"></i>Assign Class</a></li>
-            <li class="nxl-item"><a class="nxl-link" href="/admin/teachers.html"><i class="fas fa-book-open me-2"></i>Assign Subject</a></li>
-            <li class="nxl-item"><a class="nxl-link" href="/admin/teachers.html"><i class="fas fa-calendar-check me-2"></i>Attendance</a></li>
-            <li class="nxl-item"><a class="nxl-link" href="/admin/teachers.html"><i class="fas fa-money-bill-wave me-2"></i>Salary</a></li>
-            <li class="nxl-item"><a class="nxl-link" href="/admin/teachers.html"><i class="fas fa-clock-rotate-left me-2"></i>Salary History</a></li>
-            <li class="nxl-item"><a class="nxl-link" href="/admin/teachers.html"><i class="fas fa-file-alt me-2"></i>Attendance Report</a></li>
+            <li class="nxl-item"><a class="nxl-link" href="/admin/classes.html"><i class="fas fa-layer-group me-2"></i>Assign Class</a></li>
+            <li class="nxl-item"><a class="nxl-link" href="/admin/subjects.html"><i class="fas fa-book-open me-2"></i>Assign Subject</a></li>
+            <li class="nxl-item"><a class="nxl-link" href="/admin/attendance.html"><i class="fas fa-calendar-check me-2"></i>Attendance</a></li>
+            <li class="nxl-item"><a class="nxl-link" href="/admin/payroll.html"><i class="fas fa-money-bill-wave me-2"></i>Salary</a></li>
+            <li class="nxl-item"><a class="nxl-link" href="/admin/payroll.html"><i class="fas fa-clock-rotate-left me-2"></i>Salary History</a></li>
+            <li class="nxl-item"><a class="nxl-link" href="/admin/attendance.html"><i class="fas fa-file-alt me-2"></i>Attendance Report</a></li>
             <li class="nxl-item"><a class="nxl-link" href="/admin/teachers.html"><i class="fas fa-toggle-on me-2"></i>Status</a></li>
             <li class="nxl-item"><a class="nxl-link" href="/admin/teachers.html"><i class="fas fa-id-card me-2"></i>Teacher Details</a></li>
         </ul>
@@ -1347,13 +1347,13 @@ body.dark-mode .hamburger-menu:hover {
             <i class="fas fa-chevron-right nxl-arrow" style="margin-left: auto; font-size: 12px;"></i>
         </div>
         <ul class="nxl-submenu">
-            <li class="nxl-item"><a class="nxl-link" href="/admin/admin-dashboard.html"><i class="fas fa-cog me-2"></i>Subject Management</a></li>
-            <li class="nxl-item"><a class="nxl-link" href="/admin/admin-dashboard.html"><i class="fas fa-list me-2"></i>All Subjects</a></li>
-            <li class="nxl-item"><a class="nxl-link" href="/admin/admin-dashboard.html"><i class="fas fa-plus-circle me-2"></i>Add New Subject</a></li>
-            <li class="nxl-item"><a class="nxl-link" href="/admin/admin-dashboard.html"><i class="fas fa-layer-group me-2"></i>Assign to Class</a></li>
-            <li class="nxl-item"><a class="nxl-link" href="/admin/admin-dashboard.html"><i class="fas fa-clock me-2"></i>Credit Hours</a></li>
-            <li class="nxl-item"><a class="nxl-link" href="/admin/admin-dashboard.html"><i class="fas fa-edit me-2"></i>Edit Subject</a></li>
-            <li class="nxl-item"><a class="nxl-link" href="/admin/admin-dashboard.html"><i class="fas fa-chalkboard-user me-2"></i>Assign Teacher</a></li>
+            <li class="nxl-item"><a class="nxl-link" href="/admin/subjects.html"><i class="fas fa-cog me-2"></i>Subject Management</a></li>
+            <li class="nxl-item"><a class="nxl-link" href="/admin/subjects.html"><i class="fas fa-list me-2"></i>All Subjects</a></li>
+            <li class="nxl-item"><a class="nxl-link" href="/admin/subjects.html"><i class="fas fa-plus-circle me-2"></i>Add New Subject</a></li>
+            <li class="nxl-item"><a class="nxl-link" href="/admin/subjects.html"><i class="fas fa-layer-group me-2"></i>Assign to Class</a></li>
+            <li class="nxl-item"><a class="nxl-link" href="/admin/subjects.html"><i class="fas fa-clock me-2"></i>Credit Hours</a></li>
+            <li class="nxl-item"><a class="nxl-link" href="/admin/subjects.html"><i class="fas fa-edit me-2"></i>Edit Subject</a></li>
+            <li class="nxl-item"><a class="nxl-link" href="/admin/teachers.html"><i class="fas fa-chalkboard-user me-2"></i>Assign Teacher</a></li>
         </ul>
 
         <!-- Classes dropdown with Icons -->
@@ -1362,7 +1362,7 @@ body.dark-mode .hamburger-menu:hover {
             <span>Classes</span>
             <i class="fas fa-chevron-right nxl-arrow" style="margin-left: auto; font-size: 12px;"></i>
         </div>
-        <ul class="nxl-submenu" style="max-height: 300px; padding: 10px 0 10px 57px;">
+        <ul class="nxl-submenu">
             <li class="nxl-item"><a class="nxl-link active" href="/admin/classes.html"><i class="fas fa-cog me-2"></i>Class Management</a></li>
             <li class="nxl-item"><a class="nxl-link" href="/admin/classes.html"><i class="fas fa-list me-2"></i>All Classes</a></li>
             <li class="nxl-item"><a class="nxl-link" href="/admin/classes.html"><i class="fas fa-plus-circle me-2"></i>Create Class</a></li>
@@ -1379,12 +1379,12 @@ body.dark-mode .hamburger-menu:hover {
             <i class="fas fa-chevron-right nxl-arrow" style="margin-left: auto; font-size: 12px;"></i>
         </div>
         <ul class="nxl-submenu">
-            <li class="nxl-item"><a class="nxl-link" href="/admin/admin-dashboard.html"><i class="fas fa-cog me-2"></i>Exam Management</a></li>
-            <li class="nxl-item"><a class="nxl-link" href="/admin/admin-dashboard.html"><i class="fas fa-calendar-check me-2"></i>Exam Schedule</a></li>
-            <li class="nxl-item"><a class="nxl-link" href="/admin/admin-dashboard.html"><i class="fas fa-upload me-2"></i>Upload Results</a></li>
-            <li class="nxl-item"><a class="nxl-link" href="/admin/admin-dashboard.html"><i class="fas fa-tag me-2"></i>Exam Types</a></li>
-            <li class="nxl-item"><a class="nxl-link" href="/admin/admin-dashboard.html"><i class="fas fa-user-shield me-2"></i>Assign Invigilator</a></li>
-            <li class="nxl-item"><a class="nxl-link" href="/admin/admin-dashboard.html"><i class="fas fa-chart-bar me-2"></i>Result Analytics</a></li>
+            <li class="nxl-item"><a class="nxl-link" href="/admin/exams.html"><i class="fas fa-cog me-2"></i>Exam Management</a></li>
+            <li class="nxl-item"><a class="nxl-link" href="/admin/exams.html"><i class="fas fa-calendar-check me-2"></i>Exam Schedule</a></li>
+            <li class="nxl-item"><a class="nxl-link" href="/admin/exams.html"><i class="fas fa-upload me-2"></i>Upload Results</a></li>
+            <li class="nxl-item"><a class="nxl-link" href="/admin/exams.html"><i class="fas fa-tag me-2"></i>Exam Types</a></li>
+            <li class="nxl-item"><a class="nxl-link" href="/admin/exams.html"><i class="fas fa-user-shield me-2"></i>Assign Invigilator</a></li>
+            <li class="nxl-item"><a class="nxl-link" href="/admin/exams.html"><i class="fas fa-chart-bar me-2"></i>Result Analytics</a></li>
         </ul>
 
         <!-- Fee dropdown with Icons -->
@@ -1442,15 +1442,15 @@ body.dark-mode .hamburger-menu:hover {
         <div class="row text-center g-2">
             <div class="col-4">
                 <small>Students</small>
-                <h5 class="text-white mb-0">0</h5>
+                <h5 class="text-white mb-0" data-sidebar-count="students">—</h5>
             </div>
             <div class="col-4">
                 <small>Teachers</small>
-                <h5 class="text-white mb-0">0</h5>
+                <h5 class="text-white mb-0" data-sidebar-count="teachers">—</h5>
             </div>
             <div class="col-4">
                 <small>Classes</small>
-                <h5 class="text-white mb-0" id="totalClasses">0</h5>
+                <h5 class="text-white mb-0" id="totalClasses" data-sidebar-count="classes">—</h5>
             </div>
         </div>
         <div class="progress mt-3">
@@ -1471,7 +1471,7 @@ body.dark-mode .hamburger-menu:hover {
             <div class="hamburger-menu" id="menuToggle" onclick="toggleSidebar()">
                 <i class="fas fa-bars"></i>
             </div>
-            <h4 class="mb-0">Class Management</h4>
+            <h4 class="mb-0">Payroll</h4>
         </div>
         
         <div class="header-right">
@@ -1551,7 +1551,6 @@ body.dark-mode .hamburger-menu:hover {
 <script>
 function setStat(label, value){ var els=document.querySelectorAll('span'); for(var i=0;i<els.length;i++){ if(els[i].textContent.trim()===label){ var p=els[i].parentElement; var h=p?p.querySelector('h3'):null; if(h){h.textContent=value; return true;} } } return false; }
 function fillUser(){ try{ setUserChip(); }catch(e){} }
-function toggleDropdown(e, el){ if(e) e.stopPropagation(); if(el) el.classList.toggle('open'); }
 function toggleSidebar(){ var s=document.getElementById('sidebar'); if(s) s.classList.toggle('show'); }
 function toggleDarkMode(){ document.body.classList.toggle('dark-mode'); }
 function toggleProfileDropdown(e){ if(e) e.stopPropagation(); var d=document.getElementById('profileDropdown'); if(d) d.classList.toggle('show'); }
@@ -1561,6 +1560,7 @@ function openSearch(e){ if(e) e.stopPropagation(); } function closeSearch(){} fu
 (async function(){ if(!requireAuth()) return; var u=guardRole(["admin"]); if(!u) return; fillUser(); loadList(); })();
 async function loadList(){
   var tb=document.getElementById('listBody'); if(!tb) return;
+  setTableLoading(tb, 9, 'Loading…');
   try{
     var list=await apiList('/payroll?limit=100');
     if(!list.length){ tb.innerHTML='<tr><td colspan="9" class="text-center text-muted py-4">No records yet — add a record and it will appear here.</td></tr>'; return; }
@@ -1588,7 +1588,7 @@ window.saveRecord = async function(){
   body={'teacher_id': v_f_tid, 'teacher_name': v_f_tname, 'month': v_f_month, 'year': v_f_year, 'basic_salary': v_f_basic, 'net_salary': v_f_net};
   try{ await api('/payroll', {method:'POST', body: JSON.stringify(body)}); toast('Saved.'); document.getElementById('addForm').reset(); loadList(); }catch(e){ toast(e.message, true); }
 };
-window.delRecord = async function(id){ if(!confirm('Delete this record?')) return; try{ await api('/payroll/'+id, {method:'DELETE'}); loadList(); }catch(e){ toast(e.message, true); } };
+window.delRecord = async function(id){ if(!(await showConfirmModal('Delete record', 'Delete this record? This cannot be undone.'))) return; try{ await api('/payroll/'+id, {method:'DELETE'}); loadList(); }catch(e){ toast(e.message, true); } };
 </script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/gsap.min.js"></script>

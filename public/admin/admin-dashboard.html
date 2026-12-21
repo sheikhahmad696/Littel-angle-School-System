@@ -230,8 +230,8 @@ h1, h2, h3, h4, h5, h6 {
     border-radius: 12px;
 }
 
-.nxl-hasmenu.open .nxl-submenu {
-    max-height: 300px;
+.nxl-hasmenu.open + .nxl-submenu {
+    max-height: 600px;
     padding: 10px 0 10px 57px;
 }
 
@@ -2144,14 +2144,14 @@ body.dark-mode .dashboard-chart-header i {
         </div>
         <ul class="nxl-submenu">
             <li class="nxl-item"><a class="nxl-link" href="/admin/students.html"><i class="fas fa-cog me-2"></i>Student Management</a></li>
-            <li class="nxl-item"><a class="nxl-link" href="/admin/students.html"><i class="fas fa-list me-2"></i>All Students</a></li>
+            <!-- <li class="nxl-item"><a class="nxl-link" href="/admin/students.html"><i class="fas fa-list me-2"></i>All Students</a></li> -->
             <li class="nxl-item"><a class="nxl-link" href="/admin/students.html"><i class="fas fa-user-plus me-2"></i>Add New Student</a></li>
-            <li class="nxl-item"><a class="nxl-link" href="/admin/students.html"><i class="fas fa-calendar-check me-2"></i>Attendance</a></li>
-            <li class="nxl-item"><a class="nxl-link" href="/admin/students.html"><i class="fas fa-calendar-check me-2"></i>Attendance Report</a></li>
-            <li class="nxl-item"><a class="nxl-link" href="/admin/students.html"><i class="fas fa-coins me-2"></i>Fees</a></li>
-            <li class="nxl-item"><a class="nxl-link" href="/admin/students.html"><i class="fas fa-layer-group me-2"></i>Assign Class</a></li>
-            <li class="nxl-item"><a class="nxl-link" href="/admin/students.html"><i class="fas fa-chart-line me-2"></i>Exam Results</a></li>
-            <li class="nxl-item"><a class="nxl-link" href="/admin/students.html"><i class="fas fa-id-card me-2"></i>Student Details</a></li>
+            <!-- <li class="nxl-item"><a class="nxl-link" href="/admin/attendance.html"><i class="fas fa-calendar-check me-2"></i>Attendance</a></li> -->
+            <!-- <li class="nxl-item"><a class="nxl-link" href="/admin/attendance.html"><i class="fas fa-calendar-check me-2"></i>Attendance Report</a></li> -->
+            <!-- <li class="nxl-item"><a class="nxl-link" href="/admin/fees.html"><i class="fas fa-coins me-2"></i>Fees</a></li> -->
+            <!-- <li class="nxl-item"><a class="nxl-link" href="/admin/classes.html"><i class="fas fa-layer-group me-2"></i>Assign Class</a></li> -->
+            <!-- <li class="nxl-item"><a class="nxl-link" href="/admin/exams.html"><i class="fas fa-chart-line me-2"></i>Exam Results</a></li> -->
+            <!-- <li class="nxl-item"><a class="nxl-link" href="/admin/students.html"><i class="fas fa-id-card me-2"></i>Student Details</a></li> -->
         </ul>
 
         <!-- Teachers Dropdown with Icons -->
@@ -2164,12 +2164,12 @@ body.dark-mode .dashboard-chart-header i {
             <li class="nxl-item"><a class="nxl-link" href="/admin/teachers.html"><i class="fas fa-cog me-2"></i>Teacher Management</a></li>
             <li class="nxl-item"><a class="nxl-link" href="/admin/teachers.html"><i class="fas fa-list me-2"></i>All Teachers</a></li>
             <li class="nxl-item"><a class="nxl-link" href="/admin/teachers.html"><i class="fas fa-user-plus me-2"></i>Add New Teacher</a></li>
-            <li class="nxl-item"><a class="nxl-link" href="/admin/teachers.html"><i class="fas fa-layer-group me-2"></i>Assign Class</a></li>
-            <li class="nxl-item"><a class="nxl-link" href="/admin/teachers.html"><i class="fas fa-book-open me-2"></i>Assign Subject</a></li>
-            <li class="nxl-item"><a class="nxl-link" href="/admin/teachers.html"><i class="fas fa-calendar-check me-2"></i>Attendance</a></li>
+            <li class="nxl-item"><a class="nxl-link" href="/admin/classes.html"><i class="fas fa-layer-group me-2"></i>Assign Class</a></li>
+            <li class="nxl-item"><a class="nxl-link" href="/admin/subjects.html"><i class="fas fa-book-open me-2"></i>Assign Subject</a></li>
+            <li class="nxl-item"><a class="nxl-link" href="/admin/attendance.html"><i class="fas fa-calendar-check me-2"></i>Attendance</a></li>
             <li class="nxl-item"><a class="nxl-link" href="/admin/payroll.html"><i class="fas fa-money-bill-wave me-2"></i>Salary</a></li>
             <li class="nxl-item"><a class="nxl-link" href="/admin/payroll.html"><i class="fas fa-clock-rotate-left me-2"></i>Salary History</a></li>
-            <li class="nxl-item"><a class="nxl-link" href="/admin/teachers.html"><i class="fas fa-file-alt me-2"></i>Attendance Report</a></li>
+            <li class="nxl-item"><a class="nxl-link" href="/admin/attendance.html"><i class="fas fa-file-alt me-2"></i>Attendance Report</a></li>
             <li class="nxl-item"><a class="nxl-link" href="/admin/teachers.html"><i class="fas fa-toggle-on me-2"></i>Status</a></li>
             <li class="nxl-item"><a class="nxl-link" href="/admin/teachers.html"><i class="fas fa-id-card me-2"></i>Teacher Details</a></li>
         </ul>
@@ -2187,7 +2187,7 @@ body.dark-mode .dashboard-chart-header i {
             <li class="nxl-item"><a class="nxl-link" href="/admin/subjects.html"><i class="fas fa-layer-group me-2"></i>Assign to Class</a></li>
             <li class="nxl-item"><a class="nxl-link" href="/admin/subjects.html"><i class="fas fa-clock me-2"></i>Credit Hours</a></li>
             <li class="nxl-item"><a class="nxl-link" href="/admin/subjects.html"><i class="fas fa-edit me-2"></i>Edit Subject</a></li>
-            <li class="nxl-item"><a class="nxl-link" href="/admin/subjects.html"><i class="fas fa-chalkboard-user me-2"></i>Assign Teacher</a></li>
+            <li class="nxl-item"><a class="nxl-link" href="/admin/teachers.html"><i class="fas fa-chalkboard-user me-2"></i>Assign Teacher</a></li>
         </ul>
 
         <!-- Classes dropdown with Icons -->
@@ -2196,12 +2196,12 @@ body.dark-mode .dashboard-chart-header i {
             <span>Classes</span>
             <i class="fas fa-chevron-right nxl-arrow" style="margin-left: auto; font-size: 12px;"></i>
         </div>
-        <ul class="nxl-submenu" style="max-height: 300px; padding: 10px 0 10px 57px;">
+        <ul class="nxl-submenu">
             <li class="nxl-item"><a class="nxl-link" href="/admin/classes.html"><i class="fas fa-cog me-2"></i>Class Management</a></li>
             <li class="nxl-item"><a class="nxl-link" href="/admin/classes.html"><i class="fas fa-list me-2"></i>All Classes</a></li>
             <li class="nxl-item"><a class="nxl-link" href="/admin/classes.html"><i class="fas fa-plus-circle me-2"></i>Create Class</a></li>
             <li class="nxl-item"><a class="nxl-link" href="/admin/classes.html"><i class="fas fa-user-tie me-2"></i>Assign Class Teacher</a></li>
-            <li class="nxl-item"><a class="nxl-link" href="/admin/classes.html"><i class="fas fa-book-open me-2"></i>Assign Subjects</a></li>
+            <li class="nxl-item"><a class="nxl-link" href="/admin/subjects.html"><i class="fas fa-book-open me-2"></i>Assign Subjects</a></li>
             <li class="nxl-item"><a class="nxl-link" href="/admin/classes.html"><i class="fas fa-users-between-lines me-2"></i>Set Max Students</a></li>
             <li class="nxl-item"><a class="nxl-link" href="/admin/academic-year.html"><i class="fas fa-calendar-alt me-2"></i>Assign Academic Year</a></li>
         </ul>
@@ -2258,7 +2258,6 @@ body.dark-mode .dashboard-chart-header i {
             <i class="fas fa-chevron-right nxl-arrow" style="margin-left: auto; font-size: 12px;"></i>
         </div>
         <ul class="nxl-submenu">
-            <li class="nxl-item"><a class="nxl-link" href="/admin/settings.html"><i class="fas fa-sliders me-2"></i>System Settings</a></li>
             <li class="nxl-item"><a class="nxl-link" href="/admin/settings.html"><i class="fas fa-clock me-2"></i>Attendance Configuration</a></li>
             <li class="nxl-item"><a class="nxl-link" href="/admin/settings.html"><i class="fas fa-clock me-2"></i>School Timings</a></li>
             <li class="nxl-item"><a class="nxl-link" href="/admin/settings.html"><i class="fas fa-hourglass-half me-2"></i>Late Threshold</a></li>
@@ -2276,15 +2275,15 @@ body.dark-mode .dashboard-chart-header i {
         <div class="row text-center g-2">
             <div class="col-4">
                 <small>Students</small>
-                <h5 class="text-white mb-0">0</h5>
+                <h5 class="text-white mb-0" data-sidebar-count="students">—</h5>
             </div>
             <div class="col-4">
                 <small>Teachers</small>
-                <h5 class="text-white mb-0">0</h5>
+                <h5 class="text-white mb-0" data-sidebar-count="teachers">—</h5>
             </div>
             <div class="col-4">
                 <small>Classes</small>
-                <h5 class="text-white mb-0" id="totalClasses">0</h5>
+                <h5 class="text-white mb-0" id="totalClasses" data-sidebar-count="classes">—</h5>
             </div>
         </div>
         <div class="progress mt-3">
@@ -2363,7 +2362,7 @@ body.dark-mode .dashboard-chart-header i {
         <div>
             <h5>Dashboard</h5>
             <div class="breadcrumb">
-                <span class="breadcrumb-item"><a href="#">Home</a></span>
+                <span class="breadcrumb-item"><a href="/">Home</a></span>
                 <span class="breadcrumb-item active">Dashboard</span>
             </div>
         </div>
@@ -2502,11 +2501,11 @@ body.dark-mode .dashboard-chart-header i {
                             <div class="d-flex align-items-center gap-3">
                                 <div class="text-center">
                                     <div style="font-size: 14px; color: var(--primary-dark-red);">Today</div>
-                                    <div style="font-size: 28px; font-weight: 800; color: var(--primary-red);">0</div>
+                                    <div id="todayEventsCount" style="font-size: 28px; font-weight: 800; color: var(--primary-red);">0</div>
                                     <div style="font-size: 12px; color: var(--primary-dark-red);">Events</div>
                                 </div>
                                 <div class="flex-grow-1">
-                                    <p class="text-muted mb-0" style="font-size: 14px;">No events today &mdash; the school has not added any events yet.</p>
+                                    <p id="todayEventsText" class="text-muted mb-0" style="font-size: 14px;">No events today</p>
                                 </div>
                             </div>
                         </div>
@@ -2516,11 +2515,12 @@ body.dark-mode .dashboard-chart-header i {
 
             <div class="col-xl-6 fadeInUp" style="animation-delay: 0.9s">
                 <div class="card">
-                    <div class="card-header bg-red">
-                        <i class="fas fa-star"></i>
-                        <h5 class="mb-0 text-white">Upcoming Events</h5>
+                    <div class="card-header bg-red d-flex align-items-center justify-content-between">
+                        <div class="d-flex align-items-center gap-2"><i class="fas fa-star"></i>
+                        <h5 class="mb-0 text-white">Upcoming Events</h5></div>
+                        <button type="button" class="btn btn-light btn-sm" data-bs-toggle="modal" data-bs-target="#eventModal"><i class="fas fa-plus me-1"></i>Create Event</button>
                     </div>
-                    <div class="card-body"><p class="text-muted py-3 mb-0">No upcoming events yet — events will appear here when the school adds them.</p></div>
+                    <div class="card-body" id="eventsList"><p class="text-muted py-3 mb-0">No upcoming events yet — create one with the Create Event button.</p></div>
                     </div>
                 </div>
             </div>
@@ -2559,7 +2559,7 @@ body.dark-mode .dashboard-chart-header i {
                                         <th>Status</th>
                                     </tr>
                                 </thead>
-                                <tbody><tr><td colspan="9" class="text-center text-muted py-4">No records yet — add a record and it will appear here.</td></tr></tbody>
+                                <tbody><tr><td colspan="9" class="text-center text-muted py-4"><span class="spinner-border spinner-border-sm me-2" role="status" aria-hidden="true"></span>Loading&hellip;</td></tr></tbody>
                             </table>
                         </div>
                     </div>
@@ -2606,6 +2606,57 @@ body.dark-mode .dashboard-chart-header i {
                 <a href="/school/index.html">Terms</a>
                 <a href="/school/index.html">Privacy</a>
             </div>
+    </div>
+
+    <!-- Create Event modal -->
+    <div class="modal fade" id="eventModal" tabindex="-1" aria-labelledby="eventModalLabel" aria-hidden="true">
+        <div class="modal-dialog">
+            <div class="modal-content">
+                <form id="eventForm">
+                    <div class="modal-header">
+                        <h5 class="modal-title" id="eventModalLabel">Create Event</h5>
+                        <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+                    </div>
+                    <div class="modal-body">
+                        <div class="mb-3">
+                            <label class="form-label" for="eventTitle">Title *</label>
+                            <input type="text" class="form-control" id="eventTitle" required maxlength="200" placeholder="e.g. Annual Day">
+                        </div>
+                        <div class="row">
+                            <div class="col-md-6 mb-3">
+                                <label class="form-label" for="eventDate">Date *</label>
+                                <input type="date" class="form-control" id="eventDate" required>
+                            </div>
+                            <div class="col-md-6 mb-3">
+                                <label class="form-label" for="eventTime">Time</label>
+                                <input type="time" class="form-control" id="eventTime">
+                            </div>
+                        </div>
+                        <div class="mb-3">
+                            <label class="form-label" for="eventLocation">Location</label>
+                            <input type="text" class="form-control" id="eventLocation" maxlength="200" placeholder="e.g. Main Hall">
+                        </div>
+                        <div class="mb-3">
+                            <label class="form-label" for="eventDescription">Description</label>
+                            <textarea class="form-control" id="eventDescription" rows="3" placeholder="Optional details about the event"></textarea>
+                        </div>
+                    </div>
+                    <div class="modal-footer">
+                        <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancel</button>
+                        <button type="submit" class="btn btn-danger">Save Event</button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+
+    <!-- Footer -->
+    <div class="footer">
+        <p class="mb-0">© 2026 The Little Angel School System</p>
+        <div class="d-flex gap-4">
+            <a href="/school/index.html">Help</a>
+            <a href="/school/index.html">Terms</a>
+            <a href="/school/index.html">Privacy</a>
         </div>
     </div>
 
@@ -2673,7 +2724,7 @@ function showSearchResults(query) {
 }
 
 function selectSearchResult(title) {
-    alert(`Selected: ${title}`);
+    toast('Selected: ' + title);
     closeSearch();
 }
 
@@ -2778,40 +2829,6 @@ function toggleSidebar() {
 
 // ==================== DROPDOWN TOGGLE ====================
 // ==================== FIXED DROPDOWN TOGGLE ====================
-function toggleDropdown(event, element) {
-    // Stop event from bubbling up to parent elements
-    if (event) {
-        event.stopPropagation();
-    }
-    
-    // Close other open dropdowns
-    document.querySelectorAll('.nxl-hasmenu').forEach(item => {
-        if (item !== element && item.classList.contains('open')) {
-            item.classList.remove('open');
-            
-            // Get next submenu
-            let submenu = item.nextElementSibling;
-            if (submenu && submenu.classList.contains('nxl-submenu')) {
-                submenu.style.maxHeight = null;
-            }
-        }
-    });
-    
-    // Toggle current
-    element.classList.toggle('open');
-    
-    // Get next submenu
-    let submenu = element.nextElementSibling;
-    
-    if (submenu && submenu.classList.contains('nxl-submenu')) {
-        // Toggle height animation
-        if (submenu.style.maxHeight) {
-            submenu.style.maxHeight = null;
-        } else {
-            submenu.style.maxHeight = submenu.scrollHeight + "px";
-        }
-    }
-}
 
 // Initialize on page load
 document.addEventListener('DOMContentLoaded', function() {
@@ -2823,9 +2840,9 @@ document.addEventListener('DOMContentLoaded', function() {
         dashboardLink.classList.add('active');
     }
     
-    // Close all dropdowns initially
+    // Close all dropdowns initially ('' removes the inline style; null is ignored)
     document.querySelectorAll('.nxl-submenu').forEach(submenu => {
-        submenu.style.maxHeight = null;
+        submenu.style.maxHeight = '';
     });
     
     document.querySelectorAll('.nxl-hasmenu').forEach(item => {
@@ -2857,6 +2874,92 @@ document.getElementById('profileUpload')?.addEventListener('change', function(e)
     }
 });
 
+// ==================== EVENTS ====================
+// All events loaded from /api/events (real data only — no demo events).
+var allEvents = [];
+function eventDateStr(ev) { return String(ev.event_date || '').slice(0, 10); }
+function localDateStr(d) {
+    var y = d.getFullYear(), m = String(d.getMonth() + 1).padStart(2, '0'), day = String(d.getDate()).padStart(2, '0');
+    return y + '-' + m + '-' + day;
+}
+function fmtEventDate(ds) {
+    try { var p = ds.split('-'); return new Date(Number(p[0]), Number(p[1]) - 1, Number(p[2])).toLocaleDateString('en-GB', { day: 'numeric', month: 'short', year: 'numeric' }); }
+    catch (e) { return ds; }
+}
+function updateTodayBox() {
+    var countEl = document.getElementById('todayEventsCount');
+    var textEl = document.getElementById('todayEventsText');
+    if (!countEl || !textEl) return;
+    var today = localDateStr(new Date());
+    var todays = allEvents.filter(function (ev) { return eventDateStr(ev) === today; })
+        .sort(function (a, b) { return String(a.event_time || '').localeCompare(String(b.event_time || '')); });
+    countEl.textContent = String(todays.length);
+    textEl.textContent = todays.length
+        ? (todays.length === 1 ? '1 event today: ' + todays[0].title : todays.length + ' events today — first: ' + todays[0].title)
+        : 'No events today';
+}
+async function loadEvents() {
+    var listEl = document.getElementById('eventsList');
+    if (listEl) listEl.innerHTML = '<div class="text-center text-muted py-3"><span class="spinner-border spinner-border-sm me-2" role="status" aria-hidden="true"></span>Loading events…</div>';
+    try {
+        var rows = await apiList('/events?limit=50');
+        allEvents = Array.isArray(rows) ? rows : [];
+        var today = localDateStr(new Date());
+        var upcoming = allEvents.filter(function (ev) { return eventDateStr(ev) >= today; })
+            .sort(function (a, b) { return eventDateStr(a).localeCompare(eventDateStr(b)) || String(a.event_time || '').localeCompare(String(b.event_time || '')); });
+        if (listEl) {
+            if (!upcoming.length) {
+                listEl.innerHTML = '<p class="text-muted py-3 mb-0">No upcoming events yet — create one with the Create Event button.</p>';
+            } else {
+                listEl.innerHTML = upcoming.map(function (ev) {
+                    var meta = fmtEventDate(eventDateStr(ev))
+                        + (ev.event_time ? ' · ' + esc(ev.event_time) : '')
+                        + (ev.location ? ' · ' + esc(ev.location) : '');
+                    return '<div class="d-flex align-items-start justify-content-between gap-2 py-2 border-bottom">'
+                        + '<div><strong>' + esc(ev.title) + '</strong>'
+                        + '<div class="text-muted small">' + meta + '</div>'
+                        + (ev.description ? '<div class="small">' + esc(ev.description) + '</div>' : '')
+                        + '</div>'
+                        + '<button type="button" class="btn btn-sm btn-outline-danger flex-shrink-0" onclick="deleteEvent(' + ev.event_id + ')">Delete</button></div>';
+                }).join('');
+            }
+        }
+        updateTodayBox();
+        generateCalendar(currentMonth, currentYear);
+    } catch (e) {
+        if (listEl) listEl.innerHTML = '<p class="text-muted py-3 mb-0">No upcoming events yet — create one with the Create Event button.</p>';
+        toast(e.message, true);
+    }
+}
+window.deleteEvent = async function (id) {
+    if (!(await showConfirmModal('Delete event', 'Delete this event? This cannot be undone.'))) return;
+    try {
+        await api('/events/' + id, { method: 'DELETE' });
+        toast('Event deleted.');
+        await loadEvents();
+    } catch (e) { toast(e.message, true); }
+};
+document.getElementById('eventForm')?.addEventListener('submit', async function (e) {
+    e.preventDefault();
+    var title = document.getElementById('eventTitle').value.trim();
+    var date = document.getElementById('eventDate').value;
+    if (!title || !date) { toast('Title and date are required.', true); return; }
+    try {
+        await api('/events', { method: 'POST', body: JSON.stringify({
+            title: title,
+            event_date: date,
+            event_time: document.getElementById('eventTime').value || null,
+            location: document.getElementById('eventLocation').value.trim() || null,
+            description: document.getElementById('eventDescription').value.trim() || null
+        }) });
+        var modalEl = document.getElementById('eventModal');
+        if (window.bootstrap && bootstrap.Modal) { var inst = bootstrap.Modal.getInstance(modalEl); if (inst) inst.hide(); }
+        e.target.reset();
+        toast('Event created.');
+        await loadEvents();
+    } catch (err) { toast(err.message, true); }
+});
+
 // ==================== CALENDAR GENERATION ====================
 var _today = new Date();
 let currentMonth = _today.getMonth();
@@ -2886,7 +2989,10 @@ function generateCalendar(month, year) {
         calendarHTML += `<div class="calendar-day other-month"></div>`;
     }
     
-    const eventDays = []; // No events are stored yet — days are only marked when the school adds events.
+    // Days in this month that have at least one real event.
+    const eventDays = allEvents
+        .filter(function (ev) { var p = eventDateStr(ev).split('-'); return p.length === 3 && Number(p[0]) === year && Number(p[1]) === month + 1; })
+        .map(function (ev) { return Number(eventDateStr(ev).split('-')[2]); });
     const today = new Date();
     const isCurrentMonth = today.getMonth() === month && today.getFullYear() === year;
     
@@ -2917,7 +3023,13 @@ function changeMonth(delta) {
 }
 
 function showDayEvents(day) {
-    alert('No events on this day.');
+    var ds = localDateStr(new Date(currentYear, currentMonth, day));
+    var days = allEvents.filter(function (ev) { return eventDateStr(ev) === ds; })
+        .sort(function (a, b) { return String(a.event_time || '').localeCompare(String(b.event_time || '')); });
+    if (!days.length) { showInfoModal(fmtEventDate(ds), 'No events on this day.'); return; }
+    showInfoModal('Events on ' + fmtEventDate(ds), days.map(function (ev) {
+        return ev.title + (ev.event_time ? ' (' + ev.event_time + ')' : '') + (ev.location ? ' — ' + ev.location : '');
+    }).join('\n'));
 }
 
 // ==================== LOAD SAVED THEME ====================
@@ -3173,6 +3285,7 @@ function emptyRow(tb, cols, msg){
       }).join('');
     }
   } catch(e) { emptyRow(tb, 4, 'No students yet.'); }
+  await loadEvents();
 })();
 
 </script>

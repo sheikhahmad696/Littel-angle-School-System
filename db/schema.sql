@@ -53,6 +53,8 @@ CREATE TABLE IF NOT EXISTS students (
   student_id VARCHAR(20) UNIQUE NOT NULL
     DEFAULT ('ST' || LPAD(nextval('student_seq')::text, 3, '0')),
   name VARCHAR(100) NOT NULL,
+  first_name VARCHAR(50),
+  last_name VARCHAR(50),
   class VARCHAR(20) NOT NULL,
   class_id INT REFERENCES classes(class_id) ON DELETE SET NULL,
   roll_no VARCHAR(20) NOT NULL,
@@ -60,6 +62,8 @@ CREATE TABLE IF NOT EXISTS students (
   contact VARCHAR(20) NOT NULL,
   email VARCHAR(100),
   address TEXT,
+  b_form_number VARCHAR(25),
+  profile_picture TEXT,
   gender VARCHAR(10) DEFAULT 'Male' CHECK (gender IN ('Male','Female','Other')),
   dob DATE,
   blood_group VARCHAR(5),
@@ -68,10 +72,25 @@ CREATE TABLE IF NOT EXISTS students (
   father_occupation VARCHAR(100),
   mother_name VARCHAR(100),
   emergency_contact VARCHAR(20),
+  emergency_contact_name VARCHAR(100),
+  emergency_contact_address TEXT,
+  pickup_person_name VARCHAR(100),
+  pickup_person_contact VARCHAR(20),
+  notes TEXT,
   status VARCHAR(20) DEFAULT 'active' CHECK (status IN ('active','inactive')),
   created_at TIMESTAMPTZ DEFAULT NOW(),
   updated_at TIMESTAMPTZ DEFAULT NOW(),
   UNIQUE (class, roll_no)
+);
+
+CREATE TABLE IF NOT EXISTS student_documents (
+  document_id SERIAL PRIMARY KEY,
+  student_id VARCHAR(20) NOT NULL REFERENCES students(student_id) ON DELETE CASCADE,
+  file_name VARCHAR(255) NOT NULL,
+  mime_type VARCHAR(120) NOT NULL,
+  file_size INT NOT NULL DEFAULT 0,
+  file_data TEXT NOT NULL,
+  uploaded_at TIMESTAMPTZ DEFAULT NOW()
 );
 
 CREATE TABLE IF NOT EXISTS subjects (
@@ -119,6 +138,7 @@ CREATE TABLE IF NOT EXISTS fees (
   fee_id SERIAL PRIMARY KEY,
   voucher_no VARCHAR(30) UNIQUE NOT NULL
     DEFAULT ('VCH-' || LPAD(nextval('student_seq')::text, 6, '0')),
+  challan_no VARCHAR(30) UNIQUE,
   student_id VARCHAR(20) NOT NULL REFERENCES students(student_id) ON DELETE CASCADE,
   student_name VARCHAR(100),
   class_name VARCHAR(20),
@@ -134,8 +154,29 @@ CREATE TABLE IF NOT EXISTS fees (
   status VARCHAR(20) DEFAULT 'Pending'
     CHECK (status IN ('Paid','Pending','Overdue')),
   transaction_id VARCHAR(100),
+  tuition_fee NUMERIC(10,2) DEFAULT 0.00,
+  computer_lab_fee NUMERIC(10,2) DEFAULT 0.00,
+  science_lab_fee NUMERIC(10,2) DEFAULT 0.00,
+  transport_fee NUMERIC(10,2) DEFAULT 0.00,
+  transport_route VARCHAR(50),
+  exam_fee NUMERIC(10,2) DEFAULT 0.00,
+  arrears NUMERIC(10,2) DEFAULT 0.00,
+  late_fee NUMERIC(10,2) DEFAULT 300.00,
   created_at TIMESTAMPTZ DEFAULT NOW(),
   UNIQUE (student_id, month, year)
+);
+
+-- Per-student monthly fee setup: the fee heads entered when a student is
+-- created (or edited). Monthly challans are generated from this setup.
+CREATE TABLE IF NOT EXISTS student_fee_setup (
+  student_id VARCHAR(20) PRIMARY KEY REFERENCES students(student_id) ON DELETE CASCADE,
+  tuition_fee NUMERIC(10,2) NOT NULL DEFAULT 0,
+  computer_lab_fee NUMERIC(10,2) NOT NULL DEFAULT 0,
+  science_lab_fee NUMERIC(10,2) NOT NULL DEFAULT 0,
+  transport_fee NUMERIC(10,2) NOT NULL DEFAULT 0,
+  transport_route VARCHAR(50),
+  exam_fee NUMERIC(10,2) NOT NULL DEFAULT 0,
+  updated_at TIMESTAMPTZ DEFAULT NOW()
 );
 
 CREATE TABLE IF NOT EXISTS payment_transactions (
@@ -194,6 +235,16 @@ CREATE TABLE IF NOT EXISTS users (
   created_at TIMESTAMPTZ DEFAULT NOW()
 );
 
+CREATE TABLE IF NOT EXISTS events (
+  event_id SERIAL PRIMARY KEY,
+  title VARCHAR(200) NOT NULL,
+  description TEXT,
+  event_date DATE NOT NULL,
+  event_time VARCHAR(10),
+  location VARCHAR(200),
+  created_at TIMESTAMPTZ DEFAULT NOW()
+);
+
 CREATE TABLE IF NOT EXISTS settings (
   setting_id SERIAL PRIMARY KEY,
   setting_key VARCHAR(50) UNIQUE NOT NULL,
@@ -201,6 +252,7 @@ CREATE TABLE IF NOT EXISTS settings (
 );
 
 CREATE INDEX IF NOT EXISTS idx_students_class ON students(class);
+CREATE INDEX IF NOT EXISTS idx_student_documents_student ON student_documents(student_id);
 CREATE INDEX IF NOT EXISTS idx_fees_student ON fees(student_id);
 CREATE INDEX IF NOT EXISTS idx_attendance_date ON attendance(date);
 CREATE INDEX IF NOT EXISTS idx_attendance_ref ON attendance(type, ref_id);

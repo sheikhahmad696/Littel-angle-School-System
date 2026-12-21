@@ -228,8 +228,8 @@ h1, h2, h3, h4, h5, h6 {
     border-radius: 12px;
 }
 
-.nxl-hasmenu.open .nxl-submenu {
-    max-height: 300px;
+.nxl-hasmenu.open + .nxl-submenu {
+    max-height: 600px;
     padding: 10px 0 10px 57px;
 }
 
@@ -854,58 +854,6 @@ h1, h2, h3, h4, h5, h6 {
     font-weight: 600;
 }
 
-.quick-action-card {
-    background: var(--white);
-    border-radius: 20px;
-    padding: 25px;
-    transition: var(--transition);
-    border: 1px solid var(--border-gray);
-    height: 100%;
-    text-align: center;
-    cursor: pointer;
-    text-decoration: none;
-    color: inherit;
-    display: block;
-}
-
-.quick-action-card:hover {
-    transform: translateY(-8px);
-    box-shadow: var(--shadow-lg);
-    border-color: transparent;
-}
-
-.quick-action-icon {
-    width: 70px;
-    height: 70px;
-    background: var(--gradient-light);
-    color: var(--primary-red);
-    border-radius: 20px;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    font-size: 28px;
-    margin: 0 auto 15px;
-    transition: var(--transition);
-}
-
-.quick-action-card:hover .quick-action-icon {
-    background: var(--gradient-primary);
-    color: white;
-    transform: scale(1.1) rotate(5deg);
-}
-
-.quick-action-card h6 {
-    font-size: 16px;
-    margin-bottom: 8px;
-    font-weight: 700;
-}
-
-.quick-action-card p {
-    color: var(--text-muted);
-    font-size: 12px;
-    margin: 0;
-}
-
 .filter-section {
     background: var(--white);
     border-radius: 20px;
@@ -1104,7 +1052,6 @@ body.dark-mode .page-header,
 body.dark-mode .filter-section,
 body.dark-mode .table-container,
 body.dark-mode .stat-card,
-body.dark-mode .quick-action-card,
 body.dark-mode .chart-container,
 body.dark-mode .footer,
 body.dark-mode .profile-dropdown,
@@ -1124,8 +1071,7 @@ body.dark-mode .stat-card h3 {
     color: var(--dark-text);
 }
 
-body.dark-mode .stat-icon,
-body.dark-mode .quick-action-icon {
+body.dark-mode .stat-icon {
     background: rgba(227, 27, 35, 0.2);
     color: var(--primary-red);
 }
@@ -1342,13 +1288,13 @@ body.dark-mode .hamburger-menu:hover {
         </div>
         <ul class="nxl-submenu">
             <li class="nxl-item"><a class="nxl-link" href="/admin/students.html"><i class="fas fa-cog me-2"></i>Student Management</a></li>
-            <li class="nxl-item"><a class="nxl-link" href="/admin/fees.html"><i class="fas fa-list me-2"></i>All Students</a></li>
-            <li class="nxl-item"><a class="nxl-link" href="/admin/fees.html"><i class="fas fa-user-plus me-2"></i>Add New Student</a></li>
-            <li class="nxl-item"><a class="nxl-link" href="/admin/students.html"><i class="fas fa-calendar-check me-2"></i>Attendance</a></li>
-            <li class="nxl-item"><a class="nxl-link" href="/admin/students.html"><i class="fas fa-coins me-2"></i>Fees</a></li>
-            <li class="nxl-item"><a class="nxl-link" href="/admin/fees.html"><i class="fas fa-layer-group me-2"></i>Assign Class</a></li>
-            <li class="nxl-item"><a class="nxl-link" href="/admin/students.html"><i class="fas fa-chart-line me-2"></i>Exam Results</a></li>
-            <li class="nxl-item"><a class="nxl-link" href="/admin/students.html"><i class="fas fa-id-card me-2"></i>Student Details</a></li>
+            <!-- <li class="nxl-item"><a class="nxl-link" href="/admin/students.html"><i class="fas fa-list me-2"></i>All Students</a></li> -->
+            <li class="nxl-item"><a class="nxl-link" href="/admin/students.html"><i class="fas fa-user-plus me-2"></i>Add New Student</a></li>
+            <!-- <li class="nxl-item"><a class="nxl-link" href="/admin/attendance.html"><i class="fas fa-calendar-check me-2"></i>Attendance</a></li>
+            <li class="nxl-item"><a class="nxl-link" href="/admin/fees.html"><i class="fas fa-coins me-2"></i>Fees</a></li>
+            <li class="nxl-item"><a class="nxl-link" href="/admin/classes.html"><i class="fas fa-layer-group me-2"></i>Assign Class</a></li>
+            <li class="nxl-item"><a class="nxl-link" href="/admin/exams.html"><i class="fas fa-chart-line me-2"></i>Exam Results</a></li> -->
+            <!-- <li class="nxl-item"><a class="nxl-link" href="/admin/students.html"><i class="fas fa-id-card me-2"></i>Student Details</a></li> -->
         </ul>
 
         <!-- Teachers Dropdown with Icons -->
@@ -1361,12 +1307,12 @@ body.dark-mode .hamburger-menu:hover {
             <li class="nxl-item"><a class="nxl-link" href="/admin/teachers.html"><i class="fas fa-cog me-2"></i>Teacher Management</a></li>
             <li class="nxl-item"><a class="nxl-link" href="/admin/teachers.html"><i class="fas fa-list me-2"></i>All Teachers</a></li>
             <li class="nxl-item"><a class="nxl-link" href="/admin/teachers.html"><i class="fas fa-user-plus me-2"></i>Add New Teacher</a></li>
-            <li class="nxl-item"><a class="nxl-link" href="/admin/teachers.html"><i class="fas fa-layer-group me-2"></i>Assign Class</a></li>
-            <li class="nxl-item"><a class="nxl-link" href="/admin/teachers.html"><i class="fas fa-book-open me-2"></i>Assign Subject</a></li>
-            <li class="nxl-item"><a class="nxl-link" href="/admin/teachers.html"><i class="fas fa-calendar-check me-2"></i>Attendance</a></li>
-            <li class="nxl-item"><a class="nxl-link" href="/admin/teachers.html"><i class="fas fa-money-bill-wave me-2"></i>Salary</a></li>
-            <li class="nxl-item"><a class="nxl-link" href="/admin/teachers.html"><i class="fas fa-clock-rotate-left me-2"></i>Salary History</a></li>
-            <li class="nxl-item"><a class="nxl-link" href="/admin/teachers.html"><i class="fas fa-file-alt me-2"></i>Attendance Report</a></li>
+            <li class="nxl-item"><a class="nxl-link" href="/admin/classes.html"><i class="fas fa-layer-group me-2"></i>Assign Class</a></li>
+            <li class="nxl-item"><a class="nxl-link" href="/admin/subjects.html"><i class="fas fa-book-open me-2"></i>Assign Subject</a></li>
+            <li class="nxl-item"><a class="nxl-link" href="/admin/attendance.html"><i class="fas fa-calendar-check me-2"></i>Attendance</a></li>
+            <li class="nxl-item"><a class="nxl-link" href="/admin/payroll.html"><i class="fas fa-money-bill-wave me-2"></i>Salary</a></li>
+            <li class="nxl-item"><a class="nxl-link" href="/admin/payroll.html"><i class="fas fa-clock-rotate-left me-2"></i>Salary History</a></li>
+            <li class="nxl-item"><a class="nxl-link" href="/admin/attendance.html"><i class="fas fa-file-alt me-2"></i>Attendance Report</a></li>
             <li class="nxl-item"><a class="nxl-link" href="/admin/teachers.html"><i class="fas fa-toggle-on me-2"></i>Status</a></li>
             <li class="nxl-item"><a class="nxl-link" href="/admin/teachers.html"><i class="fas fa-id-card me-2"></i>Teacher Details</a></li>
         </ul>
@@ -1378,13 +1324,13 @@ body.dark-mode .hamburger-menu:hover {
             <i class="fas fa-chevron-right nxl-arrow" style="margin-left: auto; font-size: 12px;"></i>
         </div>
         <ul class="nxl-submenu">
-            <li class="nxl-item"><a class="nxl-link" href="/admin/admin-dashboard.html"><i class="fas fa-cog me-2"></i>Subject Management</a></li>
-            <li class="nxl-item"><a class="nxl-link" href="/admin/admin-dashboard.html"><i class="fas fa-list me-2"></i>All Subjects</a></li>
-            <li class="nxl-item"><a class="nxl-link" href="/admin/admin-dashboard.html"><i class="fas fa-plus-circle me-2"></i>Add New Subject</a></li>
-            <li class="nxl-item"><a class="nxl-link" href="/admin/admin-dashboard.html"><i class="fas fa-layer-group me-2"></i>Assign to Class</a></li>
-            <li class="nxl-item"><a class="nxl-link" href="/admin/admin-dashboard.html"><i class="fas fa-clock me-2"></i>Credit Hours</a></li>
-            <li class="nxl-item"><a class="nxl-link" href="/admin/admin-dashboard.html"><i class="fas fa-edit me-2"></i>Edit Subject</a></li>
-            <li class="nxl-item"><a class="nxl-link" href="/admin/admin-dashboard.html"><i class="fas fa-chalkboard-user me-2"></i>Assign Teacher</a></li>
+            <li class="nxl-item"><a class="nxl-link" href="/admin/subjects.html"><i class="fas fa-cog me-2"></i>Subject Management</a></li>
+            <li class="nxl-item"><a class="nxl-link" href="/admin/subjects.html"><i class="fas fa-list me-2"></i>All Subjects</a></li>
+            <li class="nxl-item"><a class="nxl-link" href="/admin/subjects.html"><i class="fas fa-plus-circle me-2"></i>Add New Subject</a></li>
+            <li class="nxl-item"><a class="nxl-link" href="/admin/subjects.html"><i class="fas fa-layer-group me-2"></i>Assign to Class</a></li>
+            <li class="nxl-item"><a class="nxl-link" href="/admin/subjects.html"><i class="fas fa-clock me-2"></i>Credit Hours</a></li>
+            <li class="nxl-item"><a class="nxl-link" href="/admin/subjects.html"><i class="fas fa-edit me-2"></i>Edit Subject</a></li>
+            <li class="nxl-item"><a class="nxl-link" href="/admin/teachers.html"><i class="fas fa-chalkboard-user me-2"></i>Assign Teacher</a></li>
         </ul>
 
         <!-- Classes dropdown with Icons -->
@@ -1393,14 +1339,14 @@ body.dark-mode .hamburger-menu:hover {
             <span>Classes</span>
             <i class="fas fa-chevron-right nxl-arrow" style="margin-left: auto; font-size: 12px;"></i>
         </div>
-        <ul class="nxl-submenu" style="max-height: 300px; padding: 10px 0 10px 57px;">
+        <ul class="nxl-submenu">
             <li class="nxl-item"><a class="nxl-link active" href="/admin/classes.html"><i class="fas fa-cog me-2"></i>Class Management</a></li>
             <li class="nxl-item"><a class="nxl-link" href="/admin/classes.html"><i class="fas fa-list me-2"></i>All Classes</a></li>
             <li class="nxl-item"><a class="nxl-link" href="/admin/classes.html"><i class="fas fa-plus-circle me-2"></i>Create Class</a></li>
             <li class="nxl-item"><a class="nxl-link" href="/admin/classes.html"><i class="fas fa-user-tie me-2"></i>Assign Class Teacher</a></li>
-            <li class="nxl-item"><a class="nxl-link" href="/admin/classes.html"><i class="fas fa-book-open me-2"></i>Assign Subjects</a></li>
+            <li class="nxl-item"><a class="nxl-link" href="/admin/subjects.html"><i class="fas fa-book-open me-2"></i>Assign Subjects</a></li>
             <li class="nxl-item"><a class="nxl-link" href="/admin/classes.html"><i class="fas fa-users-between-lines me-2"></i>Set Max Students</a></li>
-            <li class="nxl-item"><a class="nxl-link" href="/admin/classes.html"><i class="fas fa-calendar-alt me-2"></i>Assign Academic Year</a></li>
+            <li class="nxl-item"><a class="nxl-link" href="/admin/academic-year.html"><i class="fas fa-calendar-alt me-2"></i>Assign Academic Year</a></li>
         </ul>
 
         <!-- Exams dropdown with Icons -->
@@ -1410,12 +1356,12 @@ body.dark-mode .hamburger-menu:hover {
             <i class="fas fa-chevron-right nxl-arrow" style="margin-left: auto; font-size: 12px;"></i>
         </div>
         <ul class="nxl-submenu">
-            <li class="nxl-item"><a class="nxl-link" href="/admin/admin-dashboard.html"><i class="fas fa-cog me-2"></i>Exam Management</a></li>
-            <li class="nxl-item"><a class="nxl-link" href="/admin/admin-dashboard.html"><i class="fas fa-calendar-check me-2"></i>Exam Schedule</a></li>
-            <li class="nxl-item"><a class="nxl-link" href="/admin/admin-dashboard.html"><i class="fas fa-upload me-2"></i>Upload Results</a></li>
-            <li class="nxl-item"><a class="nxl-link" href="/admin/admin-dashboard.html"><i class="fas fa-tag me-2"></i>Exam Types</a></li>
-            <li class="nxl-item"><a class="nxl-link" href="/admin/admin-dashboard.html"><i class="fas fa-user-shield me-2"></i>Assign Invigilator</a></li>
-            <li class="nxl-item"><a class="nxl-link" href="/admin/admin-dashboard.html"><i class="fas fa-chart-bar me-2"></i>Result Analytics</a></li>
+            <li class="nxl-item"><a class="nxl-link" href="/admin/exams.html"><i class="fas fa-cog me-2"></i>Exam Management</a></li>
+            <li class="nxl-item"><a class="nxl-link" href="/admin/exams.html"><i class="fas fa-calendar-check me-2"></i>Exam Schedule</a></li>
+            <li class="nxl-item"><a class="nxl-link" href="/admin/exams.html"><i class="fas fa-upload me-2"></i>Upload Results</a></li>
+            <li class="nxl-item"><a class="nxl-link" href="/admin/exams.html"><i class="fas fa-tag me-2"></i>Exam Types</a></li>
+            <li class="nxl-item"><a class="nxl-link" href="/admin/exams.html"><i class="fas fa-user-shield me-2"></i>Assign Invigilator</a></li>
+            <li class="nxl-item"><a class="nxl-link" href="/admin/exams.html"><i class="fas fa-chart-bar me-2"></i>Result Analytics</a></li>
         </ul>
 
         <!-- Fee dropdown with Icons -->
@@ -1455,7 +1401,6 @@ body.dark-mode .hamburger-menu:hover {
             <i class="fas fa-chevron-right nxl-arrow" style="margin-left: auto; font-size: 12px;"></i>
         </div>
         <ul class="nxl-submenu">
-            <li class="nxl-item"><a class="nxl-link" href="/admin/settings.html"><i class="fas fa-sliders me-2"></i>System Settings</a></li>
             <li class="nxl-item"><a class="nxl-link" href="/admin/settings.html"><i class="fas fa-clock me-2"></i>Attendance Configuration</a></li>
             <li class="nxl-item"><a class="nxl-link" href="/admin/settings.html"><i class="fas fa-clock me-2"></i>School Timings</a></li>
             <li class="nxl-item"><a class="nxl-link" href="/admin/settings.html"><i class="fas fa-hourglass-half me-2"></i>Late Threshold</a></li>
@@ -1473,15 +1418,15 @@ body.dark-mode .hamburger-menu:hover {
         <div class="row text-center g-2">
             <div class="col-4">
                 <small>Students</small>
-                <h5 class="text-white mb-0">0</h5>
+                <h5 class="text-white mb-0" data-sidebar-count="students">—</h5>
             </div>
             <div class="col-4">
                 <small>Teachers</small>
-                <h5 class="text-white mb-0">0</h5>
+                <h5 class="text-white mb-0" data-sidebar-count="teachers">—</h5>
             </div>
             <div class="col-4">
                 <small>Classes</small>
-                <h5 class="text-white mb-0" id="totalClasses">0</h5>
+                <h5 class="text-white mb-0" id="totalClasses" data-sidebar-count="classes">—</h5>
             </div>
         </div>
         <div class="progress mt-3">
@@ -1564,9 +1509,6 @@ body.dark-mode .hamburger-menu:hover {
             <button class="btn btn-primary me-2" onclick="document.getElementById('createVoucher').scrollIntoView({behavior:'smooth'})">
                 <i class="fas fa-file-invoice me-2"></i>Generate Vouchers
             </button>
-            <button class="btn btn-success" onclick="document.getElementById('feeTableWrap').scrollIntoView({behavior:'smooth'}); toast('Choose a voucher below and click Record payment.');">
-                <i class="fas fa-credit-card me-2"></i>Record Payment
-            </button>
         </div>
     </div>
 
@@ -1635,69 +1577,22 @@ body.dark-mode .hamburger-menu:hover {
                 </div>
             </div>
         </div>
+        
+        <!-- Create Fee Voucher (real: POST /api/fees) -->
+        <div class="table-container fadeInUp mb-4" id="createVoucher" style="animation-delay: 1.15s">
+            <div class="p-3 border-bottom"><h6 class="mb-0"><i class="fas fa-file-invoice me-2" style="color: var(--primary-red);"></i>Create Fee Voucher</h6></div>
+            <form class="p-3" id="voucherForm" onsubmit="return createVoucher(event)">
+                <div class="row g-3">
+                    <div class="col-md-3"><label class="form-label">Student *</label><select class="form-select" id="voucherStudent" required><option value="">Select student</option></select></div>
+                    <div class="col-md-2"><label class="form-label">Month *</label><select class="form-select" id="voucherMonth" required></select></div>
+                    <div class="col-md-2"><label class="form-label">Year *</label><input type="number" class="form-control" id="voucherYear" required></div>
+                    <div class="col-md-2"><label class="form-label">Amount (PKR) *</label><input type="number" class="form-control" id="voucherAmount" min="0" step="0.01" required></div>
+                    <div class="col-md-2"><label class="form-label">Fine (PKR)</label><input type="number" class="form-control" id="voucherFine" min="0" step="0.01" value="0"></div>
+                    <div class="col-md-3"><label class="form-label">Due Date</label><input type="date" class="form-control" id="voucherDue"></div>
+                                    <button type="submit" class="btn btn-primary mt-3"><i class="fas fa-plus me-2"></i>Create Voucher</button>
 
-        <!-- Quick Actions -->
-        <h5 class="mb-3">Quick Actions</h5>
-        <div class="row g-4 mb-4">
-            <div class="col-xl-2 col-md-4 col-6 fadeInUp" style="animation-delay: 0.5s">
-                <a href="/admin/fees.html" class="quick-action-card">
-                    <div class="quick-action-icon">
-                        <i class="fas fa-layer-group"></i>
-                    </div>
-                    <h6>Fee Structure</h6>
-                    <p>Manage fee types</p>
-                </a>
-            </div>
-
-            <div class="col-xl-2 col-md-4 col-6 fadeInUp" style="animation-delay: 0.6s">
-                <a href="/admin/fees.html" class="quick-action-card">
-                    <div class="quick-action-icon">
-                        <i class="fas fa-file-invoice"></i>
-                    </div>
-                    <h6>Generate Voucher</h6>
-                    <p>Create fee vouchers</p>
-                </a>
-            </div>
-
-            <div class="col-xl-2 col-md-4 col-6 fadeInUp" style="animation-delay: 0.7s">
-                <a href="/admin/fees.html" class="quick-action-card">
-                    <div class="quick-action-icon">
-                        <i class="fas fa-credit-card"></i>
-                    </div>
-                    <h6>Record Payment</h6>
-                    <p>Enter payments</p>
-                </a>
-            </div>
-
-            <div class="col-xl-2 col-md-4 col-6 fadeInUp" style="animation-delay: 0.8s">
-                <a href="/admin/fees.html" class="quick-action-card">
-                    <div class="quick-action-icon">
-                        <i class="fas fa-gavel"></i>
-                    </div>
-                    <h6>Apply Fine</h6>
-                    <p>Add late fees</p>
-                </a>
-            </div>
-
-            <div class="col-xl-2 col-md-4 col-6 fadeInUp" style="animation-delay: 0.9s">
-                <a href="/admin/fees.html" class="quick-action-card">
-                    <div class="quick-action-icon">
-                        <i class="fas fa-search-dollar"></i>
-                    </div>
-                    <h6>Track Payments</h6>
-                    <p>Paid/Unpaid status</p>
-                </a>
-            </div>
-
-            <div class="col-xl-2 col-md-4 col-6 fadeInUp" style="animation-delay: 1.0s">
-                <a href="/admin/fees.html" class="quick-action-card">
-                    <div class="quick-action-icon">
-                        <i class="fas fa-chart-bar"></i>
-                    </div>
-                    <h6>Monthly Report</h6>
-                    <p>Collection analytics</p>
-                </a>
-            </div>
+                </div>
+            </form>
         </div>
 
         <!-- Filter Section -->
@@ -1758,44 +1653,27 @@ body.dark-mode .hamburger-menu:hover {
             </div>
         </div>
 
-        <!-- Create Fee Voucher (real: POST /api/fees) -->
-        <div class="table-container fadeInUp mb-4" id="createVoucher" style="animation-delay: 1.15s">
-            <div class="p-3 border-bottom"><h6 class="mb-0"><i class="fas fa-file-invoice me-2" style="color: var(--primary-red);"></i>Create Fee Voucher</h6></div>
-            <form class="p-3" id="voucherForm" onsubmit="return createVoucher(event)">
-                <div class="row g-3">
-                    <div class="col-md-3"><label class="form-label">Student *</label><select class="form-select" id="voucherStudent" required><option value="">Select student</option></select></div>
-                    <div class="col-md-2"><label class="form-label">Month *</label><select class="form-select" id="voucherMonth" required></select></div>
-                    <div class="col-md-2"><label class="form-label">Year *</label><input type="number" class="form-control" id="voucherYear" required></div>
-                    <div class="col-md-2"><label class="form-label">Amount (PKR) *</label><input type="number" class="form-control" id="voucherAmount" min="0" step="0.01" required></div>
-                    <div class="col-md-2"><label class="form-label">Fine (PKR)</label><input type="number" class="form-control" id="voucherFine" min="0" step="0.01" value="0"></div>
-                    <div class="col-md-3"><label class="form-label">Due Date</label><input type="date" class="form-control" id="voucherDue"></div>
-                </div>
-                <button type="submit" class="btn btn-primary mt-3"><i class="fas fa-plus me-2"></i>Create Voucher</button>
-            </form>
-        </div>
-
         <!-- Recent Fee Status Table -->
         <div class="table-container fadeInUp" id="feeTableWrap" style="animation-delay: 1.2s">
             <div class="d-flex justify-content-between align-items-center p-3 border-bottom">
                 <h6 class="mb-0"><i class="fas fa-list me-2" style="color: var(--primary-red);"></i>Recent Fee Status</h6>
-                <a href="/admin/fees.html" class="btn btn-sm btn-primary">View All</a>
+                
             </div>
             <div class="table-responsive">
                 <table class="table">
                     <thead>
                         <tr>
-                            <th>Student ID</th>
-                            <th>Student Name</th>
+                            <th>Challan No.</th>
+                            <th>Student</th>
                             <th>Class</th>
-                            <th>Fee Amount</th>
-                            <th>Paid Amount</th>
+                            <th>Fee Month</th>
+                            <th>Amount</th>
                             <th>Due Date</th>
                             <th>Status</th>
-                            <th>Fine</th>
                             <th>Actions</th>
                         </tr>
                     </thead>
-                    <tbody><tr><td colspan="9" class="text-center text-muted py-4">No records yet — add a record and it will appear here.</td></tr></tbody>
+                    <tbody><tr><td colspan="8" class="text-center text-muted py-4"><span class="spinner-border spinner-border-sm me-2" role="status" aria-hidden="true"></span>Loading&hellip;</td></tr></tbody>
                 </table>
             </div>
         </div>
@@ -1822,7 +1700,7 @@ body.dark-mode .hamburger-menu:hover {
         </div>
 
         <!-- Class-wise Summary -->
-        <div class="table-container fadeInUp" style="animation-delay: 1.5s">
+        <!-- <div class="table-container fadeInUp" style="animation-delay: 1.5s">
             <div class="d-flex justify-content-between align-items-center p-3 border-bottom">
                 <h6 class="mb-0"><i class="fas fa-chart-pie me-2" style="color: var(--primary-red);"></i>Class-wise Fee Summary</h6>
             </div>
@@ -1839,13 +1717,13 @@ body.dark-mode .hamburger-menu:hover {
                             <th>Status</th>
                         </tr>
                     </thead>
-                    <tbody><tr><td colspan="9" class="text-center text-muted py-4">No records yet — add a record and it will appear here.</td></tr></tbody>
+                    <tbody><tr><td colspan="9" class="text-center text-muted py-4"><span class="spinner-border spinner-border-sm me-2" role="status" aria-hidden="true"></span>Loading&hellip;</td></tr></tbody>
                 </table>
             </div>
-        </div>
+        </div> -->
 
         <!-- Overdue Alert -->
-        <div class="row g-4 fadeInUp" style="animation-delay: 1.6s">
+        <!-- <div class="row g-4 fadeInUp" style="animation-delay: 1.6s">
             <div class="col-12">
                 <div class="chart-container">
                     <div class="chart-header">
@@ -1865,12 +1743,12 @@ body.dark-mode .hamburger-menu:hover {
                                     <th>Action</th>
                                 </tr>
                             </thead>
-                            <tbody><tr><td colspan="9" class="text-center text-muted py-4">No records yet — add a record and it will appear here.</td></tr></tbody>
+                            <tbody><tr><td colspan="9" class="text-center text-muted py-4"><span class="spinner-border spinner-border-sm me-2" role="status" aria-hidden="true"></span>Loading&hellip;</td></tr></tbody>
                         </table>
                     </div>
                 </div>
             </div>
-        </div>
+        </div> -->
 
     </div>
 
@@ -1896,16 +1774,7 @@ document.addEventListener('DOMContentLoaded', async function() {
         document.querySelector('.dark-toggle i').className = 'fas fa-sun';
     }
 
-    // Set Fee Management dropdown as open by default
-    const feeDropdown = document.querySelector('.sidebar-menu-item.nxl-hasmenu .fa-dollar-sign')?.closest('.nxl-hasmenu');
-    if (feeDropdown) {
-        feeDropdown.classList.add('open');
-        let submenu = feeDropdown.nextElementSibling;
-        if (submenu && submenu.classList.contains('nxl-submenu')) {
-            submenu.style.maxHeight = submenu.scrollHeight + "px";
-        }
-    }
-
+    
     // Initialize Charts with real fee data (0s when nothing is recorded yet).
     try {
       var feeList = await apiList('/fees?limit=100');
@@ -2147,30 +2016,6 @@ function toggleProfileDropdown(event) {
 }
 
 // ==================== DROPDOWN TOGGLE ====================
-function toggleDropdown(event, element) {
-    if (event) event.stopPropagation();
-    
-    document.querySelectorAll('.nxl-hasmenu').forEach(item => {
-        if (item !== element && item.classList.contains('open')) {
-            item.classList.remove('open');
-            let submenu = item.nextElementSibling;
-            if (submenu && submenu.classList.contains('nxl-submenu')) {
-                submenu.style.maxHeight = null;
-            }
-        }
-    });
-    
-    element.classList.toggle('open');
-    
-    let submenu = element.nextElementSibling;
-    if (submenu && submenu.classList.contains('nxl-submenu')) {
-        if (submenu.style.maxHeight) {
-            submenu.style.maxHeight = null;
-        } else {
-            submenu.style.maxHeight = submenu.scrollHeight + "px";
-        }
-    }
-}
 
 // ==================== THEME TOGGLE ====================
 function toggleDarkMode() {
@@ -2311,20 +2156,41 @@ function emptyRow(tb, cols, msg){
     var vy = document.getElementById('voucherYear'); if (vy) vy.value = new Date().getFullYear();
   } catch (e) {}
   var tbodys = document.querySelectorAll('tbody');
+  setTableLoading(tbodys[0], 8, 'Loading fee vouchers…');
   try {
     var statusQ = new URLSearchParams(location.search).get('status');
     var list = await apiList('/fees?limit=50' + (statusQ ? '&status=' + encodeURIComponent(statusQ) : ''));
     var fines = list.reduce(function (a, f) { return a + Number(f.fine_amount || 0); }, 0);
     setStat('Fines Collected', money(fines));
     var tb = tbodys[0];
-    if (!list.length) { emptyRow(tb, 9, 'No fee vouchers yet — create your first voucher.'); }
+    if (!list.length) { emptyRow(tb, 8, 'No fee vouchers yet — create your first voucher.'); }
     else {
       tb.innerHTML = list.map(function(f){
-        return '<tr><td>'+esc(f.voucher_no||('#'+f.fee_id))+'</td><td>'+esc(f.student_name||f.student_id)+'</td><td>'+esc(f.class_name||'')+'</td><td>'+money(f.total_amount||f.amount)+'</td><td>'+money(f.status==='Paid'?(f.total_amount||f.amount):0)+'</td><td>'+fmtDate(f.due_date)+'</td><td><span class="badge '+String(f.status).toLowerCase()+'">'+esc(f.status)+'</span></td><td>'+money(f.fine_amount||0)+'</td><td>'+(f.status!=='Paid'?'<button class="btn btn-sm btn-primary" onclick="payFee('+f.fee_id+','+Number(f.total_amount||f.amount)+')">Record payment</button>':'')+'</td></tr>';
+        var challan = esc(f.challan_no || f.voucher_no || ('#' + f.fee_id));
+        var actions = '<a class="btn btn-sm btn-outline-primary me-1" href="/student/challan.html?id=' + f.fee_id + '" target="_blank">View Challan</a>'
+          + '<button class="btn btn-sm btn-outline-secondary me-1" onclick="window.open(\'/student/challan.html?id=' + f.fee_id + '\', \'_blank\')">Print</button>'
+          + (f.status !== 'Paid' ? '<button class="btn btn-sm btn-primary" onclick="payFee(' + f.fee_id + ',' + Number(f.total_amount || f.amount) + ')">Record payment</button>' : '');
+        return '<tr><td>' + challan + '</td><td>' + esc(f.student_name || f.student_id) + '<br><small class="text-muted">' + esc(f.student_id) + '</small></td><td>' + esc(f.class_name || '') + '</td><td>' + esc(f.month || '') + ' ' + esc(f.year || '') + '</td><td>' + money(f.total_amount || f.amount) + '</td><td>' + fmtDate(f.due_date) + '</td><td><span class="badge ' + String(f.status).toLowerCase() + '">' + esc(f.status) + '</span></td><td>' + actions + '</td></tr>';
       }).join('');
     }
   } catch(e) {}
 })();
+// Generate this month's challans for every active student with a fee setup.
+window.generateMonthlyFees = async function () {
+  var btn = document.getElementById('generateMonthlyBtn');
+  if (btn) { btn.disabled = true; btn.innerHTML = '<span class="spinner-border spinner-border-sm me-2"></span>Generating…'; }
+  try {
+    var r = await api('/fees/generate-monthly', { method: 'POST' });
+    var d = r.data || r;
+    var msg = 'Generated ' + (d.generated || 0) + ' challan(s) for ' + (d.month || '') + ' ' + (d.year || '') + '.';
+    if (d.skipped && d.skipped.length) {
+      msg += ' Skipped ' + d.skipped.length + ': ' + d.skipped.map(function (s) { return s.student_id + ' (' + s.reason + ')'; }).join(', ') + '.';
+    }
+    showInfoModal('Monthly fees generated', msg);
+    setTimeout(function () { location.reload(); }, 1200);
+  } catch (e) { toast(e.message, true); }
+  finally { if (btn) { btn.disabled = false; btn.innerHTML = '<i class="fas fa-calendar-plus me-2"></i>Generate This Month\'s Fees'; } }
+};
 window.createVoucher = async function (ev) {
   ev.preventDefault();
   var sid = document.getElementById('voucherStudent').value;
@@ -2344,7 +2210,7 @@ window.createVoucher = async function (ev) {
   return false;
 };
 window.payFee = async function(id, amount){
-  var method = prompt('Payment method (Cash / Online / Cheque / Bank Transfer):', 'Cash');
+  var method = await showInputModal('Payment method', 'Payment method (Cash / Online / Cheque / Bank Transfer):', 'Cash');
   if (method === null) return;
   try { var r = await api('/fees/'+id+'/pay', { method:'POST', body: JSON.stringify({ amount: amount, payment_method: method||'Cash' }) }); toast('Payment recorded. Receipt: ' + (r.data && r.data.receipt_no || '')); location.reload(); } catch(e){ toast(e.message, true); }
 };
