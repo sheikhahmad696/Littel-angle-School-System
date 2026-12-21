@@ -1890,18 +1890,6 @@ body.dark-mode .admin-sidebar h5 {
             <div class="modal-body">
                 <form id="addStudentForm">
                     <div class="row g-3">
-                        <div class="col-12">
-                            <div class="d-flex align-items-center gap-3 flex-wrap">
-                                <img id="studentPhotoPreview" alt="Student photo" style="width:84px;height:84px;border-radius:50%;object-fit:cover;border:3px solid var(--primary-red,#e31b23);background:#e5e7eb;display:none">
-                                <div id="studentPhotoPlaceholder" style="width:84px;height:84px;border-radius:50%;border:3px dashed #cbd5e1;display:flex;align-items:center;justify-content:center;color:#94a3b8;font-size:28px"><i class="fas fa-user"></i></div>
-                                <div>
-                                    <label class="form-label mb-1">Student Photo <small class="text-muted">(shown on the ID card)</small></label>
-                                    <input type="file" class="form-control" id="studentPhoto" accept="image/*">
-                                    <button type="button" class="btn btn-sm btn-outline-danger mt-2" id="removePhotoBtn" style="display:none" onclick="removeStudentPhoto()">Remove photo</button>
-                                    <small class="text-muted d-block mt-1">The photo is resized automatically before saving.</small>
-                                </div>
-                            </div>
-                        </div>
                         <div class="col-md-6">
                             <label class="form-label">Full Name *</label>
                             <input type="text" class="form-control" id="studentName" required>
@@ -1922,6 +1910,18 @@ body.dark-mode .admin-sidebar h5 {
                             <small class="text-muted">Generated automatically when the student is saved — printed on the ID card.</small>
                         </div>
                         <div class="col-md-6">
+                            <label class="form-label">Parent Name *</label>
+                            <input type="text" class="form-control" id="parentName" required>
+                        </div>
+                        <div class="col-md-6">
+                            <label class="form-label">Contact Number *</label>
+                            <input type="text" class="form-control" id="contactNumber" required>
+                        </div>
+                        <div class="col-md-6">
+                            <label class="form-label">Email (optional — used for login if given)</label>
+                            <input type="email" class="form-control" id="studentEmail" placeholder="student@example.com">
+                        </div>
+                        <div class="col-md-6">
                             <label class="form-label">Gender</label>
                             <select class="form-select" id="studentGender">
                                 <option value="Male">Male</option>
@@ -1932,14 +1932,6 @@ body.dark-mode .admin-sidebar h5 {
                         <div class="col-md-6">
                             <label class="form-label">Date of Birth</label>
                             <input type="date" class="form-control" id="studentDob">
-                        </div>
-                        <div class="col-md-6">
-                            <label class="form-label">Blood Group</label>
-                            <select class="form-select" id="studentBloodGroup">
-                                <option value="">Select (optional)</option>
-                                <option>A+</option><option>A-</option><option>B+</option><option>B-</option>
-                                <option>AB+</option><option>AB-</option><option>O+</option><option>O-</option>
-                            </select>
                         </div>
                         <div class="col-md-6">
                             <label class="form-label">Session</label>
@@ -1957,28 +1949,15 @@ body.dark-mode .admin-sidebar h5 {
                             <label class="form-label">Emergency Contact</label>
                             <input type="text" class="form-control" id="emergencyContact" placeholder="Phone number">
                         </div>
-                        <div class="col-12">
+                        <div class="col-md-6">
                             <label class="form-label">Address</label>
-                            <textarea class="form-control" id="studentAddress" rows="2" placeholder="Home address"></textarea>
+                            <input type="text" class="form-control" id="studentAddress" placeholder="Home address">
                         </div>
                         <div class="col-md-6">
-                            <label class="form-label">Parent Name *</label>
-                            <input type="text" class="form-control" id="parentName" required>
-                        </div>
-                        <div class="col-md-6">
-                            <label class="form-label">Contact Number *</label>
-                            <input type="text" class="form-control" id="contactNumber" required>
-                        </div>
-                        <div class="col-md-6">
-                            <label class="form-label">Email (optional — used for login if given)</label>
-                            <input type="email" class="form-control" id="studentEmail" placeholder="student@example.com">
-                        </div>
-                        <div class="col-md-6">
-                            <label class="form-label">Portal Password * <small class="text-muted">(min 8 characters — the student signs in with their Student ID, e.g. ST027, shown after saving)</small></label>
-                            <div class="input-group">
-                                <input type="text" class="form-control" id="studentPassword" required minlength="8" placeholder="Set a password">
-                                <button type="button" class="btn btn-outline-secondary" onclick="document.getElementById('studentPassword').value = genPassword()">Generate</button>
-                            </div>
+                            <label class="form-label">Student Photo <small class="text-muted">(shown on the ID card)</small></label>
+                            <input type="file" class="form-control" id="studentPhoto" accept="image/*">
+                            <img id="studentPhotoPreview" alt="Student photo" style="width:48px;height:48px;border-radius:50%;object-fit:cover;margin-top:6px;display:none">
+                            <button type="button" class="btn btn-sm btn-outline-danger mt-2" id="removePhotoBtn" style="display:none" onclick="removeStudentPhoto()">Remove photo</button>
                         </div>
                         <div class="col-12">
                             <hr>
@@ -2025,8 +2004,6 @@ function openAddStudentModal() {
     // Always start clean: a cancelled edit must not turn the next add into an update.
     window._editingStudentId = null; window._editingStudentSid = null;
     document.getElementById('addStudentForm').reset();
-    var pwEl = document.getElementById('studentPassword');
-    if (pwEl) { pwEl.setAttribute('required', ''); pwEl.placeholder = 'Set a password'; }
     var titleEl = document.querySelector('#addStudentModal .modal-title');
     if (titleEl) titleEl.textContent = 'Add New Student';
     var creds = document.getElementById('studentCreds'); if (creds) creds.style.display = 'none';
@@ -2683,10 +2660,8 @@ function currentSession() {
 }
 function setPhotoPreview(dataUrl) {
   var img = document.getElementById('studentPhotoPreview');
-  var ph = document.getElementById('studentPhotoPlaceholder');
   var rm = document.getElementById('removePhotoBtn');
   if (img) { img.src = dataUrl || ''; img.style.display = dataUrl ? 'block' : 'none'; }
-  if (ph) ph.style.display = dataUrl ? 'none' : 'flex';
   if (rm) rm.style.display = dataUrl ? 'inline-block' : 'none';
 }
 function resetStudentPhoto() {
@@ -2726,7 +2701,6 @@ function readStudentProfile() {
   return {
     gender: val('studentGender') || 'Male',
     dob: val('studentDob') || null,
-    blood_group: val('studentBloodGroup') || null,
     session: val('studentSession') || null,
     admission_date: val('admissionDate') || null,
     mother_name: val('motherName') || null,
@@ -2752,8 +2726,6 @@ window.saveStudent = async function(){
       if (inst) inst.hide();
     }
     document.getElementById('addStudentForm').reset();
-    var pwEl = document.getElementById('studentPassword');
-    if (pwEl) { pwEl.setAttribute('required', ''); pwEl.placeholder = 'Set a password'; }
     var titleEl = document.querySelector('#addStudentModal .modal-title');
     if (titleEl) titleEl.textContent = 'Add New Student';
     var creds = document.getElementById('studentCreds'); if (creds) creds.style.display = 'none';
@@ -2766,7 +2738,7 @@ window.saveStudent = async function(){
   var parent = document.getElementById('parentName').value.trim();
   var contact = document.getElementById('contactNumber').value.trim();
   var email = (document.getElementById('studentEmail')||{}).value || '';
-  var pw = (document.getElementById('studentPassword')||{}).value || '';
+  var pw = genPassword(); // portal password is auto-generated; shown after saving
   var status = (document.getElementById('studentStatus')||{}).value || 'active';
   if (!name) { toast('Please enter the student name.', true); return; }
   if (!cls) { toast('Please select a class.', true); return; }
@@ -2781,9 +2753,6 @@ window.saveStudent = async function(){
     setSaving(true);
     try {
       await api('/students/' + encodeURIComponent(window._editingStudentId), { method:'PUT', body: JSON.stringify(Object.assign({ name:name, class:cls, parent_name:parent, contact:contact, email:email||null, status:status }, profile)) });
-      if (pw && pw.length >= 8 && window._editingStudentSid) {
-        try { await api('/auth/reset-password', { method:'POST', body: JSON.stringify({ username: window._editingStudentSid, temporaryPassword: pw }) }); } catch(e2){ toast('Student updated, but the new password could not be set: ' + e2.message, true); }
-      }
       // Save the monthly fee setup too (so existing students can get one),
       // then generate this month's challan at once — the same as creating
       // a student does. If a challan already exists for this month the
@@ -2807,7 +2776,6 @@ window.saveStudent = async function(){
     } catch(e){ toast(e.message, true); } finally { setSaving(false); }
     return;
   }
-  if (!pw || pw.length < 8) { toast('Set a portal password of at least 8 characters.', true); return; }
   var feeSetup = readFeeSetup();
   if (!feeSetup.tuition_fee || feeSetup.tuition_fee <= 0) { toast('Enter the monthly tuition fee.', true); return; }
   setSaving(true);
@@ -2816,7 +2784,7 @@ window.saveStudent = async function(){
     var created = r.data || r;
     var sid = created.student_id || created.studentId || '';
     // Create the student portal login: username = student_id (e.g. ST001)
-    var credsNote = 'Roll number ' + (created.roll_no || '') + ' assigned. Student signs in at /student/login.html with username ' + sid + '. They must change this password on first sign-in.';
+    var credsNote = 'Roll number ' + (created.roll_no || '') + ' assigned. Give this username and auto-generated password to the student — they sign in at /student/login.html and must change the password on first sign-in.';
     try {
       var loginEmail = (email || (sid ? sid.toLowerCase() + '@student.littleangel.school' : ''));
       await api('/auth/users', { method:'POST', body: JSON.stringify({ username: sid, email: loginEmail, password: pw, role: 'student', name: name, ref_id: sid }) });
@@ -2904,7 +2872,6 @@ window.editStudent = async function(id){
     var setVal = function (id, v) { var el = document.getElementById(id); if (el) el.value = v || ''; };
     setVal('studentGender', st.gender || 'Male');
     setVal('studentDob', st.dob ? String(st.dob).slice(0, 10) : '');
-    setVal('studentBloodGroup', st.blood_group || '');
     setVal('studentSession', st.session || currentSession());
     setVal('admissionDate', st.admission_date ? String(st.admission_date).slice(0, 10) : '');
     setVal('motherName', st.mother_name || '');
@@ -2913,8 +2880,6 @@ window.editStudent = async function(id){
     window._studentPhotoDataUrl = st.photo || null;
     var photoFile = document.getElementById('studentPhoto'); if (photoFile) photoFile.value = '';
     setPhotoPreview(st.photo || null);
-    var pwEl = document.getElementById('studentPassword');
-    if (pwEl) { pwEl.removeAttribute('required'); pwEl.value = ''; pwEl.placeholder = 'Leave blank to keep the current password'; }
     var creds = document.getElementById('studentCreds'); if (creds) creds.style.display = 'none';
     var titleEl = document.querySelector('#addStudentModal .modal-title');
     if (titleEl) titleEl.textContent = 'Edit Student';
