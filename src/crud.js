@@ -1,5 +1,5 @@
 // Generic CRUD router factory for simple tables (classes, subjects, exams,
-// payroll, academic year, settings). Keeps responses standard {success, data}.
+// payroll, academic year). Keeps responses standard {success, data}.
 const express = require('express');
 const db = require('./db');
 const { checkRole } = require('./auth');
