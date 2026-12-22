@@ -111,6 +111,16 @@
   .sign .lbl{font-size:7.5px;font-weight:700;letter-spacing:1.2px;color:var(--ink);text-transform:uppercase}
   .return{position:absolute;left:0;right:0;bottom:62px;text-align:center;font-size:8px;color:var(--text);padding:0 24px}
 
+  /* ---------- Small screens: card scales to fit, print untouched ---------- */
+  @media screen and (max-width:420px){
+    body{padding:20px 6px}
+    .cards{gap:18px}
+    .toolbar button,.toolbar a{min-height:44px;display:inline-flex;align-items:center}
+  }
+  @media screen and (max-width:356px){
+    .card{transform:scale(.88);margin:-32px 0}
+  }
+
   /* ---------- Print: front + back side by side, colours exact ---------- */
   @media print{
     @page{size:A4 landscape;margin:10mm}

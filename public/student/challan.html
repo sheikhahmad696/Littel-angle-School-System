@@ -43,6 +43,15 @@
     .challan-grid { grid-template-columns: 1fr; }
     .challan-copy + .challan-copy { border-left: none; border-top: 2px dashed #94a3b8; }
   }
+  @media (max-width: 576px) {
+    .challan-sheet { padding: 16px 8px 28px; }
+    .challan-copy { padding: 0 12px 16px; }
+    .challan-head { margin: 0 -12px 12px; padding: 10px 12px; }
+    .challan-head h2 { font-size: 15px; }
+    .challan-logo { height: 46px; }
+    .fee-table th, .fee-table td { padding: 5px 6px; }
+    .challan-topbar .btn { min-height: 44px; }
+  }
   @media print {
     @page { size: landscape; margin: 8mm; }
     body { background: #fff !important; }

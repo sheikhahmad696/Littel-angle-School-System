@@ -267,9 +267,93 @@ window.toggleDropdown = function (a, b) {
     if (sub && sub.classList.contains('nxl-submenu')) sub.style.maxHeight = sub.scrollHeight + 'px';
   }
 };
-if (typeof window.toggleSidebar === 'undefined') {
-  window.toggleSidebar = function () { var s = document.getElementById('sidebar'); if (s) s.classList.toggle('show'); };
+/* ---- Mobile sidebar drawer — THE single canonical implementation ----
+   Root cause of "sidebar does not open on mobile": admin-dashboard.html
+   and students.html each defined toggleSidebar() TWICE; the second
+   definition (desktop .collapsed toggle) silently overrode the first
+   (mobile .show toggle), so the hamburger never added .show and the
+   off-canvas sidebar stayed hidden. Other pages had their own copies.
+   This version is (re)assigned on DOMContentLoaded — after every inline
+   page script has been parsed — so it always wins over per-page copies,
+   and onclick="toggleSidebar()" resolves it at click time.
+   Mobile (<=992px): toggles .show drawer + dim overlay + body scroll lock.
+   Desktop (>992px): toggles .collapsed exactly as before (pages without
+   collapsed CSS simply see no visual change, as with the old .show). */
+function lasSidebarEl() { return document.getElementById('sidebar'); }
+function lasIsMobileNav() { return window.innerWidth <= 992; }
+function lasOverlayEl(create) {
+  var o = document.querySelector('.las-overlay');
+  if (!o && create) {
+    o = document.createElement('div');
+    o.className = 'las-overlay';
+    o.setAttribute('aria-hidden', 'true');
+    document.body.appendChild(o);
+  }
+  return o;
 }
+function lasSyncNav() {
+  var s = lasSidebarEl();
+  var open = !!(s && s.classList.contains('show') && lasIsMobileNav());
+  var o = lasOverlayEl(false);
+  if (o) o.classList.toggle('show', open);
+  document.body.classList.toggle('las-nav-open', open);
+  document.querySelectorAll('.hamburger-menu').forEach(function (h) {
+    h.setAttribute('aria-expanded', open ? 'true' : 'false');
+  });
+}
+function lasCloseNav() {
+  var s = lasSidebarEl();
+  if (s) s.classList.remove('show');
+  lasSyncNav();
+}
+var lasToggleSidebar = function () {
+  var s = lasSidebarEl();
+  if (!s) return;
+  if (lasIsMobileNav()) {
+    s.classList.remove('collapsed');
+    var main = document.getElementById('mainWrapper');
+    if (main) main.classList.remove('collapsed');
+    s.classList.toggle('show');
+    lasSyncNav();
+  } else {
+    s.classList.remove('show');
+    s.classList.toggle('collapsed');
+    var m = document.getElementById('mainWrapper');
+    if (m) m.classList.toggle('collapsed');
+    lasSyncNav();
+  }
+};
+window.toggleSidebar = lasToggleSidebar;
+window.closeSidebar = lasCloseNav;
+document.addEventListener('DOMContentLoaded', function () {
+  // Re-assign after inline page scripts: beats duplicate per-page copies.
+  window.toggleSidebar = lasToggleSidebar;
+  var s = lasSidebarEl();
+  if (!s) return;
+  var overlay = lasOverlayEl(true);
+  overlay.addEventListener('click', lasCloseNav);
+  // Close (X) button inside the drawer, mobile only (CSS hides it >992px).
+  if (!s.querySelector('.las-nav-close')) {
+    var btn = document.createElement('button');
+    btn.type = 'button';
+    btn.className = 'las-nav-close';
+    btn.setAttribute('aria-label', 'Close menu');
+    btn.innerHTML = '<i class="fas fa-times" aria-hidden="true"></i>';
+    btn.addEventListener('click', lasCloseNav);
+    s.appendChild(btn);
+  }
+  document.querySelectorAll('.hamburger-menu').forEach(function (h) {
+    h.setAttribute('role', 'button');
+    h.setAttribute('aria-label', 'Open menu');
+    h.setAttribute('aria-expanded', 'false');
+  });
+  s.querySelectorAll('a[href]').forEach(function (a) {
+    a.addEventListener('click', function () { if (lasIsMobileNav()) lasCloseNav(); });
+  });
+  document.addEventListener('keydown', function (e) { if (e.key === 'Escape') lasCloseNav(); });
+  window.addEventListener('resize', function () { if (!lasIsMobileNav()) lasCloseNav(); else lasSyncNav(); });
+  lasSyncNav();
+});
 if (typeof window.toggleProfileDropdown === 'undefined') {
   window.toggleProfileDropdown = function (e) { if (e) e.stopPropagation(); var d = document.getElementById('profileDropdown'); if (d) d.classList.toggle('show'); };
 }

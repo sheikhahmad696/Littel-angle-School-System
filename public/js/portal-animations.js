@@ -119,29 +119,7 @@
       if (dash && /dashboard\.html$/.test(path)) dash.classList.add('active');
     }
 
-    /* ---------- Mobile drawer overlay ---------- */
-    var sidebar = document.getElementById('sidebar');
-    if (sidebar) {
-      var overlay = document.createElement('div');
-      overlay.className = 'las-overlay';
-      overlay.setAttribute('aria-hidden', 'true');
-      document.body.appendChild(overlay);
-      var syncOverlay = function () { overlay.classList.toggle('show', sidebar.classList.contains('show')); };
-      var toggle = document.getElementById('menuToggle');
-      if (toggle) toggle.addEventListener('click', function () { setTimeout(syncOverlay, 0); });
-      overlay.addEventListener('click', function () {
-        sidebar.classList.remove('show');
-        overlay.classList.remove('show');
-      });
-      document.addEventListener('keydown', function (e) {
-        if (e.key === 'Escape') { sidebar.classList.remove('show'); overlay.classList.remove('show'); }
-      });
-      sidebar.querySelectorAll('a[href]').forEach(function (a) {
-        a.addEventListener('click', function () {
-          if (window.innerWidth <= 992) { sidebar.classList.remove('show'); overlay.classList.remove('show'); }
-        });
-      });
-    }
+    /* Mobile drawer + overlay live in /js/app.js (single canonical copy). */
 
     /* ---------- Gentle parallax on the existing Three.js hero canvas ---------- */
     var bg = document.getElementById('bg');
