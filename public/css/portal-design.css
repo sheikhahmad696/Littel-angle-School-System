@@ -382,10 +382,9 @@ body.dark-mode .table tbody tr:hover { background: rgba(227,27,35,.12) !importan
 body.dark-mode .table tbody td { border-color: rgba(255,255,255,.06) !important; }
 
 /* ==========================================================================
-   Mobile polish (<=768px, refinements <=576px) — table-to-card lists,
+   Mobile polish (<=768px, refinements <=576px) — original table lists,
    compact spacing. Desktop (>768px) is untouched. Placed last so it wins
    over the earlier mobile blocks and dark-mode rules on equal specificity.
-   data-label attributes are auto-filled from <thead> by app.js.
    ========================================================================== */
 @media (max-width: 768px) {
   /* --- Page chrome: tighter, professional spacing --- */
@@ -422,75 +421,94 @@ body.dark-mode .table tbody td { border-color: rgba(255,255,255,.06) !important;
   .stat-card p, .stat-card small { font-size: 12px; }
   .stat-icon { width: 42px; height: 42px; font-size: 18px; border-radius: 12px; }
 
-  /* --- Table-to-card: every list table becomes compact cards --- */
-  .table-container { background: transparent !important; border: none !important; box-shadow: none !important; border-radius: 0 !important; margin: 0 !important; overflow: visible; }
-  .table-container .table-responsive, .table-responsive { overflow: visible; }
-  .table { display: block; margin: 0; }
-  .table thead { display: none; }
-  .table tbody { display: block; }
-  .table tbody tr {
-    display: block; background: #fff; border: 1px solid rgba(15,23,42,.08);
-    border-radius: 16px; box-shadow: 0 4px 16px -6px rgba(15,23,42,.12);
-    padding: 12px 14px; margin-bottom: 10px;
+  /* --- Tables: original list, phone-friendly ---
+     Real table with the navy header; sideways scroll stays INSIDE the
+     container, the identity column sticks, and a soft right-edge shadow
+     hints there are more columns to scroll to. */
+  .table-container {
+    margin: 0 !important; border-radius: 16px !important; overflow: hidden;
+    max-width: 100%;
   }
-  .table tbody tr:hover { background: #fff !important; }
+  .table-responsive {
+    overflow-x: auto; overflow-y: hidden; -webkit-overflow-scrolling: touch;
+    max-width: 100%; border-radius: 12px;
+    scrollbar-width: thin; scrollbar-color: rgba(15,23,42,.25) transparent;
+    background:
+      linear-gradient(to right, #fff 30%, rgba(255,255,255,0)) left center,
+      linear-gradient(to left, #fff 30%, rgba(255,255,255,0)) right center,
+      radial-gradient(farthest-side at 0 50%, rgba(15,23,42,.16), rgba(15,23,42,0)) left center,
+      radial-gradient(farthest-side at 100% 50%, rgba(15,23,42,.20), rgba(15,23,42,0)) right center;
+    background-repeat: no-repeat;
+    background-size: 42px 100%, 42px 100%, 14px 100%, 14px 100%;
+    background-attachment: local, local, scroll, scroll;
+  }
+  .table-container .table-responsive { border-radius: 0; }
+  .table-responsive::-webkit-scrollbar { height: 5px; }
+  .table-responsive::-webkit-scrollbar-thumb { background: rgba(15,23,42,.22); border-radius: 999px; }
+  .table {
+    margin: 0; font-size: 13px; width: 100%;
+    border-collapse: separate; border-spacing: 0;
+  }
+  .table thead th {
+    padding: 11px 12px !important; font-size: 11px; white-space: nowrap;
+    vertical-align: middle;
+  }
   .table tbody td {
-    display: flex; align-items: center; justify-content: space-between; gap: 14px;
-    padding: 5px 0 !important; border: none !important; font-size: 13.5px;
-    text-align: right; min-height: 0; word-break: break-word;
+    padding: 10px 12px !important; font-size: 13px; white-space: nowrap;
+    vertical-align: middle; border-bottom: 1px solid #eef2f7 !important;
   }
-  .table tbody td::before {
-    content: attr(data-label); flex: none; text-align: left;
-    font-size: 11px; font-weight: 700; letter-spacing: .04em; text-transform: uppercase; color: #94a3b8;
+  .table tbody tr:last-child td { border-bottom: none !important; }
+  /* Sticky identity column: names/IDs stay visible while scrolling across */
+  .table thead th:first-child, .table tbody td:first-child {
+    position: sticky; left: 0; z-index: 2;
+    min-width: 118px; max-width: 178px;
+    box-shadow: 1px 0 0 #e8edf3, 9px 0 12px -9px rgba(15,23,42,.28);
   }
-  .table tbody td:first-child { font-size: 14.5px; padding-top: 0 !important; }
-  /* Empty / loading row (single colspan cell) stays a plain centered card */
-  .table tbody td[colspan] { display: block; text-align: center; padding: 18px 6px !important; }
-  .table tbody td[colspan]::before { content: none; }
-  /* Actions footer row */
-  .table tbody td[data-label="Actions"] {
-    border-top: 1px solid #f1f5f9 !important; margin-top: 8px; padding-top: 10px !important;
-    justify-content: stretch;
+  .table thead th:first-child { z-index: 3; }
+  .table tbody td:first-child { background: #fff; }
+  .table tbody tr:hover td:first-child { background: #fff5f5; }
+  /* Empty / loading row spans the table, never sticks */
+  .table tbody td[colspan] {
+    position: static; max-width: none; box-shadow: none;
+    white-space: normal; text-align: center; padding: 18px 12px !important;
   }
-  .table tbody td[data-label="Actions"]::before { content: none; }
-  .table tbody td[data-label="Actions"] .action-icons,
-  .table tbody td[data-label="Actions"] .d-flex { display: flex; width: 100%; gap: 6px; }
-  .table tbody td[data-label="Actions"] .action-icon,
-  .table tbody td[data-label="Actions"] .btn {
-    flex: 1 1 0; min-height: 44px; height: 44px; border-radius: 11px;
-    display: inline-flex; align-items: center; justify-content: center; font-size: 15px;
+  /* Students: pin ID + name/roll together */
+  #studentsTable thead th:nth-child(1), #studentsTable tbody td:nth-child(1) {
+    width: 70px; min-width: 70px; max-width: 70px; box-shadow: none;
+    font-size: 12.5px; color: #64748b;
   }
-  .badge, .status-badge, .fee-badge { padding: 4px 10px; font-size: 11.5px; }
-
-  /* --- Students card: avatar+name+roll header, class/status right --- */
-  #studentsTable tbody tr {
-    display: grid; grid-template-columns: minmax(0,1fr) auto; column-gap: 10px; row-gap: 2px;
-    grid-template-areas: "student status" "student class" "id id" "parent parent" "contact contact" "att att" "fee fee" "actions actions";
+  #studentsTable thead th:nth-child(2), #studentsTable tbody td:nth-child(2) {
+    position: sticky; left: 70px; z-index: 2;
+    min-width: 172px; max-width: 204px;
+    box-shadow: 1px 0 0 #e8edf3, 9px 0 12px -9px rgba(15,23,42,.28);
   }
-  #studentsTable tbody td { text-align: left; }
-  #studentsTable tbody td:nth-child(1) { grid-area: id; font-size: 12px; color: #94a3b8; }
-  #studentsTable tbody td:nth-child(1)::before { content: none; }
-  #studentsTable tbody td:nth-child(2) { grid-area: student; padding: 0 !important; }
-  #studentsTable tbody td:nth-child(2)::before { content: none; }
-  #studentsTable tbody td:nth-child(3) { grid-area: class; justify-content: flex-end; padding: 0 !important; }
-  #studentsTable tbody td:nth-child(3)::before { content: none; }
-  #studentsTable tbody td:nth-child(3) strong {
-    background: #eef2ff; color: var(--las-navy-800); border-radius: 999px;
-    padding: 4px 11px; font-size: 12px; white-space: nowrap;
+  #studentsTable thead th:nth-child(2) { z-index: 3; }
+  #studentsTable tbody td:nth-child(2) { background: #fff; }
+  #studentsTable tbody tr:hover td:nth-child(2) { background: #fff5f5; }
+  #studentsTable .student-info { gap: 9px; min-width: 0; }
+  #studentsTable .student-avatar { width: 36px; height: 36px; border-radius: 50%; font-size: 13px; }
+  #studentsTable .student-info img { width: 36px !important; height: 36px !important; }
+  #studentsTable .student-name {
+    font-size: 13.5px; margin-bottom: 1px;
+    white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 118px;
   }
-  #studentsTable tbody td:nth-child(4) { grid-area: parent; margin-top: 6px; }
-  #studentsTable tbody td:nth-child(5) { grid-area: contact; }
-  #studentsTable tbody td:nth-child(6) { grid-area: att; }
-  #studentsTable tbody td:nth-child(7) { grid-area: fee; }
-  #studentsTable tbody td:nth-child(8) { grid-area: status; justify-content: flex-end; padding: 0 !important; }
-  #studentsTable tbody td:nth-child(8)::before { content: none; }
-  #studentsTable tbody td:nth-child(9) { grid-area: actions; }
-  #studentsTable .student-info { gap: 10px; min-width: 0; }
-  #studentsTable .student-avatar { width: 46px; height: 46px; border-radius: 50%; font-size: 16px; }
-  #studentsTable .student-info img { width: 46px !important; height: 46px !important; }
-  #studentsTable .student-name { font-size: 15px; margin-bottom: 1px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-  #studentsTable .student-roll { font-size: 12px; }
-  #studentsTable .attendance-cell { min-width: 0; }
+  #studentsTable .student-roll { font-size: 11.5px; white-space: nowrap; }
+  #studentsTable tbody td:nth-child(3) strong { white-space: nowrap; }
+  .student-info, .teacher-info { gap: 9px; }
+  .student-avatar, .teacher-avatar { width: 36px; height: 36px; font-size: 13px; }
+  .student-info img, .teacher-info img { width: 36px !important; height: 36px !important; }
+  .student-name, .teacher-name { font-size: 13.5px; margin-bottom: 1px; white-space: nowrap; }
+  .student-roll, .teacher-id { font-size: 11.5px; white-space: nowrap; }
+  .badge, .status-badge, .fee-badge, .subject-tag {
+    padding: 4px 10px; font-size: 11.5px; white-space: nowrap;
+  }
+  /* Compact action buttons, still easy to tap */
+  .table .action-icons { flex-wrap: nowrap; gap: 4px; }
+  .table .action-icon { width: 36px; height: 36px; min-width: 36px; border-radius: 9px; font-size: 14px; }
+  .table .btn-sm {
+    min-height: 36px; padding: 6px 11px; font-size: 12.5px; white-space: nowrap;
+  }
+  .table .form-control, .table .form-select { min-height: 38px; font-size: 13px; }
 
   /* --- Pagination: compact centered --- */
   .pagination-container { overflow: visible; margin-top: 4px; }
@@ -506,15 +524,40 @@ body.dark-mode .table tbody td { border-color: rgba(255,255,255,.06) !important;
   .modal-footer .btn { flex: 1 1 0; margin: 0; min-height: 46px; }
   .modal-header { padding: 14px 16px; }
 
-  /* Dark mode cards */
-  body.dark-mode .table tbody tr { background: var(--las-navy-800); border-color: rgba(255,255,255,.09); }
-  body.dark-mode .table tbody tr:hover { background: var(--las-navy-800) !important; }
-  body.dark-mode .table tbody td[data-label="Actions"] { border-top-color: rgba(255,255,255,.08) !important; }
-  body.dark-mode #studentsTable tbody td:nth-child(3) strong { background: rgba(255,255,255,.12); color: #f1f5f9; }
+  /* Dark mode tables */
+  body.dark-mode .table-responsive {
+    background:
+      linear-gradient(to right, var(--las-navy-800) 30%, rgba(30,41,59,0)) left center,
+      linear-gradient(to left, var(--las-navy-800) 30%, rgba(30,41,59,0)) right center,
+      radial-gradient(farthest-side at 0 50%, rgba(0,0,0,.45), rgba(0,0,0,0)) left center,
+      radial-gradient(farthest-side at 100% 50%, rgba(0,0,0,.55), rgba(0,0,0,0)) right center;
+    background-repeat: no-repeat;
+    background-size: 42px 100%, 42px 100%, 14px 100%, 14px 100%;
+    background-attachment: local, local, scroll, scroll;
+    scrollbar-color: rgba(255,255,255,.28) transparent;
+  }
+  body.dark-mode .table tbody td { border-bottom-color: rgba(255,255,255,.07) !important; }
+  body.dark-mode .table tbody td:first-child,
+  body.dark-mode #studentsTable tbody td:nth-child(2) { background: var(--las-navy-800); }
+  body.dark-mode .table thead th:first-child,
+  body.dark-mode #studentsTable thead th:nth-child(1),
+  body.dark-mode #studentsTable thead th:nth-child(2) {
+    box-shadow: 1px 0 0 rgba(255,255,255,.14), 9px 0 12px -9px rgba(0,0,0,.6);
+  }
+  body.dark-mode .table tbody td:first-child,
+  body.dark-mode #studentsTable tbody td:nth-child(2) {
+    box-shadow: 1px 0 0 rgba(255,255,255,.10), 9px 0 12px -9px rgba(0,0,0,.6);
+  }
+  body.dark-mode #studentsTable tbody td:nth-child(1) { box-shadow: none; color: #94a3b8; }
+  body.dark-mode .table tbody tr:hover td:first-child,
+  body.dark-mode #studentsTable tbody tr:hover td:nth-child(2) {
+    background: linear-gradient(rgba(227,27,35,.12), rgba(227,27,35,.12)), var(--las-navy-800);
+  }
   body.dark-mode .modal-footer { background: var(--las-navy-800); }
 }
 @media (max-width: 400px) {
   .stats-grid, .dashboard-grid { grid-template-columns: 1fr !important; }
   .page-header .btn { font-size: 13px; padding: 10px 8px; }
-  .table tbody tr { padding: 11px 12px; }
+  .table tbody td { padding: 9px 10px !important; }
+  .table thead th { padding: 10px !important; }
 }
