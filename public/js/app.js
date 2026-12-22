@@ -438,3 +438,38 @@ document.addEventListener('DOMContentLoaded', function () {
     }
   }).catch(function () { setAllCounters('—'); });
 });
+
+// Mobile table-to-card: copy each column's <thead> text into data-label on
+// its cells (portal-design.css renders them as label:value rows <=768px).
+// Runs on load and whenever a tbody is re-rendered, so every list page
+// (students, teachers, fees, attendance, classes, ...) gets labels without
+// editing each row template. Desktop is unaffected (labels unused there).
+(function () {
+  function labelTable(table) {
+    var heads = table.querySelectorAll('thead th');
+    if (!heads.length) return;
+    var labels = [];
+    heads.forEach(function (th) { labels.push(th.textContent.trim()); });
+    table.querySelectorAll('tbody tr').forEach(function (tr) {
+      var cells = tr.children;
+      if (cells.length === 1 && cells[0].hasAttribute('colspan')) return;
+      for (var i = 0; i < cells.length && i < labels.length; i++) {
+        if (cells[i].tagName === 'TD' && !cells[i].hasAttribute('data-label')) {
+          cells[i].setAttribute('data-label', labels[i]);
+        }
+      }
+    });
+  }
+  function labelAll() { document.querySelectorAll('table.table').forEach(labelTable); }
+  document.addEventListener('DOMContentLoaded', function () {
+    labelAll();
+    if (window.MutationObserver) {
+      var pending = false;
+      new MutationObserver(function () {
+        if (pending) return;
+        pending = true;
+        requestAnimationFrame(function () { pending = false; labelAll(); });
+      }).observe(document.body, { childList: true, subtree: true });
+    }
+  });
+})();

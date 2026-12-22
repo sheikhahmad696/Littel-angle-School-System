@@ -380,3 +380,141 @@ body.dark-mode .stat-card, body.dark-mode .card, body.dark-mode .table-container
 body.dark-mode .stat-card h3, body.dark-mode .card-header h5 { color: #f1f5f9; }
 body.dark-mode .table tbody tr:hover { background: rgba(227,27,35,.12) !important; }
 body.dark-mode .table tbody td { border-color: rgba(255,255,255,.06) !important; }
+
+/* ==========================================================================
+   Mobile polish (<=768px, refinements <=576px) — table-to-card lists,
+   compact spacing. Desktop (>768px) is untouched. Placed last so it wins
+   over the earlier mobile blocks and dark-mode rules on equal specificity.
+   data-label attributes are auto-filled from <thead> by app.js.
+   ========================================================================== */
+@media (max-width: 768px) {
+  /* --- Page chrome: tighter, professional spacing --- */
+  .main-wrapper > div[style*="padding: 30px"] { padding: 14px 14px 20px !important; }
+  .header { padding: 10px 12px; gap: 8px; }
+  .header-right { gap: 6px; }
+  .header-icon, .hamburger-menu { min-width: 42px; min-height: 42px; border-radius: 11px; }
+  .user-avatar { width: 42px; height: 42px; }
+  .notification-badge { top: -4px; right: -4px; }
+  .page-header { padding: 14px 16px !important; margin: 12px 14px 0; border-radius: 16px; gap: 10px; }
+  .page-header h5 { font-size: 1.1rem; margin-bottom: 2px; }
+  .page-header .breadcrumb { flex-wrap: nowrap; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; font-size: 12.5px; margin: 0; }
+  .page-header .breadcrumb-item { white-space: nowrap; }
+  /* Add New / Export: side-by-side half width, not giant stacked pills */
+  .page-header > div:last-child { display: flex; gap: 8px; width: 100%; }
+  .page-header .btn { flex: 1 1 0; width: auto; margin: 0 !important; padding: 10px 12px; font-size: 14px; white-space: nowrap; }
+  .card, .attendance-card, .activity-card, .schedule-card, .task-card { border-radius: 16px !important; }
+  .card-body { padding: 14px; }
+  .footer { padding: 16px 14px; font-size: 13px; }
+
+  /* --- Filters: compact card, Class+Status side by side, search below --- */
+  .filter-section { padding: 14px !important; margin-bottom: 14px !important; border-radius: 16px !important; }
+  .filter-section .row { display: grid !important; grid-template-columns: 1fr 1fr; gap: 10px; margin: 0; }
+  .filter-section .row > [class*="col-"] { width: auto; max-width: none; padding: 0; margin: 0 !important; }
+  .filter-section .row > .col-md-6, .filter-section .row > .col-md-12 { grid-column: span 2; }
+  .filter-section .form-label { font-size: 12.5px; margin-bottom: 5px !important; }
+  .filter-section .form-control, .filter-section .form-select { padding: 9px 12px; font-size: 14px; min-height: 44px; }
+  .filter-section .input-group-text { padding: 9px 10px; }
+
+  /* --- Stat cards: 2-col compact --- */
+  .stats-grid, .dashboard-grid, .subjects-grid { grid-template-columns: repeat(2, 1fr) !important; gap: 10px !important; }
+  .stat-card { padding: 14px !important; border-radius: 16px !important; }
+  .stat-card h3 { font-size: 1.35rem; margin: 6px 0 2px; }
+  .stat-card p, .stat-card small { font-size: 12px; }
+  .stat-icon { width: 42px; height: 42px; font-size: 18px; border-radius: 12px; }
+
+  /* --- Table-to-card: every list table becomes compact cards --- */
+  .table-container { background: transparent !important; border: none !important; box-shadow: none !important; border-radius: 0 !important; margin: 0 !important; overflow: visible; }
+  .table-container .table-responsive, .table-responsive { overflow: visible; }
+  .table { display: block; margin: 0; }
+  .table thead { display: none; }
+  .table tbody { display: block; }
+  .table tbody tr {
+    display: block; background: #fff; border: 1px solid rgba(15,23,42,.08);
+    border-radius: 16px; box-shadow: 0 4px 16px -6px rgba(15,23,42,.12);
+    padding: 12px 14px; margin-bottom: 10px;
+  }
+  .table tbody tr:hover { background: #fff !important; }
+  .table tbody td {
+    display: flex; align-items: center; justify-content: space-between; gap: 14px;
+    padding: 5px 0 !important; border: none !important; font-size: 13.5px;
+    text-align: right; min-height: 0; word-break: break-word;
+  }
+  .table tbody td::before {
+    content: attr(data-label); flex: none; text-align: left;
+    font-size: 11px; font-weight: 700; letter-spacing: .04em; text-transform: uppercase; color: #94a3b8;
+  }
+  .table tbody td:first-child { font-size: 14.5px; padding-top: 0 !important; }
+  /* Empty / loading row (single colspan cell) stays a plain centered card */
+  .table tbody td[colspan] { display: block; text-align: center; padding: 18px 6px !important; }
+  .table tbody td[colspan]::before { content: none; }
+  /* Actions footer row */
+  .table tbody td[data-label="Actions"] {
+    border-top: 1px solid #f1f5f9 !important; margin-top: 8px; padding-top: 10px !important;
+    justify-content: stretch;
+  }
+  .table tbody td[data-label="Actions"]::before { content: none; }
+  .table tbody td[data-label="Actions"] .action-icons,
+  .table tbody td[data-label="Actions"] .d-flex { display: flex; width: 100%; gap: 6px; }
+  .table tbody td[data-label="Actions"] .action-icon,
+  .table tbody td[data-label="Actions"] .btn {
+    flex: 1 1 0; min-height: 44px; height: 44px; border-radius: 11px;
+    display: inline-flex; align-items: center; justify-content: center; font-size: 15px;
+  }
+  .badge, .status-badge, .fee-badge { padding: 4px 10px; font-size: 11.5px; }
+
+  /* --- Students card: avatar+name+roll header, class/status right --- */
+  #studentsTable tbody tr {
+    display: grid; grid-template-columns: minmax(0,1fr) auto; column-gap: 10px; row-gap: 2px;
+    grid-template-areas: "student status" "student class" "id id" "parent parent" "contact contact" "att att" "fee fee" "actions actions";
+  }
+  #studentsTable tbody td { text-align: left; }
+  #studentsTable tbody td:nth-child(1) { grid-area: id; font-size: 12px; color: #94a3b8; }
+  #studentsTable tbody td:nth-child(1)::before { content: none; }
+  #studentsTable tbody td:nth-child(2) { grid-area: student; padding: 0 !important; }
+  #studentsTable tbody td:nth-child(2)::before { content: none; }
+  #studentsTable tbody td:nth-child(3) { grid-area: class; justify-content: flex-end; padding: 0 !important; }
+  #studentsTable tbody td:nth-child(3)::before { content: none; }
+  #studentsTable tbody td:nth-child(3) strong {
+    background: #eef2ff; color: var(--las-navy-800); border-radius: 999px;
+    padding: 4px 11px; font-size: 12px; white-space: nowrap;
+  }
+  #studentsTable tbody td:nth-child(4) { grid-area: parent; margin-top: 6px; }
+  #studentsTable tbody td:nth-child(5) { grid-area: contact; }
+  #studentsTable tbody td:nth-child(6) { grid-area: att; }
+  #studentsTable tbody td:nth-child(7) { grid-area: fee; }
+  #studentsTable tbody td:nth-child(8) { grid-area: status; justify-content: flex-end; padding: 0 !important; }
+  #studentsTable tbody td:nth-child(8)::before { content: none; }
+  #studentsTable tbody td:nth-child(9) { grid-area: actions; }
+  #studentsTable .student-info { gap: 10px; min-width: 0; }
+  #studentsTable .student-avatar { width: 46px; height: 46px; border-radius: 50%; font-size: 16px; }
+  #studentsTable .student-info img { width: 46px !important; height: 46px !important; }
+  #studentsTable .student-name { font-size: 15px; margin-bottom: 1px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  #studentsTable .student-roll { font-size: 12px; }
+  #studentsTable .attendance-cell { min-width: 0; }
+
+  /* --- Pagination: compact centered --- */
+  .pagination-container { overflow: visible; margin-top: 4px; }
+  .pagination-container .d-flex { flex-direction: column; gap: 8px !important; text-align: center; }
+  .pagination { justify-content: center; margin: 0; flex-wrap: wrap; }
+  .page-link { min-width: 38px; min-height: 38px; padding: 6px 10px; font-size: 13.5px; }
+
+  /* --- Modals: near full width, sticky footer, side-by-side buttons --- */
+  .modal-dialog { margin: 12px; max-width: calc(100vw - 24px); }
+  .modal-content { border-radius: 18px !important; max-height: calc(100dvh - 24px); }
+  .modal-body { overflow-y: auto; padding: 16px; }
+  .modal-footer { position: sticky; bottom: 0; background: #fff; display: flex; gap: 8px; padding: 12px 16px; }
+  .modal-footer .btn { flex: 1 1 0; margin: 0; min-height: 46px; }
+  .modal-header { padding: 14px 16px; }
+
+  /* Dark mode cards */
+  body.dark-mode .table tbody tr { background: var(--las-navy-800); border-color: rgba(255,255,255,.09); }
+  body.dark-mode .table tbody tr:hover { background: var(--las-navy-800) !important; }
+  body.dark-mode .table tbody td[data-label="Actions"] { border-top-color: rgba(255,255,255,.08) !important; }
+  body.dark-mode #studentsTable tbody td:nth-child(3) strong { background: rgba(255,255,255,.12); color: #f1f5f9; }
+  body.dark-mode .modal-footer { background: var(--las-navy-800); }
+}
+@media (max-width: 400px) {
+  .stats-grid, .dashboard-grid { grid-template-columns: 1fr !important; }
+  .page-header .btn { font-size: 13px; padding: 10px 8px; }
+  .table tbody tr { padding: 11px 12px; }
+}
