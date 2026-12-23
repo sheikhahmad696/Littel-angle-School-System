@@ -70,6 +70,15 @@ CREATE TABLE IF NOT EXISTS students (
   emergency_contact VARCHAR(20),
   photo TEXT,               -- JPEG data URL (resized client-side), shown on the ID card
   session VARCHAR(20),      -- academic session, e.g. '2026-2027'
+  first_name VARCHAR(100),  -- name split for the section-wise student form;
+  last_name VARCHAR(100),   -- students.name stays "First Last" for list/card/challan
+  b_form_number VARCHAR(50),
+  documents TEXT,           -- JSON array of {name,type,data_url} (images/PDF, max 5)
+  emergency_contact_name VARCHAR(100),
+  emergency_contact_address TEXT,
+  pickup_person_name VARCHAR(100),
+  pickup_person_contact VARCHAR(50),
+  notes TEXT,
   status VARCHAR(20) DEFAULT 'active' CHECK (status IN ('active','inactive')),
   created_at TIMESTAMPTZ DEFAULT NOW(),
   updated_at TIMESTAMPTZ DEFAULT NOW(),

@@ -155,6 +155,61 @@ const PHOTO = 'data:image/jpeg;base64,/9j/4AAQSkZJRgABAQEASABIAAD/2wBDAP////////
   r = await call(`/api/students/${sid}`, studentAuth);
   check('student own record has no qr_payload', r.status === 200 && !r.body.data.qr_payload, JSON.stringify(Object.keys(r.body.data || {})));
 
+  // ---- Section-wise form: name split + new fields + documents ----
+  const DOC_PDF = { name: 'b-form.pdf', type: 'application/pdf', data_url: 'data:application/pdf;base64,JVBERi0xLjQK' };
+  const DOC_IMG = { name: 'birth-cert.jpg', type: 'image/jpeg', data_url: PHOTO };
+  r = await call('/api/students', { ...auth, method: 'POST', body: JSON.stringify({
+    first_name: 'Ayesha', last_name: 'Khan', class: '10', parent_name: 'Father Khan', contact: '03001234567',
+    mother_name: 'Mother Khan', b_form_number: '35202-1234567-1', documents: [DOC_PDF, DOC_IMG],
+    emergency_contact_name: 'Uncle', emergency_contact: '03007654321', emergency_contact_address: 'Garden Town',
+    pickup_person_name: 'Driver Ali', pickup_person_contact: '03009998887', notes: 'Admin note' }) });
+  check('section form create -> 201', r.status === 201, `got ${r.status} ${JSON.stringify(r.body).slice(0, 300)}`);
+  const sec = r.body.data || {};
+  check('name combined First Last', sec.name === 'Ayesha Khan' && sec.first_name === 'Ayesha' && sec.last_name === 'Khan', JSON.stringify({ n: sec.name, f: sec.first_name, l: sec.last_name }));
+  check('new fields stored', sec.b_form_number === '35202-1234567-1' && sec.emergency_contact_name === 'Uncle'
+    && sec.emergency_contact_address === 'Garden Town' && sec.pickup_person_name === 'Driver Ali'
+    && sec.pickup_person_contact === '03009998887' && sec.notes === 'Admin note');
+  const secDocs = JSON.parse(sec.documents || '[]');
+  check('documents stored as JSON (2 files)', secDocs.length === 2 && secDocs[0].name === 'b-form.pdf' && secDocs[1].type === 'image/jpeg');
+  const secId = sec.student_id;
+
+  // Edit without documents preserves them; rename via first/last recombines.
+  r = await call(`/api/students/${secId}`, { ...auth, method: 'PUT', body: JSON.stringify({ first_name: 'Ayesha', last_name: 'Khan Bibi', notes: 'Updated' }) });
+  check('section edit -> 200', r.status === 200, `got ${r.status}`);
+  r = await call(`/api/students/${secId}`, auth);
+  check('edit preserved documents', JSON.parse(r.body.data.documents || '[]').length === 2);
+  check('edit recombined name', r.body.data.name === 'Ayesha Khan Bibi' && r.body.data.notes === 'Updated', r.body.data.name);
+
+  // Replacing documents works; empty array clears them.
+  r = await call(`/api/students/${secId}`, { ...auth, method: 'PUT', body: JSON.stringify({ documents: [DOC_PDF] }) });
+  r = await call(`/api/students/${secId}`, auth);
+  check('documents replaced (1 file)', JSON.parse(r.body.data.documents || '[]').length === 1);
+  r = await call(`/api/students/${secId}`, { ...auth, method: 'PUT', body: JSON.stringify({ documents: [] }) });
+  r = await call(`/api/students/${secId}`, auth);
+  check('documents cleared with empty array', !r.body.data.documents);
+
+  // Document validation: count, type, per-file size.
+  r = await call('/api/students', { ...auth, method: 'POST', body: JSON.stringify({
+    first_name: 'Many', class: '10', parent_name: 'P', contact: '1', documents: [DOC_PDF, DOC_PDF, DOC_PDF, DOC_PDF, DOC_PDF, DOC_PDF] }) });
+  check('6 documents -> 400', r.status === 400 && /at most 5/.test(r.body.message), JSON.stringify(r.body));
+  r = await call('/api/students', { ...auth, method: 'POST', body: JSON.stringify({
+    first_name: 'Bad', class: '10', parent_name: 'P', contact: '1',
+    documents: [{ name: 'x.html', type: 'text/html', data_url: 'data:text/html;base64,PHNjcmlwdD4=' }] }) });
+  check('non-image/PDF document -> 400', r.status === 400, `got ${r.status}`);
+  r = await call('/api/students', { ...auth, method: 'POST', body: JSON.stringify({
+    first_name: 'Big', class: '10', parent_name: 'P', contact: '1',
+    documents: [{ name: 'big.pdf', type: 'application/pdf', data_url: 'data:application/pdf;base64,' + 'A'.repeat(800 * 1024) }] }) });
+  check('document over 500 KB -> 400', r.status === 400 && /too large/.test(r.body.message), `got ${r.status}`);
+
+  // Legacy name-only create still works and splits the name.
+  r = await call('/api/students', { ...auth, method: 'POST', body: JSON.stringify({
+    name: 'Legacy Name Student', class: '10', parent_name: 'P', contact: '1' }) });
+  check('legacy name-only create splits first/last', r.status === 201 && r.body.data.first_name === 'Legacy' && r.body.data.last_name === 'Name Student', JSON.stringify(r.body.data).slice(0, 200));
+
+  // List endpoint omits the heavy documents payload.
+  r = await call('/api/students?limit=100', auth);
+  check('list omits documents column', r.status === 200 && r.body.data.every((x) => !('documents' in x)));
+
   server.close();
   console.log(`\n${passed} passed, ${failed} failed.`);
   if (failed) process.exit(1);

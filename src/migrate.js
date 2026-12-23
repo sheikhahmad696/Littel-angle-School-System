@@ -11,6 +11,18 @@ const STATEMENTS = [
   // shown on the ID card, e.g. '2026-2027'.
   'ALTER TABLE students ADD COLUMN IF NOT EXISTS photo TEXT',
   'ALTER TABLE students ADD COLUMN IF NOT EXISTS session VARCHAR(20)',
+  // Section-wise student form (Personal / Emergency / Pickup / Admin):
+  // name split, B-Form, uploaded documents (JSON data URLs), emergency
+  // contact name/address, pickup person, admin notes.
+  'ALTER TABLE students ADD COLUMN IF NOT EXISTS first_name VARCHAR(100)',
+  'ALTER TABLE students ADD COLUMN IF NOT EXISTS last_name VARCHAR(100)',
+  'ALTER TABLE students ADD COLUMN IF NOT EXISTS b_form_number VARCHAR(50)',
+  'ALTER TABLE students ADD COLUMN IF NOT EXISTS documents TEXT',
+  'ALTER TABLE students ADD COLUMN IF NOT EXISTS emergency_contact_name VARCHAR(100)',
+  'ALTER TABLE students ADD COLUMN IF NOT EXISTS emergency_contact_address TEXT',
+  'ALTER TABLE students ADD COLUMN IF NOT EXISTS pickup_person_name VARCHAR(100)',
+  'ALTER TABLE students ADD COLUMN IF NOT EXISTS pickup_person_contact VARCHAR(50)',
+  'ALTER TABLE students ADD COLUMN IF NOT EXISTS notes TEXT',
   // Auto roll numbers (LA-0001, LA-0002, …) must be unique school-wide.
   // Existing hand-typed roll numbers are untouched by this partial index.
   `CREATE UNIQUE INDEX IF NOT EXISTS idx_students_la_roll_unique
