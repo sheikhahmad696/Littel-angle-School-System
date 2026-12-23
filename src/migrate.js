@@ -64,6 +64,8 @@ const STATEMENTS = [
      UNIQUE (class_id, lecture_no),
      UNIQUE (teacher_id, lecture_no)
    )`,
+  // Fee voucher office notes (Create Fee Voucher modal).
+  'ALTER TABLE fees ADD COLUMN IF NOT EXISTS notes TEXT',
   // Auto roll numbers (LA-0001, LA-0002, …) must be unique school-wide.
   // Existing hand-typed roll numbers are untouched by this partial index.
   `CREATE UNIQUE INDEX IF NOT EXISTS idx_students_la_roll_unique

@@ -1268,6 +1268,7 @@ body.dark-mode .hamburger-menu:hover {
 </head>
 <body>
 <script src="/js/app.js"></script>
+<script src="/js/charts.js"></script>
 <script>
 /* Real-data guard: require a signed-in session, and attach the JWT to every
    API call made by this page (the original pages called /api without a token). */
@@ -1397,7 +1398,7 @@ body.dark-mode .hamburger-menu:hover {
         </ul>
 
         <!-- Exams dropdown with Icons -->
-        <!-- <div class="sidebar-menu-item nxl-hasmenu" onclick="toggleDropdown(event, this)">
+        <div class="sidebar-menu-item nxl-hasmenu" onclick="toggleDropdown(event, this)">
             <i class="fas fa-pen-to-square"></i>
             <span>Exams</span>
             <i class="fas fa-chevron-right nxl-arrow" style="margin-left: auto; font-size: 12px;"></i>
@@ -1409,7 +1410,7 @@ body.dark-mode .hamburger-menu:hover {
             <li class="nxl-item"><a class="nxl-link" href="/admin/exams.html"><i class="fas fa-tag me-2"></i>Exam Types</a></li>
             <li class="nxl-item"><a class="nxl-link" href="/admin/exams.html"><i class="fas fa-user-shield me-2"></i>Assign Invigilator</a></li>
             <li class="nxl-item"><a class="nxl-link" href="/admin/exams.html"><i class="fas fa-chart-bar me-2"></i>Result Analytics</a></li>
-        </ul> -->
+        </ul>
 
         <!-- Fee dropdown with Icons -->
         <div class="sidebar-menu-item nxl-hasmenu" onclick="toggleDropdown(event, this)">
@@ -1419,12 +1420,12 @@ body.dark-mode .hamburger-menu:hover {
         </div>
         <ul class="nxl-submenu">
             <li class="nxl-item"><a class="nxl-link" href="/admin/fees.html"><i class="fas fa-cog me-2"></i>Fee Management</a></li>
-            <!-- <li class="nxl-item"><a class="nxl-link" href="/admin/fees.html"><i class="fas fa-table-list me-2"></i>Fee Structure</a></li>
+            <li class="nxl-item"><a class="nxl-link" href="/admin/fees.html"><i class="fas fa-table-list me-2"></i>Fee Structure</a></li>
             <li class="nxl-item"><a class="nxl-link" href="/admin/fees.html"><i class="fas fa-exclamation-triangle me-2"></i>Apply Fine</a></li>
             <li class="nxl-item"><a class="nxl-link" href="/admin/fees.html"><i class="fas fa-file-invoice me-2"></i>Generate Voucher</a></li>
             <li class="nxl-item"><a class="nxl-link" href="/admin/fees.html"><i class="fas fa-chart-pie me-2"></i>Monthly Collection</a></li>
             <li class="nxl-item"><a class="nxl-link" href="/admin/fees.html"><i class="fas fa-credit-card me-2"></i>Record Payment</a></li>
-            <li class="nxl-item"><a class="nxl-link" href="/admin/fees.html"><i class="fas fa-chart-line me-2"></i>Track Payments</a></li> -->
+            <li class="nxl-item"><a class="nxl-link" href="/admin/fees.html"><i class="fas fa-chart-line me-2"></i>Track Payments</a></li>
         </ul>
 
         <!-- Attendance dropdown with Icons -->
@@ -1435,10 +1436,10 @@ body.dark-mode .hamburger-menu:hover {
         </div>
         <ul class="nxl-submenu">
             <li class="nxl-item"><a class="nxl-link" href="/admin/attendance.html"><i class="fas fa-cog me-2"></i>Attendance Management</a></li>
-            <!-- <li class="nxl-item"><a class="nxl-link" href="/admin/attendance.html"><i class="fas fa-file-alt me-2"></i>Attendance Report</a></li>
+            <li class="nxl-item"><a class="nxl-link" href="/admin/attendance.html"><i class="fas fa-file-alt me-2"></i>Attendance Report</a></li>
             <li class="nxl-item"><a class="nxl-link" href="/admin/attendance.html"><i class="fas fa-chart-simple me-2"></i>Attendance Summary</a></li>
             <li class="nxl-item"><a class="nxl-link" href="/admin/attendance.html"><i class="fas fa-database me-2"></i>Attendance Records</a></li>
-            <li class="nxl-item"><a class="nxl-link" href="/admin/attendance.html"><i class="fas fa-user-check me-2"></i>Student Attendance</a></li> -->
+            <li class="nxl-item"><a class="nxl-link" href="/admin/attendance.html"><i class="fas fa-user-check me-2"></i>Student Attendance</a></li>
         </ul>
 
         <a href="#" data-logout onclick="logout();return false" class="sidebar-menu-item">
@@ -1805,135 +1806,78 @@ document.addEventListener('DOMContentLoaded', function() {
 });
 
 async function initCharts() {
-    // Real data for both charts (0s when nothing is recorded yet).
-    try {
-      var today = new Date().toISOString().slice(0, 10);
-      var sToday = await apiList('/attendance/students?date=' + today);
-      var tToday = await apiList('/attendance/teachers?date=' + today);
-      var count = function (list, st) { return list.filter(function (r) { return r.status === st; }).length; };
-      window._todayDist = [
-        count(sToday, 'present') + count(tToday, 'present'),
-        count(sToday, 'absent') + count(tToday, 'absent'),
-        count(sToday, 'leave') + count(tToday, 'leave') + count(sToday, 'late') + count(tToday, 'late')
-      ];
-      var days = [], sCounts = [], tCounts = [];
-      for (var i = 6; i >= 0; i--) {
-        var d = new Date(); d.setDate(d.getDate() - i);
-        days.push(d.toLocaleDateString('en-GB', { day: 'numeric', month: 'short' }));
-        var iso = d.toISOString().slice(0, 10);
-        sCounts.push(window._attByDay ? (window._attByDay.students[iso] || 0) : 0);
-        tCounts.push(window._attByDay ? (window._attByDay.teachers[iso] || 0) : 0);
-      }
-      window._weeklyDays = days; window._weeklyStudents = sCounts; window._weeklyTeachers = tCounts;
-      var sAll = await apiList('/attendance/students?limit=100');
-      var tAll = await apiList('/attendance/teachers?limit=100');
-      var byDay = { students: {}, teachers: {} };
-      sAll.forEach(function (r) { if (r.status === 'present' && r.date) byDay.students[r.date] = (byDay.students[r.date] || 0) + 1; });
-      tAll.forEach(function (r) { if (r.status === 'present' && r.date) byDay.teachers[r.date] = (byDay.teachers[r.date] || 0) + 1; });
-      window._attByDay = byDay;
-      for (var j = 0; j < 7; j++) {
-        var dd = new Date(); dd.setDate(dd.getDate() - (6 - j));
-        var k = dd.toISOString().slice(0, 10);
-        sCounts[j] = byDay.students[k] || 0; tCounts[j] = byDay.teachers[k] || 0;
-      }
-    } catch (e) { /* charts stay at 0 when data cannot load */ }
-    // Weekly Trend Chart
-    var weeklyOptions = {
-        chart: {
-            type: 'line',
-            height: 300,
-            toolbar: { show: false },
-            animations: {
-                enabled: true,
-                easing: 'easeinout',
-                speed: 800
-            }
-        },
+    // Real aggregates from /api/reports/charts — last 7 days present
+    // counts (students + teachers) and today's distribution. Empty
+    // state inside the card when nothing is marked yet.
+    var d = null;
+    try { var r = await api('/reports/charts'); d = r.data || r; } catch (e) { d = null; }
+    window._reportsCharts = d;
+    var weekly = d ? d.attendance_weekly : null;
+    renderChart('#weeklyTrendChart', {
+        chart: { type: 'line', height: 300 },
         series: [
-            {
-                name: 'Students present',
-                data: window._weeklyStudents || [0,0,0,0,0,0,0]
-            },
-            {
-                name: 'Teachers present',
-                data: window._weeklyTeachers || [0,0,0,0,0,0,0]
-            }
+            { name: 'Students present', data: weekly ? weekly.students_present : [] },
+            { name: 'Teachers present', data: weekly ? weekly.teachers_present : [] }
         ],
         colors: ['#e31b23', '#3b82f6'],
-        xaxis: {
-            categories: window._weeklyDays || ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'],
-            labels: {
-                style: {
-                    colors: '#6b7280',
-                    fontSize: '12px'
-                }
-            }
-        },
-        yaxis: {
-            labels: {
-                formatter: (val) => Math.round(val) + ' present'
-            }
-        },
-        stroke: {
-            curve: 'smooth',
-            width: 3
-        },
-        markers: {
-            size: 5,
-            hover: { size: 7 }
-        },
-        grid: {
-            borderColor: '#e5e7eb',
-            strokeDashArray: 4
-        },
-        tooltip: {
-            y: {
-                formatter: (val) => val + ' present'
-            }
-        }
-    };
-
-    var weeklyChart = new ApexCharts(document.querySelector("#weeklyTrendChart"), weeklyOptions);
-    weeklyChart.render();
-
-    // Today Distribution Chart
-    var distributionOptions = {
-        chart: {
-            type: 'pie',
-            height: 300,
-            toolbar: { show: false }
-        },
-        series: window._todayDist || [0, 0, 0],
+        xaxis: { categories: weekly ? weekly.labels : [] },
+        yaxis: { labels: { formatter: function (v) { return Math.round(v) + ' present'; } } },
+        stroke: { curve: 'smooth', width: 3 },
+        markers: { size: 5, hover: { size: 7 } },
+        legend: { position: 'bottom' },
+        tooltip: { y: { formatter: function (v) { return Math.round(v) + ' present'; } } }
+    }, 'No attendance marked in the last 7 days — the trend will appear when attendance is marked.');
+    var dist = d ? d.attendance_today : null;
+    renderChart('#todayDistributionChart', {
+        chart: { type: 'pie', height: 300 },
+        series: dist ? [dist.present, dist.absent, dist.late + dist.leave] : [],
         labels: ['Present', 'Absent', 'On Leave / Late'],
         colors: ['#10b981', '#ef4444', '#f59e0b'],
-        legend: {
-            position: 'bottom',
-            fontSize: '12px'
-        },
-        responsive: [{
-            breakpoint: 480,
-            options: {
-                chart: {
-                    width: 300
-                },
-                legend: {
-                    position: 'bottom'
-                }
-            }
-        }],
-        tooltip: {
-            y: {
-                formatter: (val) => val + ' students'
-            }
-        }
-    };
-
-    var distributionChart = new ApexCharts(document.querySelector("#todayDistributionChart"), distributionOptions);
-    distributionChart.render();
+        legend: { position: 'bottom', fontSize: '12px' },
+        tooltip: { y: { formatter: function (v) { return v + ' person(s)'; } } }
+    }, 'No attendance marked today yet — mark attendance and the distribution will show here.');
+    // Students below 75% attendance (real, from the same aggregate).
+    var tbodys = document.querySelectorAll('tbody');
+    var lowTb = tbodys[2];
+    if (lowTb) {
+        var low = (d && d.low_attendance) || [];
+        lowTb.innerHTML = low.length ? low.map(function (s) {
+            return '<tr><td>' + esc(s.ref_id) + '</td><td>' + esc(s.name || '—') + '</td><td>'
+                + esc(s.class_name || '—') + '</td><td>' + s.percent + '%</td><td>' + s.absent
+                + '</td><td><span class="badge bg-danger">Below 75%</span></td>'
+                + '<td><a href="/admin/students.html">View Student</a></td></tr>';
+        }).join('') : '<tr><td colspan="7" class="text-center text-muted py-4">'
+            + (d ? 'No students below 75% attendance. Well done!' : 'Attendance data could not load.')
+            + '</td></tr>';
+    }
 }
 
 // ==================== ATTENDANCE FUNCTIONS ====================
-function refreshAttendance() { location.reload(); }
+async function refreshAttendance() {
+    var dateInput = document.getElementById('attendanceDate');
+    var date = (dateInput && dateInput.value) || new Date().toISOString().slice(0, 10);
+    var view = document.getElementById('viewType');
+    if (view && view.value === 'weekly') {
+        document.getElementById('weeklyTrendChart').scrollIntoView({ behavior: 'smooth' });
+        return;
+    }
+    if (view && view.value === 'monthly') { exportMonthlySummary(); return; }
+    if (window.loadAttendanceForDate) await window.loadAttendanceForDate(date);
+    initCharts();
+}
+async function exportMonthlySummary() {
+    var d = window._reportsCharts;
+    if (!d) {
+        try { var r = await api('/reports/charts'); d = r.data || r; window._reportsCharts = d; } catch (e) {}
+    }
+    if (!d) { toast('Report data could not load.', true); return; }
+    downloadCSV('attendance-monthly-summary.csv',
+        ['Month', 'Attendance %', 'Fee Collection (PKR)', 'Students'],
+        d.months.map(function (m, i) {
+            return [m, d.attendance_monthly_percent[i], d.fee_collection_monthly[i], d.student_growth[i]];
+        }));
+    toast('Monthly summary exported as CSV.');
+}
 
 function exportSummary() {
     var rows = (window._todayAttendance || []).map(function (a) {
@@ -2140,45 +2084,66 @@ function emptyRow(tb, cols, msg){
   if (tb) tb.innerHTML = '<tr><td colspan="'+cols+'" class="text-center text-muted py-4">'+msg+'</td></tr>';
 }
 
-(async function(){
-  if (!requireAuth()) return;
-  var user = guardRole(['teacher','admin']); if (!user) return;
-  fillUser();
-  var todayStr = new Date().toISOString().slice(0, 10);
-  var dateInput = document.getElementById('attendanceDate'); if (dateInput) dateInput.value = todayStr;
+window.loadAttendanceForDate = async function (date) {
   var tbodys = document.querySelectorAll('tbody');
-  setTableLoading(tbodys[0], 8, 'Loading attendance…');
+  setTableLoading(tbodys[0], 7, 'Loading attendance…');
+  if (tbodys[1]) setTableLoading(tbodys[1], 7, 'Loading teacher attendance…');
   try {
-    var list = await apiList('/attendance/students?date=' + todayStr);
+    var list = await apiList('/attendance/students?date=' + date);
     window._todayAttendance = list;
     var present = list.filter(function (a) { return a.status === 'present'; }).length;
     var late = list.filter(function (a) { return a.status === 'late'; }).length;
     var leave = list.filter(function (a) { return a.status === 'leave'; }).length;
     var sum = await summary();
+    var totalStudents = sum ? (sum.students || 0) : 0;
+    setStat('Student Attendance', totalStudents ? Math.round(100 * (present + late) / totalStudents) + '%' : present);
     var sp = document.getElementById('attStudentPresent');
-    if (sp) sp.textContent = present + ' / ' + (sum ? (sum.students || 0) : 0) + ' present';
+    if (sp) sp.textContent = present + ' / ' + totalStudents + ' present';
+    setStat('On Leave (Students)', leave);
     var ln = document.getElementById('attLeaveNote');
-    if (ln) ln.textContent = leave ? (leave + ' on leave today') : 'No leaves today';
+    if (ln) ln.textContent = leave ? (leave + ' on leave') : 'No leaves';
+    setStat('Late Arrivals', late);
     var lt = document.getElementById('attLateNote');
-    if (lt) lt.textContent = late ? (late + ' late today') : 'No late arrivals today';
-    try {
-      var tList = await apiList('/attendance/teachers?date=' + todayStr);
-      var tPresent = tList.filter(function (a) { return a.status === 'present'; }).length;
-      var tp = document.getElementById('attTeacherPresent');
-      if (tp) tp.textContent = tPresent + ' / ' + (sum ? (sum.teachers || 0) : 0) + ' present';
-    } catch (e2) {}
+    if (lt) lt.textContent = late ? (late + ' late') : 'No late arrivals';
     var tb = tbodys[0];
-    if (!list.length) { emptyRow(tb, 8, 'No attendance recorded for today yet — mark attendance to see it here.'); }
+    if (!list.length) { emptyRow(tb, 7, 'No student attendance recorded for this date yet.'); }
     else {
       tb.innerHTML = list.map(function(a){
-        return '<tr><td>'+esc(a.ref_id||'')+'</td><td>'+esc(a.name||'')+'</td><td>'+esc(a.class_name||'')+'</td><td><span class="badge '+a.status+'">'+esc(a.status)+'</span></td><td>—</td><td>—</td><td>'+esc(a.remarks||'')+'</td><td></td></tr>';
+        return '<tr><td>'+esc(a.ref_id||'')+'</td><td>'+esc(a.name||'')+'</td><td>'+esc(a.class_name||'')+'</td><td><span class="badge '+esc(a.status)+'">'+esc(a.status)+'</span></td><td>—</td><td>—</td><td>'+esc(a.remarks||'')+'</td></tr>';
       }).join('');
     }
-  } catch(e) {}
-  // Mark-attendance quick action: link the page's mark button to the admin attendance page
-  document.querySelectorAll('a,button').forEach(function(el){
-    if (/Mark Student Attendance/i.test(el.textContent)) { el.setAttribute('href','/admin/attendance.html'); }
-  });
+  } catch(e) { emptyRow(tbodys[0], 7, 'Could not load attendance for this date.'); }
+  try {
+    var tList = await apiList('/attendance/teachers?date=' + date);
+    var tPresent = tList.filter(function (a) { return a.status === 'present'; }).length;
+    var sum2 = await summary();
+    var totalTeachers = sum2 ? (sum2.teachers || 0) : 0;
+    setStat('Teacher Attendance', totalTeachers ? Math.round(100 * tPresent / totalTeachers) + '%' : tPresent);
+    var tp = document.getElementById('attTeacherPresent');
+    if (tp) tp.textContent = tPresent + ' / ' + totalTeachers + ' present';
+    var ttb = tbodys[1];
+    if (ttb) {
+      if (!tList.length) emptyRow(ttb, 7, 'No teacher attendance recorded for this date yet.');
+      else ttb.innerHTML = tList.map(function(a){
+        return '<tr><td>'+esc(a.ref_id||'')+'</td><td>'+esc(a.name||'')+'</td><td>'+esc(a.class_name||'—')+'</td><td><span class="badge '+esc(a.status)+'">'+esc(a.status)+'</span></td><td>—</td><td>—</td><td>'+esc(a.remarks||'')+'</td></tr>';
+      }).join('');
+    }
+  } catch(e2) { if (tbodys[1]) emptyRow(tbodys[1], 7, 'Could not load teacher attendance for this date.'); }
+};
+
+(async function(){
+  if (!requireAuth()) return;
+  var user = guardRole(['teacher','admin']); if (!user) return;
+  fillUser();
+  var todayStr = new Date().toISOString().slice(0, 10);
+  var dateInput = document.getElementById('attendanceDate');
+  if (dateInput) {
+    dateInput.value = todayStr;
+    dateInput.addEventListener('change', function () { refreshAttendance(); });
+  }
+  var viewType = document.getElementById('viewType');
+  if (viewType) viewType.addEventListener('change', function () { refreshAttendance(); });
+  await window.loadAttendanceForDate(todayStr);
 })();
 
 </script>

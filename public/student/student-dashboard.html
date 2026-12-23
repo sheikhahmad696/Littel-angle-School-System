@@ -14,8 +14,8 @@
     <!-- Google Fonts -->
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
 
-    <!-- Chart.js -->
-    <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"></script>
+    <!-- ApexCharts -->
+    <script src="https://cdn.jsdelivr.net/npm/apexcharts"></script>
 
     <!-- SweetAlert2 -->
     <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
@@ -1035,6 +1035,7 @@
 </head>
 <body>
 <script src="/js/app.js"></script>
+<script src="/js/charts.js"></script>
 <script>
 /* Real-data guard: require a signed-in session, and attach the JWT to every
    API call made by this page (the original pages called /api without a token). */
@@ -1324,6 +1325,28 @@
                 </div>
             </div>
 
+            <!-- My Charts Row (own real data only) -->
+            <div class="row g-4 mb-4">
+                <div class="col-xl-6" data-aos="fade-right">
+                    <div class="card">
+                        <div class="card-header bg-red">
+                            <i class="fas fa-chart-line me-2"></i>
+                            <h5 class="mb-0 text-white d-inline">My Attendance Trend</h5>
+                        </div>
+                        <div class="card-body"><div id="myAttendanceChart"></div></div>
+                    </div>
+                </div>
+                <div class="col-xl-6" data-aos="fade-left">
+                    <div class="card">
+                        <div class="card-header bg-red">
+                            <i class="fas fa-chart-bar me-2"></i>
+                            <h5 class="mb-0 text-white d-inline">My Results by Subject</h5>
+                        </div>
+                        <div class="card-body"><div id="myExamChart"></div></div>
+                    </div>
+                </div>
+            </div>
+
             <!-- Latest Announcements -->
             <div class="row mb-4" data-aos="fade-up" data-aos-delay="200">
                 <div class="col-12">
@@ -1597,6 +1620,32 @@ function setText(id, v) { var el = document.getElementById(id); if (el) el.textC
       }).join('');
     }
   } catch (e) {}
+  // My charts — student-scoped aggregates (own records only)
+  try {
+    var rr = await api('/reports/charts');
+    var rd = rr.data || rr;
+    renderChart('#myAttendanceChart', {
+      chart: { type: 'line', height: 260 },
+      series: [{ name: 'Attendance %', data: rd.attendance_monthly_percent || [] }],
+      colors: ['#e31b23'],
+      xaxis: { categories: rd.months || [] },
+      yaxis: { min: 0, max: 100, labels: { formatter: chartPercent } },
+      stroke: { curve: 'smooth', width: 3 },
+      markers: { size: 5 },
+      tooltip: { y: { formatter: chartPercent } }
+    }, 'No attendance recorded yet — your monthly trend will appear when attendance is marked.');
+    var subs2 = rd.exams_by_subject || [];
+    renderChart('#myExamChart', {
+      chart: { type: 'bar', height: 260 },
+      series: [{ name: 'Average %', data: subs2.map(function (x) { return x.average_percent; }) }],
+      colors: ['#e31b23'],
+      xaxis: { categories: subs2.map(function (x) { return x.subject_name; }) },
+      yaxis: { min: 0, max: 100, labels: { formatter: chartPercent } },
+      plotOptions: { bar: { borderRadius: 8, columnWidth: '55%' } },
+      dataLabels: { enabled: false },
+      tooltip: { y: { formatter: chartPercent } }
+    }, 'No exam results yet — subject averages will appear when your results are entered.');
+  } catch (e2) {}
 })();
 
 </script>

@@ -2078,6 +2078,7 @@ body.dark-mode .dashboard-chart-header i {
 </head>
 <body>
 <script src="/js/app.js"></script>
+<script src="/js/charts.js"></script>
 <script>
 /* Real-data guard: require a signed-in session, and attach the JWT to every
    API call made by this page (the original pages called /api without a token). */
@@ -2208,7 +2209,7 @@ body.dark-mode .dashboard-chart-header i {
         </ul>
 
         <!-- Exams dropdown with Icons -->
-        <!-- <div class="sidebar-menu-item nxl-hasmenu" onclick="toggleDropdown(event, this)">
+        <div class="sidebar-menu-item nxl-hasmenu" onclick="toggleDropdown(event, this)">
             <i class="fas fa-pen-to-square"></i>
             <span>Exams</span>
             <i class="fas fa-chevron-right nxl-arrow" style="margin-left: auto; font-size: 12px;"></i>
@@ -2220,7 +2221,7 @@ body.dark-mode .dashboard-chart-header i {
             <li class="nxl-item"><a class="nxl-link" href="/admin/exams.html"><i class="fas fa-tag me-2"></i>Exam Types</a></li>
             <li class="nxl-item"><a class="nxl-link" href="/admin/exams.html"><i class="fas fa-user-shield me-2"></i>Assign Invigilator</a></li>
             <li class="nxl-item"><a class="nxl-link" href="/admin/exams.html"><i class="fas fa-chart-bar me-2"></i>Result Analytics</a></li>
-        </ul> -->
+        </ul>
 
         <!-- Fee dropdown with Icons -->
         <div class="sidebar-menu-item nxl-hasmenu" onclick="toggleDropdown(event, this)">
@@ -2230,12 +2231,12 @@ body.dark-mode .dashboard-chart-header i {
         </div>
         <ul class="nxl-submenu">
             <li class="nxl-item"><a class="nxl-link" href="/admin/fees.html"><i class="fas fa-cog me-2"></i>Fee Management</a></li>
-            <!-- <li class="nxl-item"><a class="nxl-link" href="/admin/fees.html"><i class="fas fa-table-list me-2"></i>Fee Structure</a></li>
+            <li class="nxl-item"><a class="nxl-link" href="/admin/fees.html"><i class="fas fa-table-list me-2"></i>Fee Structure</a></li>
             <li class="nxl-item"><a class="nxl-link" href="/admin/fees.html"><i class="fas fa-exclamation-triangle me-2"></i>Apply Fine</a></li>
             <li class="nxl-item"><a class="nxl-link" href="/admin/fees.html"><i class="fas fa-file-invoice me-2"></i>Generate Voucher</a></li>
             <li class="nxl-item"><a class="nxl-link" href="/admin/fees.html"><i class="fas fa-chart-pie me-2"></i>Monthly Collection</a></li>
             <li class="nxl-item"><a class="nxl-link" href="/admin/fees.html"><i class="fas fa-credit-card me-2"></i>Record Payment</a></li>
-            <li class="nxl-item"><a class="nxl-link" href="/admin/fees.html"><i class="fas fa-chart-line me-2"></i>Track Payments</a></li> -->
+            <li class="nxl-item"><a class="nxl-link" href="/admin/fees.html"><i class="fas fa-chart-line me-2"></i>Track Payments</a></li>
         </ul>
 
         <!-- Attendance dropdown with Icons -->
@@ -2246,10 +2247,10 @@ body.dark-mode .dashboard-chart-header i {
         </div>
         <ul class="nxl-submenu">
             <li class="nxl-item"><a class="nxl-link" href="/admin/attendance.html"><i class="fas fa-cog me-2"></i>Attendance Management</a></li>
-            <!-- <li class="nxl-item"><a class="nxl-link" href="/admin/attendance.html"><i class="fas fa-file-alt me-2"></i>Attendance Report</a></li>
+            <li class="nxl-item"><a class="nxl-link" href="/admin/attendance.html"><i class="fas fa-file-alt me-2"></i>Attendance Report</a></li>
             <li class="nxl-item"><a class="nxl-link" href="/admin/attendance.html"><i class="fas fa-chart-simple me-2"></i>Attendance Summary</a></li>
             <li class="nxl-item"><a class="nxl-link" href="/admin/attendance.html"><i class="fas fa-database me-2"></i>Attendance Records</a></li>
-            <li class="nxl-item"><a class="nxl-link" href="/admin/attendance.html"><i class="fas fa-user-check me-2"></i>Student Attendance</a></li> -->
+            <li class="nxl-item"><a class="nxl-link" href="/admin/attendance.html"><i class="fas fa-user-check me-2"></i>Student Attendance</a></li>
         </ul>
 
         <a href="#" data-logout onclick="logout();return false" class="sidebar-menu-item">
@@ -2497,7 +2498,7 @@ body.dark-mode .dashboard-chart-header i {
                         <h5 class="mb-0 text-white">Upcoming Exams</h5>
                     </div>
                     <div class="card-body">
-                        <p class="text-muted py-3 mb-0">No upcoming exams yet — exams will appear here when they are scheduled.</p>
+                        <div id="upcomingExamsList"><p class="text-muted py-3 mb-0">Loading exams…</p></div>
                     </div>
                 </div>
             </div>
@@ -3005,162 +3006,47 @@ document.addEventListener('DOMContentLoaded', function() {
 
     generateCalendar(currentMonth, currentYear);
 
-    // Charts — axis labels are the real last 6 calendar months; values are
-    // real counts (0 until records exist), never made-up figures.
-    var redColor = "#e31b23";
-    var last6Months = (function () {
-        var out = [], d = new Date();
-        for (var i = 5; i >= 0; i--) {
-            out.push(new Date(d.getFullYear(), d.getMonth() - i, 1).toLocaleString('en', { month: 'short' }));
-        }
-        return out;
-    })();
-
-    // Fee Collection Chart
-    new ApexCharts(document.querySelector("#feeChart"), {
-        chart: { 
-            type: 'bar', 
-            height: 250,
-            toolbar: { show: false },
-            animations: {
-                enabled: true,
-                easing: 'easeinout',
-                speed: 800
-            }
-        },
-        series: [{ 
-            name: "Collection (PKR)", 
-            data: [0,0,0,0,0,0] 
-        }],
-        colors: [redColor],
-        xaxis: { 
-            categories: last6Months,
-            labels: {
-                style: {
-                    colors: '#6b7280',
-                    fontSize: '12px'
-                }
-            }
-        },
-        plotOptions: {
-            bar: {
-                borderRadius: 8,
-                columnWidth: '60%',
-                distributed: true
-            }
-        },
-        dataLabels: { enabled: false },
-        grid: {
-            borderColor: '#e5e7eb',
-            strokeDashArray: 4,
-            padding: { left: 10, right: 10 }
-        },
-        tooltip: {
-            theme: 'dark',
-            y: { formatter: (val) => '₹' + val.toLocaleString() }
-        }
-    }).render();
-
-    // Attendance Chart
-    new ApexCharts(document.querySelector("#attendanceChart"), {
-        chart: { 
-            type: 'line', 
-            height: 250,
-            toolbar: { show: false },
-            animations: {
-                enabled: true,
-                easing: 'easeinout',
-                speed: 800
-            }
-        },
-        series: [{ 
-            name: "Attendance %", 
-            data: [0,0,0,0,0,0] 
-        }],
-        colors: [redColor],
-        xaxis: { 
-            categories: ["Mon", "Tue", "Wed", "Thu", "Fri", "Sat"],
-            labels: {
-                style: {
-                    colors: '#6b7280',
-                    fontSize: '12px'
-                }
-            }
-        },
-        stroke: {
-            curve: 'smooth',
-            width: 3
-        },
-        markers: {
-            size: 6,
-            colors: [redColor],
-            strokeColors: '#fff',
-            strokeWidth: 2,
-            hover: { size: 8 }
-        },
-        grid: {
-            borderColor: '#e5e7eb',
-            strokeDashArray: 4,
-            padding: { left: 10, right: 10 }
-        },
-        tooltip: {
-            theme: 'dark',
-            y: { formatter: (val) => val + '%' }
-        }
-    }).render();
-
-    // Student Growth Chart
-    new ApexCharts(document.querySelector("#studentChart"), {
-        chart: { 
-            type: 'area', 
-            height: 250,
-            toolbar: { show: false },
-            animations: {
-                enabled: true,
-                easing: 'einout',
-                speed: 800
-            }
-        },
-        series: [{ 
-            name: "Students", 
-            data: [0,0,0,0,0,0] 
-        }],
-        colors: [redColor],
-        xaxis: { 
-            categories: last6Months,
-            labels: {
-                style: {
-                    colors: '#6b7280',
-                    fontSize: '12px'
-                }
-            }
-        },
-        fill: {
-            type: 'gradient',
-            gradient: {
-                shadeIntensity: 1,
-                opacityFrom: 0.7,
-                opacityTo: 0.3,
-                stops: [0, 90, 100]
-            }
-        },
-        dataLabels: {
-            enabled: true,
-            offsetY: -10,
-            style: {
-                fontSize: '11px',
-                colors: [redColor],
-                fontWeight: 600
-            }
-        },
-        grid: {
-            borderColor: '#e5e7eb',
-            strokeDashArray: 4,
-            padding: { left: 10, right: 10 }
-        },
-        tooltip: { theme: 'dark' }
-    }).render();
+    // Charts — real aggregates from /api/reports/charts (empty state
+    // inside the card when there is no data yet, never made-up figures).
+    loadDashboardCharts();
 });
+
+async function loadDashboardCharts() {
+    var d = null;
+    try { var r = await api('/reports/charts'); d = r.data || r; } catch (e) { d = null; }
+    var labels = d ? d.months : [];
+    renderChart('#feeChart', {
+        chart: { type: 'bar', height: 250 },
+        series: [{ name: 'Collection (PKR)', data: d ? d.fee_collection_monthly : [] }],
+        colors: ['#e31b23'],
+        xaxis: { categories: labels },
+        yaxis: { labels: { formatter: chartPKRShort } },
+        plotOptions: { bar: { borderRadius: 8, columnWidth: '60%' } },
+        dataLabels: { enabled: false },
+        tooltip: { y: { formatter: chartPKR } }
+    }, 'No fee collection yet — this chart will appear when vouchers are paid.');
+    renderChart('#attendanceChart', {
+        chart: { type: 'line', height: 250 },
+        series: [{ name: 'Attendance %', data: d ? d.attendance_monthly_percent : [] }],
+        colors: ['#e31b23'],
+        xaxis: { categories: labels },
+        yaxis: { min: 0, max: 100, labels: { formatter: chartPercent } },
+        stroke: { curve: 'smooth', width: 3 },
+        markers: { size: 5, hover: { size: 7 } },
+        tooltip: { y: { formatter: chartPercent } }
+    }, 'No attendance recorded yet — this chart will appear when attendance is marked.');
+    renderChart('#studentChart', {
+        chart: { type: 'area', height: 250 },
+        series: [{ name: 'Students', data: d ? d.student_growth : [] }],
+        colors: ['#e31b23'],
+        xaxis: { categories: labels },
+        yaxis: { labels: { formatter: function (v) { return Math.round(v); } } },
+        fill: { type: 'gradient', gradient: { shadeIntensity: 1, opacityFrom: 0.7, opacityTo: 0.3, stops: [0, 90, 100] } },
+        dataLabels: { enabled: false },
+        tooltip: { y: { formatter: function (v) { return Math.round(v) + ' student(s)'; } } }
+    }, 'No students yet — growth will appear when students are added.');
+}
+
 function toggleSidebar() {
     const sidebar = document.getElementById("sidebar");
     const main = document.getElementById("mainWrapper");
@@ -3249,6 +3135,21 @@ function emptyRow(tb, cols, msg){
     }
   } catch(e) { emptyRow(tb, 4, 'No students yet.'); }
   await loadEvents();
+  try {
+    var exams = await apiList('/exams?limit=100');
+    var today = new Date().toISOString().slice(0, 10);
+    var up = exams.filter(function (x) { return x.exam_date && String(x.exam_date).slice(0, 10) >= today; })
+      .sort(function (a, b) { return String(a.exam_date).localeCompare(String(b.exam_date)); }).slice(0, 5);
+    var exEl = document.getElementById('upcomingExamsList');
+    if (exEl) exEl.innerHTML = up.length ? up.map(function (x) {
+      return '<div class="d-flex justify-content-between align-items-center py-2 border-bottom"><span><strong>'
+        + esc(x.exam_name) + '</strong> <span class="text-muted">' + esc(x.subject_name || '') + ' · ' + esc(x.class_name || '') + '</span></span>'
+        + '<span class="badge bg-danger">' + fmtDate(x.exam_date) + '</span></div>';
+    }).join('') : '<p class="text-muted py-3 mb-0">No upcoming exams yet — exams will appear here when they are scheduled.</p>';
+  } catch (e) {
+    var exEl2 = document.getElementById('upcomingExamsList');
+    if (exEl2) exEl2.innerHTML = '<p class="text-muted py-3 mb-0">No upcoming exams yet — exams will appear here when they are scheduled.</p>';
+  }
 })();
 
 </script>

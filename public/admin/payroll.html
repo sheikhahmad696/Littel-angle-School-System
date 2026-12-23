@@ -14,6 +14,9 @@
 <!-- Google Fonts -->
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
 
+<!-- ApexCharts -->
+<script src="https://cdn.jsdelivr.net/npm/apexcharts"></script>
+
 <!-- SweetAlert2 -->
 <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
 
@@ -1245,6 +1248,7 @@ body.dark-mode .hamburger-menu:hover {
 </head>
 <body>
 <script src="/js/app.js"></script>
+<script src="/js/charts.js"></script>
 <script>
 /* Real-data guard: require a signed-in session, and attach the JWT to every
    API call made by this page (the original pages called /api without a token). */
@@ -1374,7 +1378,7 @@ body.dark-mode .hamburger-menu:hover {
         </ul>
 
         <!-- Exams dropdown with Icons -->
-        <!-- <div class="sidebar-menu-item nxl-hasmenu" onclick="toggleDropdown(event, this)">
+        <div class="sidebar-menu-item nxl-hasmenu" onclick="toggleDropdown(event, this)">
             <i class="fas fa-pen-to-square"></i>
             <span>Exams</span>
             <i class="fas fa-chevron-right nxl-arrow" style="margin-left: auto; font-size: 12px;"></i>
@@ -1386,7 +1390,7 @@ body.dark-mode .hamburger-menu:hover {
             <li class="nxl-item"><a class="nxl-link" href="/admin/exams.html"><i class="fas fa-tag me-2"></i>Exam Types</a></li>
             <li class="nxl-item"><a class="nxl-link" href="/admin/exams.html"><i class="fas fa-user-shield me-2"></i>Assign Invigilator</a></li>
             <li class="nxl-item"><a class="nxl-link" href="/admin/exams.html"><i class="fas fa-chart-bar me-2"></i>Result Analytics</a></li>
-        </ul> -->
+        </ul>
 
         <!-- Fee dropdown with Icons -->
         <div class="sidebar-menu-item nxl-hasmenu" onclick="toggleDropdown(event, this)">
@@ -1396,12 +1400,12 @@ body.dark-mode .hamburger-menu:hover {
         </div>
         <ul class="nxl-submenu">
             <li class="nxl-item"><a class="nxl-link" href="/admin/fees.html"><i class="fas fa-cog me-2"></i>Fee Management</a></li>
-            <!-- <li class="nxl-item"><a class="nxl-link" href="/admin/fees.html"><i class="fas fa-table-list me-2"></i>Fee Structure</a></li>
+            <li class="nxl-item"><a class="nxl-link" href="/admin/fees.html"><i class="fas fa-table-list me-2"></i>Fee Structure</a></li>
             <li class="nxl-item"><a class="nxl-link" href="/admin/fees.html"><i class="fas fa-exclamation-triangle me-2"></i>Apply Fine</a></li>
             <li class="nxl-item"><a class="nxl-link" href="/admin/fees.html"><i class="fas fa-file-invoice me-2"></i>Generate Voucher</a></li>
             <li class="nxl-item"><a class="nxl-link" href="/admin/fees.html"><i class="fas fa-chart-pie me-2"></i>Monthly Collection</a></li>
             <li class="nxl-item"><a class="nxl-link" href="/admin/fees.html"><i class="fas fa-credit-card me-2"></i>Record Payment</a></li>
-            <li class="nxl-item"><a class="nxl-link" href="/admin/fees.html"><i class="fas fa-chart-line me-2"></i>Track Payments</a></li> -->
+            <li class="nxl-item"><a class="nxl-link" href="/admin/fees.html"><i class="fas fa-chart-line me-2"></i>Track Payments</a></li>
         </ul>
 
         <!-- Attendance dropdown with Icons -->
@@ -1412,10 +1416,10 @@ body.dark-mode .hamburger-menu:hover {
         </div>
         <ul class="nxl-submenu">
             <li class="nxl-item"><a class="nxl-link" href="/admin/attendance.html"><i class="fas fa-cog me-2"></i>Attendance Management</a></li>
-            <!-- <li class="nxl-item"><a class="nxl-link" href="/admin/attendance.html"><i class="fas fa-file-alt me-2"></i>Attendance Report</a></li>
+            <li class="nxl-item"><a class="nxl-link" href="/admin/attendance.html"><i class="fas fa-file-alt me-2"></i>Attendance Report</a></li>
             <li class="nxl-item"><a class="nxl-link" href="/admin/attendance.html"><i class="fas fa-chart-simple me-2"></i>Attendance Summary</a></li>
             <li class="nxl-item"><a class="nxl-link" href="/admin/attendance.html"><i class="fas fa-database me-2"></i>Attendance Records</a></li>
-            <li class="nxl-item"><a class="nxl-link" href="/admin/attendance.html"><i class="fas fa-user-check me-2"></i>Student Attendance</a></li> -->
+            <li class="nxl-item"><a class="nxl-link" href="/admin/attendance.html"><i class="fas fa-user-check me-2"></i>Student Attendance</a></li>
         </ul>
 
         <a href="#" data-logout onclick="logout();return false" class="sidebar-menu-item">
@@ -1498,7 +1502,11 @@ body.dark-mode .hamburger-menu:hover {
 <div class="table-container fadeInUp"><div class="table-responsive">
             <table class="table"><thead><tr><th>Teacher</th><th>Month</th><th>Year</th><th>Basic Salary</th><th>Net Salary</th><th>Status</th><th>Actions</th></tr></thead>
             <tbody id="listBody"><tr><td colspan="9" class="text-center text-muted py-4">Loading…</td></tr></tbody></table>
-            </div></div><div class="table-container fadeInUp mt-4" id="addCard"><div style="padding:24px">
+            </div></div>
+<div class="table-container fadeInUp mt-4"><div style="padding:24px">
+<h6 class="mb-3"><i class="fas fa-chart-bar me-2" style="color: var(--primary-red);"></i>Monthly Payroll — Paid vs Pending</h6>
+<div id="payrollChart"></div>
+</div></div><div class="table-container fadeInUp mt-4" id="addCard"><div style="padding:24px">
             <h6 class="fw-bold mb-3"><i class="fas fa-plus-circle me-2"></i>Add New</h6>
             <form id="addForm"><div class="row g-3"><div class="col-md-6"><label class="form-label">Teacher ID *</label>
                 <input type="number" class="form-control" id="f_tid" required></div><div class="col-md-6"><label class="form-label">Teacher Name *</label>
@@ -1518,13 +1526,39 @@ function toggleDarkMode(){ document.body.classList.toggle('dark-mode'); }
 function toggleProfileDropdown(e){ if(e) e.stopPropagation(); var d=document.getElementById('profileDropdown'); if(d) d.classList.toggle('show'); }
 function toggleNotifications(e){ if(e) e.stopPropagation(); var d=document.getElementById('notificationsDropdown'); if(d) d.classList.toggle('show'); }
 function markAllAsRead(e){ if(e) e.preventDefault(); var c=document.getElementById('notificationCount'); if(c) c.textContent='0'; }
-function openSearch(e){ if(e) e.stopPropagation(); } function closeSearch(){} function exportData(){ toast('Export is not available for this list yet.'); }
+function openSearch(e){ if(e) e.stopPropagation(); } function closeSearch(){} function exportData(){
+  var list = window._payrollList || [];
+  if (!list.length) { toast('No payroll records to export.', true); return; }
+  downloadCSV('payroll.csv', ['Teacher','Month','Year','Basic Salary','Net Salary','Status'],
+    list.map(function(r){ return [r.teacher_name||'', r.month||'', r.year||'', r.basic_salary ?? '', r.net_salary ?? '', r.payment_status||'']; }));
+  toast('Payroll exported as CSV.');
+}
+async function loadPayrollChart(){
+  var d = null;
+  try { var r = await api('/reports/charts'); d = r.data || r; } catch(e) {}
+  var pm = d ? d.payroll_monthly : null;
+  renderChart('#payrollChart', {
+    chart: { type: 'bar', height: 300, stacked: true },
+    series: [
+      { name: 'Paid (PKR)', data: pm ? pm.paid : [] },
+      { name: 'Pending (PKR)', data: pm ? pm.pending : [] }
+    ],
+    colors: ['#10b981', '#f59e0b'],
+    xaxis: { categories: d ? d.months : [] },
+    yaxis: { labels: { formatter: chartPKRShort } },
+    plotOptions: { bar: { borderRadius: 6, columnWidth: '55%' } },
+    dataLabels: { enabled: false },
+    legend: { position: 'bottom' },
+    tooltip: { y: { formatter: chartPKR } }
+  }, 'No payroll records yet — monthly salary totals will appear when payroll is added.');
+}
 (async function(){ if(!requireAuth()) return; var u=guardRole(["admin"]); if(!u) return; fillUser(); loadList(); })();
 async function loadList(){
+  loadPayrollChart();
   var tb=document.getElementById('listBody'); if(!tb) return;
   setTableLoading(tb, 9, 'Loading…');
   try{
-    var list=await apiList('/payroll?limit=100');
+    var list=await apiList('/payroll?limit=100'); window._payrollList = list;
     if(!list.length){ tb.innerHTML='<tr><td colspan="9" class="text-center text-muted py-4">No records yet — add a record and it will appear here.</td></tr>'; return; }
     tb.innerHTML=list.map(function(r){
       var cells=[r.teacher_name, r.month, r.year, r.basic_salary, r.net_salary, r.payment_status].map(function(v){ return '<td>'+esc(v==null||v===''?'—':v)+'</td>'; }).join('');

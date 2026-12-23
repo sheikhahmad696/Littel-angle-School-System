@@ -14,8 +14,8 @@
     <!-- Google Fonts -->
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
 
-    <!-- Chart.js -->
-    <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"></script>
+    <!-- ApexCharts -->
+    <script src="https://cdn.jsdelivr.net/npm/apexcharts"></script>
 
     <!-- SweetAlert2 -->
     <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
@@ -1253,6 +1253,7 @@
 </head>
 <body>
 <script src="/js/app.js"></script>
+<script src="/js/charts.js"></script>
 <script>
 /* Real-data guard: require a signed-in session, and attach the JWT to every
    API call made by this page (the original pages called /api without a token). */
@@ -1468,7 +1469,7 @@
                     <i class="fas fa-clock"></i> Students marked today
                 </div>
                 <div class="stat-footer">
-                    <i class="fas fa-hourglass-half"></i> No timetable yet
+                    <i class="fas fa-clock"></i> Lecture schedule below
                 </div>
             </div>
 
@@ -1501,8 +1502,8 @@
                         View All <i class="fas fa-arrow-right ms-2"></i>
                     </a>
                 </div>
-                <div class="schedule-list">
-                    <p class="text-muted py-3 mb-0">No timetable yet &mdash; classes will appear here when the school adds a timetable.</p>
+                <div class="schedule-list" id="scheduleList">
+                    <p class="text-muted py-3 mb-0">Loading your lecture schedule…</p>
                 </div>
             </div>
 
@@ -1575,6 +1576,24 @@
                         <p class="text-muted py-3 mb-0">No recent activity yet.</p>
                     </div>
                 </div>
+            </div>
+        </div>
+
+        <!-- Weekly Attendance Trend + Students by Class (real data) -->
+        <div class="dashboard-grid">
+            <div class="attendance-card" data-aos="fade-up">
+                <div class="card-header">
+                    <h5><i class="fas fa-chart-line"></i> Weekly Attendance Trend</h5>
+                    <a href="/teacher/attendance.html" class="view-all-link">View Full <i class="fas fa-arrow-right ms-2"></i></a>
+                </div>
+                <div id="teacherWeeklyChart"></div>
+            </div>
+            <div class="attendance-card" data-aos="fade-up" data-aos-delay="100">
+                <div class="card-header">
+                    <h5><i class="fas fa-users"></i> Students by Class</h5>
+                    <a href="/teacher/classes.html" class="view-all-link">View All <i class="fas fa-arrow-right ms-2"></i></a>
+                </div>
+                <div id="teacherClassChart"></div>
             </div>
         </div>
 
@@ -1817,6 +1836,72 @@ function emptyRow(tb, cols, msg){
       }).join('') : '<p class="text-muted py-3 mb-0">No recent activity yet.</p>';
     }
   } catch (e) {}
+  // Lecture schedule: Lecture 1 for classes where this teacher is
+  // incharge + Lectures 2-8 assigned to this teacher.
+  try {
+    var rec2 = null;
+    try {
+      var allT = await apiList('/teachers?limit=100');
+      rec2 = allT.filter(function (x) { return user.email && x.email === user.email; })[0] || null;
+    } catch (e3) {}
+    var myId = rec2 ? rec2.teacher_id : null;
+    var lectures = await apiList('/lecture-assignments?limit=100');
+    var mine = myId ? lectures.filter(function (l) { return String(l.teacher_id) === String(myId); }) : [];
+    var inchargeOf = [];
+    try {
+      var classes = await apiList('/classes?limit=100');
+      inchargeOf = myId ? classes.filter(function (c) { return String(c.class_teacher_id) === String(myId); }) : [];
+    } catch (e4) {}
+    var items = inchargeOf.map(function (c) {
+      return { lecture_no: 1, class_name: c.class_name, subject_name: 'Class Incharge' };
+    }).concat(mine).sort(function (a, b) { return a.lecture_no - b.lecture_no; });
+    var sl = document.getElementById('scheduleList');
+    if (sl) {
+      sl.innerHTML = items.length ? items.map(function (l) {
+        return '<div class="d-flex justify-content-between align-items-center py-2 border-bottom">'
+          + '<span><strong>Lecture ' + l.lecture_no + '</strong> <span class="text-muted">'
+          + esc(l.subject_name || '') + ' · ' + esc(l.class_name || '') + '</span></span>'
+          + '<span class="badge bg-danger">' + esc(l.class_name || '') + '</span></div>';
+      }).join('') : '<p class="text-muted py-3 mb-0">No lectures assigned yet — your schedule will appear when the admin assigns classes to you.</p>';
+    }
+    var taught = {};
+    items.forEach(function (l) { if (l.class_name) taught[l.class_name] = true; });
+    if (Object.keys(taught).length) set('statClasses', Object.keys(taught).length);
+  } catch (e5) {
+    var sl2 = document.getElementById('scheduleList');
+    if (sl2) sl2.innerHTML = '<p class="text-muted py-3 mb-0">No lectures assigned yet.</p>';
+  }
+  // Charts — real aggregates
+  try {
+    var rr = await api('/reports/charts');
+    var rd = rr.data || rr;
+    var weekly = rd.attendance_weekly || {};
+    renderChart('#teacherWeeklyChart', {
+      chart: { type: 'line', height: 260 },
+      series: [
+        { name: 'Students present', data: weekly.students_present || [] },
+        { name: 'Teachers present', data: weekly.teachers_present || [] }
+      ],
+      colors: ['#e31b23', '#3b82f6'],
+      xaxis: { categories: weekly.labels || [] },
+      yaxis: { labels: { formatter: function (v) { return Math.round(v); } } },
+      stroke: { curve: 'smooth', width: 3 },
+      markers: { size: 5 },
+      legend: { position: 'bottom' },
+      tooltip: { y: { formatter: function (v) { return Math.round(v) + ' present'; } } }
+    }, 'No attendance marked in the last 7 days — the trend will appear when attendance is marked.');
+    var byClass = rd.students_by_class || [];
+    renderChart('#teacherClassChart', {
+      chart: { type: 'bar', height: 260 },
+      series: [{ name: 'Students', data: byClass.map(function (c) { return c.students; }) }],
+      colors: ['#e31b23'],
+      xaxis: { categories: byClass.map(function (c) { return c.class_name; }) },
+      yaxis: { labels: { formatter: function (v) { return Math.round(v); } } },
+      plotOptions: { bar: { borderRadius: 8, columnWidth: '55%' } },
+      dataLabels: { enabled: false },
+      tooltip: { y: { formatter: function (v) { return Math.round(v) + ' student(s)'; } } }
+    }, 'No students yet — class sizes will appear when students are added.');
+  } catch (e6) {}
 })();
 
 </script>

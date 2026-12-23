@@ -28,6 +28,7 @@ db.query(`ALTER TABLE fees ADD COLUMN IF NOT EXISTS transport_route VARCHAR(50)`
 db.query(`ALTER TABLE fees ADD COLUMN IF NOT EXISTS exam_fee NUMERIC(10,2) DEFAULT 0`).catch(() => {});
 db.query(`ALTER TABLE fees ADD COLUMN IF NOT EXISTS arrears NUMERIC(10,2) DEFAULT 0`).catch(() => {});
 db.query(`ALTER TABLE fees ADD COLUMN IF NOT EXISTS late_fee NUMERIC(10,2) DEFAULT 300`).catch(() => {});
+db.query(`ALTER TABLE fees ADD COLUMN IF NOT EXISTS notes TEXT`).catch(() => {});
 
 const MONTHS = ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'];
 const LATE_FEE = 300;
@@ -72,12 +73,12 @@ async function generateChallan(student, month, year) {
   // Arrears = total of this student's still-unpaid vouchers from earlier months.
   const targetNum = monthNum(month);
   const unpaid = await db.query(
-    `SELECT month, year, total_amount FROM fees WHERE student_id = $1 AND status IN ('Pending','Overdue')`,
+    `SELECT month, year, amount, tuition_fee FROM fees WHERE student_id = $1 AND status IN ('Pending','Overdue')`,
     [student.student_id]);
   let arrears = 0;
   unpaid.rows.forEach((f) => {
     const m = monthNum(f.month);
-    if (m && (f.year < year || (f.year === year && m < targetNum))) arrears += num(f.total_amount);
+    if (m && (f.year < year || (f.year === year && m < targetNum))) arrears += num(f.tuition_fee || f.amount);
   });
   const total = heads + arrears;
   const dueDate = `${year}-${String(targetNum).padStart(2, '0')}-10`;
@@ -149,21 +150,89 @@ router.get('/', asyncHandler(async (req, res) => {
   const { page, limit, offset } = pageParams(req);
   const where = [];
   const params = [];
-  if (req.user.role === 'student' && req.user.ref_id) { params.push(req.user.ref_id); where.push(`student_id = $${params.length}`); }
-  if (req.query.status) { params.push(req.query.status); where.push(`status = $${params.length}`); }
-  if (req.query.student_id) { params.push(req.query.student_id); where.push(`student_id = $${params.length}`); }
+  const add = (sql, val) => { params.push(val); where.push(sql.replace('?', `$${params.length}`)); };
+  if (req.user.role === 'student' && req.user.ref_id) add('f.student_id = ?', req.user.ref_id);
+  if (req.query.student_id) add('f.student_id = ?', req.query.student_id);
+  if (req.query.month) add('f.month = ?', req.query.month);
+  if (req.query.year) add('f.year = ?', Number(req.query.year));
+  if (req.query.class_name) add('f.class_name = ?', req.query.class_name);
+  // Status filter matches what the UI shows: a Pending voucher past its
+  // due date is Overdue (display status), so filter on that, not raw rows.
+  const statusQ = String(req.query.status || '');
+  if (statusQ === 'Paid') where.push(`f.status = 'Paid'`);
+  else if (statusQ === 'Overdue') { params.push(todayISO()); where.push(`f.status = 'Pending' AND f.due_date IS NOT NULL AND f.due_date < $${params.length}`); }
+  else if (statusQ === 'Pending') { params.push(todayISO()); where.push(`f.status = 'Pending' AND (f.due_date IS NULL OR f.due_date >= $${params.length})`); }
+  if (req.query.search) {
+    const q = `%${req.query.search}%`;
+    params.push(q, q, q);
+    where.push(`(f.student_name ILIKE $${params.length - 2} OR f.student_id ILIKE $${params.length - 1} OR COALESCE(f.challan_no, '') ILIKE $${params.length})`);
+  }
   const w = where.length ? `WHERE ${where.join(' AND ')}` : '';
-  const total = await db.query(`SELECT COUNT(*)::int AS total FROM fees ${w}`, params);
-  const rows = await db.query(`SELECT * FROM fees ${w} ORDER BY created_at DESC LIMIT $${params.length + 1} OFFSET $${params.length + 2}`, [...params, limit, offset]);
+  const from = `FROM fees f LEFT JOIN students s ON s.student_id = f.student_id`;
+  const total = await db.query(`SELECT COUNT(*)::int AS total ${from} ${w}`, params);
+  const rows = await db.query(
+    `SELECT f.*, s.photo AS student_photo, s.roll_no AS student_roll_no, s.class AS student_class
+     ${from} ${w} ORDER BY f.created_at DESC, f.fee_id DESC LIMIT $${params.length + 1} OFFSET $${params.length + 2}`,
+    [...params, limit, offset]);
   return res.json({ success: true, data: rows.rows.map(withDisplayStatus), pagination: { currentPage: page, totalPages: Math.ceil(total.rows[0].total / limit), totalItems: total.rows[0].total, itemsPerPage: limit } });
 }));
 
 router.get('/stats', asyncHandler(async (req, res) => {
-  const { rows } = await db.query(`SELECT COUNT(*)::int AS total,
-    COALESCE(SUM(amount) FILTER (WHERE status='Paid'),0)::float AS collected,
-    COALESCE(SUM(total_amount) FILTER (WHERE status='Pending'),0)::float AS pending,
-    COUNT(*) FILTER (WHERE status='Overdue')::int AS overdue FROM fees`);
-  return ok(res, rows[0]);
+  // Computed in JS (display Overdue = Pending past due date) — portable
+  // and consistent with the list/report status the UI shows.
+  const { rows } = await db.query('SELECT status, due_date, total_amount, amount, fine_amount FROM fees');
+  const today = todayISO();
+  const d = {
+    total: rows.length, total_vouchers: rows.length,
+    paid_count: 0, pending_count: 0, overdue_count: 0,
+    collected: 0, pending_amount: 0, overdue_amount: 0, fines_collected: 0,
+  };
+  rows.forEach((f) => {
+    const st = withDisplayStatus({ ...f }).status;
+    const amt = num(f.total_amount || f.amount);
+    if (st === 'Paid') { d.paid_count += 1; d.collected += amt; d.fines_collected += num(f.fine_amount); }
+    else if (st === 'Overdue') { d.overdue_count += 1; d.overdue_amount += amt; }
+    else { d.pending_count += 1; d.pending_amount += amt; }
+  });
+  // Back-compat keys older pages read.
+  d.pending = d.pending_amount + d.overdue_amount;
+  d.overdue = d.overdue_count;
+  return ok(res, d);
+}));
+
+// Preview for the Create Fee Voucher modal: the student's saved tuition,
+// arrears from earlier unpaid months, duplicate check and default due date.
+router.get('/preview', asyncHandler(async (req, res) => {
+  const studentId = req.query.student_id;
+  const month = req.query.month || MONTHS[new Date().getMonth()];
+  const year = Number(req.query.year) || new Date().getFullYear();
+  if (!studentId) return fail(res, 400, 'student_id is required.');
+  if (!monthNum(month)) return fail(res, 400, 'Month must be a full month name, e.g. December.');
+  const { rows: srows } = await db.query(
+    'SELECT student_id, name, class, roll_no, photo FROM students WHERE student_id = $1', [studentId]);
+  if (!srows[0]) return fail(res, 404, 'Student not found.');
+  const setup = (await db.query('SELECT tuition_fee FROM student_fee_setup WHERE student_id = $1', [studentId])).rows[0];
+  const targetNum = monthNum(month);
+  const unpaid = await db.query(
+    `SELECT month, year, amount, tuition_fee FROM fees WHERE student_id = $1 AND status IN ('Pending','Overdue')`,
+    [studentId]);
+  let arrears = 0;
+  unpaid.rows.forEach((f) => {
+    const m = monthNum(f.month);
+    if (m && (f.year < year || (f.year === year && m < targetNum))) arrears += num(f.tuition_fee || f.amount);
+  });
+  const existing = (await db.query(
+    'SELECT fee_id, challan_no, status FROM fees WHERE student_id = $1 AND month = $2 AND year = $3',
+    [studentId, month, year])).rows[0] || null;
+  return ok(res, {
+    student: srows[0],
+    month, year,
+    tuition_fee: setup ? num(setup.tuition_fee) : null,
+    arrears,
+    due_date: `${year}-${String(targetNum).padStart(2, '0')}-10`,
+    late_fee: LATE_FEE,
+    existing,
+  });
 }));
 
 // --- Per-student monthly fee setup (tuition fee only) ---
@@ -275,23 +344,69 @@ router.get('/:id/challan', asyncHandler(async (req, res) => {
   });
 }));
 
+// Manual Create Fee Voucher (admin modal). Tuition-only: total is
+// tuition + arrears (+ an optional fine the admin typed). Arrears default
+// to the tuition of earlier unpaid months when the client does not send
+// an explicit value. Challan number FV-YY-MM-NNNN like generated ones.
 router.post('/', checkRole('admin'), asyncHandler(async (req, res) => {
-  const missing = requireFields(req.body || {}, ['student_id', 'month', 'year', 'amount']);
+  const b = req.body || {};
+  const missing = requireFields(b, ['student_id', 'month', 'year']);
   if (missing) return fail(res, 400, missing);
-  const b = req.body;
-  const total = Number(b.amount) + Number(b.fine_amount || 0);
-  try {
-    const { rows } = await db.query(
-      `INSERT INTO fees (student_id, student_name, class_name, month, year, amount, fine_amount, total_amount, due_date, payment_method, status)
-       VALUES ($1,$2,$3,$4,$5,$6,$7,$8,$9,$10,'Pending') RETURNING *`,
-      [b.student_id, b.student_name || null, b.class_name || null, b.month, b.year, b.amount, b.fine_amount || 0, total, b.due_date || null, b.payment_method || 'Cash']
-    );
-    return res.status(201).json({ success: true, message: 'Fee voucher created successfully.', data: rows[0] });
-  } catch (e) {
-    if (e.code === '23505') return fail(res, 400, 'A voucher for this student, month and year already exists.');
-    if (e.code === '23503') return fail(res, 400, 'That student does not exist.');
-    throw e;
+  const tuition = num(b.tuition_fee !== undefined ? b.tuition_fee : b.amount);
+  if (!(tuition > 0)) return fail(res, 400, 'Tuition fee must be greater than 0.');
+  if (!monthNum(b.month)) return fail(res, 400, 'Month must be a full month name, e.g. December.');
+  const year = Number(b.year);
+  if (!Number.isInteger(year) || year < 2000 || year > 2100) return fail(res, 400, 'Year must be a valid year, e.g. 2026.');
+  const fine = num(b.fine_amount);
+  if (fine < 0) return fail(res, 400, 'Fine cannot be negative.');
+  const { rows: srows } = await db.query(
+    'SELECT student_id, name, class FROM students WHERE student_id = $1', [b.student_id]);
+  if (!srows[0]) return fail(res, 404, 'Student not found.');
+  const existing = (await db.query(
+    'SELECT fee_id, challan_no FROM fees WHERE student_id = $1 AND month = $2 AND year = $3',
+    [b.student_id, b.month, year])).rows[0];
+  if (existing) {
+    return fail(res, 400, `A fee voucher already exists for this student for ${b.month} ${year}${existing.challan_no ? ' (' + existing.challan_no + ')' : ''}.`);
   }
+  let arrears;
+  if (b.arrears !== undefined && b.arrears !== null && b.arrears !== '') {
+    arrears = num(b.arrears);
+    if (arrears < 0) return fail(res, 400, 'Arrears cannot be negative.');
+  } else {
+    const targetNum = monthNum(b.month);
+    const unpaid = await db.query(
+      `SELECT month, year, amount, tuition_fee FROM fees WHERE student_id = $1 AND status IN ('Pending','Overdue')`,
+      [b.student_id]);
+    arrears = 0;
+    unpaid.rows.forEach((f) => {
+      const m = monthNum(f.month);
+      if (m && (f.year < year || (f.year === year && m < targetNum))) arrears += num(f.tuition_fee || f.amount);
+    });
+  }
+  const total = tuition + arrears + fine;
+  const dueDate = b.due_date || `${year}-${String(monthNum(b.month)).padStart(2, '0')}-10`;
+  for (let attempt = 0; attempt < 3; attempt++) {
+    const challanNo = await nextChallanNo(b.month, year);
+    try {
+      const { rows } = await db.query(
+        `INSERT INTO fees (challan_no, student_id, student_name, class_name, month, year,
+           amount, fine_amount, total_amount, due_date, payment_method, status,
+           tuition_fee, arrears, late_fee, notes)
+         VALUES ($1,$2,$3,$4,$5,$6,$7,$8,$9,$10,$11,'Pending',$7,$12,$13,$14) RETURNING *`,
+        [challanNo, b.student_id, b.student_name || srows[0].name || null,
+         b.class_name || srows[0].class || null, b.month, year,
+         tuition, fine, total, dueDate, b.payment_method || 'Cash',
+         arrears, LATE_FEE, b.notes || null]
+      );
+      return res.status(201).json({ success: true, message: `Fee voucher ${challanNo} created.`, data: rows[0] });
+    } catch (e) {
+      if (e.code === '23505' && attempt < 2) continue; // challan_no race — retry
+      if (e.code === '23505') return fail(res, 400, 'A voucher for this student, month and year already exists.');
+      if (e.code === '23503') return fail(res, 400, 'That student does not exist.');
+      throw e;
+    }
+  }
+  return fail(res, 400, 'Fee voucher could not be created. Please try again.');
 }));
 
 // Record a real payment: creates a payment_transactions row and marks the

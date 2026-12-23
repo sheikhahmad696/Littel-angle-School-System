@@ -193,6 +193,7 @@ CREATE TABLE IF NOT EXISTS fees (
   exam_fee NUMERIC(10,2) DEFAULT 0.00,
   arrears NUMERIC(10,2) DEFAULT 0.00,
   late_fee NUMERIC(10,2) DEFAULT 300.00,
+  notes TEXT,
   created_at TIMESTAMPTZ DEFAULT NOW(),
   UNIQUE (student_id, month, year)
 );
