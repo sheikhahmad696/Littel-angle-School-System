@@ -393,6 +393,7 @@ document.addEventListener('DOMContentLoaded', function () {
     var sectionByPage = {
       'students.html': 'Students', 'teachers.html': 'Teachers',
       'subjects.html': 'Subjects', 'classes.html': 'Classes',
+      'assign-classes.html': 'Classes',
       'exams.html': 'Exams', 'fees.html': 'Fee',
       'attendance.html': 'Attendance', 'payroll.html': 'Teachers',
       'academic-year.html': 'Classes'

@@ -120,6 +120,23 @@ CREATE TABLE IF NOT EXISTS subjects (
   created_at TIMESTAMPTZ DEFAULT NOW()
 );
 
+-- Assign Classes to Teachers — lecture system. 8 lectures per class;
+-- Lecture 1 always belongs to the Class Incharge, so rows here are
+-- Lectures 2-8 only. FK CASCADE: deleting a class/subject/teacher
+-- removes its lecture assignments instead of orphaning them.
+CREATE TABLE IF NOT EXISTS lecture_assignments (
+  lecture_assignment_id SERIAL PRIMARY KEY,
+  class_id INT NOT NULL REFERENCES classes(class_id) ON DELETE CASCADE,
+  lecture_no INT NOT NULL CHECK (lecture_no >= 2 AND lecture_no <= 8),
+  subject_id INT NOT NULL REFERENCES subjects(subject_id) ON DELETE CASCADE,
+  teacher_id INT NOT NULL REFERENCES teachers(teacher_id) ON DELETE CASCADE,
+  notes TEXT,
+  created_at TIMESTAMPTZ DEFAULT NOW(),
+  updated_at TIMESTAMPTZ DEFAULT NOW(),
+  UNIQUE (class_id, lecture_no),
+  UNIQUE (teacher_id, lecture_no)
+);
+
 CREATE TABLE IF NOT EXISTS exams (
   exam_id SERIAL PRIMARY KEY,
   exam_name VARCHAR(100) NOT NULL,

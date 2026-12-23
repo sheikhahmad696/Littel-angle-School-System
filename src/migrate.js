@@ -49,6 +49,21 @@ const STATEMENTS = [
   'ALTER TABLE classes ADD COLUMN IF NOT EXISTS room_number VARCHAR(50)',
   "ALTER TABLE classes ADD COLUMN IF NOT EXISTS status VARCHAR(20) DEFAULT 'active'",
   'ALTER TABLE classes ADD COLUMN IF NOT EXISTS notes TEXT',
+  // Assign Classes to Teachers — lecture system (8 lectures per class,
+  // Lecture 1 = Class Incharge, assignments are Lectures 2-8). FK CASCADE
+  // so deleting a class/subject/teacher removes its assignments.
+  `CREATE TABLE IF NOT EXISTS lecture_assignments (
+     lecture_assignment_id SERIAL PRIMARY KEY,
+     class_id INT NOT NULL REFERENCES classes(class_id) ON DELETE CASCADE,
+     lecture_no INT NOT NULL CHECK (lecture_no >= 2 AND lecture_no <= 8),
+     subject_id INT NOT NULL REFERENCES subjects(subject_id) ON DELETE CASCADE,
+     teacher_id INT NOT NULL REFERENCES teachers(teacher_id) ON DELETE CASCADE,
+     notes TEXT,
+     created_at TIMESTAMPTZ DEFAULT NOW(),
+     updated_at TIMESTAMPTZ DEFAULT NOW(),
+     UNIQUE (class_id, lecture_no),
+     UNIQUE (teacher_id, lecture_no)
+   )`,
   // Auto roll numbers (LA-0001, LA-0002, …) must be unique school-wide.
   // Existing hand-typed roll numbers are untouched by this partial index.
   `CREATE UNIQUE INDEX IF NOT EXISTS idx_students_la_roll_unique

@@ -1,0 +1,2191 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>The Little Angel School | Assign Classes to Teachers</title>
+
+<!-- Bootstrap 5 -->
+<link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet">
+
+<!-- Font Awesome 6 -->
+<link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.2/css/all.min.css" rel="stylesheet">
+
+<!-- Google Fonts -->
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+
+<!-- SweetAlert2 -->
+<script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
+
+<!-- Animate.css -->
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/animate.css/4.1.1/animate.min.css"/>
+
+<style>
+:root {
+    --primary-red: #e31b23;
+    --primary-dark-red: #b01018;
+    --primary-light-red: #fee2e2;
+    --secondary-red: #dc2626;
+    --accent-red: #ef4444;
+    --white: #ffffff;
+    --off-white: #f9fafb;
+    --light-gray: #f3f4f6;
+    --border-gray: #e5e7eb;
+    --text-dark: #111827;
+    --text-muted: #6b7280;
+    --text-light: #9ca3af;
+    --shadow-sm: 0 1px 3px rgba(0,0,0,0.05), 0 1px 2px rgba(0,0,0,0.1);
+    --shadow-md: 0 10px 40px -10px rgba(227, 27, 35, 0.2), 0 4px 6px -2px rgba(0,0,0,0.05);
+    --shadow-lg: 0 20px 60px -15px rgba(227, 27, 35, 0.3), 0 10px 25px -5px rgba(0,0,0,0.1);
+    --shadow-hover: 0 25px 50px -12px rgba(227, 27, 35, 0.35);
+    --success-green: #10b981;
+    --warning-orange: #f59e0b;
+    --info-blue: #3b82f6;
+    --gradient-primary: linear-gradient(135deg, #e31b23 0%, #b01018 100%);
+    --gradient-light: linear-gradient(135deg, #fff5f5 0%, #fee2e2 100%);
+    --transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+    
+    --dark-bg: #0f172a;
+    --dark-card: #1e293b;
+    --dark-border: #334155;
+    --dark-text: #e2e8f0;
+    --dark-text-muted: #94a3b8;
+    --dark-hover: #2d3a4f;
+}
+
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+}
+
+body {
+    background-color: var(--off-white);
+    color: var(--text-dark);
+    font-family: 'Inter', sans-serif;
+    transition: background-color 0.3s ease, color 0.3s ease;
+    overflow-x: hidden;
+    line-height: 1.5;
+}
+
+h1, h2, h3, h4, h5, h6 {
+    font-family: 'Plus Jakarta Sans', sans-serif;
+    font-weight: 700;
+    letter-spacing: -0.02em;
+}
+
+/* ==================== SIDEBAR ==================== */
+.admin-sidebar {
+    position: fixed;
+    left: 0;
+    top: 0;
+    height: 100vh;
+    width: 300px;
+    background: var(--gradient-primary);
+    color: white;
+    overflow-y: auto;
+    z-index: 1000;
+    transition: all 0.4s cubic-bezier(0.4, 0, 0.2, 1);
+    box-shadow: var(--shadow-lg);
+}
+
+.sidebar-header {
+    padding: 30px 25px;
+    text-align: center;
+    background: rgba(0, 0, 0, 0.1);
+    backdrop-filter: blur(10px);
+    border-bottom: 1px solid rgba(255,255,255,0.1);
+    position: relative;
+}
+
+.sidebar-header::after {
+    content: '';
+    position: absolute;
+    bottom: -1px;
+    left: 50%;
+    transform: translateX(-50%);
+    width: 50px;
+    height: 3px;
+    background: white;
+    border-radius: 3px;
+}
+
+.profile-upload {
+    position: relative;
+    display: inline-block;
+    margin-bottom: 15px;
+}
+
+.profile-upload img {
+    width: 100px;
+    height: 100px;
+    border-radius: 20px;
+    border: 4px solid rgba(255,255,255,0.3);
+    object-fit: cover;
+    box-shadow: var(--shadow-lg);
+    transition: var(--transition);
+}
+
+.profile-upload img:hover {
+    transform: scale(1.05);
+    border-color: white;
+}
+
+.profile-upload input {
+    display: none;
+}
+
+.profile-upload label {
+    position: absolute;
+    bottom: 5px;
+    right: 5px;
+    background: var(--gradient-primary);
+    width: 32px;
+    height: 32px;
+    border-radius: 10px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+    border: 2px solid white;
+    transition: var(--transition);
+    box-shadow: var(--shadow-md);
+}
+
+.profile-upload label:hover {
+    transform: scale(1.1) rotate(90deg);
+    background: var(--primary-dark-red);
+}
+
+.sidebar-menu {
+    padding: 20px 15px;
+}
+
+.sidebar-menu-item {
+    padding: 12px 20px;
+    color: white;
+    display: flex;
+    align-items: center;
+    gap: 15px;
+    transition: var(--transition);
+    cursor: pointer;
+    text-decoration: none;
+    font-weight: 500;
+    border-radius: 12px;
+    margin-bottom: 5px;
+    position: relative;
+    overflow: hidden;
+}
+
+.sidebar-menu-item::before {
+    content: '';
+    position: absolute;
+    left: 0;
+    top: 0;
+    height: 100%;
+    width: 0;
+    background: rgba(255,255,255,0.1);
+    transition: var(--transition);
+    z-index: -1;
+}
+
+.sidebar-menu-item:hover::before {
+    width: 100%;
+}
+
+.sidebar-menu-item:hover {
+    padding-left: 25px;
+}
+
+.sidebar-menu-item.active {
+    background: rgba(255,255,255,0.15);
+    backdrop-filter: blur(10px);
+    box-shadow: 0 4px 15px rgba(0,0,0,0.1);
+}
+
+.sidebar-menu-item i {
+    width: 22px;
+    font-size: 18px;
+}
+
+.nxl-hasmenu {
+    position: relative;
+}
+
+.nxl-submenu {
+    list-style: none;
+    padding-left: 57px;
+    margin: 0;
+    max-height: 0;
+    overflow: hidden;
+    transition: max-height 0.4s ease;
+    background: rgba(0, 0, 0, 0.1);
+    border-radius: 12px;
+}
+
+.nxl-hasmenu.open + .nxl-submenu {
+    max-height: 600px;
+    padding: 10px 0 10px 57px;
+}
+
+.nxl-submenu .nxl-item {
+    padding: 8px 0;
+}
+
+.nxl-submenu .nxl-link {
+    color: white;
+    text-decoration: none;
+    font-size: 14px;
+    display: block;
+    opacity: 0.8;
+    transition: var(--transition);
+    position: relative;
+}
+
+.nxl-submenu .nxl-link::before {
+    content: '•';
+    position: absolute;
+    left: -15px;
+    color: white;
+    opacity: 0;
+    transition: var(--transition);
+}
+
+.nxl-submenu .nxl-link:hover {
+    opacity: 1;
+    padding-left: 5px;
+}
+
+.nxl-submenu .nxl-link:hover::before {
+    opacity: 1;
+    left: -10px;
+}
+
+.nxl-arrow {
+    transition: transform 0.3s ease;
+}
+
+.nxl-hasmenu.open .nxl-arrow {
+    transform: rotate(90deg);
+}
+
+.sidebar-stats-card {
+    background: rgba(255,255,255,0.1);
+    backdrop-filter: blur(10px);
+    margin: 20px 15px;
+    padding: 20px;
+    border-radius: 20px;
+    border: 1px solid rgba(255,255,255,0.2);
+    box-shadow: 0 8px 32px rgba(0,0,0,0.1);
+}
+
+.sidebar-stats-card h6 {
+    color: white;
+    font-weight: 600;
+    font-size: 14px;
+    letter-spacing: 0.5px;
+    opacity: 0.9;
+}
+
+.sidebar-stats-card .progress {
+    background: rgba(255,255,255,0.2);
+    border-radius: 10px;
+    overflow: hidden;
+}
+
+.sidebar-stats-card .progress-bar {
+    background: linear-gradient(90deg, #ffd700, #ffed4e) !important;
+    border-radius: 10px;
+}
+
+/* ==================== MAIN WRAPPER ==================== */
+.main-wrapper {
+    margin-left: 300px;
+    transition: margin-left 0.4s cubic-bezier(0.4, 0, 0.2, 1);
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
+}
+
+/* ==================== HEADER ==================== */
+.header {
+    background: var(--white);
+    padding: 20px 30px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    box-shadow: var(--shadow-sm);
+    position: sticky;
+    top: 0;
+    z-index: 99;
+    backdrop-filter: blur(10px);
+    background: rgba(255,255,255,0.95);
+}
+
+.header-left {
+    display: flex;
+    align-items: center;
+    gap: 20px;
+}
+
+.header-left h4 {
+    background: var(--gradient-primary);
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    font-weight: 800;
+    font-size: 1.5rem;
+    letter-spacing: -0.5px;
+}
+
+.hamburger-menu {
+    width: 45px;
+    height: 45px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    border-radius: 15px;
+    background: var(--light-gray);
+    color: var(--primary-red);
+    cursor: pointer;
+    transition: var(--transition);
+    font-size: 20px;
+}
+
+.hamburger-menu:hover {
+    background: var(--gradient-primary);
+    color: white;
+    transform: scale(1.1);
+    box-shadow: var(--shadow-md);
+}
+
+.header-right {
+    display: flex;
+    align-items: center;
+    gap: 15px;
+}
+
+.header-icon {
+    width: 45px;
+    height: 45px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    border-radius: 15px;
+    background: var(--light-gray);
+    color: var(--text-dark);
+    cursor: pointer;
+    transition: var(--transition);
+    position: relative;
+    font-size: 18px;
+}
+
+.header-icon:hover {
+    background: var(--gradient-primary);
+    color: white;
+    transform: translateY(-3px);
+    box-shadow: var(--shadow-md);
+}
+
+.notification-badge {
+    position: absolute;
+    top: -5px;
+    right: -5px;
+    background: var(--gradient-primary);
+    color: white;
+    font-size: 11px;
+    padding: 3px 6px;
+    border-radius: 10px;
+    min-width: 20px;
+    text-align: center;
+    font-weight: 700;
+    border: 2px solid white;
+}
+
+.search-modal {
+    display: none;
+    position: fixed;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    background: rgba(0, 0, 0, 0.5);
+    backdrop-filter: blur(5px);
+    z-index: 9999;
+    justify-content: center;
+    align-items: flex-start;
+    padding-top: 100px;
+}
+
+.search-modal.show {
+    display: flex;
+    animation: fadeIn 0.3s ease;
+}
+
+.search-container {
+    background: var(--white);
+    border-radius: 30px;
+    width: 600px;
+    max-width: 90%;
+    box-shadow: var(--shadow-lg);
+    overflow: hidden;
+}
+
+.search-header {
+    padding: 20px 25px;
+    border-bottom: 1px solid var(--border-gray);
+    display: flex;
+    align-items: center;
+    gap: 15px;
+}
+
+.search-header i {
+    color: var(--primary-red);
+    font-size: 20px;
+}
+
+.search-header input {
+    border: none;
+    outline: none;
+    font-size: 16px;
+    width: 100%;
+    background: transparent;
+}
+
+.search-header input::placeholder {
+    color: var(--text-light);
+}
+
+.search-results {
+    max-height: 400px;
+    overflow-y: auto;
+    padding: 15px;
+}
+
+.search-result-item {
+    padding: 15px;
+    border-radius: 15px;
+    transition: var(--transition);
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    gap: 15px;
+}
+
+.search-result-item:hover {
+    background: var(--primary-light-red);
+}
+
+.search-result-icon {
+    width: 40px;
+    height: 40px;
+    background: var(--gradient-light);
+    border-radius: 12px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    color: var(--primary-red);
+}
+
+.search-result-content h6 {
+    margin-bottom: 5px;
+    font-size: 14px;
+}
+
+.search-result-content p {
+    font-size: 12px;
+    color: var(--text-muted);
+    margin: 0;
+}
+
+.no-results {
+    padding: 40px;
+    text-align: center;
+    color: var(--text-muted);
+}
+
+.no-results i {
+    font-size: 50px;
+    margin-bottom: 15px;
+    color: var(--border-gray);
+}
+
+.notifications-dropdown {
+    position: absolute;
+    top: 60px;
+    right: -15px;
+    background: white;
+    border-radius: 24px;
+    box-shadow: var(--shadow-lg);
+    width: 380px;
+    display: none;
+    z-index: 1000;
+    border: none;
+    overflow: hidden;
+    animation: slideIn 0.3s ease;
+}
+
+.notifications-dropdown.show {
+    display: block;
+}
+
+.notifications-header {
+    padding: 20px 25px;
+    background: var(--gradient-light);
+    border-bottom: 1px solid var(--border-gray);
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+}
+
+.notifications-header h6 {
+    margin: 0;
+    font-weight: 700;
+    color: var(--primary-dark-red);
+}
+
+.notifications-header span {
+    background: var(--primary-red);
+    color: white;
+    padding: 3px 12px;
+    border-radius: 20px;
+    font-size: 12px;
+    font-weight: 600;
+}
+
+.notifications-list {
+    max-height: 400px;
+    overflow-y: auto;
+}
+
+.notification-item {
+    padding: 18px 25px;
+    display: flex;
+    gap: 15px;
+    transition: var(--transition);
+    cursor: pointer;
+    border-bottom: 1px solid var(--border-gray);
+}
+
+.notification-item:hover {
+    background: var(--primary-light-red);
+}
+
+.notification-icon {
+    width: 45px;
+    height: 45px;
+    background: var(--gradient-light);
+    border-radius: 15px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    color: var(--primary-red);
+    font-size: 20px;
+    flex-shrink: 0;
+}
+
+.notification-content {
+    flex: 1;
+}
+
+.notification-content h6 {
+    font-size: 14px;
+    margin-bottom: 5px;
+    font-weight: 600;
+}
+
+.notification-content p {
+    font-size: 13px;
+    color: var(--text-muted);
+    margin-bottom: 5px;
+    line-height: 1.4;
+}
+
+.notification-time {
+    font-size: 11px;
+    color: var(--text-light);
+    display: flex;
+    align-items: center;
+    gap: 5px;
+}
+
+.notification-time i {
+    font-size: 10px;
+    color: var(--primary-red);
+}
+
+.notification-item.unread {
+    background: rgba(227, 27, 35, 0.05);
+}
+
+.notification-item.unread .notification-icon {
+    background: var(--primary-red);
+    color: white;
+}
+
+.notifications-footer {
+    padding: 15px 25px;
+    text-align: center;
+    border-top: 1px solid var(--border-gray);
+}
+
+.notifications-footer a {
+    color: var(--primary-red);
+    text-decoration: none;
+    font-size: 14px;
+    font-weight: 600;
+    transition: var(--transition);
+}
+
+.user-avatar-container {
+    position: relative;
+    cursor: pointer;
+}
+
+.user-avatar {
+    width: 50px;
+    height: 50px;
+    border-radius: 15px;
+    border: 3px solid transparent;
+    background: var(--gradient-primary);
+    padding: 2px;
+    object-fit: cover;
+    transition: var(--transition);
+}
+
+.user-avatar:hover {
+    transform: scale(1.05);
+    box-shadow: var(--shadow-md);
+}
+
+.profile-dropdown {
+    position: absolute;
+    top: 70px;
+    right: 0;
+    background: white;
+    border-radius: 20px;
+    box-shadow: var(--shadow-lg);
+    width: 280px;
+    display: none;
+    z-index: 1000;
+    border: none;
+    overflow: hidden;
+    animation: slideIn 0.3s ease;
+}
+
+@keyframes slideIn {
+    from {
+        opacity: 0;
+        transform: translateY(-10px);
+    }
+    to {
+        opacity: 1;
+        transform: translateY(0);
+    }
+}
+
+.profile-dropdown.show {
+    display: block;
+}
+
+.profile-dropdown .dropdown-header {
+    padding: 20px;
+    background: var(--gradient-light);
+    border-bottom: 1px solid var(--border-gray);
+}
+
+.profile-dropdown .dropdown-item {
+    padding: 15px 20px;
+    display: flex;
+    align-items: center;
+    gap: 15px;
+    color: var(--text-dark);
+    text-decoration: none;
+    transition: var(--transition);
+    font-weight: 500;
+}
+
+.profile-dropdown .dropdown-item:hover {
+    background: var(--primary-light-red);
+    color: var(--primary-red);
+    padding-left: 25px;
+}
+
+.profile-dropdown .dropdown-item i {
+    width: 20px;
+    color: var(--primary-red);
+    font-size: 16px;
+}
+
+.dark-toggle {
+    background: var(--light-gray);
+    color: var(--text-dark);
+    border: none;
+    padding: 0;
+    border-radius: 15px;
+    width: 45px;
+    height: 45px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    transition: var(--transition);
+    cursor: pointer;
+    font-size: 18px;
+}
+
+.dark-toggle:hover {
+    background: var(--gradient-primary);
+    color: white;
+    transform: translateY(-3px);
+    box-shadow: var(--shadow-md);
+}
+
+/* ==================== PAGE HEADER ==================== */
+.page-header {
+    background: var(--white);
+    padding: 20px 30px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 15px;
+    border-bottom: 1px solid var(--border-gray);
+}
+
+.page-header h5 {
+    background: var(--gradient-primary);
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    font-weight: 800;
+    font-size: 2rem;
+    margin: 0;
+}
+
+.breadcrumb {
+    margin: 0;
+    background: transparent;
+    padding: 0;
+}
+
+.breadcrumb-item a {
+    color: var(--text-muted);
+    text-decoration: none;
+    transition: var(--transition);
+    font-weight: 500;
+}
+
+.breadcrumb-item a:hover {
+    color: var(--primary-red);
+}
+
+.breadcrumb-item.active {
+    color: var(--primary-red) !important;
+    font-weight: 600;
+}
+
+/* ==================== TABLE STYLES ==================== */
+.filter-section {
+    background: var(--white);
+    border-radius: 20px;
+    padding: 25px;
+    margin-bottom: 25px;
+    border: 1px solid var(--border-gray);
+    transition: var(--transition);
+}
+
+.filter-section:hover {
+    box-shadow: var(--shadow-md);
+}
+
+.form-select, .form-control, .input-group-text {
+    border-radius: 12px;
+    border: 1px solid var(--border-gray);
+    padding: 10px 15px;
+    background: var(--white);
+}
+
+.form-select:focus, .form-control:focus {
+    border-color: var(--primary-red);
+    box-shadow: 0 0 0 3px rgba(227, 27, 35, 0.1);
+    outline: none;
+}
+
+.table-container {
+    background: var(--white);
+    border-radius: 24px;
+    border: 1px solid var(--border-gray);
+    overflow: hidden;
+    transition: var(--transition);
+    margin-bottom: 25px;
+}
+
+.table-container:hover {
+    box-shadow: var(--shadow-md);
+}
+
+.table {
+    margin: 0;
+    width: 100%;
+    border-collapse: collapse;
+}
+
+.table thead th {
+    background: var(--light-gray);
+    color: var(--text-dark);
+    font-weight: 600;
+    font-size: 14px;
+    padding: 18px 20px;
+    border-bottom: 2px solid var(--primary-red);
+    text-align: left;
+    white-space: nowrap;
+}
+
+.table tbody td {
+    padding: 18px 20px;
+    border-bottom: 1px solid var(--border-gray);
+    vertical-align: middle;
+    font-size: 14px;
+}
+
+.table tbody tr {
+    transition: var(--transition);
+}
+
+.table tbody tr:hover {
+    background: var(--primary-light-red);
+}
+
+.class-info {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+}
+
+.class-icon {
+    width: 48px;
+    height: 48px;
+    border-radius: 12px;
+    background: var(--gradient-light);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    color: var(--primary-red);
+    font-weight: 700;
+    font-size: 20px;
+    flex-shrink: 0;
+}
+
+.class-details {
+    flex: 1;
+}
+
+.class-name {
+    font-weight: 700;
+    color: var(--text-dark);
+    margin-bottom: 4px;
+    font-size: 15px;
+}
+
+.class-section {
+    font-size: 12px;
+    color: var(--text-muted);
+}
+
+.capacity-bar {
+    width: 100px;
+    height: 6px;
+    background: var(--light-gray);
+    border-radius: 3px;
+    overflow: hidden;
+}
+
+.capacity-fill {
+    height: 100%;
+    background: var(--gradient-primary);
+    border-radius: 3px;
+}
+
+.capacity-fill.high {
+    background: var(--success-green);
+}
+
+.capacity-fill.medium {
+    background: var(--warning-orange);
+}
+
+.capacity-fill.low {
+    background: var(--primary-red);
+}
+
+.teacher-badge {
+    background: var(--gradient-light);
+    color: var(--primary-red);
+    padding: 6px 14px;
+    border-radius: 30px;
+    font-size: 12px;
+    font-weight: 600;
+    display: inline-block;
+}
+
+.subject-tag {
+    background: var(--light-gray);
+    color: var(--text-dark);
+    padding: 4px 10px;
+    border-radius: 20px;
+    font-size: 12px;
+    display: inline-block;
+    margin: 2px;
+}
+
+.status-badge {
+    padding: 6px 14px;
+    border-radius: 30px;
+    font-size: 12px;
+    font-weight: 600;
+    display: inline-block;
+}
+
+.status-badge.active {
+    background: #d1fae5;
+    color: #065f46;
+}
+
+.status-badge.inactive {
+    background: #fee2e2;
+    color: #b01018;
+}
+
+.action-icons {
+    display: flex;
+    gap: 5px;
+    flex-wrap: wrap;
+}
+
+.action-icon {
+    width: 34px;
+    height: 34px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    border-radius: 8px;
+    transition: var(--transition);
+    color: var(--text-muted);
+    background: var(--light-gray);
+    text-decoration: none;
+    margin: 0 2px;
+}
+
+.action-icon:hover {
+    background: var(--primary-red);
+    color: white;
+    transform: scale(1.1);
+}
+
+.pagination-container {
+    background: var(--white);
+    border-radius: 20px;
+    padding: 15px 25px;
+    border: 1px solid var(--border-gray);
+}
+
+.pagination {
+    margin: 0;
+    gap: 5px;
+}
+
+.pagination .page-link {
+    border: none;
+    color: var(--text-muted);
+    border-radius: 10px;
+    padding: 8px 14px;
+    font-weight: 500;
+    transition: var(--transition);
+    background: transparent;
+}
+
+.pagination .page-item.active .page-link {
+    background: var(--gradient-primary);
+    color: white;
+}
+
+.pagination .page-link:hover {
+    background: var(--primary-light-red);
+    color: var(--primary-red);
+}
+
+.pagination .page-item.disabled .page-link {
+    opacity: 0.5;
+    pointer-events: none;
+}
+
+.footer {
+    background: var(--white);
+    border-top: 1px solid var(--border-gray);
+    padding: 20px 30px;
+    margin-top: 30px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 15px;
+}
+
+.footer p {
+    color: var(--text-muted);
+    font-size: 14px;
+    margin: 0;
+}
+
+.footer a {
+    color: var(--text-muted);
+    text-decoration: none;
+    transition: var(--transition);
+    font-weight: 500;
+    font-size: 14px;
+}
+
+.footer a:hover {
+    color: var(--primary-red);
+}
+
+/* ==================== DARK MODE ==================== */
+body.dark-mode {
+    background: var(--dark-bg);
+    color: var(--dark-text);
+}
+
+body.dark-mode .header,
+body.dark-mode .page-header,
+body.dark-mode .filter-section,
+body.dark-mode .table-container,
+body.dark-mode .pagination-container,
+body.dark-mode .footer,
+body.dark-mode .profile-dropdown,
+body.dark-mode .notifications-dropdown,
+body.dark-mode .search-container {
+    background: var(--dark-card);
+    border-color: var(--dark-border);
+}
+
+body.dark-mode .header-left h4 {
+    background: var(--gradient-primary);
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+}
+
+body.dark-mode .table thead th {
+    background: var(--dark-bg);
+    color: var(--primary-red);
+    border-bottom-color: var(--primary-red);
+}
+
+body.dark-mode .table tbody td {
+    border-color: var(--dark-border);
+    color: var(--dark-text);
+}
+
+body.dark-mode .table tbody tr {
+    background: var(--dark-card);
+}
+
+body.dark-mode .table tbody tr:hover {
+    background: var(--dark-hover);
+}
+
+body.dark-mode .class-name {
+    color: var(--dark-text);
+}
+
+body.dark-mode .class-section {
+    color: var(--dark-text-muted);
+}
+
+body.dark-mode .class-icon {
+    background: rgba(227, 27, 35, 0.2);
+    color: var(--primary-red);
+}
+
+body.dark-mode .teacher-badge {
+    background: rgba(227, 27, 35, 0.2);
+    color: var(--primary-red);
+}
+
+body.dark-mode .subject-tag {
+    background: var(--dark-bg);
+    color: var(--dark-text);
+}
+
+body.dark-mode .action-icon {
+    background: var(--dark-bg);
+    color: var(--dark-text-muted);
+}
+
+body.dark-mode .action-icon:hover {
+    background: var(--primary-red);
+    color: white;
+}
+
+body.dark-mode .form-select,
+body.dark-mode .form-control,
+body.dark-mode .input-group-text {
+    background: var(--dark-bg);
+    border-color: var(--dark-border);
+    color: var(--dark-text);
+}
+
+body.dark-mode .pagination .page-link {
+    color: var(--dark-text-muted);
+    background: transparent;
+}
+
+body.dark-mode .pagination .page-item.active .page-link {
+    background: var(--gradient-primary);
+    color: white;
+}
+
+body.dark-mode .pagination .page-link:hover {
+    background: var(--dark-hover);
+    color: var(--primary-red);
+}
+
+body.dark-mode .header-icon,
+body.dark-mode .dark-toggle,
+body.dark-mode .hamburger-menu {
+    background: var(--dark-bg);
+    color: var(--dark-text);
+}
+
+body.dark-mode .header-icon:hover,
+body.dark-mode .dark-toggle:hover,
+body.dark-mode .hamburger-menu:hover {
+    background: var(--gradient-primary);
+    color: white;
+}
+
+/* Animations */
+@keyframes fadeInUp {
+    from {
+        opacity: 0;
+        transform: translateY(20px);
+    }
+    to {
+        opacity: 1;
+        transform: translateY(0);
+    }
+}
+
+.fadeInUp {
+    animation: fadeInUp 0.6s ease forwards;
+}
+
+/* Responsive */
+@media (max-width: 1200px) {
+    .admin-sidebar {
+        width: 280px;
+    }
+    .main-wrapper {
+        margin-left: 280px;
+    }
+}
+
+@media (max-width: 992px) {
+    .admin-sidebar {
+        transform: translateX(-100%);
+        width: 300px;
+    }
+    
+    .admin-sidebar.show {
+        transform: translateX(0);
+    }
+    
+    .main-wrapper {
+        margin-left: 0;
+    }
+    
+    .table-container {
+        overflow-x: auto;
+    }
+    
+    .table {
+        min-width: 1200px;
+    }
+}
+
+@media (max-width: 768px) {
+    .header-left h4 {
+        display: none;
+    }
+    
+    .filter-section {
+        padding: 20px;
+    }
+    
+    .footer {
+        flex-direction: column;
+        text-align: center;
+    }
+}
+
+@media (max-width: 576px) {
+    .header {
+        padding: 15px;
+    }
+    
+    .page-header {
+        padding: 15px;
+        flex-direction: column;
+        align-items: flex-start;
+    }
+    
+    .filter-section .row {
+        gap: 10px;
+    }
+}
+</style>
+<link href="/css/portal-design.css" rel="stylesheet">
+
+<style>
+/* Assign Classes to Teachers — lecture system (page-scoped) */
+.lecture-note { display:flex; gap:12px; align-items:flex-start; background:#fff5f5; border:1px solid #fecaca;
+  border-left:4px solid #e31b23; border-radius:14px; padding:14px 18px; margin-bottom:20px; color:#7f1d1d; }
+.lecture-note i { color:#e31b23; font-size:18px; margin-top:2px; }
+body.dark-mode .lecture-note { background:rgba(227,27,35,.12); border-color:rgba(227,27,35,.4); color:#fecaca; }
+.lecture-stat-grid { display:grid; grid-template-columns:repeat(4,1fr); gap:16px; margin-bottom:20px; }
+@media (max-width:992px){ .lecture-stat-grid{ grid-template-columns:repeat(2,1fr);} }
+@media (max-width:480px){ .lecture-stat-grid{ grid-template-columns:1fr;} }
+.lecture-stat { background:#fff; border:1px solid rgba(15,23,42,.07); border-radius:18px; padding:18px;
+  box-shadow:0 10px 30px -12px rgba(15,23,42,.18); display:flex; align-items:center; gap:14px; }
+body.dark-mode .lecture-stat { background:#1e293b; }
+.lecture-stat-icon { width:52px; height:52px; flex:none; border-radius:14px; display:flex; align-items:center;
+  justify-content:center; font-size:20px; color:#fff; background:linear-gradient(135deg,#e31b23,#b01018); }
+.lecture-stat h3 { margin:0; font-size:26px; font-weight:800; color:#0f172a; line-height:1.1; }
+body.dark-mode .lecture-stat h3 { color:#f1f5f9; }
+.lecture-stat p { margin:0; font-size:13px; color:#64748b; font-weight:600; }
+.lecture-schedule { background:#fff; border:1px solid rgba(15,23,42,.07); border-radius:18px; padding:20px;
+  margin-bottom:20px; box-shadow:0 10px 30px -12px rgba(15,23,42,.18); }
+body.dark-mode .lecture-schedule { background:#1e293b; }
+.lecture-schedule h6 { font-weight:800; color:#0f172a; margin-bottom:4px; }
+body.dark-mode .lecture-schedule h6 { color:#f1f5f9; }
+.lecture-grid { display:grid; grid-template-columns:repeat(4,1fr); gap:12px; margin-top:14px; }
+@media (max-width:1200px){ .lecture-grid{ grid-template-columns:repeat(2,1fr);} }
+@media (max-width:560px){ .lecture-grid{ grid-template-columns:1fr;} }
+.lecture-slot { border:1.5px solid #e2e8f0; border-radius:14px; padding:14px; min-height:104px;
+  display:flex; flex-direction:column; gap:4px; background:#f8fafc; }
+body.dark-mode .lecture-slot { background:rgba(255,255,255,.04); border-color:rgba(255,255,255,.12); }
+.lecture-slot-no { font-size:11px; font-weight:800; letter-spacing:.06em; text-transform:uppercase; color:#e31b23; }
+.lecture-slot-subject { font-weight:800; color:#0f172a; font-size:15px; }
+body.dark-mode .lecture-slot-subject { color:#f1f5f9; }
+.lecture-slot-teacher { font-size:13px; color:#64748b; font-weight:600; }
+.lecture-slot-incharge { border-color:#fecaca; background:#fff5f5; }
+body.dark-mode .lecture-slot-incharge { background:rgba(227,27,35,.12); }
+.lecture-slot-empty { border-style:dashed; align-items:flex-start; justify-content:center; cursor:pointer; }
+.lecture-slot-empty:hover { border-color:#e31b23; background:#fff5f5; }
+.lecture-slot-empty .lecture-assign { color:#e31b23; font-weight:800; font-size:14px; }
+.las-pill-lecture { background:#ffe8e8; color:#b81717; border-color:#fecaca; }
+body.dark-mode .las-pill-lecture { color:#fca5a5; }
+</style>
+</head>
+<body>
+<script src="/js/app.js"></script>
+<script>
+/* Real-data guard: require a signed-in session, and attach the JWT to every
+   API call made by this page (the original pages called /api without a token). */
+(function(){
+  if (!localStorage.getItem('auth_token')) { window.location.href = '/student/login.html'; return; }
+  var _fetch = window.fetch.bind(window);
+  window.fetch = function(u, o){
+    o = o || {};
+    o.headers = Object.assign({}, o.headers, { Authorization: 'Bearer ' + localStorage.getItem('auth_token') });
+    return _fetch(u, o).then(function(r){
+      if (r.status === 401) { localStorage.removeItem('auth_token'); localStorage.removeItem('current_user'); window.location.href = '/student/login.html'; }
+      return r;
+    });
+  };
+})();
+</script>
+
+
+<!-- Search Modal -->
+<div class="search-modal" id="searchModal">
+    <div class="search-container">
+        <div class="search-header">
+            <i class="fas fa-search"></i>
+            <input type="text" id="searchInput" placeholder="Search lectures, subjects, teachers..." autocomplete="off">
+            <button class="btn btn-sm btn-secondary" onclick="closeSearch()" style="padding: 8px 15px;">Close</button>
+        </div>
+        <div class="search-results" id="searchResults">
+            <div class="no-results">
+                <i class="fas fa-search"></i>
+                <p>Type to start searching...</p>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Sidebar -->
+<div class="admin-sidebar" id="sidebar">
+    <div class="sidebar-header">
+        <div class="profile-upload">
+            <img src="https://ui-avatars.com/api/?name=LA&background=e31b23&color=fff&size=100&bold=true" alt="Admin" id="profileImage">
+            <input type="file" id="profileUpload" accept="image/*">
+            <label for="profileUpload" title="Change Profile Picture">
+                <i class="fas fa-camera"></i>
+            </label>
+        </div>
+        <h5 class="text-white mt-2 mb-1"><span data-user-name>Admin</span></h5>
+        <p class="text-white-50 mb-0 small">Super Administrator</p>
+        <p class="text-white-50 small mt-2">
+            <i class="fas fa-calendar me-1"></i> Signed in
+        </p>
+    </div>
+
+    <div class="sidebar-menu">
+        <a href="/admin/admin-dashboard.html" class="sidebar-menu-item">
+            <i class="fas fa-chart-pie"></i>
+            <span>Dashboard</span>
+        </a>
+
+        <!-- Students Dropdown with Icons -->
+        <div class="sidebar-menu-item nxl-hasmenu" onclick="toggleDropdown(event, this)">
+            <i class="fas fa-user-graduate"></i>
+            <span>Students</span>
+            <i class="fas fa-chevron-right nxl-arrow" style="margin-left: auto; font-size: 12px;"></i>
+        </div>
+        <ul class="nxl-submenu">
+            <li class="nxl-item"><a class="nxl-link" href="/admin/students.html"><i class="fas fa-cog me-2"></i>Student Management</a></li>
+            <li class="nxl-item"><a class="nxl-link" href="/admin/students.html"><i class="fas fa-list me-2"></i>All Students</a></li>
+            <li class="nxl-item"><a class="nxl-link" href="/admin/students.html"><i class="fas fa-user-plus me-2"></i>Add New Student</a></li>
+            <li class="nxl-item"><a class="nxl-link" href="/admin/attendance.html"><i class="fas fa-calendar-check me-2"></i>Attendance</a></li>
+            <li class="nxl-item"><a class="nxl-link" href="/admin/fees.html"><i class="fas fa-coins me-2"></i>Fees</a></li>
+            <li class="nxl-item"><a class="nxl-link" href="/admin/classes.html"><i class="fas fa-layer-group me-2"></i>Assign Class</a></li>
+            <li class="nxl-item"><a class="nxl-link" href="/admin/exams.html"><i class="fas fa-chart-line me-2"></i>Exam Results</a></li>
+            <li class="nxl-item"><a class="nxl-link" href="/admin/students.html"><i class="fas fa-id-card me-2"></i>Student Details</a></li>
+        </ul>
+
+        <!-- Teachers Dropdown with Icons -->
+        <div class="sidebar-menu-item nxl-hasmenu" onclick="toggleDropdown(event, this)">
+            <i class="fas fa-chalkboard-user"></i>
+            <span>Teachers</span>
+            <i class="fas fa-chevron-right nxl-arrow" style="margin-left: auto; font-size: 12px;"></i>
+        </div>
+        <ul class="nxl-submenu">
+            <li class="nxl-item"><a class="nxl-link" href="/admin/teachers.html"><i class="fas fa-cog me-2"></i>Teacher Management</a></li>
+            <!-- <li class="nxl-item"><a class="nxl-link" href="/admin/teachers.html"><i class="fas fa-list me-2"></i>All Teachers</a></li>
+            <li class="nxl-item"><a class="nxl-link" href="/admin/teachers.html"><i class="fas fa-user-plus me-2"></i>Add New Teacher</a></li>
+            <li class="nxl-item"><a class="nxl-link" href="/admin/classes.html"><i class="fas fa-layer-group me-2"></i>Assign Class</a></li>
+            <li class="nxl-item"><a class="nxl-link" href="/admin/subjects.html"><i class="fas fa-book-open me-2"></i>Assign Subject</a></li>
+            <li class="nxl-item"><a class="nxl-link" href="/admin/attendance.html"><i class="fas fa-calendar-check me-2"></i>Attendance</a></li>
+            <li class="nxl-item"><a class="nxl-link" href="/admin/payroll.html"><i class="fas fa-money-bill-wave me-2"></i>Salary</a></li>
+            <li class="nxl-item"><a class="nxl-link" href="/admin/payroll.html"><i class="fas fa-clock-rotate-left me-2"></i>Salary History</a></li>
+            <li class="nxl-item"><a class="nxl-link" href="/admin/attendance.html"><i class="fas fa-file-alt me-2"></i>Attendance Report</a></li>
+            <li class="nxl-item"><a class="nxl-link" href="/admin/teachers.html"><i class="fas fa-toggle-on me-2"></i>Status</a></li>
+            <li class="nxl-item"><a class="nxl-link" href="/admin/teachers.html"><i class="fas fa-id-card me-2"></i>Teacher Details</a></li> -->
+        </ul>
+
+        <!-- Subjects Dropdown with Icons -->
+        <div class="sidebar-menu-item nxl-hasmenu" onclick="toggleDropdown(event, this)">
+            <i class="fas fa-book"></i>
+            <span>Subjects</span>
+            <i class="fas fa-chevron-right nxl-arrow" style="margin-left: auto; font-size: 12px;"></i>
+        </div>
+        <ul class="nxl-submenu">
+            <li class="nxl-item"><a class="nxl-link" href="/admin/subjects.html"><i class="fas fa-cog me-2"></i>Subject Management</a></li>
+            <!-- <li class="nxl-item"><a class="nxl-link" href="/admin/subjects.html"><i class="fas fa-list me-2"></i>All Subjects</a></li>
+            <li class="nxl-item"><a class="nxl-link" href="/admin/subjects.html?add=1"><i class="fas fa-plus-circle me-2"></i>Add New Subject</a></li>
+            <li class="nxl-item"><a class="nxl-link" href="/admin/subjects.html?add=1"><i class="fas fa-layer-group me-2"></i>Assign to Class</a></li>
+            <li class="nxl-item"><a class="nxl-link" href="/admin/subjects.html?add=1"><i class="fas fa-chalkboard-user me-2"></i>Assign Teacher</a></li> -->
+        </ul>
+
+        <!-- Classes dropdown with Icons -->
+        <div class="sidebar-menu-item nxl-hasmenu " onclick="toggleDropdown(event, this)">
+            <i class="fas fa-layer-group"></i>
+            <span>Classes</span>
+            <i class="fas fa-chevron-right nxl-arrow" style="margin-left: auto; font-size: 12px;"></i>
+        </div>
+        <ul class="nxl-submenu">
+            <li class="nxl-item"><a class="nxl-link" href="/admin/classes.html"><i class="fas fa-cog me-2"></i>Class Management</a></li>
+            <li class="nxl-item"><a class="nxl-link active" href="/admin/assign-classes.html"><i class="fas fa-user-tie me-2"></i>Assign Classes to Teacher</a></li>
+            <!-- <li class="nxl-item"><a class="nxl-link" href="/admin/classes.html"><i class="fas fa-list me-2"></i>All Classes</a></li>
+            <li class="nxl-item"><a class="nxl-link" href="/admin/classes.html?add=1"><i class="fas fa-plus-circle me-2"></i>Create Class</a></li>
+            <li class="nxl-item"><a class="nxl-link" href="/admin/classes.html"><i class="fas fa-user-tie me-2"></i>Assign Class Teacher</a></li>
+            <li class="nxl-item"><a class="nxl-link" href="/admin/subjects.html"><i class="fas fa-book-open me-2"></i>Assign Subjects</a></li>
+            <li class="nxl-item"><a class="nxl-link" href="/admin/classes.html"><i class="fas fa-users-between-lines me-2"></i>Set Max Students</a></li>
+            <li class="nxl-item"><a class="nxl-link" href="/admin/academic-year.html"><i class="fas fa-calendar-alt me-2"></i>Assign Academic Year</a></li> -->
+        </ul>
+
+        <!-- Exams dropdown with Icons -->
+        <div class="sidebar-menu-item nxl-hasmenu" onclick="toggleDropdown(event, this)">
+            <i class="fas fa-pen-to-square"></i>
+            <span>Exams</span>
+            <i class="fas fa-chevron-right nxl-arrow" style="margin-left: auto; font-size: 12px;"></i>
+        </div>
+        <ul class="nxl-submenu">
+            <li class="nxl-item"><a class="nxl-link" href="/admin/exams.html"><i class="fas fa-cog me-2"></i>Exam Management</a></li>
+            <li class="nxl-item"><a class="nxl-link" href="/admin/exams.html"><i class="fas fa-calendar-check me-2"></i>Exam Schedule</a></li>
+            <li class="nxl-item"><a class="nxl-link" href="/admin/exams.html"><i class="fas fa-upload me-2"></i>Upload Results</a></li>
+            <li class="nxl-item"><a class="nxl-link" href="/admin/exams.html"><i class="fas fa-tag me-2"></i>Exam Types</a></li>
+            <li class="nxl-item"><a class="nxl-link" href="/admin/exams.html"><i class="fas fa-user-shield me-2"></i>Assign Invigilator</a></li>
+            <li class="nxl-item"><a class="nxl-link" href="/admin/exams.html"><i class="fas fa-chart-bar me-2"></i>Result Analytics</a></li>
+        </ul>
+
+        <!-- Fee dropdown with Icons -->
+        <div class="sidebar-menu-item nxl-hasmenu" onclick="toggleDropdown(event, this)">
+            <i class="fas fa-coins"></i>
+            <span>Fee</span>
+            <i class="fas fa-chevron-right nxl-arrow" style="margin-left: auto; font-size: 12px;"></i>
+        </div>
+        <ul class="nxl-submenu">
+            <li class="nxl-item"><a class="nxl-link" href="/admin/fees.html"><i class="fas fa-cog me-2"></i>Fee Management</a></li>
+            <li class="nxl-item"><a class="nxl-link" href="/admin/fees.html"><i class="fas fa-table-list me-2"></i>Fee Structure</a></li>
+            <li class="nxl-item"><a class="nxl-link" href="/admin/fees.html"><i class="fas fa-exclamation-triangle me-2"></i>Apply Fine</a></li>
+            <li class="nxl-item"><a class="nxl-link" href="/admin/fees.html"><i class="fas fa-file-invoice me-2"></i>Generate Voucher</a></li>
+            <li class="nxl-item"><a class="nxl-link" href="/admin/fees.html"><i class="fas fa-chart-pie me-2"></i>Monthly Collection</a></li>
+            <li class="nxl-item"><a class="nxl-link" href="/admin/fees.html"><i class="fas fa-credit-card me-2"></i>Record Payment</a></li>
+            <li class="nxl-item"><a class="nxl-link" href="/admin/fees.html"><i class="fas fa-chart-line me-2"></i>Track Payments</a></li>
+        </ul>
+
+        <!-- Attendance dropdown with Icons -->
+        <div class="sidebar-menu-item nxl-hasmenu" onclick="toggleDropdown(event, this)">
+            <i class="fas fa-calendar-check"></i>
+            <span>Attendance</span>
+            <i class="fas fa-chevron-right nxl-arrow" style="margin-left: auto; font-size: 12px;"></i>
+        </div>
+        <ul class="nxl-submenu">
+            <li class="nxl-item"><a class="nxl-link" href="/admin/attendance.html"><i class="fas fa-cog me-2"></i>Attendance Management</a></li>
+            <li class="nxl-item"><a class="nxl-link" href="/admin/attendance.html"><i class="fas fa-file-alt me-2"></i>Attendance Report</a></li>
+            <li class="nxl-item"><a class="nxl-link" href="/admin/attendance.html"><i class="fas fa-chart-simple me-2"></i>Attendance Summary</a></li>
+            <li class="nxl-item"><a class="nxl-link" href="/admin/attendance.html"><i class="fas fa-database me-2"></i>Attendance Records</a></li>
+            <li class="nxl-item"><a class="nxl-link" href="/admin/attendance.html"><i class="fas fa-user-check me-2"></i>Student Attendance</a></li>
+        </ul>
+
+        <a href="#" data-logout onclick="logout();return false" class="sidebar-menu-item">
+            <i class="fas fa-right-from-bracket"></i>
+            <span>Logout</span>
+        </a>
+    </div>
+
+    <div class="sidebar-stats-card">
+        <h6 class="mb-3">School Overview</h6>
+        <div class="row text-center g-2">
+            <div class="col-4">
+                <small>Students</small>
+                <h5 class="text-white mb-0" data-sidebar-count="students">—</h5>
+            </div>
+            <div class="col-4">
+                <small>Teachers</small>
+                <h5 class="text-white mb-0" data-sidebar-count="teachers">—</h5>
+            </div>
+            <div class="col-4">
+                <small>Classes</small>
+                <h5 class="text-white mb-0" id="totalClasses" data-sidebar-count="classes">—</h5>
+            </div>
+        </div>
+        <div class="progress mt-3">
+            <div class="progress-bar" data-capacity-bar style="width: 0%;"></div>
+        </div>
+        <p class="text-white-50 small mt-2 mb-0">
+            <i class="fas fa-info-circle me-1"></i> <span data-capacity-label>&mdash;</span>
+        </p>
+    </div>
+</div>
+
+<!-- Main Wrapper -->
+<div class="main-wrapper" id="mainWrapper">
+
+    <!-- Header -->
+    <div class="header">
+        <div class="header-left">
+            <div class="hamburger-menu" id="menuToggle" onclick="toggleSidebar()">
+                <i class="fas fa-bars"></i>
+            </div>
+            <h4 class="mb-0">Assign Classes to Teachers</h4>
+        </div>
+        
+        <div class="header-right">
+            <button class="dark-toggle" onclick="toggleDarkMode()">
+                <i class="fas fa-moon"></i>
+            </button>
+            
+            <div class="header-icon" onclick="openSearch(event)">
+                <i class="fas fa-search"></i>
+            </div>
+            
+            <div class="header-icon d-none d-sm-flex" onclick="toggleFullScreen()">
+                <i class="fas fa-expand"></i>
+            </div>
+            
+            <div class="header-icon" onclick="toggleNotifications(event)">
+                <i class="fas fa-bell"></i>
+                <span class="notification-badge" id="notificationCount">0</span>
+                
+                <div class="notifications-dropdown" id="notificationsDropdown">
+                    <div class="notifications-header">
+                        <h6>Notifications</h6>
+                        <span id="newNotifications">0 New</span>
+                    </div>
+                    <div class="notifications-list" id="notificationsList"><div class="notification-item"><div class="notification-content"><h6>No new notifications</h6><p>Nothing new yet.</p></div></div></div>
+                    <div class="notifications-footer">
+                        <a href="#" onclick="markAllAsRead(event)">Mark all as read <i class="fas fa-arrow-right ms-2"></i></a>
+                    </div>
+                </div>
+            </div>
+            
+            <div class="user-avatar-container" onclick="toggleProfileDropdown(event)">
+                <img src="https://ui-avatars.com/api/?name=LA&background=e31b23&color=fff&size=50&bold=true" alt="User" class="user-avatar" id="headerProfileImage">
+                
+                <div class="profile-dropdown" id="profileDropdown">
+                    <div class="dropdown-header">
+                        <h6 class="mb-1"><span data-user-name>Admin</span></h6>
+                        <small class="text-muted"><span data-user-email></span></small>
+                    </div>
+                    <a href="/student/login.html" class="dropdown-item"><i class="fas fa-lock"></i> Change Password</a>
+                    <div class="dropdown-divider"></div>
+                    <a href="#" data-logout onclick="logout();return false" class="dropdown-item"><i class="fas fa-sign-out-alt"></i> Logout</a>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Page Header -->
+    <div class="page-header">
+        <div>
+            <h5>Assign Classes to Teachers</h5>
+            <div class="breadcrumb">
+                <span class="breadcrumb-item"><a href="/admin/admin-dashboard.html">Home</a></span>
+                <span class="breadcrumb-item"><a href="/admin/classes.html">Classes</a></span>
+                <span class="breadcrumb-item active">Assign Classes to Teachers</span>
+            </div>
+        </div>
+        <div>
+            <button type="button" class="btn btn-primary me-2" onclick="openLectureModal()">
+                <i class="fas fa-plus-circle me-2"></i>Add New
+            </button>
+            <button class="btn btn-secondary" onclick="exportData()">
+                <i class="fas fa-download me-2"></i>Export
+            </button>
+        </div>
+    </div>
+
+    <!-- Main Content -->
+    <div style="padding: 30px;">
+
+        <div class="lecture-note fadeInUp">
+            <i class="fas fa-circle-info"></i>
+            <div><strong>Lecture 1 is always taken by the Class Incharge</strong> — assignments here start from
+            Lecture 2. There are <strong>8 lectures in a single class</strong>, so Lectures 2&ndash;8 are assigned
+            below: this teacher takes that lecture of that subject in that class.</div>
+        </div>
+
+        <!-- Summary -->
+        <div class="lecture-stat-grid fadeInUp" style="animation-delay: 0.05s">
+            <div class="lecture-stat">
+                <span class="lecture-stat-icon"><i class="fas fa-clock"></i></span>
+                <div><h3 id="statAssigned">&mdash;</h3><p>Lectures Assigned</p></div>
+            </div>
+            <div class="lecture-stat">
+                <span class="lecture-stat-icon"><i class="fas fa-school"></i></span>
+                <div><h3 id="statClasses">&mdash;</h3><p>Classes Covered</p></div>
+            </div>
+            <div class="lecture-stat">
+                <span class="lecture-stat-icon"><i class="fas fa-chalkboard-user"></i></span>
+                <div><h3 id="statTeachers">&mdash;</h3><p>Teachers Assigned</p></div>
+            </div>
+            <div class="lecture-stat">
+                <span class="lecture-stat-icon"><i class="fas fa-hourglass-half"></i></span>
+                <div><h3 id="statEmpty">&mdash;</h3><p>Empty Lecture Slots</p></div>
+            </div>
+        </div>
+
+        <!-- Filter Section -->
+        <div class="filter-section fadeInUp" style="animation-delay: 0.1s">
+            <div class="row g-3">
+                <div class="col-md-3">
+                    <label class="form-label fw600 mb-2">Class</label>
+                    <select class="form-select" id="classFilter" onchange="applyFilters()">
+                        <option value="">All Classes</option>
+                    </select>
+                </div>
+                <div class="col-md-3">
+                    <label class="form-label fw600 mb-2">Teacher</label>
+                    <select class="form-select" id="teacherFilter" onchange="applyFilters()">
+                        <option value="">All Teachers</option>
+                    </select>
+                </div>
+                <div class="col-md-3">
+                    <label class="form-label fw600 mb-2">Subject</label>
+                    <select class="form-select" id="subjectFilter" onchange="applyFilters()">
+                        <option value="">All Subjects</option>
+                    </select>
+                </div>
+                <div class="col-md-3">
+                    <label class="form-label fw600 mb-2">Search</label>
+                    <div class="input-group">
+                        <span class="input-group-text"><i class="fas fa-search text-muted"></i></span>
+                        <input type="text" class="form-control" id="searchBox" placeholder="Search class, subject, teacher..." onkeyup="applyFilters()">
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Lecture schedule for the selected class -->
+        <div id="lectureSchedule"></div>
+
+        <!-- Assignments Table -->
+        <div class="table-container fadeInUp" style="animation-delay: 0.2s">
+            <div class="table-responsive">
+                <table class="table" id="lecturesTable">
+                    <thead>
+                        <tr>
+                            <th>Class</th>
+                            <th>Lecture</th>
+                            <th>Subject</th>
+                            <th>Teacher</th>
+                            <th>Actions</th>
+                        </tr>
+                    </thead>
+                    <tbody id="lecturesTableBody"><tr><td colspan="5" class="text-center text-muted py-4"><span class="spinner-border spinner-border-sm me-2" role="status" aria-hidden="true"></span>Loading&hellip;</td></tr></tbody>
+                </table>
+            </div>
+        </div>
+
+        <!-- Pagination -->
+        <div class="pagination-container fadeInUp" style="animation-delay: 0.3s">
+            <div class="d-flex justify-content-between align-items-center flex-wrap gap-3">
+                <div class="text-muted small" id="showingInfo">Loading&hellip;</div>
+                <nav aria-label="Page navigation">
+                    <ul class="pagination" id="pagination"></ul>
+                </nav>
+            </div>
+        </div>
+
+    </div>
+
+    <!-- Add / Edit Lecture Assignment Modal -->
+    <div class="modal fade" id="lectureModal" tabindex="-1" aria-hidden="true">
+        <div class="modal-dialog">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h5 class="modal-title" id="lectureModalTitle">Assign Lecture</h5>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+                </div>
+                <form onsubmit="submitLectureForm(event)">
+                    <div class="modal-body">
+                        <div class="alert alert-danger" id="lectureFormError" style="display:none"></div>
+
+                        <div class="form-section">
+                            <div class="form-section-header">
+                                <span class="form-section-badge">A</span>
+                                <span class="form-section-icon"><i class="fas fa-clock"></i></span>
+                                <span class="form-section-heading">
+                                    <span class="form-section-title">Lecture Assignment</span>
+                                    <span class="form-section-subtitle">Class, lecture number and subject — Lecture 1 belongs to the Class Incharge</span>
+                                </span>
+                            </div>
+                            <div class="form-section-body">
+                                <div class="row g-3">
+                                    <div class="col-md-6">
+                                        <label class="form-label">Class *</label>
+                                        <select class="form-select" id="f_class" onchange="onLectureClassChange(this)" required></select>
+                                    </div>
+                                    <div class="col-md-6">
+                                        <label class="form-label">Lecture Number *</label>
+                                        <select class="form-select" id="f_lecture" required></select>
+                                        <div class="form-text">Lectures 2&ndash;8 only. Lecture 1 is always the Class Incharge.</div>
+                                    </div>
+                                    <div class="col-md-12">
+                                        <label class="form-label">Subject *</label>
+                                        <select class="form-select" id="f_subject" onchange="if (this.value === '__retry') fillSubjectDropdown('f_subject', '');" required></select>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="form-section">
+                            <div class="form-section-header">
+                                <span class="form-section-badge">B</span>
+                                <span class="form-section-icon"><i class="fas fa-chalkboard-user"></i></span>
+                                <span class="form-section-heading">
+                                    <span class="form-section-title">Teacher</span>
+                                    <span class="form-section-subtitle">The teacher who takes this lecture</span>
+                                </span>
+                            </div>
+                            <div class="form-section-body">
+                                <div class="row g-3">
+                                    <div class="col-md-12">
+                                        <label class="form-label">Teacher *</label>
+                                        <select class="form-select" id="f_teacher" onchange="if (this.value === '__retry') fillTeacherDropdown('f_teacher', '');" required></select>
+                                        <div class="form-text">All created teachers are listed. A teacher cannot take the same lecture number in two classes.</div>
+                                    </div>
+                                    <div class="col-md-12">
+                                        <label class="form-label">Notes</label>
+                                        <textarea class="form-control" id="f_notes" rows="2" placeholder="Notes about this lecture (optional)"></textarea>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="modal-footer">
+                        <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancel</button>
+                        <button type="submit" class="btn btn-primary" id="lectureSaveBtn"><i class="fas fa-save me-2"></i>Save Assignment</button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+
+    <!-- Lecture Assignment Details Modal -->
+    <div class="modal fade class-detail-modal" id="lectureDetailModal" tabindex="-1" aria-hidden="true">
+        <div class="modal-dialog">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h5 class="modal-title">Lecture Assignment Details</h5>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+                </div>
+                <div class="modal-body" id="lectureDetailBody"></div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Close</button>
+                    <button type="button" class="btn btn-primary" id="lectureDetailEditBtn"><i class="fas fa-edit me-2"></i>Edit Assignment</button>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/js/bootstrap.bundle.min.js"></script>
+<script>
+// ==================== ASSIGN CLASSES TO TEACHERS — LECTURE SYSTEM ====================
+// 8 lectures per class. Lecture 1 always belongs to the Class Incharge,
+// so assignments cover Lectures 2-8 only (enforced again on the server).
+let allAssignments = [];
+let allClasses = [];
+let allTeachers = [];
+let allSubjects = [];
+let classesState = 'idle';   // idle | loading | ready | error
+let teachersState = 'idle';
+let subjectsState = 'idle';
+let filteredAssignments = [];
+let currentPage = 1;
+const itemsPerPage = 10;
+let editingId = null;
+let detailId = null;
+
+function initials(name) {
+    return String(name || '').split(/\s+/).filter(Boolean).map(function (n) { return n[0]; }).join('').toUpperCase().substring(0, 2) || 'L';
+}
+function teacherAvatar(photo, name) {
+    return photo
+        ? '<span class="las-entity-tile las-entity-tile-round"><img src="' + esc(photo) + '" alt=""></span>'
+        : '<span class="las-entity-tile las-entity-tile-round">' + esc(initials(name)) + '</span>';
+}
+
+async function loadAll() {
+    var tb = document.getElementById('lecturesTableBody');
+    try {
+        var results = await Promise.all([
+            apiList('/lecture-assignments?limit=1000'),
+            fetchClasses().catch(function () { return null; }),
+            fetchTeachers().catch(function () { return null; }),
+            fetchSubjects().catch(function () { return null; })
+        ]);
+        allAssignments = results[0] || [];
+        fillFilters();
+        updateStats();
+        applyFilters();
+        if (new URLSearchParams(location.search).get('add') === '1') openLectureModal();
+    } catch (e) {
+        if (tb) tb.innerHTML = '<tr><td colspan="5" class="text-center text-muted py-4">Could not load lecture assignments.</td></tr>';
+    }
+}
+
+function updateStats() {
+    var classesCovered = {};
+    var teachersAssigned = {};
+    allAssignments.forEach(function (a) {
+        classesCovered[a.class_id] = true;
+        teachersAssigned[a.teacher_id] = true;
+    });
+    var totalSlots = allClasses.length * 7; // Lectures 2-8 per class
+    document.getElementById('statAssigned').textContent = allAssignments.length;
+    document.getElementById('statClasses').textContent = Object.keys(classesCovered).length;
+    document.getElementById('statTeachers').textContent = Object.keys(teachersAssigned).length;
+    document.getElementById('statEmpty').textContent = Math.max(0, totalSlots - allAssignments.length);
+}
+
+function fillFilters() {
+    fillFilterSelect('classFilter', 'All Classes', allClasses.map(function (c) {
+        return { value: c.class_id, label: 'Class ' + c.class_name + (c.grade_level ? ' (' + c.grade_level + ')' : '') };
+    }));
+    fillFilterSelect('teacherFilter', 'All Teachers', allTeachers.map(function (t) {
+        return { value: t.teacher_id, label: t.name };
+    }));
+    fillFilterSelect('subjectFilter', 'All Subjects', allSubjects.map(function (s) {
+        return { value: s.subject_id, label: s.subject_name + (s.subject_code ? ' (' + s.subject_code + ')' : '') };
+    }));
+}
+function fillFilterSelect(id, allLabel, items) {
+    var sel = document.getElementById(id);
+    if (!sel) return;
+    var current = sel.value;
+    sel.innerHTML = '<option value="">' + esc(allLabel) + '</option>' + items.map(function (it) {
+        return '<option value="' + esc(it.value) + '">' + esc(it.label) + '</option>';
+    }).join('');
+    sel.value = current;
+}
+
+function applyFilters() {
+    var classId = (document.getElementById('classFilter') || {}).value || '';
+    var teacherId = (document.getElementById('teacherFilter') || {}).value || '';
+    var subjectId = (document.getElementById('subjectFilter') || {}).value || '';
+    var q = ((document.getElementById('searchBox') || {}).value || '').toLowerCase().trim();
+    filteredAssignments = allAssignments.filter(function (a) {
+        if (classId && String(a.class_id) !== classId) return false;
+        if (teacherId && String(a.teacher_id) !== teacherId) return false;
+        if (subjectId && String(a.subject_id) !== subjectId) return false;
+        if (q && !(((a.class_name || '') + ' ' + (a.subject_name || '') + ' ' + (a.subject_code || '')
+            + ' ' + (a.teacher_name || '') + ' lecture ' + a.lecture_no).toLowerCase().indexOf(q) !== -1)) return false;
+        return true;
+    });
+    currentPage = 1;
+    displayAssignments();
+    renderSchedule(classId);
+}
+
+// Timetable strip for one selected class: Lecture 1 = Class Incharge,
+// Lectures 2-8 filled or Empty (click to assign, prefilled).
+function renderSchedule(classId) {
+    var box = document.getElementById('lectureSchedule');
+    if (!box) return;
+    if (!classId) { box.innerHTML = ''; return; }
+    var cls = allClasses.find(function (c) { return String(c.class_id) === String(classId); });
+    if (!cls) { box.innerHTML = ''; return; }
+    var byLecture = {};
+    allAssignments.forEach(function (a) {
+        if (String(a.class_id) === String(classId)) byLecture[a.lecture_no] = a;
+    });
+    var incharge = cls.class_teacher || 'No incharge assigned';
+    var slots = '<div class="lecture-slot lecture-slot-incharge">'
+        + '<span class="lecture-slot-no">Lecture 1</span>'
+        + '<span class="lecture-slot-subject">Class Incharge</span>'
+        + '<span class="lecture-slot-teacher">' + esc(incharge) + '</span></div>';
+    for (var n = 2; n <= 8; n++) {
+        var a = byLecture[n];
+        if (a) {
+            slots += '<div class="lecture-slot"><span class="lecture-slot-no">Lecture ' + n + '</span>'
+                + '<span class="lecture-slot-subject">' + esc(a.subject_name) + '</span>'
+                + '<span class="lecture-slot-teacher">' + esc(a.teacher_name) + '</span></div>';
+        } else {
+            slots += '<div class="lecture-slot lecture-slot-empty" onclick="openLectureModal(null, '
+                + cls.class_id + ', ' + n + ')" title="Assign Lecture ' + n + '">'
+                + '<span class="lecture-slot-no">Lecture ' + n + '</span>'
+                + '<span class="lecture-assign"><i class="fas fa-plus-circle me-1"></i>Empty — Assign</span></div>';
+        }
+    }
+    box.innerHTML = '<div class="lecture-schedule fadeInUp"><h6>Class ' + esc(cls.class_name)
+        + ' — Lecture Schedule</h6><div class="text-muted small">8 lectures a day. Lecture 1 is always the '
+        + 'Class Incharge; click an empty slot to assign Lectures 2&ndash;8.</div>'
+        + '<div class="lecture-grid">' + slots + '</div></div>';
+}
+
+function displayAssignments() {
+    var tbody = document.getElementById('lecturesTableBody');
+    if (!tbody) return;
+    if (!filteredAssignments.length) {
+        tbody.innerHTML = '<tr><td colspan="5" class="text-center text-muted py-4">'
+            + (allAssignments.length ? 'No lecture assignments match the current filters.'
+                : 'No lectures assigned yet — click Add New to assign Lecture 2&ndash;8. Lecture 1 always belongs to the Class Incharge.')
+            + '</td></tr>';
+        document.getElementById('pagination').innerHTML = '';
+        updateShowingInfo();
+        return;
+    }
+    var start = (currentPage - 1) * itemsPerPage;
+    var paginated = filteredAssignments.slice(start, start + itemsPerPage);
+    tbody.innerHTML = paginated.map(function (a) {
+        return '<tr>'
+            + '<td><div class="las-entity-cell"><span class="las-entity-tile"><i class="fas fa-school"></i></span>'
+            + '<span><span class="las-entity-name">Class ' + esc(a.class_name) + '</span>'
+            + (a.grade_level ? '<br><span class="las-entity-sub">' + esc(a.grade_level) + (a.section ? ' · Section ' + esc(a.section) : '') + '</span>' : '')
+            + '</span></div></td>'
+            + '<td><span class="las-pill las-pill-lecture"><i class="fas fa-clock"></i>Lecture ' + a.lecture_no + '</span></td>'
+            + '<td><div class="las-entity-cell"><span class="las-entity-tile"><i class="fas fa-book-open"></i></span>'
+            + '<span><span class="las-entity-name">' + esc(a.subject_name) + '</span>'
+            + (a.subject_code ? '<br><span class="las-entity-sub">' + esc(a.subject_code) + '</span>' : '')
+            + '</span></div></td>'
+            + '<td><div class="las-entity-cell">' + teacherAvatar(a.teacher_photo, a.teacher_name)
+            + '<span><span class="las-entity-name">' + esc(a.teacher_name) + '</span>'
+            + (a.teacher_department ? '<br><span class="las-entity-sub">' + esc(a.teacher_department) + '</span>' : '')
+            + '</span></div></td>'
+            + '<td><div class="action-icons">'
+            + '<a href="#" class="action-icon" onclick="viewAssignment(' + a.lecture_assignment_id + ');return false;" title="View"><i class="fas fa-eye"></i></a>'
+            + '<a href="#" class="action-icon" onclick="openLectureModal(' + a.lecture_assignment_id + ');return false;" title="Edit"><i class="fas fa-edit"></i></a>'
+            + '<a href="#" class="action-icon" onclick="delAssignment(' + a.lecture_assignment_id + ');return false;" title="Delete"><i class="fas fa-trash"></i></a>'
+            + '</div></td></tr>';
+    }).join('');
+    updatePagination();
+    updateShowingInfo();
+}
+
+function updatePagination() {
+    var totalPages = Math.max(1, Math.ceil(filteredAssignments.length / itemsPerPage));
+    var html = '<li class="page-item' + (currentPage <= 1 ? ' disabled' : '') + '"><a class="page-link" href="#" onclick="changePage(\'prev\');return false;">Previous</a></li>';
+    for (var i = 1; i <= totalPages; i++) {
+        html += '<li class="page-item' + (i === currentPage ? ' active' : '') + '"><a class="page-link" href="#" onclick="changePage(' + i + ');return false;">' + i + '</a></li>';
+    }
+    html += '<li class="page-item' + (currentPage >= totalPages ? ' disabled' : '') + '"><a class="page-link" href="#" onclick="changePage(\'next\');return false;">Next</a></li>';
+    document.getElementById('pagination').innerHTML = html;
+}
+function updateShowingInfo() {
+    var el = document.getElementById('showingInfo');
+    if (!el) return;
+    if (!filteredAssignments.length) { el.textContent = 'Showing 0 entries'; return; }
+    var start = (currentPage - 1) * itemsPerPage + 1;
+    var end = Math.min(currentPage * itemsPerPage, filteredAssignments.length);
+    el.textContent = 'Showing ' + start + ' to ' + end + ' of ' + filteredAssignments.length + ' entries';
+}
+function changePage(page) {
+    var totalPages = Math.max(1, Math.ceil(filteredAssignments.length / itemsPerPage));
+    if (page === 'prev') currentPage = Math.max(1, currentPage - 1);
+    else if (page === 'next') currentPage = Math.min(totalPages, currentPage + 1);
+    else currentPage = page;
+    displayAssignments();
+}
+
+// Dropdown data fetched FRESH every time the modal opens (same pattern as
+// classes/subjects): loading state, retry on failure, "none yet" only
+// when the API successfully returns an empty list.
+async function fetchClasses() {
+    classesState = 'loading';
+    try { allClasses = await apiList('/classes?limit=100'); classesState = 'ready'; return allClasses; }
+    catch (e) { classesState = 'error'; throw e; }
+}
+async function fetchTeachers() {
+    teachersState = 'loading';
+    try { allTeachers = await apiList('/teachers?limit=100'); teachersState = 'ready'; return allTeachers; }
+    catch (e) { teachersState = 'error'; throw e; }
+}
+async function fetchSubjects() {
+    subjectsState = 'loading';
+    try { allSubjects = await apiList('/subjects?limit=100'); subjectsState = 'ready'; return allSubjects; }
+    catch (e) { subjectsState = 'error'; throw e; }
+}
+
+function dropdownOptions(state, items, selectedId, noun, labelFn) {
+    if (state === 'loading' || state === 'idle') {
+        return '<option value="" disabled selected>Loading ' + noun + '…</option>';
+    }
+    if (state === 'error') {
+        return '<option value="" disabled selected>Could not load ' + noun + '</option>'
+            + '<option value="__retry">↻ Tap to retry loading ' + noun + '</option>';
+    }
+    if (!items.length) {
+        return '<option value="" disabled selected>No ' + noun + ' yet — add one first</option>';
+    }
+    return '<option value="">Select ' + ({ classes: 'class', teachers: 'teacher', subjects: 'subject' })[noun] + '</option>' + items.map(function (it) {
+        var id = it.class_id || it.teacher_id || it.subject_id;
+        return '<option value="' + id + '"' + (String(id) === String(selectedId || '') ? ' selected' : '') + '>'
+            + esc(labelFn(it)) + '</option>';
+    }).join('');
+}
+async function fillClassDropdown(selectedId) {
+    var sel = document.getElementById('f_class');
+    sel.innerHTML = '<option value="" disabled selected>Loading classes…</option>';
+    try { await fetchClasses(); } catch (e) { toast('Could not load classes. Please retry.', true); }
+    sel.innerHTML = dropdownOptions(classesState, allClasses, selectedId, 'classes', function (c) {
+        return 'Class ' + c.class_name + (c.grade_level ? ' (' + c.grade_level + ')' : '');
+    });
+    fillLectureOptions(sel.value);
+}
+async function fillTeacherDropdown(selectId, selectedId) {
+    var sel = document.getElementById(selectId);
+    sel.innerHTML = '<option value="" disabled selected>Loading teachers…</option>';
+    try { await fetchTeachers(); } catch (e) { toast('Could not load teachers. Please retry.', true); }
+    sel.innerHTML = dropdownOptions(teachersState, allTeachers, selectedId, 'teachers', function (t) {
+        return t.name + (t.department ? ' (' + t.department + ')' : '');
+    });
+}
+async function fillSubjectDropdown(selectId, selectedId) {
+    var sel = document.getElementById(selectId);
+    sel.innerHTML = '<option value="" disabled selected>Loading subjects…</option>';
+    try { await fetchSubjects(); } catch (e) { toast('Could not load subjects. Please retry.', true); }
+    sel.innerHTML = dropdownOptions(subjectsState, allSubjects, selectedId, 'subjects', function (s) {
+        return s.subject_name + (s.subject_code ? ' (' + s.subject_code + ')' : '');
+    });
+}
+
+// Lecture 2-8 options for the chosen class; taken lectures are disabled
+// and labelled with their subject/teacher (the row being edited stays
+// selectable).
+function fillLectureOptions(classId, selectedLecture) {
+    var sel = document.getElementById('f_lecture');
+    var taken = {};
+    allAssignments.forEach(function (a) {
+        if (String(a.class_id) === String(classId) && a.lecture_assignment_id !== editingId) {
+            taken[a.lecture_no] = a;
+        }
+    });
+    var html = '<option value="">Select lecture</option>'
+        + '<option value="1" disabled>Lecture 1 — Class Incharge (fixed)</option>';
+    for (var n = 2; n <= 8; n++) {
+        var t = taken[n];
+        html += '<option value="' + n + '"' + (t ? ' disabled' : '')
+            + (String(n) === String(selectedLecture || '') ? ' selected' : '') + '>'
+            + 'Lecture ' + n + (t ? ' — already assigned (' + esc(t.subject_name) + ' · ' + esc(t.teacher_name) + ')' : '')
+            + '</option>';
+    }
+    sel.innerHTML = html;
+}
+function onLectureClassChange(sel) {
+    if (sel.value === '__retry') { fillClassDropdown(''); return; }
+    fillLectureOptions(sel.value);
+}
+
+function openLectureModal(id, presetClassId, presetLecture) {
+    editingId = id || null;
+    var a = id ? allAssignments.find(function (x) { return x.lecture_assignment_id === id; }) : null;
+    document.getElementById('lectureModalTitle').textContent = a ? 'Edit Lecture Assignment' : 'Assign Lecture';
+    var err = document.getElementById('lectureFormError');
+    err.style.display = 'none'; err.textContent = '';
+    document.getElementById('f_notes').value = a ? (a.notes || '') : '';
+    new bootstrap.Modal(document.getElementById('lectureModal')).show();
+    var classId = a ? a.class_id : (presetClassId || '');
+    var lectureNo = a ? a.lecture_no : (presetLecture || '');
+    fillClassDropdown(classId).then(function () { fillLectureOptions(classId, lectureNo); });
+    fillSubjectDropdown('f_subject', a ? a.subject_id : '');
+    fillTeacherDropdown('f_teacher', a ? a.teacher_id : '');
+}
+
+async function submitLectureForm(ev) {
+    ev.preventDefault();
+    var err = document.getElementById('lectureFormError');
+    function val(id) { var v = document.getElementById(id).value; return v && v !== '__retry' ? v : ''; }
+    var body = {
+        class_id: val('f_class'),
+        lecture_no: val('f_lecture'),
+        subject_id: val('f_subject'),
+        teacher_id: val('f_teacher'),
+        notes: document.getElementById('f_notes').value.trim()
+    };
+    if (!body.class_id || !body.lecture_no || !body.subject_id || !body.teacher_id) {
+        err.textContent = 'Class, lecture number, subject and teacher are all required.';
+        err.style.display = 'block';
+        return;
+    }
+    var btn = document.getElementById('lectureSaveBtn');
+    btn.disabled = true;
+    try {
+        if (editingId) {
+            await api('/lecture-assignments/' + editingId, { method: 'PUT', body: JSON.stringify(body) });
+            toast('Lecture assignment updated.');
+        } else {
+            await api('/lecture-assignments', { method: 'POST', body: JSON.stringify(body) });
+            toast('Lecture ' + body.lecture_no + ' assigned successfully.');
+        }
+        bootstrap.Modal.getInstance(document.getElementById('lectureModal')).hide();
+        await loadAll();
+    } catch (e) {
+        err.textContent = e.message;
+        err.style.display = 'block';
+    } finally {
+        btn.disabled = false;
+    }
+}
+
+function detailItem(label, value, wide) {
+    var empty = value === null || value === undefined || value === '';
+    return '<div class="detail-item' + (wide ? ' detail-item-wide' : '') + '">'
+        + '<span class="detail-label">' + esc(label) + '</span>'
+        + '<span class="detail-value' + (empty ? ' detail-empty' : '') + '">' + (empty ? '—' : esc(value)) + '</span></div>';
+}
+function detailSection(letter, icon, title, subtitle, inner) {
+    return '<div class="form-section"><div class="form-section-header">'
+        + '<span class="form-section-badge">' + letter + '</span>'
+        + '<span class="form-section-icon"><i class="fas ' + icon + '"></i></span>'
+        + '<span class="form-section-heading"><span class="form-section-title">' + esc(title) + '</span>'
+        + '<span class="form-section-subtitle">' + esc(subtitle) + '</span></span></div>'
+        + '<div class="form-section-body"><div class="detail-grid">' + inner + '</div></div></div>';
+}
+
+function viewAssignment(id) {
+    var a = allAssignments.find(function (x) { return x.lecture_assignment_id === id; });
+    if (!a) return;
+    detailId = id;
+    var chips = '<span class="detail-chip"><i class="fas fa-school"></i>Class ' + esc(a.class_name) + '</span>'
+        + '<span class="detail-chip"><i class="fas fa-clock"></i>Lecture ' + a.lecture_no + ' of 8</span>'
+        + '<span class="detail-chip"><i class="fas fa-book-open"></i>' + esc(a.subject_name) + '</span>'
+        + '<span class="detail-chip"><i class="fas fa-chalkboard-user"></i>' + esc(a.teacher_name) + '</span>';
+    document.getElementById('lectureDetailBody').innerHTML =
+        '<div class="detail-hero"><span class="detail-hero-photo detail-hero-initials">' + esc(initials(a.subject_name)) + '</span>'
+        + '<div class="detail-hero-main"><h4 class="detail-hero-name">Lecture ' + a.lecture_no + ' — ' + esc(a.subject_name) + '</h4>'
+        + '<div class="detail-chips">' + chips + '</div></div></div>'
+        + detailSection('A', 'fa-clock', 'Lecture Assignment', 'Class, lecture number and subject',
+            detailItem('Class', 'Class ' + a.class_name)
+            + detailItem('Grade Level', a.grade_level)
+            + detailItem('Section', a.section)
+            + detailItem('Lecture', 'Lecture ' + a.lecture_no + ' of 8')
+            + detailItem('Subject', a.subject_name)
+            + detailItem('Subject Code', a.subject_code)
+            + detailItem('Lecture 1 (Class Incharge)', a.incharge_name))
+        + detailSection('B', 'fa-chalkboard-user', 'Teacher', 'The teacher who takes this lecture',
+            '<div class="detail-item detail-item-wide"><div class="las-entity-cell">'
+            + teacherAvatar(a.teacher_photo, a.teacher_name)
+            + '<span><span class="las-entity-name">' + esc(a.teacher_name) + '</span>'
+            + (a.teacher_department ? '<br><span class="las-entity-sub">' + esc(a.teacher_department) + '</span>' : '')
+            + '</span></div></div>'
+            + detailItem('Teacher Name', a.teacher_name)
+            + detailItem('Department', a.teacher_department)
+            + detailItem('Notes', a.notes, true));
+    document.getElementById('lectureDetailEditBtn').onclick = function () {
+        bootstrap.Modal.getInstance(document.getElementById('lectureDetailModal')).hide();
+        openLectureModal(detailId);
+    };
+    new bootstrap.Modal(document.getElementById('lectureDetailModal')).show();
+}
+
+async function delAssignment(id) {
+    var a = allAssignments.find(function (x) { return x.lecture_assignment_id === id; });
+    var label = a ? ('Lecture ' + a.lecture_no + ' (' + a.subject_name + ') in Class ' + a.class_name) : 'this assignment';
+    if (!(await showConfirmModal('Delete Lecture Assignment', 'Delete ' + label + '? This cannot be undone.'))) return;
+    try {
+        await api('/lecture-assignments/' + id, { method: 'DELETE' });
+        toast('Lecture assignment deleted.');
+        await loadAll();
+    } catch (e) { toast(e.message, true); }
+}
+
+function exportData() {
+    var rows = [['Class', 'Grade Level', 'Section', 'Lecture', 'Subject', 'Subject Code', 'Teacher', 'Department', 'Class Incharge (Lecture 1)', 'Notes']].concat(
+        filteredAssignments.map(function (a) {
+            return [a.class_name, a.grade_level || '', a.section || '', 'Lecture ' + a.lecture_no,
+                a.subject_name, a.subject_code || '', a.teacher_name, a.teacher_department || '',
+                a.incharge_name || '', a.notes || ''];
+        }));
+    var csv = rows.map(function (r) {
+        return r.map(function (v) { return '"' + String(v == null ? '' : v).replace(/"/g, '""') + '"'; }).join(',');
+    }).join('\n');
+    var a = document.createElement('a');
+    a.href = URL.createObjectURL(new Blob([csv], { type: 'text/csv' }));
+    a.download = 'lecture-assignments.csv';
+    a.click();
+    URL.revokeObjectURL(a.href);
+}
+
+function fillUser() { try { setUserChip(); } catch (e) {} }
+function toggleDarkMode() { document.body.classList.toggle('dark-mode'); }
+function toggleProfileDropdown(e) { if (e) e.stopPropagation(); var d = document.getElementById('profileDropdown'); if (d) d.classList.toggle('show'); }
+function toggleNotifications(e) { if (e) e.stopPropagation(); var d = document.getElementById('notificationsDropdown'); if (d) d.classList.toggle('show'); }
+function markAllAsRead(e) { if (e) e.preventDefault(); var c = document.getElementById('notificationCount'); if (c) c.textContent = '0'; }
+function openSearch(e) { if (e) e.stopPropagation(); }
+function closeSearch() {}
+function toggleFullScreen() { if (!document.fullscreenElement) document.documentElement.requestFullscreen().catch(function () {}); else document.exitFullscreen(); }
+
+document.addEventListener('DOMContentLoaded', function () {
+    if (typeof requireAuth === 'function' && !requireAuth()) return;
+    if (typeof guardRole === 'function' && !guardRole(['admin'])) return;
+    fillUser();
+    loadAll();
+});
+</script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/gsap.min.js"></script>
+<script src="/js/portal-animations.js"></script>
+</body>
+</html>
