@@ -592,3 +592,90 @@ body.dark-mode .table tbody td { border-color: rgba(255,255,255,.06) !important;
   .table tbody td { padding: 9px 10px !important; }
   .table thead th { padding: 10px !important; }
 }
+
+/* ==========================================================================
+   Form sections (Sofia, 2026-12-23): each A-D section of the student form
+   is a distinct panel with a navy-to-red header bar, red letter badge and
+   icon, so sections are unmistakable at a glance. Inputs, labels, grid and
+   modal width are unchanged. Reusable on any portal form.
+   ========================================================================== */
+.form-section {
+  background: linear-gradient(180deg, #f8fafc 0%, #fdf2f2 100%);
+  border: 1px solid #e2e8f0;
+  border-radius: 16px;
+  overflow: hidden;
+  margin-bottom: 18px;
+  box-shadow: 0 6px 18px -10px rgba(15, 23, 42, .25);
+}
+.form-section:last-child { margin-bottom: 4px; }
+.form-section-header {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 12px 18px;
+  background: var(--las-gradient-navy-red);
+  color: #fff;
+}
+.form-section-badge {
+  flex: none;
+  width: 34px; height: 34px;
+  border-radius: 50%;
+  background: var(--las-gradient-red);
+  border: 2px solid rgba(255, 255, 255, .85);
+  box-shadow: 0 4px 12px var(--las-red-glow);
+  display: inline-flex; align-items: center; justify-content: center;
+  font-family: 'Plus Jakarta Sans', sans-serif;
+  font-weight: 800; font-size: 16px; line-height: 1; color: #fff;
+}
+.form-section-icon {
+  flex: none;
+  width: 34px; height: 34px;
+  border-radius: 10px;
+  background: rgba(255, 255, 255, .14);
+  display: inline-flex; align-items: center; justify-content: center;
+  font-size: 16px; color: #fecaca;
+}
+.form-section-heading { display: flex; flex-direction: column; min-width: 0; }
+.form-section-title {
+  margin: 0;
+  font-size: 16px; font-weight: 800; letter-spacing: .01em;
+  color: #fff; line-height: 1.25;
+}
+.form-section-subtitle { font-size: 12px; color: rgba(255, 255, 255, .78); line-height: 1.3; }
+.form-section-body { padding: 18px; }
+/* White inputs stand out on the tinted panel (light mode only; dark-mode
+   input colours below keep the page's dark styling). */
+body:not(.dark-mode) .form-section .form-control,
+body:not(.dark-mode) .form-section .form-select { background-color: #fff; }
+
+/* Dark mode: deep navy panels, readable labels, header bar unchanged */
+body.dark-mode .form-section {
+  background: linear-gradient(180deg, #16213a 0%, #1a1428 100%);
+  border-color: rgba(255, 255, 255, .10);
+  box-shadow: 0 6px 18px -10px rgba(0, 0, 0, .6);
+}
+body.dark-mode .form-section .form-label { color: #e2e8f0; }
+body.dark-mode .form-section .text-muted { color: #94a3b8 !important; }
+body.dark-mode .form-section .form-control,
+body.dark-mode .form-section .form-select {
+  background-color: var(--las-navy-900);
+  border-color: rgba(255, 255, 255, .16);
+  color: #f1f5f9;
+}
+
+/* Mobile: panels stack full width, tighter padding, title never wraps
+   awkwardly; the 70% modal rule above 576px is untouched. */
+@media (max-width: 768px) {
+  .form-section { border-radius: 14px; margin-bottom: 14px; }
+  .form-section-header { padding: 10px 14px; gap: 10px; }
+  .form-section-badge, .form-section-icon { width: 30px; height: 30px; font-size: 14px; }
+  .form-section-title { font-size: 15px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .form-section-subtitle { font-size: 11.5px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .form-section-body { padding: 14px; }
+}
+@media (max-width: 576px) {
+  .form-section { border-radius: 12px; margin-bottom: 12px; }
+  .form-section-header { padding: 9px 12px; gap: 8px; }
+  .form-section-icon { display: none; }
+  .form-section-body { padding: 12px; }
+}

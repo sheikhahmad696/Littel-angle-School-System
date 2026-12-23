@@ -1889,10 +1889,17 @@ body.dark-mode .admin-sidebar h5 {
             </div>
             <div class="modal-body">
                 <form id="addStudentForm">
-                    <div class="row g-3">
-                        <div class="col-12">
-                            <h6 class="mb-0 pb-2 border-bottom">A. Personal Information</h6>
-                        </div>
+                <div class="form-section">
+                    <div class="form-section-header">
+                        <span class="form-section-badge">A</span>
+                        <span class="form-section-icon"><i class="fas fa-user-graduate"></i></span>
+                        <span class="form-section-heading">
+                            <h6 class="form-section-title">A. Personal Information</h6>
+                            <small class="form-section-subtitle">Student &amp; family details</small>
+                        </span>
+                    </div>
+                    <div class="form-section-body">
+                        <div class="row g-3">
                         <div class="col-md-6">
                             <label class="form-label">Class *</label>
                             <select class="form-select" id="studentClass" required>
@@ -1972,9 +1979,20 @@ body.dark-mode .admin-sidebar h5 {
                             <small class="text-muted">B-Form, birth certificate etc. Max 5 files, 500 KB each.</small>
                             <div id="studentDocumentsList" class="mt-2"></div>
                         </div>
-                        <div class="col-12 mt-2">
-                            <h6 class="mb-0 pb-2 border-bottom">B. Emergency Information</h6>
                         </div>
+                    </div>
+                </div>
+                <div class="form-section">
+                    <div class="form-section-header">
+                        <span class="form-section-badge">B</span>
+                        <span class="form-section-icon"><i class="fas fa-kit-medical"></i></span>
+                        <span class="form-section-heading">
+                            <h6 class="form-section-title">B. Emergency Information</h6>
+                            <small class="form-section-subtitle">Who to call in an emergency</small>
+                        </span>
+                    </div>
+                    <div class="form-section-body">
+                        <div class="row g-3">
                         <div class="col-md-6">
                             <label class="form-label">Emergency Contact Name</label>
                             <input type="text" class="form-control" id="emergencyContactName">
@@ -1987,9 +2005,20 @@ body.dark-mode .admin-sidebar h5 {
                             <label class="form-label">Emergency Contact Address</label>
                             <input type="text" class="form-control" id="emergencyContactAddress" placeholder="Address">
                         </div>
-                        <div class="col-12 mt-2">
-                            <h6 class="mb-0 pb-2 border-bottom">C. Pickup Information</h6>
                         </div>
+                    </div>
+                </div>
+                <div class="form-section">
+                    <div class="form-section-header">
+                        <span class="form-section-badge">C</span>
+                        <span class="form-section-icon"><i class="fas fa-hand-holding-heart"></i></span>
+                        <span class="form-section-heading">
+                            <h6 class="form-section-title">C. Pickup Information</h6>
+                            <small class="form-section-subtitle">Who may collect the student</small>
+                        </span>
+                    </div>
+                    <div class="form-section-body">
+                        <div class="row g-3">
                         <div class="col-md-6">
                             <label class="form-label">Pickup Person Full Name</label>
                             <input type="text" class="form-control" id="pickupPersonName">
@@ -1998,9 +2027,20 @@ body.dark-mode .admin-sidebar h5 {
                             <label class="form-label">Pickup Person Contact Number</label>
                             <input type="text" class="form-control" id="pickupPersonContact" placeholder="Phone number">
                         </div>
-                        <div class="col-12 mt-2">
-                            <h6 class="mb-0 pb-2 border-bottom">D. Admin Use Only</h6>
                         </div>
+                    </div>
+                </div>
+                <div class="form-section">
+                    <div class="form-section-header">
+                        <span class="form-section-badge">D</span>
+                        <span class="form-section-icon"><i class="fas fa-lock"></i></span>
+                        <span class="form-section-heading">
+                            <h6 class="form-section-title">D. Admin Use Only</h6>
+                            <small class="form-section-subtitle">Office use — fee, status &amp; notes</small>
+                        </span>
+                    </div>
+                    <div class="form-section-body">
+                        <div class="row g-3">
                         <div class="col-md-6">
                             <label class="form-label">Tuition Fee (PKR) *</label>
                             <input type="number" class="form-control" id="feeTuition" min="0" step="0.01" value="" placeholder="e.g. 8500" required>
@@ -2018,7 +2058,9 @@ body.dark-mode .admin-sidebar h5 {
                             <textarea class="form-control" id="studentNotes" rows="3" placeholder="Admin notes (optional)"></textarea>
                         </div>
                         <div class="col-12"><div id="studentCreds" class="alert alert-success" style="display:none"></div></div>
+                        </div>
                     </div>
+                </div>
                 </form>
             </div>
             <div class="modal-footer">
