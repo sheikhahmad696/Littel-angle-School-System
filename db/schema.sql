@@ -273,6 +273,9 @@ CREATE TABLE IF NOT EXISTS events (
   description TEXT,
   event_date DATE NOT NULL,
   event_time VARCHAR(10),
+  end_date DATE,
+  end_time VARCHAR(10),
+  category VARCHAR(30) DEFAULT 'Event',
   location VARCHAR(200),
   created_at TIMESTAMPTZ DEFAULT NOW()
 );

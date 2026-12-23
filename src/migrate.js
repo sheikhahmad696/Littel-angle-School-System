@@ -64,6 +64,11 @@ const STATEMENTS = [
      UNIQUE (class_id, lecture_no),
      UNIQUE (teacher_id, lecture_no)
    )`,
+  // Events calendar (Google-style month grid): multi-day end date,
+  // end time and category for chip colours.
+  'ALTER TABLE events ADD COLUMN IF NOT EXISTS end_date DATE',
+  'ALTER TABLE events ADD COLUMN IF NOT EXISTS end_time VARCHAR(10)',
+  "ALTER TABLE events ADD COLUMN IF NOT EXISTS category VARCHAR(30) DEFAULT 'Event'",
   // Fee voucher office notes (Create Fee Voucher modal).
   'ALTER TABLE fees ADD COLUMN IF NOT EXISTS notes TEXT',
   // Auto roll numbers (LA-0001, LA-0002, …) must be unique school-wide.
