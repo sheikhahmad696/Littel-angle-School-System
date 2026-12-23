@@ -1580,14 +1580,14 @@ body.dark-mode .admin-sidebar h5 {
     </div>
     <ul class="nxl-submenu">
         <li class="nxl-item"><a class="nxl-link" href="/admin/students.html"><i class="fas fa-cog me-2"></i>Student Management</a></li>
-        <!-- <li class="nxl-item"><a class="nxl-link" href="/admin/students.html"><i class="fas fa-list me-2"></i>All Students</a></li>
+        <li class="nxl-item"><a class="nxl-link" href="/admin/students.html"><i class="fas fa-list me-2"></i>All Students</a></li>
         <li class="nxl-item"><a class="nxl-link" href="/admin/students.html"><i class="fas fa-user-plus me-2"></i>Add New Student</a></li>
         <li class="nxl-item"><a class="nxl-link" href="/admin/attendance.html"><i class="fas fa-calendar-check me-2"></i>Attendance</a></li>
         <li class="nxl-item"><a class="nxl-link" href="/admin/attendance.html"><i class="fas fa-file-alt me-2"></i>Attendance Report</a></li>
         <li class="nxl-item"><a class="nxl-link" href="/admin/fees.html"><i class="fas fa-coins me-2"></i>Fees</a></li>
         <li class="nxl-item"><a class="nxl-link" href="/admin/classes.html"><i class="fas fa-layer-group me-2"></i>Assign Class</a></li>
         <li class="nxl-item"><a class="nxl-link" href="/admin/exams.html"><i class="fas fa-chart-line me-2"></i>Exam Results</a></li>
-        <li class="nxl-item"><a class="nxl-link" href="/admin/students.html"><i class="fas fa-id-card me-2"></i>Student Details</a></li> -->
+        <li class="nxl-item"><a class="nxl-link" href="/admin/students.html"><i class="fas fa-id-card me-2"></i>Student Details</a></li>
     </ul>
 
         <!-- Teachers Dropdown with Icons -->
@@ -1883,9 +1883,9 @@ body.dark-mode .admin-sidebar h5 {
 <div class="modal fade" id="addStudentModal" tabindex="-1">
     <div class="modal-dialog modal-lg">
         <div class="modal-content">
-            <div class="modal-header">
-                <h5 class="modal-title text-black underline">Add New Student</h5>
-                <button type="button" class="btn-close btn-close-black" data-bs-dismiss="modal"></button>
+            <div class="modal-header bg-red">
+                <h5 class="modal-title text-white">Add New Student</h5>
+                <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
             </div>
             <div class="modal-body">
                 <form id="addStudentForm">
@@ -1894,26 +1894,35 @@ body.dark-mode .admin-sidebar h5 {
                         <span class="form-section-badge">A</span>
                         <span class="form-section-icon"><i class="fas fa-user-graduate"></i></span>
                         <span class="form-section-heading">
-                            <h6 class="form-section-title">Personal Information</h6>
+                            <h6 class="form-section-title">A. Personal Information</h6>
                             <small class="form-section-subtitle">Student &amp; family details</small>
                         </span>
                     </div>
                     <div class="form-section-body">
                         <div class="row g-3">
-                            <div class="col-md-6">
-                            <label class="form-label">First Name *</label>
-                            <input type="text" class="form-control" id="studentFirstName" required placeholder="First name">
-                        </div>
-                        <div class="col-md-6">
-                            <label class="form-label">Last Name</label>
-                            <input type="text" class="form-control" id="studentLastName" placeholder="Last name">
-                        </div>
                         <div class="col-md-6">
                             <label class="form-label">Class *</label>
                             <select class="form-select" id="studentClass" required>
+                                <option value="">Select Class</option>
+                                <option value="5A">Class 5A</option>
+                                <option value="8B">Class 8B</option>
+                                <option value="10A">Class 10A</option>
+                                <option value="7C">Class 7C</option>
                             </select>
                         </div>
-                        
+                        <div class="col-md-6">
+                            <label class="form-label">Roll Number</label>
+                            <input type="text" class="form-control" id="rollNumber" readonly placeholder="Auto-generated (LA-0001, LA-0002, …)">
+                            <small class="text-muted">Generated automatically when the student is saved — printed on the ID card.</small>
+                        </div>
+                        <div class="col-md-6">
+                            <label class="form-label">First Name *</label>
+                            <input type="text" class="form-control" id="studentFirstName" required>
+                        </div>
+                        <div class="col-md-6">
+                            <label class="form-label">Last Name</label>
+                            <input type="text" class="form-control" id="studentLastName">
+                        </div>
                         <div class="col-md-6">
                             <label class="form-label">Gender</label>
                             <select class="form-select" id="studentGender">
@@ -1923,38 +1932,31 @@ body.dark-mode .admin-sidebar h5 {
                             </select>
                         </div>
                         <div class="col-md-6">
+                            <label class="form-label">Date of Birth</label>
+                            <input type="date" class="form-control" id="studentDob">
+                        </div>
+                        <div class="col-md-6">
                             <label class="form-label">Father / Guardian Name *</label>
-                            <input type="text" class="form-control" id="parentName" required placeholder="Father or guardian name">
+                            <input type="text" class="form-control" id="parentName" required>
                         </div>
                         <div class="col-md-6">
                             <label class="form-label">Mother Name</label>
-                            <input type="text" class="form-control" id="motherName" placeholder="Mother name">
+                            <input type="text" class="form-control" id="motherName">
                         </div>
-                        <div class="col-md-6">
-                            <label class="form-label">Date of Birth *</label>
-                            <input type="date" class="form-control" id="studentDob" required placeholder="YYYY-MM-DD">
-                        </div>
-                        
                         <div class="col-md-6">
                             <label class="form-label">Contact Number *</label>
-                            <input type="text" class="form-control" id="contactNumber" required placeholder="Phone number">
+                            <input type="text" class="form-control" id="contactNumber" required>
                         </div>
                         <div class="col-md-6">
-                            <label class="form-label">Email Address </label>
-                            <input type="email" class="form-control" id="studentEmail" placeholder="student@littelangle.com">
-                            <small class="text-muted">(optional — used for login if given)</small>
-                        </div>
-                        <div class="col-md-6">
-                            <label class="form-label">Roll Number</label>
-                            <input type="text" class="form-control" id="rollNumber" readonly placeholder="Auto-generated (LA-0001, LA-0002, …)">
-                            <small class="text-muted">Generated automatically when the student is saved.</small>
+                            <label class="form-label">Email Address <small class="text-muted">(optional — used for login if given)</small></label>
+                            <input type="email" class="form-control" id="studentEmail" placeholder="student@example.com">
                         </div>
                         <div class="col-md-6">
                             <label class="form-label">Residential Address</label>
-                            <input type="text" class="form-control" id="studentAddress" placeholder=" Enter home address">
+                            <input type="text" class="form-control" id="studentAddress" placeholder="Home address">
                         </div>
                         <div class="col-md-6">
-                            <label class="form-label">B-Form Number </label>
+                            <label class="form-label">B-Form Number</label>
                             <input type="text" class="form-control" id="bFormNumber" placeholder="e.g. 35202-1234567-1">
                         </div>
                         <div class="col-md-6">
@@ -1985,19 +1987,19 @@ body.dark-mode .admin-sidebar h5 {
                         <span class="form-section-badge">B</span>
                         <span class="form-section-icon"><i class="fas fa-kit-medical"></i></span>
                         <span class="form-section-heading">
-                            <h6 class="form-section-title color-black">Emergency Information</h6>
+                            <h6 class="form-section-title">B. Emergency Information</h6>
                             <small class="form-section-subtitle">Who to call in an emergency</small>
                         </span>
                     </div>
                     <div class="form-section-body">
                         <div class="row g-3">
                         <div class="col-md-6">
-                            <label class="form-label">Emergency Contact Name *</label>
-                            <input type="text" class="form-control" id="emergencyContactName" required placeholder="Full name">
+                            <label class="form-label">Emergency Contact Name</label>
+                            <input type="text" class="form-control" id="emergencyContactName">
                         </div>
                         <div class="col-md-6">
-                            <label class="form-label">Emergency Contact Number *</label>
-                            <input type="text" class="form-control" id="emergencyContact" placeholder="Phone number" required>
+                            <label class="form-label">Emergency Contact Number</label>
+                            <input type="text" class="form-control" id="emergencyContact" placeholder="Phone number">
                         </div>
                         <div class="col-12">
                             <label class="form-label">Emergency Contact Address</label>
@@ -2011,7 +2013,7 @@ body.dark-mode .admin-sidebar h5 {
                         <span class="form-section-badge">C</span>
                         <span class="form-section-icon"><i class="fas fa-hand-holding-heart"></i></span>
                         <span class="form-section-heading">
-                            <h6 class="form-section-title">Pickup Information</h6>
+                            <h6 class="form-section-title">C. Pickup Information</h6>
                             <small class="form-section-subtitle">Who may collect the student</small>
                         </span>
                     </div>
@@ -2019,7 +2021,7 @@ body.dark-mode .admin-sidebar h5 {
                         <div class="row g-3">
                         <div class="col-md-6">
                             <label class="form-label">Pickup Person Full Name</label>
-                            <input type="text" class="form-control" id="pickupPersonName" placeholder="Full name">
+                            <input type="text" class="form-control" id="pickupPersonName">
                         </div>
                         <div class="col-md-6">
                             <label class="form-label">Pickup Person Contact Number</label>
@@ -2033,7 +2035,7 @@ body.dark-mode .admin-sidebar h5 {
                         <span class="form-section-badge">D</span>
                         <span class="form-section-icon"><i class="fas fa-lock"></i></span>
                         <span class="form-section-heading">
-                            <h6 class="form-section-title">Admin Use Only</h6>
+                            <h6 class="form-section-title">D. Admin Use Only</h6>
                             <small class="form-section-subtitle">Office use — fee, status &amp; notes</small>
                         </span>
                     </div>
@@ -2986,13 +2988,40 @@ function studentDocumentsHtml(documents) {
   var docs = [];
   try { docs = Array.isArray(documents) ? documents : (documents ? JSON.parse(documents) : []); } catch (e) { docs = []; }
   docs = docs.filter(function (d) { return d && /^data:(image\/(jpeg|png|webp)|application\/pdf);base64,/.test(d.data_url || ''); });
-  if (!docs.length) return '';
-  return '<p><strong>Documents:</strong></p><ul class="list-unstyled mb-3">'
+  if (!docs.length) return '<span class="detail-empty">No documents</span>';
+  return '<ul class="detail-documents">'
     + docs.map(function (d) {
-        return '<li class="mb-1"><i class="fas ' + (d.type === 'application/pdf' ? 'fa-file-pdf' : 'fa-file-image') + ' me-2"></i>'
+        return '<li><i class="fas ' + (d.type === 'application/pdf' ? 'fa-file-pdf' : 'fa-file-image') + '"></i>'
           + '<a href="' + d.data_url + '" download="' + esc(d.name || 'document') + '">' + esc(d.name || 'Document') + '</a></li>';
       }).join('')
     + '</ul>';
+}
+// ---- Student Details (View) modal — professional section layout matching
+// the create form panels. Create/Edit modal is untouched. ----
+function detailItem(label, value, wide) {
+  var v = (value === null || value === undefined || String(value).trim() === '')
+    ? '<span class="detail-empty">—</span>' : esc(value);
+  return '<div class="detail-item' + (wide ? ' detail-item-wide' : '') + '">'
+    + '<span class="detail-label">' + esc(label) + '</span>'
+    + '<span class="detail-value">' + v + '</span></div>';
+}
+function detailSection(letter, icon, title, subtitle, itemsHtml) {
+  return '<div class="form-section detail-section">'
+    + '<div class="form-section-header">'
+    + '<span class="form-section-badge">' + letter + '</span>'
+    + '<span class="form-section-icon"><i class="fas ' + icon + '"></i></span>'
+    + '<span class="form-section-heading">'
+    + '<h6 class="form-section-title">' + letter + '. ' + esc(title) + '</h6>'
+    + '<small class="form-section-subtitle">' + esc(subtitle) + '</small>'
+    + '</span></div>'
+    + '<div class="form-section-body"><div class="detail-grid">' + itemsHtml + '</div></div>'
+    + '</div>';
+}
+function detailDate(value) {
+  if (!value) return '';
+  var d = String(value).slice(0, 10);
+  var parts = d.split('-');
+  return parts.length === 3 ? parts[2] + '/' + parts[1] + '/' + parts[0] : d;
 }
 window.viewStudent = async function(id){
   try {
@@ -3001,27 +3030,64 @@ window.viewStudent = async function(id){
     var m = document.getElementById('viewStudentModal');
     if (!m) {
       m = document.createElement('div');
-      m.className = 'modal fade'; m.id = 'viewStudentModal'; m.tabIndex = -1; m.setAttribute('aria-hidden', 'true');
-      m.innerHTML = '<div class="modal-dialog"><div class="modal-content"><div class="modal-header"><h5 class="modal-title">Student Details</h5><button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button></div><div class="modal-body" id="viewStudentBody"></div><div class="modal-footer"><button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Close</button></div></div></div>';
+      m.className = 'modal fade student-detail-modal'; m.id = 'viewStudentModal'; m.tabIndex = -1; m.setAttribute('aria-hidden', 'true');
+      m.innerHTML = '<div class="modal-dialog"><div class="modal-content">'
+        + '<div class="modal-header"><h5 class="modal-title text-white">Student Details</h5>'
+        + '<button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal" aria-label="Close"></button></div>'
+        + '<div class="modal-body" id="viewStudentBody"></div>'
+        + '<div class="modal-footer" id="viewStudentFooter"></div>'
+        + '</div></div>';
       document.body.appendChild(m);
     }
-    document.getElementById('viewStudentBody').innerHTML =
-      (st.photo ? '<p class="text-center"><img src="' + st.photo + '" alt="" style="width:110px;height:110px;border-radius:50%;object-fit:cover"></p>' : '')
-      + '<p><strong>Student ID:</strong> ' + esc(st.student_id || '') + '</p>'
-      + '<p><strong>Name:</strong> ' + esc(st.name || '') + '</p>'
-      + '<p><strong>Class:</strong> ' + esc(st.class || '') + ' &nbsp; <strong>Roll No:</strong> ' + esc(st.roll_no || '') + '</p>'
-      + '<p><strong>Parent:</strong> ' + esc(st.parent_name || '') + '</p>'
-      + '<p><strong>Contact:</strong> ' + esc(st.contact || '') + '</p>'
-      + '<p><strong>Email:</strong> ' + esc(st.email || '—') + '</p>'
-      + '<p><strong>Session:</strong> ' + esc(st.session || '—') + ' &nbsp; <strong>Gender:</strong> ' + esc(st.gender || '—') + '</p>'
-      + '<p><strong>Mother:</strong> ' + esc(st.mother_name || '—') + ' &nbsp; <strong>B-Form:</strong> ' + esc(st.b_form_number || '—') + '</p>'
-      + '<p><strong>Address:</strong> ' + esc(st.address || '—') + '</p>'
-      + '<p><strong>Emergency:</strong> ' + esc(st.emergency_contact_name || '—') + ' &nbsp; ' + esc(st.emergency_contact || '—') + (st.emergency_contact_address ? '<br>' + esc(st.emergency_contact_address) : '') + '</p>'
-      + '<p><strong>Pickup Person:</strong> ' + esc(st.pickup_person_name || '—') + ' &nbsp; ' + esc(st.pickup_person_contact || '') + '</p>'
-      + (st.notes ? '<p><strong>Notes:</strong> ' + esc(st.notes) + '</p>' : '')
-      + '<p><strong>Status:</strong> ' + esc(st.status || '') + '</p>'
-      + studentDocumentsHtml(st.documents)
-      + '<p><a class="btn btn-danger btn-sm" target="_blank" href="/admin/student-card.html?id=' + encodeURIComponent(st.student_id || '') + '"><i class="fas fa-id-card me-1"></i>View ID Card</a></p>';
+    var fullName = st.name || [st.first_name, st.last_name].filter(Boolean).join(' ') || 'Student';
+    var initials = fullName.trim().split(/\s+/).filter(Boolean).slice(0, 2)
+      .map(function (w) { return w.charAt(0).toUpperCase(); }).join('') || 'S';
+    var photoOk = /^data:image\/(jpeg|png|webp|gif);base64,/.test(st.photo || '');
+    var status = String(st.status || '').toLowerCase();
+    var statusLabel = status ? status.charAt(0).toUpperCase() + status.slice(1) : '—';
+    var hero = '<div class="detail-hero">'
+      + (photoOk
+          ? '<img class="detail-hero-photo" src="' + st.photo + '" alt="">'
+          : '<span class="detail-hero-photo detail-hero-initials">' + esc(initials) + '</span>')
+      + '<div class="detail-hero-main">'
+      + '<h4 class="detail-hero-name">' + esc(fullName) + '</h4>'
+      + '<div class="detail-chips">'
+      + '<span class="detail-chip"><i class="fas fa-chalkboard"></i>Class ' + esc(st.class || '—') + '</span>'
+      + '<span class="detail-chip"><i class="fas fa-hashtag"></i>Roll ' + esc(st.roll_no || '—') + '</span>'
+      + '<span class="detail-chip"><i class="fas fa-id-badge"></i>' + esc(st.student_id || '—') + '</span>'
+      + '<span class="detail-chip ' + (status === 'active' ? 'detail-chip-active' : 'detail-chip-inactive') + '">'
+      + '<i class="fas fa-circle"></i>' + esc(statusLabel) + '</span>'
+      + '</div></div></div>';
+    var personal = detailItem('First Name', st.first_name)
+      + detailItem('Last Name', st.last_name)
+      + detailItem('Gender', st.gender)
+      + detailItem('Date of Birth', detailDate(st.dob))
+      + detailItem('Father / Guardian Name', st.parent_name)
+      + detailItem('Mother Name', st.mother_name)
+      + detailItem('Contact Number', st.contact)
+      + detailItem('Email Address', st.email)
+      + detailItem('Residential Address', st.address, true)
+      + detailItem('B-Form Number', st.b_form_number)
+      + detailItem('Session', st.session)
+      + detailItem('Admission Date', detailDate(st.admission_date))
+      + '<div class="detail-item detail-item-wide"><span class="detail-label">Documents</span>'
+      + '<span class="detail-value">' + studentDocumentsHtml(st.documents) + '</span></div>';
+    var emergency = detailItem('Emergency Contact Name', st.emergency_contact_name)
+      + detailItem('Emergency Contact Number', st.emergency_contact)
+      + detailItem('Emergency Contact Address', st.emergency_contact_address, true);
+    var pickup = detailItem('Pickup Person Full Name', st.pickup_person_name)
+      + detailItem('Pickup Person Contact Number', st.pickup_person_contact);
+    var admin = detailItem('Status', statusLabel === '—' ? '' : statusLabel)
+      + detailItem('Notes', st.notes, true);
+    document.getElementById('viewStudentBody').innerHTML = hero
+      + detailSection('A', 'fa-user-graduate', 'Personal Information', 'Student & family details', personal)
+      + detailSection('B', 'fa-kit-medical', 'Emergency Information', 'Who to call in an emergency', emergency)
+      + detailSection('C', 'fa-hand-holding-heart', 'Pickup Information', 'Who may collect the student', pickup)
+      + detailSection('D', 'fa-lock', 'Admin Use Only', 'Office use — status & notes', admin);
+    document.getElementById('viewStudentFooter').innerHTML =
+      '<button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Close</button>'
+      + '<a class="btn btn-danger" target="_blank" href="/admin/student-card.html?id='
+      + encodeURIComponent(st.student_id || '') + '"><i class="fas fa-id-card me-1"></i>View ID Card</a>';
     new bootstrap.Modal(m).show();
   } catch(e){ toast(e.message, true); }
 };
