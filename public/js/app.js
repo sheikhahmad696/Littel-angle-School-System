@@ -375,22 +375,49 @@ if (typeof window.markAllAsRead === 'undefined') {
   };
 }
 
-// Sidebar: on page load, open ONLY the dropdown section that contains the
-// current page's link (e.g. Students stays open on the Students page), and
-// keep it open until the user clicks another section. Previously the Classes
-// submenu was hardcoded open on every page via an inline max-height style.
+// Sidebar: on page load, open ONLY the dropdown section that owns the
+// current page (e.g. Teachers stays open on the Teachers page), and keep it
+// open until the user clicks another section. The old logic took the LAST
+// submenu link matching the page URL, so cross-links in later sections won:
+// "Assign Teacher" (in Subjects) opened Subjects on the Teachers page, and
+// "Assign Subjects" (in Classes) opened Classes on the Subjects page. Now
+// the section that owns the page wins, then its "… Management" link, then
+// "All …", then the first match. Hardcoded copy-pasted `active` classes in
+// page markup (e.g. "Class Management" active on 7 pages) are cleared so
+// exactly one link is highlighted.
 document.addEventListener('DOMContentLoaded', function () {
   try {
     var path = window.location.pathname.replace(/\/$/, '') || '/';
     var links = document.querySelectorAll('.nxl-submenu a.nxl-link');
+    if (!links.length) return;
+    var sectionByPage = {
+      'students.html': 'Students', 'teachers.html': 'Teachers',
+      'subjects.html': 'Subjects', 'classes.html': 'Classes',
+      'exams.html': 'Exams', 'fees.html': 'Fee',
+      'attendance.html': 'Attendance', 'payroll.html': 'Teachers',
+      'academic-year.html': 'Classes'
+    };
+    var wanted = sectionByPage[path.split('/').pop()] || null;
     var current = null;
+    var bestScore = -1;
     links.forEach(function (a) {
       var href = (a.getAttribute('href') || '').split('?')[0].split('#')[0];
-      if (href && href === path) current = a;
+      if (!href || href !== path) return;
+      var ul = a.closest('.nxl-submenu');
+      var head = ul && ul.previousElementSibling;
+      var labelEl = head && head.querySelector ? head.querySelector('span') : null;
+      var label = labelEl ? labelEl.textContent.trim() : '';
+      var text = (a.textContent || '').trim();
+      var score = 0;
+      if (wanted && label === wanted) score += 100;
+      if (/Management$/.test(text)) score += 40;
+      else if (/^All /.test(text)) score += 20;
+      if (score > bestScore) { bestScore = score; current = a; }
     });
-    if (!current) return;
     document.querySelectorAll('.nxl-hasmenu.open').forEach(function (el) { el.classList.remove('open'); });
     document.querySelectorAll('.nxl-submenu').forEach(function (ul) { ul.style.maxHeight = ''; });
+    links.forEach(function (a) { a.classList.remove('active'); });
+    if (!current) return;
     var ul = current.closest('.nxl-submenu');
     if (!ul) return;
     var head = ul.previousElementSibling;

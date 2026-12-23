@@ -95,7 +95,12 @@
       });
     }
 
-    /* ---------- Active link highlighting from the current URL ---------- */
+    /* ---------- Active link highlighting from the current URL ----------
+       Plain sidebar items only (Dashboard, teacher/student portal links).
+       Dropdown submenu (.nxl-link) active/open state is owned by app.js,
+       which picks the one section that owns the page — marking every
+       matching submenu link here highlighted cross-links in wrong sections
+       (e.g. "Assign Teacher" inside Subjects on the Teachers page). */
     var path = window.location.pathname.replace(/\/$/, '') || '/';
     var markActive = function (a) {
       var href = a.getAttribute('href') || '';
@@ -103,14 +108,12 @@
       var clean = href.replace(/\/$/, '') || '/';
       if (clean === path) {
         a.classList.add('active');
-        var parent = a.closest('.nxl-hasmenu');
-        if (parent) parent.classList.add('open');
         return true;
       }
       return false;
     };
     var anyActive = false;
-    document.querySelectorAll('.sidebar-menu-item[href], .nxl-link[href]').forEach(function (a) {
+    document.querySelectorAll('.sidebar-menu-item[href]').forEach(function (a) {
       if (markActive(a)) anyActive = true;
     });
     if (!anyActive) {
