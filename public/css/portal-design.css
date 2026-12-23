@@ -264,10 +264,10 @@ h1, h2, h3, h4, h5, h6 { font-family: 'Plus Jakarta Sans', sans-serif; letter-sp
 .modal-body { overflow-y: auto; }
 .modal-header, .modal-footer { flex: none; }
 .modal-header {
-  background: var(--las-gradient-navy-red); color: #fff;
+  background:#ffe8e8; color: #fff;
   border-bottom: none;
 }
-.modal-header .modal-title { font-weight: 800; }
+.modal-header .modal-title { color: #000000; font-weight: 800; }
 .modal-header .btn-close { filter: invert(1); }
 #toast, .toast {
   background: var(--las-navy-900) !important; color: #fff;
@@ -600,8 +600,7 @@ body.dark-mode .table tbody td { border-color: rgba(255,255,255,.06) !important;
    modal width are unchanged. Reusable on any portal form.
    ========================================================================== */
 .form-section {
-  background: linear-gradient(180deg, #f8fafc 0%, #fdf2f2 100%);
-  border: 1px solid #e2e8f0;
+  border: 1px solid #949494;
   border-radius: 16px;
   overflow: hidden;
   margin-bottom: 18px;
@@ -613,8 +612,9 @@ body.dark-mode .table tbody td { border-color: rgba(255,255,255,.06) !important;
   align-items: center;
   gap: 12px;
   padding: 12px 18px;
-  background: var(--las-gradient-navy-red);
-  color: #fff;
+  background: #ffffff;
+  color: #140202;
+  border-bottom: 1px solid #949494;
 }
 .form-section-badge {
   flex: none;
@@ -625,7 +625,7 @@ body.dark-mode .table tbody td { border-color: rgba(255,255,255,.06) !important;
   box-shadow: 0 4px 12px var(--las-red-glow);
   display: inline-flex; align-items: center; justify-content: center;
   font-family: 'Plus Jakarta Sans', sans-serif;
-  font-weight: 800; font-size: 16px; line-height: 1; color: #fff;
+  font-weight: 800; font-size: 16px; line-height: 1; color: #ffffff;
 }
 .form-section-icon {
   flex: none;
@@ -633,15 +633,15 @@ body.dark-mode .table tbody td { border-color: rgba(255,255,255,.06) !important;
   border-radius: 10px;
   background: rgba(255, 255, 255, .14);
   display: inline-flex; align-items: center; justify-content: center;
-  font-size: 16px; color: #fecaca;
+  font-size: 16px; color: #000000;
 }
 .form-section-heading { display: flex; flex-direction: column; min-width: 0; }
 .form-section-title {
   margin: 0;
   font-size: 16px; font-weight: 800; letter-spacing: .01em;
-  color: #fff; line-height: 1.25;
+  color: #000000; line-height: 1.25;
 }
-.form-section-subtitle { font-size: 12px; color: rgba(255, 255, 255, .78); line-height: 1.3; }
+.form-section-subtitle { font-size: 12px; color: rgba(94, 91, 91, 0.78); line-height: 1.3; }
 .form-section-body { padding: 18px; }
 /* White inputs stand out on the tinted panel (light mode only; dark-mode
    input colours below keep the page's dark styling). */
@@ -686,11 +686,11 @@ body.dark-mode .form-section .form-select {
    Create/Edit modal untouched.
    ========================================================================== */
 .student-detail-modal .modal-header {
-  background: var(--las-gradient-navy-red);
-  color: #fff;
+  background: #ffe8e8;
+  color: #070000;
   border-bottom: none;
 }
-.student-detail-modal .modal-title { color: #fff; font-weight: 800; }
+.student-detail-modal .modal-title { color: #000000; font-weight: 800; }
 .detail-hero {
   display: flex;
   align-items: center;
@@ -698,9 +698,8 @@ body.dark-mode .form-section .form-select {
   padding: 20px 22px;
   margin-bottom: 18px;
   border-radius: 16px;
-  background: var(--las-gradient-navy-red);
-  color: #fff;
-  box-shadow: 0 10px 26px -12px rgba(15, 23, 42, .45);
+  color: #000000;
+  box-shadow: 0 10px 26px -12px rgba(0, 0, 0, 0.595);
 }
 .detail-hero-photo {
   flex: none;
@@ -729,7 +728,7 @@ body.dark-mode .form-section .form-select {
   font-size: 26px;
   font-weight: 800;
   line-height: 1.2;
-  color: #fff;
+  color: #000000;
   overflow-wrap: anywhere;
 }
 .detail-chips { display: flex; flex-wrap: wrap; gap: 8px; }
@@ -739,17 +738,17 @@ body.dark-mode .form-section .form-select {
   gap: 6px;
   padding: 5px 12px;
   border-radius: 999px;
-  background: rgba(255, 255, 255, .16);
+  background: #cf171f;
   border: 1px solid rgba(255, 255, 255, .28);
-  color: #fff;
+  color: #ffffff;
   font-size: 13px;
   font-weight: 700;
   white-space: nowrap;
 }
 .detail-chip i { font-size: 11px; opacity: .85; }
-.detail-chip-active { background: rgba(16, 185, 129, .28); border-color: rgba(110, 231, 183, .55); }
-.detail-chip-active i { color: #6ee7b7; opacity: 1; }
-.detail-chip-inactive { background: rgba(100, 116, 139, .35); border-color: rgba(203, 213, 225, .45); }
+.detail-chip-active { background: rgb(0, 89, 59); border-color: rgb(0, 86, 52); }
+.detail-chip-active i { color: #007245; }
+.detail-chip-inactive { background: rgb(0, 61, 147); border-color: rgb(0, 59, 132); }
 .detail-chip-inactive i { color: #cbd5e1; opacity: 1; }
 .detail-grid {
   display: grid;
