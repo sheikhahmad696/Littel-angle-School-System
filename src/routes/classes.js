@@ -1,8 +1,9 @@
 // Classes: section-wise Create/Edit Class modal (Class Information /
-// Class Incharge). Grade Level runs Mont 1, Mont 2, Class 1 … Class 8
-// (Sofia, 2026-12-23); classes created earlier with another grade value
-// keep it until changed. The Class Teacher dropdown lists every teacher;
-// the chosen teacher is the class incharge (class_teacher_id + name sync).
+// Class Incharge). Grade Level runs Mont 1, Mont 2, Nursery, Prep,
+// Class 1 … Class 8 (Sofia, 2026-12-23); classes created earlier with
+// another grade value keep it until changed. The Class Teacher dropdown
+// lists every teacher; the chosen teacher is the class incharge
+// (class_teacher_id + name sync).
 const express = require('express');
 const db = require('../db');
 const { verifyToken, checkRole } = require('../auth');
@@ -11,8 +12,8 @@ const { ok, fail, asyncHandler, pageParams } = require('../utils');
 const router = express.Router();
 router.use(verifyToken);
 
-const GRADES = ['Mont 1', 'Mont 2', 'Class 1', 'Class 2', 'Class 3', 'Class 4',
-  'Class 5', 'Class 6', 'Class 7', 'Class 8'];
+const GRADES = ['Mont 1', 'Mont 2', 'Nursery', 'Prep', 'Class 1', 'Class 2',
+  'Class 3', 'Class 4', 'Class 5', 'Class 6', 'Class 7', 'Class 8'];
 const STATUSES = ['active', 'inactive'];
 
 // List/details rows carry the incharge teacher, live student count and the
@@ -60,7 +61,7 @@ async function normalize(body, existing) {
 
   const grade = clean(body.grade_level !== undefined ? body.grade_level : existing && existing.grade_level);
   if (!grade) return { error: 'Grade level is required.' };
-  // New/changed grades must be Mont 1 … Class 8; an unchanged legacy value
+  // New/changed grades must be in GRADES; an unchanged legacy value
   // (e.g. "10" from before) stays valid so old classes remain editable.
   const legacyKept = existing && String(existing.grade_level) === grade;
   if (!GRADES.includes(grade) && !legacyKept) {

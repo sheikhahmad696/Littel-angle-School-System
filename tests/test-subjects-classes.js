@@ -91,7 +91,7 @@ function check(name, cond, extra = '') {
     && r.body.data.academic_year === '2026-2027' && r.body.data.room_number === 'Room 3'
     && String(r.body.data.status).toLowerCase() === 'active', JSON.stringify(r.body));
 
-  for (const grade of ['Mont 1', 'Class 1', 'Class 8']) {
+  for (const grade of ['Mont 1', 'Nursery', 'Prep', 'Class 1', 'Class 8']) {
     r = await call('/api/classes', {
       ...auth, method: 'POST',
       body: JSON.stringify({ class_name: grade + ' A', grade_level: grade }),
