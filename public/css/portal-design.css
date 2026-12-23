@@ -827,3 +827,68 @@ body.dark-mode .detail-documents a { color: #e2e8f0; }
 }
 .teacher-detail-modal .modal-title { color: #000000; font-weight: 800; }
 .table .salary-info { white-space: nowrap; }
+
+/* ==========================================================================
+   Subjects + Classes sections (Sofia, 2026-12-23): scoped list/detail
+   styles mirroring the student/teacher UI. Student/teacher pages do not
+   use these classes and render exactly as before.
+   ========================================================================== */
+.subject-detail-modal .modal-header,
+.class-detail-modal .modal-header {
+  background: #ffe8e8;
+  color: #070000;
+  border-bottom: none;
+}
+.subject-detail-modal .modal-title,
+.class-detail-modal .modal-title { color: #000000; font-weight: 800; }
+#subjectModal .modal-title,
+#classModal .modal-title,
+#assignTeacherModal .modal-title,
+#capacityModal .modal-title { text-decoration: underline; }
+
+.las-entity-cell { display: flex; align-items: center; gap: 12px; min-width: 0; }
+.las-entity-tile {
+  flex: none; width: 42px; height: 42px; border-radius: 12px;
+  display: inline-flex; align-items: center; justify-content: center;
+  background: #ffe8e8; color: #b81717;
+  font-family: 'Plus Jakarta Sans', sans-serif; font-weight: 800; font-size: 14px;
+}
+.las-entity-tile img { width: 100%; height: 100%; object-fit: cover; border-radius: 50%; }
+.las-entity-tile-round { border-radius: 50%; overflow: hidden; }
+.las-entity-name { font-weight: 700; color: var(--las-navy-800); white-space: nowrap; }
+.las-entity-sub { font-size: 12.5px; color: #94a3b8; white-space: nowrap; }
+body.dark-mode .las-entity-name { color: #f1f5f9; }
+body.dark-mode .las-entity-tile { background: rgba(227, 27, 35, .18); color: #fca5a5; }
+
+.las-pill {
+  display: inline-flex; align-items: center; gap: 5px;
+  padding: 4px 12px; border-radius: 999px;
+  font-size: 12.5px; font-weight: 700; white-space: nowrap;
+  background: #f1f5f9; color: #475569; border: 1px solid #e2e8f0;
+}
+.las-pill-code { background: #ffe8e8; color: #b81717; border-color: #fecaca; letter-spacing: .03em; }
+.las-pill-class { background: #fff1f2; color: #be123c; border-color: #fecdd3; }
+.las-pill-core { background: #eff6ff; color: #1d4ed8; border-color: #bfdbfe; }
+.las-pill-elective { background: #f5f3ff; color: #6d28d9; border-color: #ddd6fe; }
+.las-pill-active { background: #ecfdf5; color: #047857; border-color: #a7f3d0; }
+.las-pill-inactive { background: #fef2f2; color: #b91c1c; border-color: #fecaca; }
+body.dark-mode .las-pill { background: rgba(255,255,255,.06); color: #cbd5e1; border-color: rgba(255,255,255,.14); }
+body.dark-mode .las-pill-code, body.dark-mode .las-pill-class { color: #fca5a5; }
+body.dark-mode .las-pill-core { color: #93c5fd; }
+body.dark-mode .las-pill-elective { color: #c4b5fd; }
+body.dark-mode .las-pill-active { color: #6ee7b7; }
+body.dark-mode .las-pill-inactive { color: #fca5a5; }
+
+.las-capacity { display: flex; align-items: center; gap: 10px; white-space: nowrap; }
+.las-capacity-bar {
+  width: 84px; height: 8px; border-radius: 999px;
+  background: #e2e8f0; overflow: hidden; flex: none;
+}
+.las-capacity-fill { height: 100%; border-radius: 999px; background: #10b981; }
+.las-capacity-fill.medium { background: #f59e0b; }
+.las-capacity-fill.low { background: #e31b23; }
+body.dark-mode .las-capacity-bar { background: rgba(255,255,255,.14); }
+
+.detail-progress { margin-top: 8px; }
+.detail-progress .las-capacity-bar { width: 100%; height: 10px; }
+.detail-tags { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 2px; }

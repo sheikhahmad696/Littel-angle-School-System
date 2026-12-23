@@ -56,6 +56,11 @@ CREATE TABLE IF NOT EXISTS classes (
   max_students INT DEFAULT 30,
   class_teacher VARCHAR(100),
   class_teacher_id INT REFERENCES teachers(teacher_id) ON DELETE SET NULL,
+  -- Section-wise class form (Class Information / Class Incharge)
+  academic_year VARCHAR(50),
+  room_number VARCHAR(50),
+  status VARCHAR(20) DEFAULT 'active' CHECK (status IN ('active','inactive')),
+  notes TEXT,
   created_at TIMESTAMPTZ DEFAULT NOW()
 );
 
@@ -105,8 +110,13 @@ CREATE TABLE IF NOT EXISTS subjects (
   class_name VARCHAR(20),
   teacher_id INT REFERENCES teachers(teacher_id) ON DELETE SET NULL,
   teacher_name VARCHAR(100),
-  credit_hours INT DEFAULT 3,
+  credit_hours INT DEFAULT 0,
   type VARCHAR(20) DEFAULT 'Core',
+  -- Section-wise subject form (Subject Information / Assignment);
+  -- credit_hours kept for old rows only, no longer shown in the UI.
+  description TEXT,
+  status VARCHAR(20) DEFAULT 'active' CHECK (status IN ('active','inactive')),
+  notes TEXT,
   created_at TIMESTAMPTZ DEFAULT NOW()
 );
 

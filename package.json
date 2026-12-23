@@ -1,7 +1,7 @@
 {
   "name": "little-angel-school-system",
   "version": "2.0.0",
-  "description": "The Little Angel School System — real Postgres backend for Vercel (free tier). No demo data, no mock database.",
+  "description": "The Little Angel School System \u2014 real Postgres backend for Vercel (free tier). No demo data, no mock database.",
   "main": "server.js",
   "engines": {
     "node": ">=18"
@@ -11,7 +11,7 @@
     "seed-admin": "node scripts/seed-admin.js",
     "setup-db": "node scripts/setup-db.js",
     "start": "node server.js",
-    "test": "node tests/test-api.js && node tests/test-student-card.js && node tests/test-teachers.js"
+    "test": "node tests/test-api.js && node tests/test-student-card.js && node tests/test-teachers.js && node tests/test-subjects-classes.js"
   },
   "dependencies": {
     "@neondatabase/serverless": "^0.10.4",
