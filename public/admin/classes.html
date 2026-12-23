@@ -1421,6 +1421,29 @@ body.dark-mode .hamburger-menu:hover {
         </a>
     </div>
 
+    <div class="sidebar-stats-card">
+        <h6 class="mb-3">School Overview</h6>
+        <div class="row text-center g-2">
+            <div class="col-4">
+                <small>Students</small>
+                <h5 class="text-white mb-0" data-sidebar-count="students">—</h5>
+            </div>
+            <div class="col-4">
+                <small>Teachers</small>
+                <h5 class="text-white mb-0" data-sidebar-count="teachers">—</h5>
+            </div>
+            <div class="col-4">
+                <small>Classes</small>
+                <h5 class="text-white mb-0" id="totalClasses" data-sidebar-count="classes">—</h5>
+            </div>
+        </div>
+        <div class="progress mt-3">
+            <div class="progress-bar" data-capacity-bar style="width: 0%;"></div>
+        </div>
+        <p class="text-white-50 small mt-2 mb-0">
+            <i class="fas fa-info-circle me-1"></i> <span data-capacity-label>&mdash;</span>
+        </p>
+    </div>
 </div>
 
 <!-- Main Wrapper -->
@@ -1506,21 +1529,13 @@ body.dark-mode .hamburger-menu:hover {
         <!-- Filter Section -->
         <div class="filter-section fadeInUp" style="animation-delay: 0.1s">
             <div class="row g-3">
-                <div class="col-md-3">
+                <div class="col-md-4">
                     <label class="form-label fw600 mb-2">Grade Level</label>
                     <select class="form-select" id="gradeFilter" onchange="applyFilters()">
                         <option value="">All Grades</option>
                     </select>
                 </div>
-                <div class="col-md-3">
-                    <label class="form-label fw600 mb-2">Status</label>
-                    <select class="form-select" id="statusFilter" onchange="applyFilters()">
-                        <option value="">All Status</option>
-                        <option value="active">Active</option>
-                        <option value="inactive">Inactive</option>
-                    </select>
-                </div>
-                <div class="col-md-6">
+                <div class="col-md-8">
                     <label class="form-label fw600 mb-2">Search Class</label>
                     <div class="input-group">
                         <span class="input-group-text"><i class="fas fa-search text-muted"></i></span>
@@ -1542,12 +1557,10 @@ body.dark-mode .hamburger-menu:hover {
                             <th>Class Incharge</th>
                             <th>Students</th>
                             <th>Subjects</th>
-                            <th>Academic Year</th>
-                            <th>Status</th>
                             <th>Actions</th>
                         </tr>
                     </thead>
-                    <tbody id="classesTableBody"><tr><td colspan="9" class="text-center text-muted py-4"><span class="spinner-border spinner-border-sm me-2" role="status" aria-hidden="true"></span>Loading&hellip;</td></tr></tbody>
+                    <tbody id="classesTableBody"><tr><td colspan="7" class="text-center text-muted py-4"><span class="spinner-border spinner-border-sm me-2" role="status" aria-hidden="true"></span>Loading&hellip;</td></tr></tbody>
                 </table>
             </div>
         </div>
@@ -1608,21 +1621,6 @@ body.dark-mode .hamburger-menu:hover {
                                         <label class="form-label">Capacity (Max Students)</label>
                                         <input type="number" class="form-control" id="f_capacity" min="1" max="200" value="30">
                                     </div>
-                                    <div class="col-md-6">
-                                        <label class="form-label">Academic Year</label>
-                                        <select class="form-select" id="f_academic_year"></select>
-                                    </div>
-                                    <div class="col-md-6">
-                                        <label class="form-label">Room Number</label>
-                                        <input type="text" class="form-control" id="f_room_number" placeholder="e.g. Room 12" maxlength="50">
-                                    </div>
-                                    <div class="col-md-6">
-                                        <label class="form-label">Status</label>
-                                        <select class="form-select" id="f_status">
-                                            <option value="active">Active</option>
-                                            <option value="inactive">Inactive</option>
-                                        </select>
-                                    </div>
                                 </div>
                             </div>
                         </div>
@@ -1640,7 +1638,7 @@ body.dark-mode .hamburger-menu:hover {
                                 <div class="row g-3">
                                     <div class="col-12">
                                         <label class="form-label">Class Teacher (Incharge)</label>
-                                        <select class="form-select" id="f_teacher"></select>
+                                        <select class="form-select" id="f_teacher" onchange="if (this.value === '__retry') fillTeacherDropdown('f_teacher', '');"></select>
                                         <div class="form-text">All created teachers are listed — the selected teacher becomes this class's incharge.</div>
                                     </div>
                                     <div class="col-12">
@@ -1673,7 +1671,7 @@ body.dark-mode .hamburger-menu:hover {
                     <div class="modal-body">
                         <div class="alert alert-danger" id="assignFormError" style="display:none"></div>
                         <label class="form-label">Class Teacher (Incharge)</label>
-                        <select class="form-select" id="f_assign_teacher"></select>
+                        <select class="form-select" id="f_assign_teacher" onchange="if (this.value === '__retry') fillTeacherDropdown('f_assign_teacher', '');"></select>
                         <div class="form-text">All created teachers are listed — the selected teacher becomes this class's incharge.</div>
                     </div>
                     <div class="modal-footer">
@@ -1740,11 +1738,11 @@ body.dark-mode .hamburger-menu:hover {
 <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/js/bootstrap.bundle.min.js"></script>
 <script>
 // ==================== CLASSES (real API — no demo data) ====================
-const GRADE_LEVELS = ['Mont 1', 'Mont 2', 'Nursery', 'Prep' , 'Class 1', 'Class 2', 'Class 3', 'Class 4',
+const GRADE_LEVELS = ['Mont 1', 'Mont 2', 'Class 1', 'Class 2', 'Class 3', 'Class 4',
     'Class 5', 'Class 6', 'Class 7', 'Class 8'];
 let allClasses = [];
 let allTeachers = [];
-let allYears = [];
+let teachersState = 'idle'; // idle | loading | ready | error — 'ready' with [] is the only true "no teachers" 
 let filteredClasses = [];
 let currentPage = 1;
 const itemsPerPage = 10;
@@ -1755,10 +1753,6 @@ let detailClassId = null;
 
 function initials(name) {
     return String(name || '').split(/\s+/).filter(Boolean).map(function (n) { return n[0]; }).join('').toUpperCase().substring(0, 2) || 'C';
-}
-function statusPill(status) {
-    var active = String(status || 'active').toLowerCase() !== 'inactive';
-    return '<span class="las-pill ' + (active ? 'las-pill-active' : 'las-pill-inactive') + '">' + (active ? 'Active' : 'Inactive') + '</span>';
 }
 function teacherCell(cls) {
     if (!cls.class_teacher) return '<span class="text-muted">—</span>';
@@ -1785,22 +1779,19 @@ function subjectTags(cls) {
 
 async function loadClasses() {
     var tb = document.getElementById('classesTableBody');
-    if (typeof setTableLoading === 'function') setTableLoading(tb, 9, 'Loading classes…');
+    if (typeof setTableLoading === 'function') setTableLoading(tb, 7, 'Loading classes…');
     try {
         var results = await Promise.all([
             apiList('/classes?limit=100'),
-            apiList('/teachers?limit=100').catch(function () { return []; }),
-            apiList('/academic-year?limit=50').catch(function () { return []; })
+            fetchTeachers().catch(function () { return null; })
         ]);
         allClasses = results[0] || [];
-        allTeachers = results[1] || [];
-        allYears = results[2] || [];
         fillGradeFilter();
         applyFilters();
         // Sidebar "Create Class" links here with ?add=1 — open the modal.
         if (new URLSearchParams(location.search).get('add') === '1') openClassModal();
     } catch (e) {
-        if (tb) tb.innerHTML = '<tr><td colspan="9" class="text-center text-muted py-4">Could not load classes.</td></tr>';
+        if (tb) tb.innerHTML = '<tr><td colspan="7" class="text-center text-muted py-4">Could not load classes.</td></tr>';
     }
 }
 
@@ -1820,11 +1811,9 @@ function fillGradeFilter() {
 
 function applyFilters() {
     var grade = (document.getElementById('gradeFilter') || {}).value || '';
-    var status = (document.getElementById('statusFilter') || {}).value || '';
     var q = ((document.getElementById('searchBox') || {}).value || '').toLowerCase().trim();
     filteredClasses = allClasses.filter(function (c) {
         if (grade && String(c.grade_level || '') !== grade) return false;
-        if (status && String(c.status || 'active').toLowerCase() !== status) return false;
         if (q && !((c.class_name || '').toLowerCase().indexOf(q) !== -1 ||
                    String(c.grade_level || '').toLowerCase().indexOf(q) !== -1 ||
                    (c.class_teacher || '').toLowerCase().indexOf(q) !== -1)) return false;
@@ -1840,7 +1829,7 @@ function displayClasses() {
     var totalEl = document.getElementById('totalClasses');
     if (totalEl) totalEl.textContent = allClasses.length;
     if (!filteredClasses.length) {
-        tbody.innerHTML = '<tr><td colspan="9" class="text-center text-muted py-4">'
+        tbody.innerHTML = '<tr><td colspan="7" class="text-center text-muted py-4">'
             + (allClasses.length ? 'No classes match the current filters.' : 'No classes yet — create your first class.')
             + '</td></tr>';
         document.getElementById('pagination').innerHTML = '';
@@ -1852,16 +1841,12 @@ function displayClasses() {
     tbody.innerHTML = paginated.map(function (cls) {
         return '<tr>'
             + '<td><div class="las-entity-cell"><span class="las-entity-tile"><i class="fas fa-school"></i></span>'
-            + '<span><span class="las-entity-name">Class ' + esc(cls.class_name) + '</span>'
-            + (cls.room_number ? '<br><span class="las-entity-sub">' + esc(cls.room_number) + '</span>' : '')
-            + '</span></div></td>'
+            + '<span class="las-entity-name">Class ' + esc(cls.class_name) + '</span></div></td>'
             + '<td>' + (cls.grade_level ? '<span class="las-pill las-pill-class">' + esc(cls.grade_level) + '</span>' : '<span class="text-muted">—</span>') + '</td>'
             + '<td>' + esc(cls.section || '—') + '</td>'
             + '<td>' + teacherCell(cls) + '</td>'
             + '<td>' + capacityCell(cls) + '</td>'
             + '<td>' + subjectTags(cls) + '</td>'
-            + '<td>' + esc(cls.academic_year || '—') + '</td>'
-            + '<td>' + statusPill(cls.status) + '</td>'
             + '<td><div class="action-icons">'
             + '<a href="#" class="action-icon" onclick="viewClass(' + cls.class_id + ');return false;" title="View"><i class="fas fa-eye"></i></a>'
             + '<a href="#" class="action-icon" onclick="openClassModal(' + cls.class_id + ');return false;" title="Edit"><i class="fas fa-edit"></i></a>'
@@ -1909,22 +1894,47 @@ function gradeOptions(selected) {
     }).join('');
 }
 // Every created teacher, so any of them can be made class incharge.
+// Fetched FRESH every time a modal opens: the old code read a list loaded
+// once at page load (failures swallowed as []), so opening the modal
+// before that fetch finished — or after it failed — showed a permanent
+// "No teachers yet" even though teachers exist. Now: loading state while
+// fetching, retry option on failure, and "No teachers yet" ONLY when the
+// API successfully returns an empty list.
+async function fetchTeachers() {
+    teachersState = 'loading';
+    try {
+        allTeachers = await apiList('/teachers?limit=100');
+        teachersState = 'ready';
+        return allTeachers;
+    } catch (e) {
+        teachersState = 'error';
+        throw e;
+    }
+}
 function teacherOptions(selectedId) {
+    if (teachersState === 'loading' || teachersState === 'idle') {
+        return '<option value="" disabled selected>Loading teachers…</option>';
+    }
+    if (teachersState === 'error') {
+        return '<option value="" disabled selected>Could not load teachers</option>'
+            + '<option value="__retry">↻ Tap to retry loading teachers</option>';
+    }
     if (!allTeachers.length) return '<option value="" disabled selected>No teachers yet — add a teacher first</option>';
     return '<option value="">— No incharge assigned —</option>' + allTeachers.map(function (t) {
         return '<option value="' + t.teacher_id + '"' + (String(t.teacher_id) === String(selectedId || '') ? ' selected' : '') + '>' + esc(t.name)
             + (t.department ? ' (' + esc(t.department) + ')' : '') + '</option>';
     }).join('');
 }
-function yearOptions(selected) {
-    var names = allYears.map(function (y) { return y.year_name; }).filter(Boolean);
-    if (selected && names.indexOf(selected) === -1) names.unshift(selected);
-    if (!names.length) return '<option value="" disabled selected>No academic year yet</option>';
-    var current = allYears.find(function (y) { return y.is_current; });
-    var chosen = selected || (current ? current.year_name : '');
-    return '<option value="">— Select academic year —</option>' + names.map(function (n) {
-        return '<option value="' + esc(n) + '"' + (n === chosen ? ' selected' : '') + '>' + esc(n) + '</option>';
-    }).join('');
+async function fillTeacherDropdown(selectId, selectedId) {
+    var sel = document.getElementById(selectId);
+    if (!sel) return;
+    sel.innerHTML = '<option value="" disabled selected>Loading teachers…</option>';
+    try {
+        await fetchTeachers();
+    } catch (e) {
+        toast('Could not load teachers. Please retry.', true);
+    }
+    sel.innerHTML = teacherOptions(selectedId);
 }
 
 function openClassModal(id) {
@@ -1937,12 +1947,9 @@ function openClassModal(id) {
     document.getElementById('f_grade').innerHTML = gradeOptions(cls ? cls.grade_level : '');
     document.getElementById('f_section').value = cls ? (cls.section || 'A') : 'A';
     document.getElementById('f_capacity').value = cls ? (cls.capacity || cls.max_students || 30) : 30;
-    document.getElementById('f_academic_year').innerHTML = yearOptions(cls ? cls.academic_year : '');
-    document.getElementById('f_room_number').value = cls ? (cls.room_number || '') : '';
-    document.getElementById('f_status').value = cls ? String(cls.status || 'active').toLowerCase() : 'active';
-    document.getElementById('f_teacher').innerHTML = teacherOptions(cls ? cls.class_teacher_id : '');
     document.getElementById('f_notes').value = cls ? (cls.notes || '') : '';
     new bootstrap.Modal(document.getElementById('classModal')).show();
+    fillTeacherDropdown('f_teacher', cls ? cls.class_teacher_id : '');
 }
 
 async function submitClassForm(ev) {
@@ -1953,10 +1960,7 @@ async function submitClassForm(ev) {
         grade_level: document.getElementById('f_grade').value,
         section: document.getElementById('f_section').value,
         capacity: parseInt(document.getElementById('f_capacity').value, 10) || 30,
-        academic_year: document.getElementById('f_academic_year').value || null,
-        room_number: document.getElementById('f_room_number').value.trim(),
-        status: document.getElementById('f_status').value,
-        class_teacher_id: document.getElementById('f_teacher').value || null,
+        class_teacher_id: (function (v) { return v && v !== '__retry' ? v : null; })(document.getElementById('f_teacher').value),
         notes: document.getElementById('f_notes').value.trim()
     };
     if (!body.class_name || !body.grade_level) {
@@ -1991,8 +1995,8 @@ function openAssignTeacher(id) {
     document.getElementById('assignClassName').textContent = 'Class ' + cls.class_name;
     var err = document.getElementById('assignFormError');
     err.style.display = 'none'; err.textContent = '';
-    document.getElementById('f_assign_teacher').innerHTML = teacherOptions(cls.class_teacher_id);
     new bootstrap.Modal(document.getElementById('assignTeacherModal')).show();
+    fillTeacherDropdown('f_assign_teacher', cls.class_teacher_id);
 }
 async function submitAssignTeacher(ev) {
     ev.preventDefault();
@@ -2000,7 +2004,7 @@ async function submitAssignTeacher(ev) {
     try {
         await api('/classes/' + assignClassId, {
             method: 'PUT',
-            body: JSON.stringify({ class_teacher_id: document.getElementById('f_assign_teacher').value || null })
+            body: JSON.stringify({ class_teacher_id: (function (v) { return v && v !== '__retry' ? v : null; })(document.getElementById('f_assign_teacher').value) })
         });
         toast('Class incharge updated.');
         bootstrap.Modal.getInstance(document.getElementById('assignTeacherModal')).hide();
@@ -2057,7 +2061,6 @@ function viewClass(id) {
     var cls = allClasses.find(function (c) { return c.class_id === id; });
     if (!cls) return;
     detailClassId = id;
-    var active = String(cls.status || 'active').toLowerCase() !== 'inactive';
     var students = cls.student_count || 0;
     var capacity = cls.capacity || cls.max_students || 30;
     var pct = capacity > 0 ? Math.min(100, Math.round(students / capacity * 100)) : 0;
@@ -2065,8 +2068,7 @@ function viewClass(id) {
     var subjects = Array.isArray(cls.subjects) ? cls.subjects : [];
     var chips = (cls.grade_level ? '<span class="detail-chip"><i class="fas fa-layer-group"></i>' + esc(cls.grade_level) + '</span>' : '')
         + '<span class="detail-chip"><i class="fas fa-users"></i>Section ' + esc(cls.section || '—') + '</span>'
-        + (cls.academic_year ? '<span class="detail-chip"><i class="fas fa-calendar-alt"></i>' + esc(cls.academic_year) + '</span>' : '')
-        + '<span class="detail-chip ' + (active ? 'detail-chip-active' : 'detail-chip-inactive') + '"><i class="fas fa-circle"></i>' + (active ? 'Active' : 'Inactive') + '</span>';
+        + '<span class="detail-chip"><i class="fas fa-user-graduate"></i>' + students + ' / ' + capacity + ' Students</span>';
     var inchargeAvatar = cls.teacher_photo
         ? '<img class="detail-hero-photo" src="' + esc(cls.teacher_photo) + '" alt="">'
         : '<span class="detail-hero-photo detail-hero-initials">' + esc(cls.class_teacher ? initials(cls.class_teacher) : '—') + '</span>';
@@ -2074,13 +2076,11 @@ function viewClass(id) {
         '<div class="detail-hero"><span class="detail-hero-photo detail-hero-initials">' + esc(initials(cls.class_name)) + '</span>'
         + '<div class="detail-hero-main"><h4 class="detail-hero-name">Class ' + esc(cls.class_name) + '</h4>'
         + '<div class="detail-chips">' + chips + '</div></div></div>'
-        + detailSection('A', 'fa-school', 'Class Information', 'Grade, section, room and capacity',
+        + detailSection('A', 'fa-school', 'Class Information', 'Grade, section and capacity',
             detailItem('Class Name', 'Class ' + cls.class_name)
             + detailItem('Grade Level', cls.grade_level)
             + detailItem('Section', cls.section)
-            + detailItem('Room Number', cls.room_number)
-            + detailItem('Academic Year', cls.academic_year)
-            + detailItem('Status', active ? 'Active' : 'Inactive')
+            + detailItem('Capacity', capacity + ' students')
             + '<div class="detail-item detail-item-wide"><span class="detail-label">Students Enrolled</span>'
             + '<span class="detail-value">' + students + ' / ' + capacity + ' students (' + pct + '% full)</span>'
             + '<div class="detail-progress"><span class="las-capacity-bar"><span class="las-capacity-fill ' + barClass + '" style="display:block;width:' + pct + '%"></span></span></div></div>'
@@ -2116,12 +2116,11 @@ async function delClass(id) {
 }
 
 function exportData() {
-    var rows = [['Class', 'Grade Level', 'Section', 'Class Incharge', 'Students', 'Capacity', 'Subjects', 'Academic Year', 'Room Number', 'Status']].concat(
+    var rows = [['Class', 'Grade Level', 'Section', 'Class Incharge', 'Students', 'Capacity', 'Subjects']].concat(
         filteredClasses.map(function (c) {
             return [c.class_name, c.grade_level || '', c.section || '', c.class_teacher || '',
                 c.student_count || 0, c.capacity || c.max_students || 30,
-                (Array.isArray(c.subjects) ? c.subjects.join('; ') : ''), c.academic_year || '',
-                c.room_number || '', String(c.status || 'active').toLowerCase() === 'inactive' ? 'Inactive' : 'Active'];
+                (Array.isArray(c.subjects) ? c.subjects.join('; ') : '')];
         }));
     var csv = rows.map(function (r) {
         return r.map(function (v) { return '"' + String(v == null ? '' : v).replace(/"/g, '""') + '"'; }).join(',');

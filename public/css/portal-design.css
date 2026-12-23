@@ -256,19 +256,57 @@ h1, h2, h3, h4, h5, h6 { font-family: 'Plus Jakarta Sans', sans-serif; letter-sp
   margin-left: auto;
   margin-right: auto;
 }
+/* Tall modals scroll inside the body only: header and footer stay fixed
+   and visible. The flex column must run through a wrapping <form> too
+   (subjects/classes/event modals wrap body+footer in a form) — without
+   min-height:0 on the form/body the content overflows the max-height
+   and the footer is clipped instead of the body scrolling. */
 .modal-content {
+  display: flex; flex-direction: column;
   border-radius: 24px !important; border: none; overflow: hidden;
   box-shadow: 0 30px 80px rgba(7,13,31,.35);
   max-height: calc(100dvh - 3.5rem);
 }
-.modal-body { overflow-y: auto; }
+.modal-content > form {
+  display: flex; flex-direction: column;
+  flex: 1 1 auto; min-height: 0;
+}
+.modal-body {
+  flex: 1 1 auto; min-height: 0;
+  overflow-y: auto; -webkit-overflow-scrolling: touch;
+}
 .modal-header, .modal-footer { flex: none; }
 .modal-header {
   background:#ffe8e8; color: #fff;
   border-bottom: none;
 }
 .modal-header .modal-title { color: #000000; font-weight: 800; }
-.modal-header .btn-close { filter: invert(1); }
+/* Close X is BLACK on the light-pink header in every modal (Sofia,
+   2026-12-23) — the old invert(1) made it white/invisible, and
+   Bootstrap's btn-close-white variant (student details) did the same.
+   The header stays light pink in dark mode too, so black keeps
+   contrast in both themes. */
+.modal-header .btn-close,
+.modal-header .btn-close-white,
+.modal-header .btn-close-black {
+  --bs-btn-close-color: #000;
+  --bs-btn-close-bg: url("data:image/svg+xml,%3csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16' fill='%23000'%3e%3cpath d='M.293.293a1 1 0 0 1 1.414 0L8 6.586 14.293.293a1 1 0 1 1 1.414 1.414L9.414 8l6.293 6.293a1 1 0 0 1-1.414 1.414L8 9.414l-6.293 6.293a1 1 0 0 1-1.414-1.414L6.586 8 .293 1.707a1 1 0 0 1 0-1.414z'/%3e%3c/svg%3e");
+  filter: none !important;
+  opacity: 1;
+  border-radius: 10px;
+}
+.modal-header .btn-close:hover,
+.modal-header .btn-close-white:hover,
+.modal-header .btn-close-black:hover {
+  opacity: .75;
+  background-color: rgba(0, 0, 0, .08);
+}
+.modal-header .btn-close:focus,
+.modal-header .btn-close-white:focus,
+.modal-header .btn-close-black:focus {
+  opacity: 1;
+  box-shadow: 0 0 0 4px rgba(227, 27, 35, .25);
+}
 #toast, .toast {
   background: var(--las-navy-900) !important; color: #fff;
   border-left: 4px solid var(--las-red);
@@ -363,7 +401,7 @@ html, body { overflow-x: clip; }
   .table-container { margin-left: -4px; margin-right: -4px; }
   /* Modal width stays 70vw down to 577px (shared rule above); only the
      tall-modal scrolling and footer wrapping change at this size. */
-  .modal-body { max-height: calc(100dvh - 190px); overflow-y: auto; }
+  .modal-body { min-height: 0; overflow-y: auto; }
   .modal-footer { flex-wrap: wrap; gap: 8px; }
   .profile-dropdown, .notifications-dropdown { max-width: calc(100vw - 24px); }
   .pagination-container { overflow-x: auto; }

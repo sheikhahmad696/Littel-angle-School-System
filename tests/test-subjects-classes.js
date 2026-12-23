@@ -81,6 +81,16 @@ function check(name, cond, extra = '') {
     && r.body.data.class_teacher_id === teacher.teacher_id, JSON.stringify(r.body));
   const mont2 = r.body.data;
 
+  // UI no longer sends academic_year/room_number/status — editing without
+  // them must preserve the stored values, not wipe them.
+  r = await call(`/api/classes/${mont2.class_id}`, {
+    ...auth, method: 'PUT',
+    body: JSON.stringify({ class_name: 'Mont 2', grade_level: 'Mont 2', section: 'A', capacity: 25, class_teacher_id: teacher.teacher_id }),
+  });
+  check('class edit without year/room/status preserves them', r.status === 200
+    && r.body.data.academic_year === '2026-2027' && r.body.data.room_number === 'Room 3'
+    && String(r.body.data.status).toLowerCase() === 'active', JSON.stringify(r.body));
+
   for (const grade of ['Mont 1', 'Class 1', 'Class 8']) {
     r = await call('/api/classes', {
       ...auth, method: 'POST',
@@ -141,6 +151,23 @@ function check(name, cond, extra = '') {
     JSON.stringify(r.body));
   const math = r.body.data;
 
+  // UI no longer sends type/status — defaults Core/active apply, and an
+  // edit without them preserves the stored values.
+  r = await call('/api/subjects', {
+    ...auth, method: 'POST',
+    body: JSON.stringify({ subject_name: 'Science', subject_code: 'SCI-1', class_id: mont2.class_id, teacher_id: teacher.teacher_id }),
+  });
+  check('create subject without type/status defaults Core/active', r.status === 201
+    && r.body.data.type === 'Core' && String(r.body.data.status).toLowerCase() === 'active',
+    JSON.stringify(r.body));
+  const science = r.body.data;
+  r = await call(`/api/subjects/${science.subject_id}`, {
+    ...auth, method: 'PUT', body: JSON.stringify({ subject_name: 'Science', subject_code: 'SCI-1', description: 'Updated' }),
+  });
+  check('subject edit without type/status preserves them', r.status === 200
+    && r.body.data.type === 'Core' && String(r.body.data.status).toLowerCase() === 'active',
+    JSON.stringify(r.body));
+
   r = await call('/api/subjects', {
     ...auth, method: 'POST',
     body: JSON.stringify({ subject_name: 'Maths Again', subject_code: 'math-101' }),
@@ -173,6 +200,9 @@ function check(name, cond, extra = '') {
     ...auth, method: 'PUT', body: JSON.stringify({ teacher_id: teacher.teacher_id, status: 'active' }),
   });
   check('subject edit restores teacher/status', r.status === 200 && r.body.data.status === 'active');
+
+  r = await call(`/api/subjects/${science.subject_id}`, { ...auth, method: 'DELETE' });
+  check('delete minimal subject', r.status === 200);
 
   // ---- Class details data: counts, subjects, incharge ----
   await db.query(
