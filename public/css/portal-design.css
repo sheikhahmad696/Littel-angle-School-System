@@ -814,3 +814,16 @@ body.dark-mode .detail-documents a { color: #e2e8f0; }
   .detail-chip { font-size: 12px; padding: 4px 10px; }
   .detail-value { font-size: 14.5px; }
 }
+
+/* ==========================================================================
+   Teacher section (Sofia, 2026-12-23): teacher-scoped only, mirroring the
+   student section. Student pages render exactly as before.
+   ========================================================================== */
+#addTeacherModal .modal-title { text-decoration: underline; }
+.teacher-detail-modal .modal-header {
+  background: #ffe8e8;
+  color: #070000;
+  border-bottom: none;
+}
+.teacher-detail-modal .modal-title { color: #000000; font-weight: 800; }
+.table .salary-info { white-space: nowrap; }

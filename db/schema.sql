@@ -31,6 +31,18 @@ CREATE TABLE IF NOT EXISTS teachers (
   department VARCHAR(50) DEFAULT 'General',
   address TEXT,
   gender VARCHAR(10) DEFAULT 'Male' CHECK (gender IN ('Male','Female','Other')),
+  -- Section-wise teacher form (Personal / Education / Emergency / Admin)
+  first_name VARCHAR(100),
+  last_name VARCHAR(100),
+  guardian_name VARCHAR(100),
+  cnic VARCHAR(30),
+  photo TEXT,
+  documents TEXT,
+  emergency_contact VARCHAR(50),
+  emergency_contact_name VARCHAR(100),
+  emergency_contact_address TEXT,
+  role VARCHAR(20) DEFAULT 'teacher' CHECK (role IN ('admin','coordinator','teacher')),
+  notes TEXT,
   created_at TIMESTAMPTZ DEFAULT NOW(),
   updated_at TIMESTAMPTZ DEFAULT NOW()
 );

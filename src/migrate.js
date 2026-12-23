@@ -23,6 +23,20 @@ const STATEMENTS = [
   'ALTER TABLE students ADD COLUMN IF NOT EXISTS pickup_person_name VARCHAR(100)',
   'ALTER TABLE students ADD COLUMN IF NOT EXISTS pickup_person_contact VARCHAR(50)',
   'ALTER TABLE students ADD COLUMN IF NOT EXISTS notes TEXT',
+  // Section-wise teacher form (Personal / Education / Emergency / Admin):
+  // name split, guardian, CNIC, photo, documents (JSON data URLs),
+  // emergency contact, portal role, admin notes.
+  'ALTER TABLE teachers ADD COLUMN IF NOT EXISTS first_name VARCHAR(100)',
+  'ALTER TABLE teachers ADD COLUMN IF NOT EXISTS last_name VARCHAR(100)',
+  'ALTER TABLE teachers ADD COLUMN IF NOT EXISTS guardian_name VARCHAR(100)',
+  'ALTER TABLE teachers ADD COLUMN IF NOT EXISTS cnic VARCHAR(30)',
+  'ALTER TABLE teachers ADD COLUMN IF NOT EXISTS photo TEXT',
+  'ALTER TABLE teachers ADD COLUMN IF NOT EXISTS documents TEXT',
+  'ALTER TABLE teachers ADD COLUMN IF NOT EXISTS emergency_contact VARCHAR(50)',
+  'ALTER TABLE teachers ADD COLUMN IF NOT EXISTS emergency_contact_name VARCHAR(100)',
+  'ALTER TABLE teachers ADD COLUMN IF NOT EXISTS emergency_contact_address TEXT',
+  "ALTER TABLE teachers ADD COLUMN IF NOT EXISTS role VARCHAR(20) DEFAULT 'teacher'",
+  'ALTER TABLE teachers ADD COLUMN IF NOT EXISTS notes TEXT',
   // Auto roll numbers (LA-0001, LA-0002, …) must be unique school-wide.
   // Existing hand-typed roll numbers are untouched by this partial index.
   `CREATE UNIQUE INDEX IF NOT EXISTS idx_students_la_roll_unique
