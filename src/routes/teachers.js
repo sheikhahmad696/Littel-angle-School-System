@@ -15,7 +15,10 @@ const ALLOWED = ['name', 'first_name', 'last_name', 'guardian_name', 'email', 'p
   'address', 'gender', 'cnic', 'photo', 'documents', 'emergency_contact',
   'emergency_contact_name', 'emergency_contact_address', 'role', 'notes'];
 
-// Sofia's Role select: Admin gets the admin portal; Coordinator and Teacher
+// Role field removed from the teacher modal (Sofia, 2026-12-23): new teachers
+// default to 'teacher' (teacher portal); editing without a role preserves the
+// existing teachers.role + linked login role. The API still accepts a valid
+// role for back-compat: Admin gets the admin portal; Coordinator and Teacher
 // both sign in to the teacher portal (users.role only knows admin/teacher).
 const TEACHER_ROLES = ['admin', 'coordinator', 'teacher'];
 const loginRoleFor = (role) => (role === 'admin' ? 'admin' : 'teacher');

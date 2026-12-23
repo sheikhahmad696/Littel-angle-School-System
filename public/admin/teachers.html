@@ -1907,7 +1907,7 @@ body.dark-mode .profile-dropdown .dropdown-item:hover {
                         <span class="form-section-icon"><i class="fas fa-lock"></i></span>
                         <span class="form-section-heading">
                             <h6 class="form-section-title">Admin Use Only</h6>
-                            <small class="form-section-subtitle">Office use — login, salary, role &amp; notes</small>
+                            <small class="form-section-subtitle">Office use — login, salary &amp; notes</small>
                         </span>
                     </div>
                     <div class="form-section-body">
@@ -1944,15 +1944,6 @@ body.dark-mode .profile-dropdown .dropdown-item:hover {
                                 <option value="inactive">Inactive</option>
                                 <option value="on-leave">On Leave</option>
                             </select>
-                        </div>
-                        <div class="col-md-6">
-                            <label class="form-label">Role</label>
-                            <select class="form-select" id="teacherRole">
-                                <option value="teacher">Teacher</option>
-                                <option value="coordinator">Coordinator</option>
-                                <option value="admin">Admin</option>
-                            </select>
-                            <small class="text-muted">Admin opens the admin portal; Coordinator and Teacher open the teacher portal.</small>
                         </div>
                         <div class="col-12">
                             <label class="form-label">Notes</label>
@@ -2289,7 +2280,6 @@ window.saveTeacher = async function(){
     joining_date: document.getElementById('teacherJoiningDate').value || null,
     salary: salary ? Number(salary) : null,
     status: document.getElementById('teacherStatus').value,
-    role: document.getElementById('teacherRole').value,
     notes: teacherVal('teacherNotes') || null
   };
   var saveBtn = document.getElementById('saveTeacherBtn');
@@ -2312,7 +2302,7 @@ window.saveTeacher = async function(){
     toast('Teacher added and portal login created.');
     if (shownPassword) {
       showCredentialsModal(email, shownPassword,
-        name + ' · Teacher ID: #T' + (created.teacher_id || '') + ' · Role: ' + payload.role
+        name + ' · Teacher ID: #T' + (created.teacher_id || '')
         + '. They must change this password on first sign-in.');
     }
     await window.loadTeachers();
@@ -2352,10 +2342,6 @@ function teacherDocumentsHtml(t) {
   return '<div class="detail-item detail-item-wide"><span class="detail-label">Documents</span>'
     + '<ul class="detail-documents">' + items + '</ul></div>';
 }
-function teacherRoleLabel(role) {
-  var r = String(role || 'teacher').toLowerCase();
-  return r === 'admin' ? 'Admin' : (r === 'coordinator' ? 'Coordinator' : 'Teacher');
-}
 function fmtTeacherDate(v) {
   if (!v) return '';
   var d = new Date(v);
@@ -2390,7 +2376,6 @@ window.viewTeacher = async function(id){
       + '<div class="detail-chips">'
       + '<span class="detail-chip"><i class="fas fa-building"></i>' + esc(t.department || 'General') + '</span>'
       + '<span class="detail-chip"><i class="fas fa-id-badge"></i>Teacher ID: #T' + esc(t.teacher_id || '') + '</span>'
-      + '<span class="detail-chip"><i class="fas fa-user-shield"></i>' + esc(teacherRoleLabel(t.role)) + '</span>'
       + '<span class="detail-chip ' + (st === 'active' ? 'detail-chip-active' : 'detail-chip-inactive') + '"><i class="fas fa-circle"></i>' + teacherStatusLabel(st) + '</span>'
       + '</div></div></div>'
       + teacherDetailSection('A', 'fa-chalkboard-teacher', 'Personal Information', 'Teacher & family details',
@@ -2410,12 +2395,11 @@ window.viewTeacher = async function(id){
           teacherDetailItem('Emergency Contact Name', t.emergency_contact_name)
           + teacherDetailItem('Emergency Contact Number', t.emergency_contact)
           + teacherDetailItem('Emergency Contact Address', t.emergency_contact_address, true))
-      + teacherDetailSection('D', 'fa-lock', 'Admin Use Only', 'Office use — login, salary, role & notes',
+      + teacherDetailSection('D', 'fa-lock', 'Admin Use Only', 'Office use — login, salary & notes',
           teacherDetailItem('Department', t.department || 'General')
           + teacherDetailItem('Joining Date', fmtTeacherDate(t.joining_date))
           + teacherDetailItem('Salary', money(t.salary || 0))
           + teacherDetailItem('Status', teacherStatusLabel(st))
-          + teacherDetailItem('Role', teacherRoleLabel(t.role))
           + teacherDetailItem('Notes', t.notes, true));
     new bootstrap.Modal(m).show();
   } catch(e){ toast(e.message, true); }
@@ -2454,7 +2438,6 @@ window.editTeacher = async function(id){
     document.getElementById('teacherJoiningDate').value = t.joining_date ? String(t.joining_date).slice(0, 10) : '';
     document.getElementById('teacherSalary').value = (t.salary === null || t.salary === undefined) ? '' : t.salary;
     document.getElementById('teacherStatus').value = teacherStatus(t);
-    document.getElementById('teacherRole').value = ['admin','coordinator','teacher'].indexOf(String(t.role || 'teacher').toLowerCase()) !== -1 ? String(t.role).toLowerCase() : 'teacher';
     document.getElementById('teacherNotes').value = t.notes || '';
     var pwEl = document.getElementById('teacherPassword');
     pwEl.value = ''; pwEl.placeholder = 'Leave blank to keep current password';

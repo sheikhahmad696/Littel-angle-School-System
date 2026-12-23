@@ -1,5 +1,7 @@
 // Local tests for the section-wise Teacher form (Personal / Education /
-// Emergency / Admin), teacher list aggregates and role/password handling.
+// Emergency / Admin), teacher list aggregates and password handling.
+// (Role field removed from the modal: create defaults to teacher portal,
+// edit without role preserves existing role; API still accepts role.)
 // pg-mem in-memory Postgres only — the live Neon database is NOT touched.
 process.env.NODE_ENV = 'test';
 process.env.JWT_SECRET = process.env.JWT_SECRET || 'test-secret-for-teacher-tests';
@@ -97,10 +99,12 @@ const DOC_PDF = { name: 'degree.pdf', type: 'application/pdf', data_url: 'data:a
   check('missing emergency contact -> 400', r.status === 400 && /emergency/i.test(r.body.message), JSON.stringify(r.body));
 
   // Blank portal password auto-generates and is returned once.
-  const autoPw = { ...baseTeacher, first_name: 'Bilal', last_name: 'Ahmed', email: 'bilal@littelangle.com', role: 'teacher' };
+  const autoPw = { ...baseTeacher, first_name: 'Bilal', last_name: 'Ahmed', email: 'bilal@littelangle.com' };
   delete autoPw.portal_password;
+  delete autoPw.role; // modal no longer sends role
   r = await call('/api/teachers', { ...auth, method: 'POST', body: JSON.stringify(autoPw) });
   const t2 = r.body.data || {};
+  check('create without role defaults to teacher', t2.role === 'teacher', JSON.stringify(t2).slice(0, 200));
   check('blank password auto-generated + returned once', r.status === 201 && typeof t2.generated_password === 'string' && t2.generated_password.length >= 8,
     JSON.stringify(r.body).slice(0, 200));
   r = await login('bilal@littelangle.com', t2.generated_password, 'teacher');
@@ -157,6 +161,14 @@ const DOC_PDF = { name: 'degree.pdf', type: 'application/pdf', data_url: 'data:a
   check('role -> admin edit ok', r.status === 200);
   r = await login('ayesha@littelangle.com', 'NewTeach456', 'admin');
   check('admin role login -> admin portal', r.status === 200 && r.body.redirectUrl === '/admin/admin-dashboard.html');
+
+  // Edit without role (modal no longer sends it) preserves existing admin role.
+  r = await call(`/api/teachers/${t.teacher_id}`, { ...auth, method: 'PUT', body: JSON.stringify({ salary: 66000 }) });
+  check('edit without role -> 200', r.status === 200, JSON.stringify(r.body).slice(0, 200));
+  r = await call(`/api/teachers/${t.teacher_id}`, auth);
+  check('edit without role preserves admin role', r.body.data.role === 'admin', JSON.stringify(r.body.data).slice(0, 200));
+  r = await login('ayesha@littelangle.com', 'NewTeach456', 'admin');
+  check('preserved admin login still -> admin portal', r.status === 200 && r.body.redirectUrl === '/admin/admin-dashboard.html');
 
   // Last-admin guard: remove the seed admin, then demotion must be blocked.
   await db.query(`DELETE FROM users WHERE username = 'testadmin'`);
