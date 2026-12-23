@@ -240,8 +240,29 @@ h1, h2, h3, h4, h5, h6 { font-family: 'Plus Jakarta Sans', sans-serif; letter-sp
 .badge.bg-warning, .badge-warning { background: #d97706 !important; color: #fff !important; }
 .badge.bg-info, .badge-info { background: #0284c7 !important; }
 
-/* ---------- Modals, toasts, empty states ---------- */
-.modal-content { border-radius: 24px !important; border: none; overflow: hidden; box-shadow: 0 30px 80px rgba(7,13,31,.35); }
+/* ---------- Modals, toasts, empty states ----------
+   Every Bootstrap modal in every portal is 70% of the screen width
+   (Sofia, 2026-12-23), whatever size class it carries — modal-sm,
+   modal-lg and modal-xl included. This shared rule is the single place
+   that sets modal width; no page overrides it. Small phones are the one
+   exception (see the <=576px block): 70vw there would be too cramped,
+   so modals go near full width instead. */
+.modal-dialog,
+.modal-dialog.modal-sm,
+.modal-dialog.modal-lg,
+.modal-dialog.modal-xl {
+  width: 70vw;
+  max-width: 70vw;
+  margin-left: auto;
+  margin-right: auto;
+}
+.modal-content {
+  border-radius: 24px !important; border: none; overflow: hidden;
+  box-shadow: 0 30px 80px rgba(7,13,31,.35);
+  max-height: calc(100dvh - 3.5rem);
+}
+.modal-body { overflow-y: auto; }
+.modal-header, .modal-footer { flex: none; }
 .modal-header {
   background: var(--las-gradient-navy-red); color: #fff;
   border-bottom: none;
@@ -340,8 +361,8 @@ html, body { overflow-x: clip; }
   /* Tables scroll inside their container, never widen the page */
   .table-container, .table-responsive { overflow-x: auto; -webkit-overflow-scrolling: touch; max-width: 100%; }
   .table-container { margin-left: -4px; margin-right: -4px; }
-  .modal-dialog { margin: 12px; max-width: calc(100vw - 24px); }
-  .modal-dialog.modal-lg, .modal-dialog.modal-xl { max-width: calc(100vw - 24px); }
+  /* Modal width stays 70vw down to 577px (shared rule above); only the
+     tall-modal scrolling and footer wrapping change at this size. */
   .modal-body { max-height: calc(100dvh - 190px); overflow-y: auto; }
   .modal-footer { flex-wrap: wrap; gap: 8px; }
   .profile-dropdown, .notifications-dropdown { max-width: calc(100vw - 24px); }
@@ -362,6 +383,15 @@ html, body { overflow-x: clip; }
   .header h4 { font-size: 1.05rem; }
   .header-left h4 { display: none; }
   .dark-toggle { display: none; }
+  /* Small phones: near full width instead of 70vw (too cramped) */
+  .modal-dialog,
+  .modal-dialog.modal-sm,
+  .modal-dialog.modal-lg,
+  .modal-dialog.modal-xl {
+    width: calc(100vw - 24px);
+    max-width: calc(100vw - 24px);
+    margin: 12px;
+  }
   .modal-content { border-radius: 18px !important; }
   .modal-footer .btn { flex: 1 1 auto; }
   .btn { padding: 10px 16px; }
@@ -516,8 +546,9 @@ body.dark-mode .table tbody td { border-color: rgba(255,255,255,.06) !important;
   .pagination { justify-content: center; margin: 0; flex-wrap: wrap; }
   .page-link { min-width: 38px; min-height: 38px; padding: 6px 10px; font-size: 13.5px; }
 
-  /* --- Modals: near full width, sticky footer, side-by-side buttons --- */
-  .modal-dialog { margin: 12px; max-width: calc(100vw - 24px); }
+  /* --- Modals: 70vw at 577-768px, near full width <=576px (rule in the
+         <=576px block above), sticky footer, side-by-side buttons --- */
+  .modal-dialog { margin-top: 12px; margin-bottom: 12px; }
   .modal-content { border-radius: 18px !important; max-height: calc(100dvh - 24px); }
   .modal-body { overflow-y: auto; padding: 16px; }
   .modal-footer { position: sticky; bottom: 0; background: #fff; display: flex; gap: 8px; padding: 12px 16px; }
