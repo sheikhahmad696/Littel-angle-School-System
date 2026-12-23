@@ -959,6 +959,7 @@ h1, h2, h3, h4, h5, h6 {
     font-weight: 600;
     display: inline-block;
     margin: 2px;
+    white-space: nowrap;
 }
 
 .status-badge {
@@ -985,47 +986,10 @@ h1, h2, h3, h4, h5, h6 {
     color: #92400e;
 }
 
-.attendance-cell {
-    display: flex;
-    align-items: center;
-    gap: 10px;
-    min-width: 100px;
-}
-
-.attendance-percent {
-    font-weight: 600;
-    min-width: 40px;
-}
-
-.attendance-progress {
-    width: 60px;
-    height: 6px;
-    background: var(--light-gray);
-    border-radius: 3px;
-    overflow: hidden;
-}
-
-.attendance-progress-bar {
-    height: 100%;
-    border-radius: 3px;
-}
-
-.attendance-progress-bar.high {
-    background: #10b981;
-}
-
-.attendance-progress-bar.medium {
-    background: #f59e0b;
-}
-
-.attendance-progress-bar.low {
-    background: #ef4444;
-}
-
 .action-icons {
     display: flex;
     gap: 5px;
-    flex-wrap: wrap;
+    flex-wrap: nowrap;
 }
 
 .action-icon {
@@ -1055,6 +1019,7 @@ h1, h2, h3, h4, h5, h6 {
     font-size: 13px;
     color: var(--primary-red);
     display: inline-block;
+    white-space: nowrap;
 }
 
 .pagination-container {
@@ -1760,13 +1725,12 @@ body.dark-mode .profile-dropdown .dropdown-item:hover {
                         <th>Department</th>
                         <th>Subjects</th>
                         <th>Classes</th>
-                        <th>Attendance</th>
                         <th>Salary</th>
                         <th>Status</th>
                         <th>Actions</th>
                     </tr>
                 </thead>
-                <tbody><tr><td colspan="9" class="text-center text-muted py-4"><span class="spinner-border spinner-border-sm me-2" role="status" aria-hidden="true"></span>Loading&hellip;</td></tr></tbody>
+                <tbody><tr><td colspan="8" class="text-center text-muted py-4"><span class="spinner-border spinner-border-sm me-2" role="status" aria-hidden="true"></span>Loading&hellip;</td></tr></tbody>
             </table>
         </div>
     </div>
@@ -2008,16 +1972,6 @@ function teacherTags(list) {
   if (!list || !list.length) return '—';
   return list.map(function (x) { return '<span class="subject-tag">' + esc(x) + '</span>'; }).join('');
 }
-function teacherAttendanceCell(t) {
-  if (t.attendance_percent === null || t.attendance_percent === undefined) {
-    return '<div class="attendance-cell"><span class="attendance-percent">—</span><div class="attendance-progress"><div class="attendance-progress-bar" style="width:0%"></div></div></div>';
-  }
-  var pct = t.attendance_percent;
-  var cls = pct < 75 ? 'low' : (pct < 85 ? 'medium' : 'high');
-  return '<div class="attendance-cell"><span class="attendance-percent">' + pct + '%</span>'
-    + '<div class="attendance-progress"><div class="attendance-progress-bar ' + cls + '" style="width:' + pct + '%"></div></div></div>';
-}
-
 function teacherRow(t){
   var st = teacherStatus(t);
   var avatar = t.photo
@@ -2026,15 +1980,13 @@ function teacherRow(t){
   return '<tr>'
     + '<td><strong>#T' + t.teacher_id + '</strong></td>'
     + '<td><div class="teacher-info">' + avatar
-    +   '<div class="teacher-details"><div class="teacher-name">' + esc(t.name || '') + '</div>'
-    +   '<div class="teacher-id">' + esc(t.email || '') + '</div></div></div></td>'
+    +   '<div class="teacher-details"><div class="teacher-name">' + esc(t.name || '') + '</div></div></div></td>'
     + '<td>' + esc(t.department || 'General') + '</td>'
     + '<td>' + teacherTags(t.subjects && t.subjects.length ? t.subjects : (t.specialization ? [t.specialization] : [])) + '</td>'
     + '<td>' + teacherTags(t.classes) + '</td>'
-    + '<td>' + teacherAttendanceCell(t) + '</td>'
     + '<td style="white-space:nowrap"><span class="salary-info">' + money(t.salary || 0) + '</span></td>'
     + '<td><span class="status-badge ' + st + '">' + teacherStatusLabel(st) + '</span></td>'
-    + '<td><div class="action-icons">'
+    + '<td style="white-space:nowrap"><div class="action-icons">'
     +   '<a href="#" class="action-icon" onclick="viewTeacher(' + t.teacher_id + ');return false" title="View"><i class="fas fa-eye"></i></a>'
     +   '<a href="#" class="action-icon" onclick="editTeacher(' + t.teacher_id + ');return false" title="Edit"><i class="fas fa-edit"></i></a>'
     +   '<a href="#" class="action-icon" data-email="' + esc(t.email || '') + '" onclick="resetTeacherPassword(this.dataset.email);return false" title="Reset Password"><i class="fas fa-key"></i></a>'
@@ -2078,7 +2030,7 @@ function renderTeachers(){
   var totalPages = Math.max(1, Math.ceil(list.length / TEACHERS_PER_PAGE));
   if (teacherPage > totalPages) teacherPage = totalPages;
   renderTeacherPagination(list.length, teacherPage, totalPages);
-  if (!list.length) { emptyRow(tb, 9, allTeachers.length ? 'No teachers match the current filters.' : 'No teachers yet — add your first teacher.'); return; }
+  if (!list.length) { emptyRow(tb, 8, allTeachers.length ? 'No teachers match the current filters.' : 'No teachers yet — add your first teacher.'); return; }
   var pageList = list.slice((teacherPage - 1) * TEACHERS_PER_PAGE, teacherPage * TEACHERS_PER_PAGE);
   tb.innerHTML = pageList.map(teacherRow).join('');
 }
@@ -2089,7 +2041,7 @@ window.loadTeachers = async function(){
   try {
     allTeachers = await apiList('/teachers?limit=100');
     renderTeachers();
-  } catch(e){ emptyRow(tb, 9, 'Could not load teachers.'); }
+  } catch(e){ emptyRow(tb, 8, 'Could not load teachers.'); }
 };
 
 (async function(){
