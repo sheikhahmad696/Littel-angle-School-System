@@ -2197,7 +2197,7 @@ body.dark-mode .dashboard-chart-header i {
         </ul>
 
         <!-- Exams dropdown with Icons -->
-        <div class="sidebar-menu-item nxl-hasmenu" onclick="toggleDropdown(event, this)">
+        <!-- <div class="sidebar-menu-item nxl-hasmenu" onclick="toggleDropdown(event, this)">
             <i class="fas fa-pen-to-square"></i>
             <span>Exams</span>
             <i class="fas fa-chevron-right nxl-arrow" style="margin-left: auto; font-size: 12px;"></i>
@@ -2209,7 +2209,7 @@ body.dark-mode .dashboard-chart-header i {
             <li class="nxl-item"><a class="nxl-link" href="/admin/exams.html"><i class="fas fa-tag me-2"></i>Exam Types</a></li>
             <li class="nxl-item"><a class="nxl-link" href="/admin/exams.html"><i class="fas fa-user-shield me-2"></i>Assign Invigilator</a></li>
             <li class="nxl-item"><a class="nxl-link" href="/admin/exams.html"><i class="fas fa-chart-bar me-2"></i>Result Analytics</a></li>
-        </ul>
+        </ul> -->
 
         <!-- Fee dropdown with Icons -->
         <div class="sidebar-menu-item nxl-hasmenu" onclick="toggleDropdown(event, this)">
@@ -2219,12 +2219,12 @@ body.dark-mode .dashboard-chart-header i {
         </div>
         <ul class="nxl-submenu">
             <li class="nxl-item"><a class="nxl-link" href="/admin/fees.html"><i class="fas fa-cog me-2"></i>Fee Management</a></li>
-            <li class="nxl-item"><a class="nxl-link" href="/admin/fees.html"><i class="fas fa-table-list me-2"></i>Fee Structure</a></li>
+            <!-- <li class="nxl-item"><a class="nxl-link" href="/admin/fees.html"><i class="fas fa-table-list me-2"></i>Fee Structure</a></li>
             <li class="nxl-item"><a class="nxl-link" href="/admin/fees.html"><i class="fas fa-exclamation-triangle me-2"></i>Apply Fine</a></li>
             <li class="nxl-item"><a class="nxl-link" href="/admin/fees.html"><i class="fas fa-file-invoice me-2"></i>Generate Voucher</a></li>
             <li class="nxl-item"><a class="nxl-link" href="/admin/fees.html"><i class="fas fa-chart-pie me-2"></i>Monthly Collection</a></li>
             <li class="nxl-item"><a class="nxl-link" href="/admin/fees.html"><i class="fas fa-credit-card me-2"></i>Record Payment</a></li>
-            <li class="nxl-item"><a class="nxl-link" href="/admin/fees.html"><i class="fas fa-chart-line me-2"></i>Track Payments</a></li>
+            <li class="nxl-item"><a class="nxl-link" href="/admin/fees.html"><i class="fas fa-chart-line me-2"></i>Track Payments</a></li> -->
         </ul>
 
         <!-- Attendance dropdown with Icons -->
@@ -2235,10 +2235,10 @@ body.dark-mode .dashboard-chart-header i {
         </div>
         <ul class="nxl-submenu">
             <li class="nxl-item"><a class="nxl-link" href="/admin/attendance.html"><i class="fas fa-cog me-2"></i>Attendance Management</a></li>
-            <li class="nxl-item"><a class="nxl-link" href="/admin/attendance.html"><i class="fas fa-file-alt me-2"></i>Attendance Report</a></li>
+            <!-- <li class="nxl-item"><a class="nxl-link" href="/admin/attendance.html"><i class="fas fa-file-alt me-2"></i>Attendance Report</a></li>
             <li class="nxl-item"><a class="nxl-link" href="/admin/attendance.html"><i class="fas fa-chart-simple me-2"></i>Attendance Summary</a></li>
             <li class="nxl-item"><a class="nxl-link" href="/admin/attendance.html"><i class="fas fa-database me-2"></i>Attendance Records</a></li>
-            <li class="nxl-item"><a class="nxl-link" href="/admin/attendance.html"><i class="fas fa-user-check me-2"></i>Student Attendance</a></li>
+            <li class="nxl-item"><a class="nxl-link" href="/admin/attendance.html"><i class="fas fa-user-check me-2"></i>Student Attendance</a></li> -->
         </ul>
 
         <a href="#" data-logout onclick="logout();return false" class="sidebar-menu-item">
@@ -2477,89 +2477,6 @@ body.dark-mode .dashboard-chart-header i {
                     </div>
                 </div>
             </div>
-
-        <!-- Upcoming Exams -->
-        <div class="row g-4 mb-4 fadeInUp" style="animation-delay: 1s">
-            <div class="col-12">
-                <div class="card">
-                    <div class="card-header bg-red">
-                        <i class="fas fa-graduation-cap"></i>
-                        <h5 class="mb-0 text-white">Upcoming Exams</h5>
-                    </div>
-                    <div class="card-body">
-                        <div id="upcomingExamsList"><p class="text-muted py-3 mb-0">Loading exams…</p></div>
-                    </div>
-                </div>
-            </div>
-        </div>
-
-        <!-- Recent Activities -->
-        <div class="row g-4 mb-4 fadeInUp" style="animation-delay: 1.1s">
-            <div class="col-12 fadeInUp" style="animation-delay: 1.1s">
-                <div class="card">
-                    <div class="card-header bg-red">
-                        <i class="fas fa-history"></i>
-                        <h5 class="mb-0 text-white">Recent Activities</h5>
-                    </div>
-                    <div class="card-body">
-                        <div class="table-responsive">
-                            <table class="table table-hover">
-                                <thead>
-                                    <tr>
-                                        <th>Date & Time</th>
-                                        <th>Activity</th>
-                                        <th>User</th>
-                                        <th>Status</th>
-                                    </tr>
-                                </thead>
-                                <tbody><tr><td colspan="9" class="text-center text-muted py-4"><span class="spinner-border spinner-border-sm me-2" role="status" aria-hidden="true"></span>Loading&hellip;</td></tr></tbody>
-                            </table>
-                        </div>
-                    </div>
-                </div>
-            </div>
-        </div>
-
-        <!-- Quick Actions -->
-        <div class="row g-4 fadeInUp" style="animation-delay: 1.2s">
-            <div class="col-12">
-                <div class="card">
-                    <div class="card-header bg-red">
-                        <i class="fas fa-bolt"></i>
-                        <h5 class="mb-0 text-white">Quick Actions</h5>
-                    </div>
-                    <div class="card-body">
-                        <div class="quick-actions">
-                            <a href="/admin/students.html" class="btn btn-primary">
-                                <i class="fas fa-user-plus"></i>Add Student
-                            </a>
-                            <a href="/admin/attendance.html" class="btn btn-success">
-                                <i class="fas fa-check-circle"></i>Attendance
-                            </a>
-                            <a href="/admin/fees.html" class="btn btn-info">
-                                <i class="fas fa-dollar-sign"></i>Collect Fees
-                            </a>
-                            <a href="/admin/exams.html" class="btn btn-warning">
-                                <i class="fas fa-chart-bar"></i>Upload Results
-                            </a>
-                            <a href="/admin/attendance.html" class="btn btn-secondary">
-                                <i class="fas fa-file-alt"></i>Generate Report
-                            </a>
-                        </div>
-                    </div>
-                </div>
-            </div>
-        </div>
-
-        <!-- Footer -->
-        <div class="footer">
-            <p class="mb-0">© 2026 The Little Angel School System</p>
-            <div class="d-flex gap-4">
-                <a href="/school/index.html">Help</a>
-                <a href="/school/index.html">Terms</a>
-                <a href="/school/index.html">Privacy</a>
-            </div>
-    </div>
 
     <!-- Create / Edit Event modal -->
     <div class="modal fade" id="eventModal" tabindex="-1" aria-labelledby="eventModalLabel" aria-hidden="true">
