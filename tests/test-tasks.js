@@ -259,6 +259,27 @@ function shiftDay(dateStr, days) {
   r = await call('/api/tasks?limit=100', coord);
   check('one task remains after delete', r.status === 200 && r.body.data.length === 1);
 
+  // Teacher dashboard Pending Tasks widget wiring (regression: it was a
+  // static 0 / "No pending tasks yet" that never fetched /api/tasks, and
+  // View All pointed at leave.html while My Tasks showed a pending task).
+  const dash = fs.readFileSync(path.join(__dirname, '..', 'public', 'teacher', 'teacher-dashboard.html'), 'utf8');
+  check('dashboard widget fetches own tasks from /api/tasks', dash.includes("apiList('/tasks?limit=100')"));
+  check('dashboard widget loads on page open', dash.includes('loadPendingTasks();'));
+  check('dashboard widget counts Pending + In Progress', dash.includes("t.status === 'Pending' || t.status === 'In Progress'"));
+  check('dashboard widget renders into pendingTasksList', dash.includes('id="pendingTasksList"') && dash.includes("getElementById('pendingTasksList')"));
+  check('dashboard widget updates stat count/trend/footer',
+    dash.includes("set('statTasks', pending + inProgress)")
+    && dash.includes('id="statTasksTrend"') && dash.includes('id="statTasksFooter"'));
+  check('dashboard empty state only when no open tasks', dash.includes('open.length ?') && dash.includes('No pending tasks yet.'));
+  check('dashboard task click + View All go to My Tasks',
+    dash.includes("function viewTasks() { window.location.href = '/teacher/my-tasks.html'; }")
+    && dash.includes('<a href="/teacher/my-tasks.html" class="view-all-link">'));
+  check('dashboard widget no longer links to leave page for tasks',
+    !dash.includes("viewTasks() { window.location.href = '/teacher/leave.html'"));
+  const appJs = fs.readFileSync(path.join(__dirname, '..', 'public', 'js', 'app.js'), 'utf8');
+  check('tasks fetch counts toward global loader (no exclusion)',
+    !appJs.includes("u.pathname === '/api/tasks'"));
+
   server.close();
   console.log(`test-tasks: ${passed} passed, ${failed} failed`);
   process.exit(failed ? 1 : 0);

@@ -1479,12 +1479,12 @@
                     <i class="fas fa-tasks"></i>
                 </div>
                 <div class="stat-label">Pending Tasks</div>
-                <div class="stat-value" id="statTasks">0</div>
-                <div class="stat-trend">
-                    <i class="fas fa-check-circle"></i> No tasks yet
+                <div class="stat-value" id="statTasks">–</div>
+                <div class="stat-trend" id="statTasksTrend">
+                    <i class="fas fa-check-circle"></i> Loading tasks…
                 </div>
-                <div class="stat-footer">
-                    <i class="fas fa-clock"></i> Nothing due
+                <div class="stat-footer" id="statTasksFooter">
+                    <i class="fas fa-clock"></i> Checking due dates
                 </div>
             </div>
         </div>
@@ -1514,12 +1514,12 @@
                         <i class="fas fa-tasks"></i>
                         Pending Tasks
                     </h5>
-                    <a href="/teacher/leave.html" class="view-all-link">
+                    <a href="/teacher/my-tasks.html" class="view-all-link">
                         View All <i class="fas fa-arrow-right ms-2"></i>
                     </a>
                 </div>
-                <div class="tasks-list">
-                    <p class="text-muted py-3 mb-0">No pending tasks yet.</p>
+                <div class="tasks-list" id="pendingTasksList">
+                    <p class="text-muted py-3 mb-0">Loading your tasks…</p>
                 </div>
             </div>
         </div>
@@ -1695,7 +1695,7 @@
         function viewClasses() { window.location.href = '/teacher/classes.html'; }
         function viewStudents() { window.location.href = '/teacher/attendance.html'; }
         function viewSchedule() { window.location.href = '/teacher/classes.html'; }
-        function viewTasks() { window.location.href = '/teacher/leave.html'; }
+        function viewTasks() { window.location.href = '/teacher/my-tasks.html'; }
 
         function viewClass(className) { window.location.href = '/teacher/classes.html'; }
 
@@ -1773,11 +1773,68 @@ async function summary(){
 function emptyRow(tb, cols, msg){
   if (tb) tb.innerHTML = '<tr><td colspan="'+cols+'" class="text-center text-muted py-4">'+msg+'</td></tr>';
 }
+// Pending Tasks widget — the teacher's OWN tasks from /api/tasks (the API
+// scopes a teacher to tasks assigned to them, same source as My Tasks).
+// Started in parallel with the other dashboard calls so the global loader
+// stays one continuous overlay until everything has loaded.
+async function loadPendingTasks(){
+  var listEl = document.getElementById('pendingTasksList');
+  var set = function (id, v) { var el = document.getElementById(id); if (el) el.textContent = v; };
+  var setHtml = function (id, v) { var el = document.getElementById(id); if (el) el.innerHTML = v; };
+  var fmtDue = function (d) {
+    if (!d) return '—';
+    var s = String(d).slice(0, 10);
+    var dt = new Date(s + 'T00:00:00');
+    return isNaN(dt) ? s : dt.toLocaleDateString('en-GB', { day: 'numeric', month: 'short', year: 'numeric' });
+  };
+  try {
+    var results = await Promise.all([
+      apiList('/tasks?limit=100'),
+      api('/tasks/stats').catch(function () { return null; })
+    ]);
+    var tasks = results[0] || [];
+    var stats = (results[1] && results[1].data) || null;
+    var open = tasks.filter(function (t) { return t.status === 'Pending' || t.status === 'In Progress'; })
+      .sort(function (a, b) { return String(a.due_date || '').localeCompare(String(b.due_date || '')); });
+    var pending = stats ? (stats.pending || 0) : open.filter(function (t) { return t.status === 'Pending'; }).length;
+    var inProgress = stats ? (stats.in_progress || 0) : open.filter(function (t) { return t.status === 'In Progress'; }).length;
+    var overdue = stats ? (stats.overdue || 0) : open.filter(function (t) { return t.is_overdue; }).length;
+    set('statTasks', pending + inProgress);
+    setHtml('statTasksTrend', (pending + inProgress)
+      ? '<i class="fas fa-check-circle"></i> ' + pending + ' pending · ' + inProgress + ' in progress'
+      : '<i class="fas fa-check-circle"></i> No tasks yet');
+    setHtml('statTasksFooter', overdue
+      ? '<i class="fas fa-triangle-exclamation"></i> ' + overdue + ' overdue'
+      : (open.length
+        ? '<i class="fas fa-clock"></i> Next due ' + esc(fmtDue(open[0].due_date))
+        : '<i class="fas fa-clock"></i> Nothing due'));
+    if (listEl) {
+      listEl.innerHTML = open.length ? open.slice(0, 5).map(function (t) {
+        var pill = t.is_overdue
+          ? '<span class="task-priority priority-high">Overdue</span>'
+          : (t.status === 'In Progress'
+            ? '<span class="task-priority priority-medium">In Progress</span>'
+            : '<span class="task-priority" style="background:#e0e7ff;color:#3730a3">Pending</span>');
+        return '<div class="task-item" onclick="viewTasks()" title="Open My Tasks">'
+          + '<div class="task-check" style="color:var(--primary-red)"><i class="fas ' + (t.status === 'In Progress' ? 'fa-spinner' : 'fa-clock') + '"></i></div>'
+          + '<div class="task-info"><div class="task-title">' + esc(t.task_name) + '</div>'
+          + '<div class="task-meta"><span><i class="fas fa-calendar-day"></i>Due ' + esc(fmtDue(t.due_date)) + '</span></div></div>'
+          + pill + '</div>';
+      }).join('') : '<p class="text-muted py-3 mb-0">No pending tasks yet.</p>';
+    }
+  } catch (e) {
+    set('statTasks', '–');
+    setHtml('statTasksTrend', '<i class="fas fa-check-circle"></i> Could not load tasks');
+    setHtml('statTasksFooter', '<i class="fas fa-clock"></i> Open My Tasks to retry');
+    if (listEl) listEl.innerHTML = '<p class="text-muted py-3 mb-0">Could not load your tasks.</p>';
+  }
+}
 
 (async function(){
   if (!requireAuth()) return;
   var user = guardRole(['teacher','admin']); if (!user) return;
   fillUser();
+  loadPendingTasks();
   var td = document.getElementById('todayDate');
   if (td) td.textContent = new Date().toLocaleDateString('en-GB', { day: 'numeric', month: 'long', year: 'numeric' });
   // Teacher's real subject / specialisation from their own record
