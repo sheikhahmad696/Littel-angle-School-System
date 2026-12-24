@@ -2444,7 +2444,6 @@ body.dark-mode .dashboard-chart-header i {
                     <div class="card-header bg-red d-flex align-items-center justify-content-between">
                         <div class="d-flex align-items-center gap-2"><i class="fas fa-calendar-alt"></i>
                         <h5 class="mb-0 text-white" id="calTitle">Calendar</h5></div>
-                        <button type="button" class="btn btn-light btn-sm" onclick="openCreateEvent()"><i class="fas fa-plus me-1"></i>Create Event</button>
                     </div>
                     <div class="card-body calendar-container">
                         <div class="gcal" id="eventCalendar"></div>
@@ -2489,11 +2488,12 @@ body.dark-mode .dashboard-chart-header i {
                     </div>
                     <div class="modal-body">
                         <input type="hidden" id="eventId">
-                        <div class="mb-3">
+                        
+                        <div class="row">
+                            <div class=" col-md-6 mb-3">
                             <label class="form-label" for="eventTitle">Title *</label>
                             <input type="text" class="form-control" id="eventTitle" required maxlength="200" placeholder="e.g. Annual Day">
                         </div>
-                        <div class="row">
                             <div class="col-md-6 mb-3">
                                 <label class="form-label" for="eventCategory">Category</label>
                                 <select class="form-select" id="eventCategory">
@@ -2505,31 +2505,17 @@ body.dark-mode .dashboard-chart-header i {
                                     <option>Other</option>
                                 </select>
                             </div>
-                            <div class="col-md-6 mb-3">
-                                <label class="form-label" for="eventLocation">Location</label>
-                                <input type="text" class="form-control" id="eventLocation" maxlength="200" placeholder="e.g. Main Hall">
-                            </div>
                         </div>
                         <div class="row">
                             <div class="col-md-6 mb-3">
-                                <label class="form-label" for="eventDate">Start Date *</label>
+                                <label class="form-label" for="eventDate"> Date *</label>
                                 <input type="date" class="form-control" id="eventDate" required>
                             </div>
                             <div class="col-md-6 mb-3">
-                                <label class="form-label" for="eventEndDate">End Date</label>
-                                <input type="date" class="form-control" id="eventEndDate">
-                                <div class="form-text">Leave empty for a single-day event.</div>
-                            </div>
-                        </div>
-                        <div class="row">
-                            <div class="col-md-6 mb-3">
-                                <label class="form-label" for="eventTime">Start Time</label>
+                                <label class="form-label" for="eventTime"> Time</label>
                                 <input type="time" class="form-control" id="eventTime">
                             </div>
-                            <div class="col-md-6 mb-3">
-                                <label class="form-label" for="eventEndTime">End Time</label>
-                                <input type="time" class="form-control" id="eventEndTime">
-                            </div>
+
                         </div>
                         <div class="mb-3">
                             <label class="form-label" for="eventDescription">Description</label>
@@ -2887,7 +2873,7 @@ function renderCalendar() {
         var ds = localDateStr(d);
         var inMonth = d.getMonth() === calMonth;
         var dayEvents = eventsOn(ds);
-        html += '<div class="gcal-cell' + (inMonth ? '' : ' other-month') + (ds === todayStr ? ' today' : '') + '" onclick="openCreateEvent(\'' + ds + '\')" title="Add event on ' + fmtEventDate(ds) + '">'
+        html += '<div class="gcal-cell' + (inMonth ? '' : ' other-month') + (ds === todayStr ? ' today' : '') + '" onclick="(\'' + ds + '\')" title="Add event on ' + fmtEventDate(ds) + '">'
             + '<div class="gcal-date">' + d.getDate() + '</div>';
         dayEvents.slice(0, 3).forEach(function (ev) {
             var cls = CATEGORY_CLASS[ev.category] || 'chip-event';
@@ -3055,19 +3041,16 @@ document.getElementById('eventForm')?.addEventListener('submit', async function 
     var id = document.getElementById('eventId').value;
     var title = document.getElementById('eventTitle').value.trim();
     var date = document.getElementById('eventDate').value;
-    var endDate = document.getElementById('eventEndDate').value;
     if (!title || !date) { toast('Title and start date are required.', true); return; }
-    if (endDate && endDate < date) { toast('End date cannot be before the start date.', true); return; }
-    var payload = {
-        title: title,
-        category: document.getElementById('eventCategory').value,
-        event_date: date,
-        end_date: endDate || null,
-        event_time: document.getElementById('eventTime').value || null,
-        end_time: document.getElementById('eventEndTime').value || null,
-        location: document.getElementById('eventLocation').value.trim() || null,
-        description: document.getElementById('eventDescription').value.trim() || null
-    };
+
+var payload = {
+    title: title,
+    category: document.getElementById('eventCategory').value,
+    event_date: date,
+    event_time: document.getElementById('eventTime').value || null,
+    description: document.getElementById('eventDescription').value.trim() || null
+};
+
     try {
         if (id) await api('/events/' + id, { method: 'PUT', body: JSON.stringify(payload) });
         else await api('/events', { method: 'POST', body: JSON.stringify(payload) });
