@@ -27,10 +27,6 @@
     + '      <button type="button" class="btn btn-danger" id="qrManualBtn">Mark Present</button>'
     + '    </div>'
     + '    <div id="qrResult" class="mt-3"></div>'
-    + '    <h6 class="fw-bold mt-4 mb-2">Scanned today (<span id="qrScanCount">0</span>)</h6>'
-    + '    <ul class="list-group" id="qrScanList" style="max-width:560px">'
-    + '      <li class="list-group-item text-muted" id="qrScanEmpty">No cards scanned yet.</li>'
-    + '    </ul>'
     + '  </div>'
     + '</div>'
     + '</div></div>';
