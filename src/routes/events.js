@@ -117,7 +117,7 @@ router.get('/:id', asyncHandler(async (req, res) => {
   return ok(res, rows[0]);
 }));
 
-router.post('/', checkRole('admin'), asyncHandler(async (req, res) => {
+router.post('/', checkRole('admin', 'coordinator'), asyncHandler(async (req, res) => {
   const { error, values } = cleanEvent(req.body);
   if (error) return fail(res, 400, error);
   const rErr = rangeError(values);
@@ -129,7 +129,7 @@ router.post('/', checkRole('admin'), asyncHandler(async (req, res) => {
   return res.status(201).json({ success: true, message: 'Event created successfully.', data: rows[0] });
 }));
 
-router.put('/:id', checkRole('admin'), asyncHandler(async (req, res) => {
+router.put('/:id', checkRole('admin', 'coordinator'), asyncHandler(async (req, res) => {
   const { rows: existing } = await db.query('SELECT * FROM events WHERE event_id = $1', [req.params.id]);
   if (!existing[0]) return fail(res, 404, 'Event not found.');
   const { error, values } = cleanEvent(req.body, { partial: true });
@@ -147,7 +147,7 @@ router.put('/:id', checkRole('admin'), asyncHandler(async (req, res) => {
   return ok(res, rows[0]);
 }));
 
-router.delete('/:id', checkRole('admin'), asyncHandler(async (req, res) => {
+router.delete('/:id', checkRole('admin', 'coordinator'), asyncHandler(async (req, res) => {
   const { rowCount } = await db.query('DELETE FROM events WHERE event_id = $1', [req.params.id]);
   if (!rowCount) return fail(res, 404, 'Event not found.');
   return ok(res, { message: 'Event deleted successfully.' });

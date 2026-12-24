@@ -71,6 +71,38 @@ const STATEMENTS = [
   "ALTER TABLE events ADD COLUMN IF NOT EXISTS category VARCHAR(30) DEFAULT 'Event'",
   // Fee voucher office notes (Create Fee Voucher modal).
   'ALTER TABLE fees ADD COLUMN IF NOT EXISTS notes TEXT',
+  // Coordinators (full operational admin except creating admin/coordinator
+  // accounts): profile table mirroring teachers + 'coordinator' added to the
+  // users.role check. Additive only; existing rows untouched.
+  `CREATE TABLE IF NOT EXISTS coordinators (
+     coordinator_id SERIAL PRIMARY KEY,
+     name VARCHAR(100) NOT NULL,
+     first_name VARCHAR(100),
+     last_name VARCHAR(100),
+     guardian_name VARCHAR(100),
+     email VARCHAR(100) UNIQUE NOT NULL,
+     phone VARCHAR(20) NOT NULL,
+     qualification VARCHAR(100),
+     specialization VARCHAR(100),
+     joining_date DATE,
+     salary NUMERIC(10,2) DEFAULT 50000.00,
+     status VARCHAR(20) DEFAULT 'active' CHECK (status IN ('active','inactive','on-leave')),
+     department VARCHAR(50) DEFAULT 'General',
+     designation VARCHAR(100),
+     address TEXT,
+     gender VARCHAR(10) DEFAULT 'Male' CHECK (gender IN ('Male','Female','Other')),
+     cnic VARCHAR(30),
+     photo TEXT,
+     documents TEXT,
+     emergency_contact VARCHAR(50),
+     emergency_contact_name VARCHAR(100),
+     emergency_contact_address TEXT,
+     notes TEXT,
+     created_at TIMESTAMPTZ DEFAULT NOW(),
+     updated_at TIMESTAMPTZ DEFAULT NOW()
+   )`,
+  'ALTER TABLE users DROP CONSTRAINT IF EXISTS users_role_check',
+  "ALTER TABLE users ADD CONSTRAINT users_role_check CHECK (role IN ('admin','coordinator','teacher','student'))",
   // Auto roll numbers (LA-0001, LA-0002, …) must be unique school-wide.
   // Existing hand-typed roll numbers are untouched by this partial index.
   `CREATE UNIQUE INDEX IF NOT EXISTS idx_students_la_roll_unique

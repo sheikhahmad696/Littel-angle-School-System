@@ -6,6 +6,7 @@ const { verifyToken } = require('./auth');
 const authRoutes = require('./routes/auth');
 const studentRoutes = require('./routes/students');
 const teacherRoutes = require('./routes/teachers');
+const coordinatorRoutes = require('./routes/coordinators');
 const classRoutes = require('./routes/classes');
 const subjectRoutes = require('./routes/subjects');
 const lectureAssignmentRoutes = require('./routes/lecture-assignments');
@@ -40,7 +41,7 @@ function createApp() {
   app.get('/api/health', async (req, res) => {
     try {
       await db.checkConnection();
-      res.json({ success: true, status: 'OK', message: 'The Little Angel School Management API is active and running', database: 'Postgres Connected', endpoints: ['/api/students', '/api/teachers', '/api/classes', '/api/subjects', '/api/lecture-assignments', '/api/exams', '/api/fees', '/api/attendance', '/api/payroll', '/api/academic-year', '/api/auth', '/api/dashboard', '/api/reports', '/api/events'] });
+      res.json({ success: true, status: 'OK', message: 'The Little Angel School Management API is active and running', database: 'Postgres Connected', endpoints: ['/api/students', '/api/teachers', '/api/coordinators', '/api/classes', '/api/subjects', '/api/lecture-assignments', '/api/exams', '/api/fees', '/api/attendance', '/api/payroll', '/api/academic-year', '/api/auth', '/api/dashboard', '/api/reports', '/api/events'] });
     } catch (e) {
       res.status(503).json({ success: false, status: 'ERROR', message: 'Database unavailable. Check DATABASE_URL.', database: 'Postgres Unreachable' });
     }
@@ -58,6 +59,7 @@ function createApp() {
   app.use('/api/auth', authRoutes);
   app.use('/api/students', studentRoutes);
   app.use('/api/teachers', teacherRoutes);
+  app.use('/api/coordinators', coordinatorRoutes);
   app.use('/api/classes', classRoutes);
   app.use('/api/subjects', subjectRoutes);
   app.use('/api/lecture-assignments', lectureAssignmentRoutes);
@@ -81,6 +83,7 @@ function createApp() {
   app.use('/school', express.static(schoolPath));
   app.get(['/admin', '/admin/'], (req, res) => res.redirect('/admin/admin-dashboard.html'));
   app.get(['/teacher', '/teacher/'], (req, res) => res.redirect('/teacher/teacher-dashboard.html'));
+  app.get(['/coordinator', '/coordinator/'], (req, res) => res.redirect('/coordinator/coordinator-dashboard.html'));
   app.get(['/student', '/student/'], (req, res) => res.redirect('/student/student-dashboard.html'));
   app.get(['/login', '/login/'], (req, res) => res.redirect('/student/login.html'));
   // The site index IS the School Website home page (the portal hub page was

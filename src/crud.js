@@ -25,7 +25,7 @@ function crud({ table, idCol, allowed, searchCols = [], orderBy = 'created_at DE
     if (!rows[0]) return fail(res, 404, 'Record not found.');
     return ok(res, rows[0]);
   }));
-  router.post('/', checkRole('admin'), asyncHandler(async (req, res) => {
+  router.post('/', checkRole('admin', 'coordinator'), asyncHandler(async (req, res) => {
     const cols = (insertCols || allowed).filter((c) => req.body[c] !== undefined);
     if (!cols.length) return fail(res, 400, 'No data provided.');
     const placeholders = cols.map((_, i) => `$${i + 1}`).join(',');
@@ -33,7 +33,7 @@ function crud({ table, idCol, allowed, searchCols = [], orderBy = 'created_at DE
     const { rows } = await db.query(`INSERT INTO ${table} (${cols.join(',')}) VALUES (${placeholders}) RETURNING *`, values);
     return res.status(201).json({ success: true, message: 'Created successfully.', data: rows[0] });
   }));
-  router.put('/:id', checkRole('admin'), asyncHandler(async (req, res) => {
+  router.put('/:id', checkRole('admin', 'coordinator'), asyncHandler(async (req, res) => {
     const { sets, values } = buildUpdate(req.body || {}, allowed);
     if (!sets.length) return fail(res, 400, 'No changes provided.');
     values.push(req.params.id);
@@ -41,7 +41,7 @@ function crud({ table, idCol, allowed, searchCols = [], orderBy = 'created_at DE
     if (!rowCount) return fail(res, 404, 'Record not found.');
     return ok(res, { message: 'Updated successfully.' });
   }));
-  router.delete('/:id', checkRole('admin'), asyncHandler(async (req, res) => {
+  router.delete('/:id', checkRole('admin', 'coordinator'), asyncHandler(async (req, res) => {
     const { rowCount } = await db.query(`DELETE FROM ${table} WHERE ${idCol} = $1`, [req.params.id]);
     if (!rowCount) return fail(res, 404, 'Record not found.');
     return ok(res, { message: 'Deleted successfully.' });

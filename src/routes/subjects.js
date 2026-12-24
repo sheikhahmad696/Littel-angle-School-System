@@ -143,7 +143,7 @@ router.get('/:id', asyncHandler(async (req, res) => {
   return ok(res, rows[0]);
 }));
 
-router.post('/', checkRole('admin'), asyncHandler(async (req, res) => {
+router.post('/', checkRole('admin', 'coordinator'), asyncHandler(async (req, res) => {
   const { error, data } = await normalize(req.body || {}, null);
   if (error) return fail(res, 400, error);
   if (await codeTaken(data.subject_code, 0)) {
@@ -158,7 +158,7 @@ router.post('/', checkRole('admin'), asyncHandler(async (req, res) => {
   return res.status(201).json({ success: true, message: 'Subject created successfully.', data: full.rows[0] });
 }));
 
-router.put('/:id', checkRole('admin'), asyncHandler(async (req, res) => {
+router.put('/:id', checkRole('admin', 'coordinator'), asyncHandler(async (req, res) => {
   const existing = (await db.query('SELECT * FROM subjects WHERE subject_id = $1', [req.params.id])).rows[0];
   if (!existing) return fail(res, 404, 'Subject not found.');
   const { error, data } = await normalize(req.body || {}, existing);
@@ -174,7 +174,7 @@ router.put('/:id', checkRole('admin'), asyncHandler(async (req, res) => {
   return ok(res, full.rows[0]);
 }));
 
-router.delete('/:id', checkRole('admin'), asyncHandler(async (req, res) => {
+router.delete('/:id', checkRole('admin', 'coordinator'), asyncHandler(async (req, res) => {
   const { rowCount } = await db.query('DELETE FROM subjects WHERE subject_id = $1', [req.params.id]);
   if (!rowCount) return fail(res, 404, 'Subject not found.');
   return ok(res, { message: 'Subject deleted successfully.' });

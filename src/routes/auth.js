@@ -7,6 +7,7 @@ const router = express.Router();
 
 function redirectFor(role) {
   if (role === 'admin') return '/admin/admin-dashboard.html';
+  if (role === 'coordinator') return '/coordinator/coordinator-dashboard.html';
   if (role === 'teacher') return '/teacher/teacher-dashboard.html';
   return '/student/student-dashboard.html';
 }
@@ -55,13 +56,25 @@ router.post('/change-password', verifyToken, asyncHandler(async (req, res) => {
 // Admin reset: admin sets a temporary password for a user; that user must
 // change it on next login. This is the forgot-password flow — there is no
 // mail service, so no reset email is sent and no fake success is shown.
-router.post('/reset-password', verifyToken, checkRole('admin'), asyncHandler(async (req, res) => {
+// Admin may reset anyone; a coordinator may reset student/teacher logins
+// only — never an admin or coordinator account.
+router.post('/reset-password', verifyToken, checkRole('admin', 'coordinator'), asyncHandler(async (req, res) => {
   const { userId, email, username, temporaryPassword } = req.body || {};
   if (!temporaryPassword || temporaryPassword.length < 8) {
     return fail(res, 400, 'A temporary password of at least 8 characters is required.');
   }
   const key = userId || email || username;
   if (!key) return fail(res, 400, 'Provide userId, email or username.');
+  if (req.user.role !== 'admin') {
+    const isNum = /^\d+$/.test(String(key));
+    const target = isNum
+      ? await db.query('SELECT role FROM users WHERE id = $1', [Number(key)])
+      : await db.query('SELECT role FROM users WHERE email = $1 OR username = $1', [String(key)]);
+    if (!target.rows[0]) return fail(res, 404, 'User not found.');
+    if (!['student', 'teacher'].includes(target.rows[0].role)) {
+      return fail(res, 403, 'Only an admin can reset an admin or coordinator password.');
+    }
+  }
   const hashed = await hashPassword(temporaryPassword);
   // Match by id only when the key is numeric; otherwise by email/username.
   // (Comparing an email string to the integer id column errors in Postgres.)
@@ -79,12 +92,17 @@ router.post('/reset-password', verifyToken, checkRole('admin'), asyncHandler(asy
 router.post('/register', (req, res) => fail(res, 403, 'Public registration is disabled. Ask an administrator to create your account.'));
 router.post('/signup', (req, res) => fail(res, 403, 'Public registration is disabled. Ask an administrator to create your account.'));
 
-// Admin creates a linked user account (student/teacher/admin).
-router.post('/users', verifyToken, checkRole('admin'), asyncHandler(async (req, res) => {
+// Admin creates a linked user account (student/teacher/coordinator/admin).
+// A coordinator may create ONLY a student login (the student-admission flow
+// creates it through this endpoint) — never admin/coordinator/teacher here.
+router.post('/users', verifyToken, checkRole('admin', 'coordinator'), asyncHandler(async (req, res) => {
   const missing = requireFields(req.body || {}, ['username', 'email', 'password', 'role']);
   if (missing) return fail(res, 400, missing);
   const { username, email, password, role, name, ref_id } = req.body;
-  if (!['admin', 'teacher', 'student'].includes(role)) return fail(res, 400, 'Role must be admin, teacher or student.');
+  if (req.user.role !== 'admin' && role !== 'student') {
+    return fail(res, 403, 'Only an admin can create admin, coordinator or teacher accounts.');
+  }
+  if (!['admin', 'coordinator', 'teacher', 'student'].includes(role)) return fail(res, 400, 'Role must be admin, coordinator, teacher or student.');
   const hashed = await hashPassword(password);
   try {
     const { rows } = await db.query(

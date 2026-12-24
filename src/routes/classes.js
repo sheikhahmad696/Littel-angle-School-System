@@ -158,7 +158,7 @@ router.get('/:id', asyncHandler(async (req, res) => {
   return ok(res, (await enrich(rows))[0]);
 }));
 
-router.post('/', checkRole('admin'), asyncHandler(async (req, res) => {
+router.post('/', checkRole('admin', 'coordinator'), asyncHandler(async (req, res) => {
   const { error, data } = await normalize(req.body || {}, null);
   if (error) return fail(res, 400, error);
   if (await nameTaken(data.class_name, 0)) {
@@ -173,7 +173,7 @@ router.post('/', checkRole('admin'), asyncHandler(async (req, res) => {
   return res.status(201).json({ success: true, message: 'Class created successfully.', data: (await enrich(full.rows))[0] });
 }));
 
-router.put('/:id', checkRole('admin'), asyncHandler(async (req, res) => {
+router.put('/:id', checkRole('admin', 'coordinator'), asyncHandler(async (req, res) => {
   const existing = (await db.query('SELECT * FROM classes WHERE class_id = $1', [req.params.id])).rows[0];
   if (!existing) return fail(res, 404, 'Class not found.');
   const { error, data } = await normalize(req.body || {}, existing);
@@ -194,7 +194,7 @@ router.put('/:id', checkRole('admin'), asyncHandler(async (req, res) => {
   return ok(res, (await enrich(full.rows))[0]);
 }));
 
-router.delete('/:id', checkRole('admin'), asyncHandler(async (req, res) => {
+router.delete('/:id', checkRole('admin', 'coordinator'), asyncHandler(async (req, res) => {
   const existing = (await db.query('SELECT * FROM classes WHERE class_id = $1', [req.params.id])).rows[0];
   if (!existing) return fail(res, 404, 'Class not found.');
   const { rows } = await db.query(

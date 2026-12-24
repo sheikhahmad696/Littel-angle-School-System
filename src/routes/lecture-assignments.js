@@ -150,7 +150,7 @@ router.get('/:id', asyncHandler(async (req, res) => {
   return ok(res, rows[0]);
 }));
 
-router.post('/', checkRole('admin'), asyncHandler(async (req, res) => {
+router.post('/', checkRole('admin', 'coordinator'), asyncHandler(async (req, res) => {
   const { error, data } = await normalize(req.body || {}, null);
   if (error) return fail(res, 400, error);
   const { rows } = await db.query(
@@ -161,7 +161,7 @@ router.post('/', checkRole('admin'), asyncHandler(async (req, res) => {
   return res.status(201).json({ success: true, message: 'Lecture assigned successfully.', data: full.rows[0] });
 }));
 
-router.put('/:id', checkRole('admin'), asyncHandler(async (req, res) => {
+router.put('/:id', checkRole('admin', 'coordinator'), asyncHandler(async (req, res) => {
   const existing = (await db.query(
     'SELECT * FROM lecture_assignments WHERE lecture_assignment_id = $1', [req.params.id])).rows[0];
   if (!existing) return fail(res, 404, 'Lecture assignment not found.');
@@ -178,7 +178,7 @@ router.put('/:id', checkRole('admin'), asyncHandler(async (req, res) => {
   return ok(res, full.rows[0]);
 }));
 
-router.delete('/:id', checkRole('admin'), asyncHandler(async (req, res) => {
+router.delete('/:id', checkRole('admin', 'coordinator'), asyncHandler(async (req, res) => {
   const existing = (await db.query(
     'SELECT lecture_assignment_id FROM lecture_assignments WHERE lecture_assignment_id = $1',
     [req.params.id])).rows[0];

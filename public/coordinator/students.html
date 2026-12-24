@@ -1,0 +1,3146 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>The Little Angel School | All Students</title>
+
+<!-- Bootstrap 5 -->
+<link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet">
+
+<!-- Font Awesome 6 -->
+<link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.2/css/all.min.css" rel="stylesheet">
+
+<!-- Google Fonts -->
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+
+<!-- Animate.css -->
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/animate.css/4.1.1/animate.min.css"/>
+<style>
+/* ==================== SAME STYLES AS ADMIN PANEL ==================== */
+:root {
+    --primary-red: #e31b23;
+    --primary-dark-red: #b01018;
+    --primary-light-red: #fee2e2;
+    --secondary-red: #dc2626;
+    --accent-red: #ef4444;
+    --white: #ffffff;
+    --off-white: #f9fafb;
+    --light-gray: #f3f4f6;
+    --border-gray: #e5e7eb;
+    --text-dark: #111827;
+    --text-muted: #6b7280;
+    --text-light: #9ca3af;
+    --shadow-sm: 0 1px 3px rgba(0,0,0,0.05), 0 1px 2px rgba(0,0,0,0.1);
+    --shadow-md: 0 10px 40px -10px rgba(227, 27, 35, 0.2), 0 4px 6px -2px rgba(0,0,0,0.05);
+    --shadow-lg: 0 20px 60px -15px rgba(227, 27, 35, 0.3), 0 10px 25px -5px rgba(0,0,0,0.1);
+    --shadow-hover: 0 25px 50px -12px rgba(227, 27, 35, 0.35);
+    --success-green: #10b981;
+    --warning-orange: #f59e0b;
+    --info-blue: #3b82f6;
+    --gradient-primary: linear-gradient(135deg, #e31b23 0%, #b01018 100%);
+    --gradient-light: linear-gradient(135deg, #fff5f5 0%, #fee2e2 100%);
+    --transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+    
+    /* Dark mode variables */
+    --dark-bg: #0f172a;
+    --dark-card: #1e293b;
+    --dark-border: #334155;
+    --dark-text: #e2e8f0;
+    --dark-text-muted: #94a3b8;
+    --dark-hover: #2d3a4f;
+}
+
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+}
+
+body {
+    background-color: var(--off-white);
+    color: var(--text-dark);
+    font-family: 'Inter', sans-serif;
+    transition: background-color 0.3s ease, color 0.3s ease;
+    overflow-x: hidden;
+    line-height: 1.5;
+}
+
+h1, h2, h3, h4, h5, h6 {
+    font-family: 'Plus Jakarta Sans', sans-serif;
+    font-weight: 700;
+    letter-spacing: -0.02em;
+}
+
+/* ==================== SIDEBAR (SAME AS ADMIN) ==================== */
+.admin-sidebar {
+    position: fixed;
+    left: 0;
+    top: 0;
+    height: 100vh;
+    width: 300px;
+    background: var(--gradient-primary);
+    color: white;
+    overflow-y: auto;
+    z-index: 1000;
+    transition: all 0.4s cubic-bezier(0.4, 0, 0.2, 1);
+    box-shadow: var(--shadow-lg);
+}
+
+.sidebar-header {
+    padding: 30px 25px;
+    text-align: center;
+    background: rgba(0, 0, 0, 0.1);
+    backdrop-filter: blur(10px);
+    border-bottom: 1px solid rgba(255,255,255,0.1);
+    position: relative;
+}
+
+.sidebar-header::after {
+    content: '';
+    position: absolute;
+    bottom: -1px;
+    left: 50%;
+    transform: translateX(-50%);
+    width: 50px;
+    height: 3px;
+    background: white;
+    border-radius: 3px;
+}
+
+.profile-upload {
+    position: relative;
+    display: inline-block;
+    margin-bottom: 15px;
+}
+
+.profile-upload img {
+    width: 100px;
+    height: 100px;
+    border-radius: 20px;
+    border: 4px solid rgba(255,255,255,0.3);
+    object-fit: cover;
+    box-shadow: var(--shadow-lg);
+    transition: var(--transition);
+}
+
+.profile-upload img:hover {
+    transform: scale(1.05);
+    border-color: white;
+}
+
+.profile-upload input {
+    display: none;
+}
+
+.profile-upload label {
+    position: absolute;
+    bottom: 5px;
+    right: 5px;
+    background: var(--gradient-primary);
+    width: 32px;
+    height: 32px;
+    border-radius: 10px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+    border: 2px solid white;
+    transition: var(--transition);
+    box-shadow: var(--shadow-md);
+}
+
+.profile-upload label:hover {
+    transform: scale(1.1) rotate(90deg);
+    background: var(--primary-dark-red);
+}
+
+.sidebar-menu {
+    padding: 20px 15px;
+}
+
+.sidebar-menu-item {
+    padding: 12px 20px;
+    color: white;
+    display: flex;
+    align-items: center;
+    gap: 15px;
+    transition: var(--transition);
+    cursor: pointer;
+    text-decoration: none;
+    font-weight: 500;
+    border-radius: 12px;
+    margin-bottom: 5px;
+    position: relative;
+    overflow: hidden;
+}
+
+.sidebar-menu-item::before {
+    content: '';
+    position: absolute;
+    left: 0;
+    top: 0;
+    height: 100%;
+    width: 0;
+    background: rgba(255,255,255,0.1);
+    transition: var(--transition);
+    z-index: -1;
+}
+
+.sidebar-menu-item:hover::before {
+    width: 100%;
+}
+
+.sidebar-menu-item:hover {
+    padding-left: 25px;
+}
+
+.sidebar-menu-item.active {
+    background: rgba(255,255,255,0.15);
+    backdrop-filter: blur(10px);
+    box-shadow: 0 4px 15px rgba(0,0,0,0.1);
+}
+
+.sidebar-menu-item i {
+    width: 22px;
+    font-size: 18px;
+}
+
+/* Dropdown Menu */
+.nxl-hasmenu {
+    position: relative;
+}
+
+.nxl-submenu {
+    list-style: none;
+    padding-left: 57px;
+    margin: 0;
+    max-height: 0;
+    overflow: hidden;
+    transition: max-height 0.4s ease;
+    background: rgba(0, 0, 0, 0.1);
+    border-radius: 12px;
+}
+
+.nxl-hasmenu.open + .nxl-submenu {
+    max-height: 600px;
+    padding: 10px 0 10px 57px;
+}
+
+.nxl-submenu .nxl-item {
+    padding: 8px 0;
+}
+
+.nxl-submenu .nxl-link {
+    color: white;
+    text-decoration: none;
+    font-size: 14px;
+    display: block;
+    opacity: 0.8;
+    transition: var(--transition);
+    position: relative;
+}
+
+.nxl-submenu .nxl-link::before {
+    content: '•';
+    position: absolute;
+    left: -15px;
+    color: white;
+    opacity: 0;
+    transition: var(--transition);
+}
+
+.nxl-submenu .nxl-link:hover {
+    opacity: 1;
+    padding-left: 5px;
+}
+
+.nxl-submenu .nxl-link:hover::before {
+    opacity: 1;
+    left: -10px;
+}
+
+/* Sidebar Stats Card */
+.sidebar-stats-card {
+    background: rgba(255,255,255,0.1);
+    backdrop-filter: blur(10px);
+    margin: 20px 15px;
+    padding: 20px;
+    border-radius: 20px;
+    border: 1px solid rgba(255,255,255,0.2);
+    box-shadow: 0 8px 32px rgba(0,0,0,0.1);
+}
+
+.sidebar-stats-card h6 {
+    color: white;
+    font-weight: 600;
+    font-size: 14px;
+    letter-spacing: 0.5px;
+    opacity: 0.9;
+}
+
+.sidebar-stats-card .progress {
+    background: rgba(255,255,255,0.2);
+    border-radius: 10px;
+    overflow: hidden;
+}
+
+.sidebar-stats-card .progress-bar {
+    background: linear-gradient(90deg, #ffd700, #ffed4e) !important;
+    border-radius: 10px;
+}
+
+/* ==================== MAIN WRAPPER ==================== */
+.main-wrapper {
+    margin-left: 300px;
+    transition: margin-left 0.4s cubic-bezier(0.4, 0, 0.2, 1);
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
+}
+
+/* ==================== HEADER ==================== */
+.header {
+    background: var(--white);
+    padding: 20px 30px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    box-shadow: var(--shadow-sm);
+    position: sticky;
+    top: 0;
+    z-index: 99;
+    backdrop-filter: blur(10px);
+    background: rgba(255,255,255,0.95);
+}
+
+.header-left {
+    display: flex;
+    align-items: center;
+    gap: 20px;
+}
+
+.header-left h4 {
+    background: var(--gradient-primary);
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    font-weight: 800;
+    font-size: 1.5rem;
+    letter-spacing: -0.5px;
+}
+
+.hamburger-menu {
+    width: 45px;
+    height: 45px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    border-radius: 15px;
+    background: var(--light-gray);
+    color: var(--primary-red);
+    cursor: pointer;
+    transition: var(--transition);
+    font-size: 20px;
+}
+
+.hamburger-menu:hover {
+    background: var(--gradient-primary);
+    color: white;
+    transform: scale(1.1);
+    box-shadow: var(--shadow-md);
+}
+
+.header-right {
+    display: flex;
+    align-items: center;
+    gap: 15px;
+}
+
+.header-icon {
+    width: 45px;
+    height: 45px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    border-radius: 15px;
+    background: var(--light-gray);
+    color: var(--text-dark);
+    cursor: pointer;
+    transition: var(--transition);
+    position: relative;
+    font-size: 18px;
+}
+
+.header-icon:hover {
+    background: var(--gradient-primary);
+    color: white;
+    transform: translateY(-3px);
+    box-shadow: var(--shadow-md);
+}
+
+.notification-badge {
+    position: absolute;
+    top: -5px;
+    right: -5px;
+    background: var(--gradient-primary);
+    color: white;
+    font-size: 11px;
+    padding: 3px 6px;
+    border-radius: 10px;
+    min-width: 20px;
+    text-align: center;
+    font-weight: 700;
+    border: 2px solid white;
+}
+
+/* Search Modal */
+.search-modal {
+    display: none;
+    position: fixed;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    background: rgba(0, 0, 0, 0.5);
+    backdrop-filter: blur(5px);
+    z-index: 9999;
+    justify-content: center;
+    align-items: flex-start;
+    padding-top: 100px;
+}
+
+.search-modal.show {
+    display: flex;
+    animation: fadeIn 0.3s ease;
+}
+
+.search-container {
+    background: var(--white);
+    border-radius: 30px;
+    width: 600px;
+    max-width: 90%;
+    box-shadow: var(--shadow-lg);
+    overflow: hidden;
+}
+
+.search-header {
+    padding: 20px 25px;
+    border-bottom: 1px solid var(--border-gray);
+    display: flex;
+    align-items: center;
+    gap: 15px;
+}
+
+.search-header i {
+    color: var(--primary-red);
+    font-size: 20px;
+}
+
+.search-header input {
+    border: none;
+    outline: none;
+    font-size: 16px;
+    width: 100%;
+    background: transparent;
+}
+
+.search-header input::placeholder {
+    color: var(--text-light);
+}
+
+.search-results {
+    max-height: 400px;
+    overflow-y: auto;
+    padding: 15px;
+}
+
+.search-result-item {
+    padding: 15px;
+    border-radius: 15px;
+    transition: var(--transition);
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    gap: 15px;
+}
+
+.search-result-item:hover {
+    background: var(--primary-light-red);
+}
+
+.search-result-icon {
+    width: 40px;
+    height: 40px;
+    background: var(--gradient-light);
+    border-radius: 12px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    color: var(--primary-red);
+}
+
+.search-result-content h6 {
+    margin-bottom: 5px;
+    font-size: 14px;
+}
+
+.search-result-content p {
+    font-size: 12px;
+    color: var(--text-muted);
+    margin: 0;
+}
+
+/* Notifications Dropdown */
+.notifications-dropdown {
+    position: absolute;
+    top: 60px;
+    right: -15px;
+    background: white;
+    border-radius: 24px;
+    box-shadow: var(--shadow-lg);
+    width: 380px;
+    display: none;
+    z-index: 1000;
+    border: none;
+    overflow: hidden;
+    animation: slideIn 0.3s ease;
+}
+
+.notifications-dropdown.show {
+    display: block;
+}
+
+.notifications-header {
+    padding: 20px 25px;
+    background: var(--gradient-light);
+    border-bottom: 1px solid var(--border-gray);
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+}
+
+.notifications-header h6 {
+    margin: 0;
+    font-weight: 700;
+    color: var(--primary-dark-red);
+}
+
+.notifications-header span {
+    background: var(--primary-red);
+    color: white;
+    padding: 3px 12px;
+    border-radius: 20px;
+    font-size: 12px;
+    font-weight: 600;
+}
+
+.notifications-list {
+    max-height: 400px;
+    overflow-y: auto;
+}
+
+.notification-item {
+    padding: 18px 25px;
+    display: flex;
+    gap: 15px;
+    transition: var(--transition);
+    cursor: pointer;
+    border-bottom: 1px solid var(--border-gray);
+}
+
+.notification-item:hover {
+    background: var(--primary-light-red);
+}
+
+.notification-icon {
+    width: 45px;
+    height: 45px;
+    background: var(--gradient-light);
+    border-radius: 15px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    color: var(--primary-red);
+    font-size: 20px;
+    flex-shrink: 0;
+}
+
+.notification-content {
+    flex: 1;
+}
+
+.notification-content h6 {
+    font-size: 14px;
+    margin-bottom: 5px;
+    font-weight: 600;
+}
+
+.notification-content p {
+    font-size: 13px;
+    color: var(--text-muted);
+    margin-bottom: 5px;
+    line-height: 1.4;
+}
+
+.notification-time {
+    font-size: 11px;
+    color: var(--text-light);
+    display: flex;
+    align-items: center;
+    gap: 5px;
+}
+
+.notification-time i {
+    font-size: 10px;
+    color: var(--primary-red);
+}
+
+.notification-item.unread {
+    background: rgba(227, 27, 35, 0.05);
+}
+
+.notification-item.unread .notification-icon {
+    background: var(--primary-red);
+    color: white;
+}
+
+/* User Avatar */
+.user-avatar-container {
+    position: relative;
+    cursor: pointer;
+}
+
+.user-avatar {
+    width: 50px;
+    height: 50px;
+    border-radius: 15px;
+    border: 3px solid transparent;
+    background: var(--gradient-primary);
+    padding: 2px;
+    object-fit: cover;
+    transition: var(--transition);
+}
+
+.user-avatar:hover {
+    transform: scale(1.05);
+    box-shadow: var(--shadow-md);
+}
+
+/* Profile Dropdown */
+.profile-dropdown {
+    position: absolute;
+    top: 70px;
+    right: 0;
+    background: white;
+    border-radius: 20px;
+    box-shadow: var(--shadow-lg);
+    width: 280px;
+    display: none;
+    z-index: 1000;
+    border: none;
+    overflow: hidden;
+    animation: slideIn 0.3s ease;
+}
+
+@keyframes slideIn {
+    from {
+        opacity: 0;
+        transform: translateY(-10px);
+    }
+    to {
+        opacity: 1;
+        transform: translateY(0);
+    }
+}
+
+.profile-dropdown.show {
+    display: block;
+}
+
+.profile-dropdown .dropdown-header {
+    padding: 20px;
+    background: var(--gradient-light);
+    border-bottom: 1px solid var(--border-gray);
+}
+
+.profile-dropdown .dropdown-item {
+    padding: 15px 20px;
+    display: flex;
+    align-items: center;
+    gap: 15px;
+    color: var(--text-dark);
+    text-decoration: none;
+    transition: var(--transition);
+    font-weight: 500;
+}
+
+.profile-dropdown .dropdown-item:hover {
+    background: var(--primary-light-red);
+    color: var(--primary-red);
+    padding-left: 25px;
+}
+
+.profile-dropdown .dropdown-item i {
+    width: 20px;
+    color: var(--primary-red);
+    font-size: 16px;
+}
+
+/* Dark Mode Toggle */
+.dark-toggle {
+    background: var(--light-gray);
+    color: var(--text-dark);
+    border: none;
+    padding: 0;
+    border-radius: 15px;
+    width: 45px;
+    height: 45px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    transition: var(--transition);
+    cursor: pointer;
+    font-size: 18px;
+}
+
+.dark-toggle:hover {
+    background: var(--gradient-primary);
+    color: white;
+    transform: translateY(-3px);
+    box-shadow: var(--shadow-md);
+}
+
+/* Page Header */
+.page-header {
+    background: var(--white);
+    padding: 20px 30px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 15px;
+    border-bottom: 1px solid var(--border-gray);
+}
+
+.page-header h5 {
+    background: var(--gradient-primary);
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    font-weight: 800;
+    font-size: 2rem;
+    margin: 0;
+}
+
+.breadcrumb {
+    margin: 0;
+    background: transparent;
+    padding: 0;
+}
+
+.breadcrumb-item a {
+    color: var(--text-muted);
+    text-decoration: none;
+    transition: var(--transition);
+    font-weight: 500;
+}
+
+.breadcrumb-item a:hover {
+    color: var(--primary-red);
+}
+
+.breadcrumb-item.active {
+    color: var(--primary-red) !important;
+    font-weight: 600;
+}
+
+/* ==================== STUDENT TABLE STYLES ==================== */
+
+/* Filters */
+.filter-section {
+    background: var(--white);
+    border-radius: 20px;
+    padding: 25px;
+    margin-bottom: 25px;
+    border: 1px solid var(--border-gray);
+    transition: var(--transition);
+}
+
+.filter-section:hover {
+    box-shadow: var(--shadow-md);
+}
+
+.form-select, .form-control, .input-group-text {
+    border-radius: 12px;
+    border: 1px solid var(--border-gray);
+    padding: 10px 15px;
+    background: var(--white);
+}
+
+.form-select:focus, .form-control:focus {
+    border-color: var(--primary-red);
+    box-shadow: 0 0 0 3px rgba(227, 27, 35, 0.1);
+    outline: none;
+}
+
+/* Table Styles */
+.table-container {
+    background: var(--white);
+    border-radius: 24px;
+    border: 1px solid var(--border-gray);
+    overflow: hidden;
+    transition: var(--transition);
+    margin-bottom: 25px;
+}
+
+.table-container:hover {
+    box-shadow: var(--shadow-md);
+}
+
+.table {
+    margin: 0;
+    width: 100%;
+    border-collapse: collapse;
+}
+
+.table thead th {
+    background: var(--light-gray);
+    color: var(--text-dark);
+    font-weight: 600;
+    font-size: 14px;
+    padding: 18px 20px;
+    border-bottom: 2px solid var(--primary-red);
+    text-align: left;
+    white-space: nowrap;
+}
+
+.table tbody td {
+    padding: 18px 20px;
+    border-bottom: 1px solid var(--border-gray);
+    vertical-align: middle;
+    font-size: 14px;
+}
+
+.table tbody tr {
+    transition: var(--transition);
+}
+
+.table tbody tr:hover {
+    background: var(--primary-light-red);
+}
+
+/* Student Info with Avatar */
+.student-info {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+}
+
+.student-avatar {
+    width: 48px;
+    height: 48px;
+    border-radius: 12px;
+    background: var(--gradient-light);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    color: var(--primary-red);
+    font-weight: 700;
+    font-size: 18px;
+    flex-shrink: 0;
+}
+
+.student-details {
+    flex: 1;
+}
+
+.student-name {
+    font-weight: 700;
+    color: var(--text-dark);
+    margin-bottom: 4px;
+    font-size: 15px;
+}
+
+.student-roll {
+    font-size: 12px;
+    color: var(--text-muted);
+}
+
+/* Status Badges */
+.status-badge {
+    padding: 6px 14px;
+    border-radius: 30px;
+    font-size: 12px;
+    font-weight: 600;
+    display: inline-block;
+    white-space: nowrap;
+}
+
+.status-badge.active {
+    background: #d1fae5;
+    color: #065f46;
+}
+
+.status-badge.inactive {
+    background: #fee2e2;
+    color: #b01018;
+}
+
+/* Fee Badges */
+.fee-badge {
+    padding: 6px 14px;
+    border-radius: 30px;
+    font-size: 12px;
+    font-weight: 600;
+    display: inline-block;
+    white-space: nowrap;
+}
+
+.fee-badge.paid {
+    background: #d1fae5;
+    color: #065f46;
+}
+
+.fee-badge.pending {
+    background: #fef3c7;
+    color: #92400e;
+}
+
+/* Attendance Progress */
+.attendance-cell {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    min-width: 100px;
+}
+
+.attendance-percent {
+    font-weight: 600;
+    min-width: 40px;
+}
+
+.attendance-progress {
+    width: 60px;
+    height: 6px;
+    background: var(--light-gray);
+    border-radius: 3px;
+    overflow: hidden;
+}
+
+.attendance-progress-bar {
+    height: 100%;
+    border-radius: 3px;
+}
+
+.attendance-progress-bar.high {
+    background: #10b981;
+}
+
+.attendance-progress-bar.medium {
+    background: #f59e0b;
+}
+
+.attendance-progress-bar.low {
+    background: #ef4444;
+}
+
+/* Action Icons */
+.action-icons {
+    display: flex;
+    gap: 5px;
+    flex-wrap: wrap;
+}
+
+.action-icon {
+    width: 34px;
+    height: 34px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    border-radius: 8px;
+    transition: var(--transition);
+    color: var(--text-muted);
+    background: var(--light-gray);
+    text-decoration: none;
+}
+
+.action-icon:hover {
+    background: var(--primary-red);
+    color: white;
+    transform: scale(1.1);
+}
+
+/* Pagination */
+.pagination-container {
+    background: var(--white);
+    border-radius: 20px;
+    padding: 15px 25px;
+    border: 1px solid var(--border-gray);
+}
+
+.pagination {
+    margin: 0;
+    gap: 5px;
+}
+
+.pagination .page-link {
+    border: none;
+    color: var(--text-muted);
+    border-radius: 10px;
+    padding: 8px 14px;
+    font-weight: 500;
+    transition: var(--transition);
+    background: transparent;
+}
+
+.pagination .page-item.active .page-link {
+    background: var(--gradient-primary);
+    color: white;
+}
+
+.pagination .page-link:hover {
+    background: var(--primary-light-red);
+    color: var(--primary-red);
+}
+
+.pagination .page-item.disabled .page-link {
+    opacity: 0.5;
+    pointer-events: none;
+}
+
+/* Footer */
+.footer {
+    background: var(--white);
+    border-top: 1px solid var(--border-gray);
+    padding: 20px 30px;
+    margin-top: 30px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 15px;
+}
+
+.footer p {
+    color: var(--text-muted);
+    font-size: 14px;
+    margin: 0;
+}
+
+.footer a {
+    color: var(--text-muted);
+    text-decoration: none;
+    transition: var(--transition);
+    font-weight: 500;
+    font-size: 14px;
+}
+
+.footer a:hover {
+    color: var(--primary-red);
+}
+
+/* ==================== FIXED DARK MODE TABLE STYLES ==================== */
+body.dark-mode {
+    background: var(--dark-bg);
+    color: var(--dark-text);
+}
+
+/* Header & Page Header */
+body.dark-mode .header,
+body.dark-mode .page-header,
+body.dark-mode .filter-section,
+body.dark-mode .table-container,
+body.dark-mode .pagination-container,
+body.dark-mode .footer,
+body.dark-mode .profile-dropdown,
+body.dark-mode .notifications-dropdown,
+body.dark-mode .search-container {
+    background: var(--dark-card);
+    border-color: var(--dark-border);
+}
+
+body.dark-mode .header-left h4 {
+    background: var(--gradient-primary);
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+}
+
+/* ==================== FIXED TABLE DARK MODE STYLES ==================== */
+body.dark-mode .table-container {
+    background: var(--dark-card);
+    border-color: var(--dark-border);
+}
+
+body.dark-mode .table {
+    background: var(--dark-card);
+    color: var(--dark-text);
+}
+
+body.dark-mode .table thead {
+    background: var(--dark-bg);
+}
+
+body.dark-mode .table thead th {
+    background: var(--dark-bg);
+    color: var(--primary-red);
+    border-bottom: 2px solid var(--primary-red);
+}
+
+body.dark-mode .table tbody {
+    background: var(--dark-card);
+}
+
+body.dark-mode .table tbody tr {
+    background: var(--dark-card) !important;
+    border-color: var(--dark-border);
+}
+
+body.dark-mode .table tbody tr td {
+    background: var(--dark-card) !important;
+    color: var(--dark-text);
+    border-color: var(--dark-border);
+}
+
+body.dark-mode .table tbody tr:hover {
+    background: var(--dark-hover) !important;
+}
+
+body.dark-mode .table tbody tr:hover td {
+    background: var(--dark-hover) !important;
+}
+
+/* Fix for Bootstrap table */
+body.dark-mode .table > :not(caption) > * > * {
+    background: var(--dark-card) !important;
+    color: var(--dark-text);
+    border-color: var(--dark-border);
+}
+
+body.dark-mode .table-hover > tbody > tr:hover > * {
+    background: var(--dark-hover) !important;
+    color: var(--dark-text);
+}
+
+/* Student info in dark mode */
+body.dark-mode .student-name {
+    color: var(--dark-text);
+}
+
+body.dark-mode .student-roll {
+    color: var(--dark-text-muted);
+}
+
+body.dark-mode .student-avatar {
+    background: rgba(227, 27, 35, 0.2);
+    color: var(--primary-red);
+}
+
+/* Attendance cell in dark mode */
+body.dark-mode .attendance-percent {
+    color: var(--dark-text);
+}
+
+body.dark-mode .attendance-progress {
+    background: var(--dark-border);
+}
+
+/* Badges in dark mode */
+body.dark-mode .status-badge.active {
+    background: #065f46;
+    color: #d1fae5;
+}
+
+body.dark-mode .status-badge.inactive {
+    background: #991b1b;
+    color: #fee2e2;
+}
+
+body.dark-mode .fee-badge.paid {
+    background: #065f46;
+    color: #d1fae5;
+}
+
+body.dark-mode .fee-badge.pending {
+    background: #92400e;
+    color: #fef3c7;
+}
+
+/* Action icons in dark mode */
+body.dark-mode .action-icon {
+    background: var(--dark-bg);
+    color: var(--dark-text-muted);
+}
+
+body.dark-mode .action-icon:hover {
+    background: var(--primary-red);
+    color: white;
+}
+
+/* Filter section in dark mode */
+body.dark-mode .filter-section {
+    background: var(--dark-card);
+    border-color: var(--dark-border);
+}
+
+body.dark-mode .form-select,
+body.dark-mode .form-control,
+body.dark-mode .input-group-text {
+    background: var(--dark-bg);
+    border-color: var(--dark-border);
+    color: var(--dark-text);
+}
+
+body.dark-mode .form-select option {
+    background: var(--dark-card);
+    color: var(--dark-text);
+}
+
+/* Pagination in dark mode */
+body.dark-mode .pagination-container {
+    background: var(--dark-card);
+    border-color: var(--dark-border);
+}
+
+body.dark-mode .pagination .page-link {
+    background: transparent;
+    color: var(--dark-text-muted);
+    border: none;
+}
+
+body.dark-mode .pagination .page-item.active .page-link {
+    background: var(--gradient-primary);
+    color: white;
+}
+
+body.dark-mode .pagination .page-link:hover {
+    background: var(--dark-hover);
+    color: var(--primary-red);
+}
+
+body.dark-mode .text-muted {
+    color: var(--dark-text-muted) !important;
+}
+
+/* Icons and Buttons */
+body.dark-mode .header-icon,
+body.dark-mode .dark-toggle,
+body.dark-mode .hamburger-menu {
+    background: var(--dark-bg);
+    color: var(--dark-text);
+}
+
+body.dark-mode .header-icon:hover,
+body.dark-mode .dark-toggle:hover,
+body.dark-mode .hamburger-menu:hover {
+    background: var(--gradient-primary);
+    color: white;
+}
+
+/* Search Modal in Dark Mode */
+body.dark-mode .search-header {
+    border-bottom-color: var(--dark-border);
+}
+
+body.dark-mode .search-header input {
+    color: var(--dark-text);
+}
+
+body.dark-mode .search-header input::placeholder {
+    color: var(--dark-text-muted);
+}
+
+body.dark-mode .search-result-item:hover {
+    background: var(--dark-hover);
+}
+
+/* Notifications in Dark Mode */
+body.dark-mode .notification-item {
+    border-bottom-color: var(--dark-border);
+}
+
+body.dark-mode .notification-item:hover {
+    background: var(--dark-hover);
+}
+
+body.dark-mode .notification-content h6 {
+    color: var(--dark-text);
+}
+
+body.dark-mode .notification-content p {
+    color: var(--dark-text-muted);
+}
+
+body.dark-mode .notification-item.unread {
+    background: rgba(227, 27, 35, 0.15);
+}
+
+/* Profile Dropdown in Dark Mode */
+body.dark-mode .profile-dropdown .dropdown-header {
+    background: rgba(227, 27, 35, 0.2);
+    border-bottom-color: var(--dark-border);
+}
+
+body.dark-mode .profile-dropdown .dropdown-item {
+    color: var(--dark-text);
+}
+
+body.dark-mode .profile-dropdown .dropdown-item:hover {
+    background: var(--dark-hover);
+    color: var(--primary-red);
+}
+
+/* Animations */
+@keyframes fadeInUp {
+    from {
+        opacity: 0;
+        transform: translateY(20px);
+    }
+    to {
+        opacity: 1;
+        transform: translateY(0);
+    }
+}
+
+@keyframes fadeIn {
+    from {
+        opacity: 0;
+    }
+    to {
+        opacity: 1;
+    }
+}
+
+.fadeInUp {
+    animation: fadeInUp 0.6s ease forwards;
+}
+
+/* Responsive */
+@media (max-width: 1200px) {
+    .admin-sidebar {
+        width: 280px;
+    }
+    .main-wrapper {
+        margin-left: 280px;
+    }
+}
+
+@media (max-width: 992px) {
+    .admin-sidebar {
+        transform: translateX(-100%);
+        width: 300px;
+    }
+    
+    .admin-sidebar.show {
+        transform: translateX(0);
+    }
+    
+    .main-wrapper {
+        margin-left: 0;
+    }
+    
+    .table-container {
+        overflow-x: auto;
+    }
+    
+    .table {
+        min-width: 1200px;
+    }
+}
+
+@media (max-width: 768px) {
+    .header-left h4 {
+        display: none;
+    }
+    
+    .filter-section {
+        padding: 20px;
+    }
+    
+    .footer {
+        flex-direction: column;
+        text-align: center;
+    }
+}
+
+@media (max-width: 576px) {
+    .header {
+        padding: 15px;
+    }
+    
+    .page-header {
+        padding: 15px;
+        flex-direction: column;
+        align-items: flex-start;
+    }
+    
+    .filter-section .row {
+        gap: 10px;
+    }
+}
+/* ==================== FINAL SIDEBAR DARK MODE FIX ==================== */
+
+/* Dark mode sidebar should be BLACK (not red) */
+body.dark-mode .admin-sidebar {
+    background: #0f172a !important; /* dark navy black */
+    color: #ffffff !important;
+}
+
+/* Sidebar header */
+body.dark-mode .admin-sidebar .sidebar-header {
+    background: rgba(255,255,255,0.05) !important;
+    border-bottom: 1px solid rgba(255,255,255,0.1) !important;
+}
+
+/* Menu items */
+body.dark-mode .admin-sidebar .sidebar-menu-item {
+    color: #e2e8f0 !important;
+}
+
+body.dark-mode .admin-sidebar .sidebar-menu-item:hover {
+    background: rgba(255,255,255,0.08) !important;
+}
+
+body.dark-mode .admin-sidebar .sidebar-menu-item.active {
+    background: rgba(255,255,255,0.12) !important;
+}
+
+/* Icons */
+body.dark-mode .admin-sidebar i {
+    color: #e2e8f0 !important;
+}
+
+/* Submenu */
+body.dark-mode .admin-sidebar .nxl-submenu {
+    background: rgba(255,255,255,0.05) !important;
+}
+
+body.dark-mode .admin-sidebar .nxl-link {
+    color: #cbd5e1 !important;
+}
+
+body.dark-mode .admin-sidebar .nxl-link:hover {
+    color: #ffffff !important;
+}
+
+/* Stats card */
+body.dark-mode .admin-sidebar .sidebar-stats-card {
+    background: rgba(255,255,255,0.05) !important;
+    border: 1px solid rgba(255,255,255,0.1) !important;
+}
+
+body.dark-mode .admin-sidebar .sidebar-stats-card h5,
+body.dark-mode .admin-sidebar .sidebar-stats-card h6,
+body.dark-mode .admin-sidebar .sidebar-stats-card small {
+    color: #ffffff !important;
+}
+
+/* Profile text */
+body.dark-mode .admin-sidebar p,
+body.dark-mode .admin-sidebar h5 {
+    color: #ffffff !important;
+}
+
+/* ================= COLLAPSIBLE SIDEBAR ================= */
+
+/* Collapsed Sidebar */
+.admin-sidebar.collapsed {
+    width: 90px !important;
+}
+
+/* Main wrapper adjust */
+.main-wrapper.collapsed {
+    margin-left: 90px !important;
+}
+
+/* Hide text */
+.admin-sidebar.collapsed .sidebar-menu-item span,
+.admin-sidebar.collapsed .sidebar-header h5,
+.admin-sidebar.collapsed .sidebar-header p,
+.admin-sidebar.collapsed .sidebar-stats-card,
+.admin-sidebar.collapsed .nxl-arrow {
+    display: none !important;
+}
+
+/* Center icons */
+.admin-sidebar.collapsed .sidebar-menu-item {
+    justify-content: center;
+    padding: 15px 0;
+}
+
+/* Icon size */
+.admin-sidebar.collapsed .sidebar-menu-item i {
+    font-size: 20px;
+    margin: 0;
+}
+
+/* Profile image small */
+.admin-sidebar.collapsed .profile-upload img {
+    width: 50px;
+    height: 50px;
+}
+
+/* Submenu hide */
+.admin-sidebar.collapsed .nxl-submenu {
+    display: none !important;
+}
+
+/* Hover tooltip effect */
+.admin-sidebar.collapsed .sidebar-menu-item {
+    position: relative;
+}
+
+.admin-sidebar.collapsed .sidebar-menu-item::after {
+    content: attr(data-title);
+    position: absolute;
+    left: 100%;
+    top: 50%;
+    transform: translateY(-50%);
+    background: #111;
+    color: #fff;
+    padding: 6px 12px;
+    border-radius: 6px;
+    white-space: nowrap;
+    margin-left: 10px;
+    opacity: 0;
+    pointer-events: none;
+    transition: 0.3s;
+    font-size: 12px;
+}
+
+.admin-sidebar.collapsed .sidebar-menu-item:hover::after {
+    opacity: 1;
+}
+</style>
+<link href="/css/portal-design.css" rel="stylesheet">
+</head>
+<body>
+<script src="/js/app.js"></script>
+<script>
+/* Real-data guard: require a signed-in session, and attach the JWT to every
+   API call made by this page (the original pages called /api without a token). */
+(function(){
+  if (!localStorage.getItem('auth_token')) { window.location.href = '/student/login.html'; return; }
+  var _fetch = window.fetch.bind(window);
+  window.fetch = function(u, o){
+    o = o || {};
+    o.headers = Object.assign({}, o.headers, { Authorization: 'Bearer ' + localStorage.getItem('auth_token') });
+    return _fetch(u, o).then(function(r){
+      if (r.status === 401) { localStorage.removeItem('auth_token'); localStorage.removeItem('current_user'); window.location.href = '/student/login.html'; }
+      return r;
+    });
+  };
+})();
+</script>
+
+
+<!-- ==================== SEARCH MODAL ==================== -->
+<div class="search-modal" id="searchModal">
+    <div class="search-container">
+        <div class="search-header">
+            <i class="fas fa-search"></i>
+            <input type="text" id="searchInput" placeholder="Search students..." autocomplete="off">
+            <button class="btn btn-sm btn-secondary" onclick="closeSearch()" style="padding: 8px 15px;">Close</button>
+        </div>
+        <div class="search-results" id="searchResults">
+            <div class="no-results">
+                <i class="fas fa-search"></i>
+                <p>Type to start searching...</p>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- ==================== SIDEBAR ==================== -->
+<div class="admin-sidebar" id="sidebar">
+    <div class="sidebar-header">
+        <div class="profile-upload">
+            <img src="https://ui-avatars.com/api/?name=LA&background=e31b23&color=fff&size=100&bold=true" alt="Admin" id="profileImage">
+            <input type="file" id="profileUpload" accept="image/*">
+            <label for="profileUpload" title="Change Profile Picture">
+                <i class="fas fa-camera"></i>
+            </label>
+        </div>
+        <h5 class="text-white mt-2 mb-1"><span data-user-name>Admin</span></h5>
+        <p class="text-white-50 mb-0 small">Coordinator</p>
+        <p class="text-white-50 small mt-2">
+            <i class="fas fa-calendar me-1"></i> Signed in
+        </p>
+    </div>
+
+    <div class="sidebar-menu">
+        <a href="/coordinator/coordinator-dashboard.html" class="sidebar-menu-item">
+            <i class="fas fa-chart-pie"></i>
+            <span>Dashboard</span>
+        </a>
+
+        <!-- Students Dropdown with Icons -->
+        <div class="sidebar-menu-item nxl-hasmenu" data-title="Students" onclick="toggleDropdown(event, this)">
+        <i class="fas fa-user-graduate"></i>
+        <span>Students</span>
+        <i class="fas fa-chevron-right nxl-arrow" style="margin-left: auto; font-size: 12px;"></i>
+    </div>
+    <ul class="nxl-submenu">
+        <li class="nxl-item"><a class="nxl-link" href="/coordinator/students.html"><i class="fas fa-cog me-2"></i>Student Management</a></li>
+        <!-- <li class="nxl-item"><a class="nxl-link" href="/coordinator/students.html"><i class="fas fa-list me-2"></i>All Students</a></li>
+        <li class="nxl-item"><a class="nxl-link" href="/coordinator/students.html"><i class="fas fa-user-plus me-2"></i>Add New Student</a></li>
+        <li class="nxl-item"><a class="nxl-link" href="/coordinator/attendance.html"><i class="fas fa-calendar-check me-2"></i>Attendance</a></li>
+        <li class="nxl-item"><a class="nxl-link" href="/coordinator/attendance.html"><i class="fas fa-file-alt me-2"></i>Attendance Report</a></li>
+        <li class="nxl-item"><a class="nxl-link" href="/coordinator/fees.html"><i class="fas fa-coins me-2"></i>Fees</a></li>
+        <li class="nxl-item"><a class="nxl-link" href="/coordinator/classes.html"><i class="fas fa-layer-group me-2"></i>Assign Class</a></li>
+        <li class="nxl-item"><a class="nxl-link" href="/admin/exams.html"><i class="fas fa-chart-line me-2"></i>Exam Results</a></li>
+        <li class="nxl-item"><a class="nxl-link" href="/coordinator/students.html"><i class="fas fa-id-card me-2"></i>Student Details</a></li> -->
+    </ul>
+
+        <!-- Teachers Dropdown with Icons -->
+        <div class="sidebar-menu-item nxl-hasmenu"  data-title="Teachers" onclick="toggleDropdown(event, this)">
+            <i class="fas fa-chalkboard-user"></i>
+            <span>Teachers</span>
+            <i class="fas fa-chevron-right nxl-arrow" style="margin-left: auto; font-size: 12px;"></i>
+        </div>
+        <ul class="nxl-submenu">
+            <li class="nxl-item"><a class="nxl-link" href="/coordinator/teachers.html"><i class="fas fa-cog me-2"></i>Teacher Management</a></li>
+            <!-- <li class="nxl-item"><a class="nxl-link" href="/coordinator/teachers.html"><i class="fas fa-list me-2"></i>All Teachers</a></li>
+            <li class="nxl-item"><a class="nxl-link" href="/coordinator/teachers.html"><i class="fas fa-user-plus me-2"></i>Add New Teacher</a></li>
+            <li class="nxl-item"><a class="nxl-link" href="/coordinator/classes.html"><i class="fas fa-layer-group me-2"></i>Assign Class</a></li>
+            <li class="nxl-item"><a class="nxl-link" href="/coordinator/subjects.html"><i class="fas fa-book-open me-2"></i>Assign Subject</a></li>
+            <li class="nxl-item"><a class="nxl-link" href="/coordinator/attendance.html"><i class="fas fa-calendar-check me-2"></i>Attendance</a></li>
+            <li class="nxl-item"><a class="nxl-link" href="/admin/payroll.html"><i class="fas fa-money-bill-wave me-2"></i>Salary</a></li>
+            <li class="nxl-item"><a class="nxl-link" href="/admin/payroll.html"><i class="fas fa-clock-rotate-left me-2"></i>Salary History</a></li>
+            <li class="nxl-item"><a class="nxl-link" href="/coordinator/attendance.html"><i class="fas fa-file-alt me-2"></i>Attendance Report</a></li>
+            <li class="nxl-item"><a class="nxl-link" href="/coordinator/teachers.html"><i class="fas fa-toggle-on me-2"></i>Status</a></li>
+            <li class="nxl-item"><a class="nxl-link" href="/coordinator/teachers.html"><i class="fas fa-id-card me-2"></i>Teacher Details</a></li> -->
+        </ul>
+
+
+        <!-- Subjects Dropdown with Icons -->
+        <div class="sidebar-menu-item nxl-hasmenu"  data-title="Subjects" onclick="toggleDropdown(event, this)">
+            <i class="fas fa-book"></i>
+            <span>Subjects</span>
+            <i class="fas fa-chevron-right nxl-arrow" style="margin-left: auto; font-size: 12px;"></i>
+        </div>
+        <ul class="nxl-submenu">
+            <li class="nxl-item"><a class="nxl-link" href="/coordinator/subjects.html"><i class="fas fa-cog me-2"></i>Subject Management</a></li>
+            <!-- <li class="nxl-item"><a class="nxl-link" href="/coordinator/subjects.html"><i class="fas fa-list me-2"></i>All Subjects</a></li>
+            <li class="nxl-item"><a class="nxl-link" href="/coordinator/subjects.html"><i class="fas fa-plus-circle me-2"></i>Add New Subject</a></li>
+            <li class="nxl-item"><a class="nxl-link" href="/coordinator/subjects.html"><i class="fas fa-layer-group me-2"></i>Assign to Class</a></li>
+            <li class="nxl-item"><a class="nxl-link" href="/coordinator/subjects.html"><i class="fas fa-clock me-2"></i>Credit Hours</a></li>
+            <li class="nxl-item"><a class="nxl-link" href="/coordinator/subjects.html"><i class="fas fa-edit me-2"></i>Edit Subject</a></li>
+            <li class="nxl-item"><a class="nxl-link" href="/coordinator/teachers.html"><i class="fas fa-chalkboard-user me-2"></i>Assign Teacher</a></li> -->
+        </ul>
+
+        <!-- Classes dropdown with Icons -->
+        <div class="sidebar-menu-item nxl-hasmenu"  data-title="Classes" onclick="toggleDropdown(event, this)">
+            <i class="fas fa-layer-group"></i>
+            <span>Classes</span>
+            <i class="fas fa-chevron-right nxl-arrow" style="margin-left: auto; font-size: 12px;"></i>
+        </div>
+        <ul class="nxl-submenu">
+            <li class="nxl-item"><a class="nxl-link" href="/coordinator/classes.html"><i class="fas fa-cog me-2"></i>Class Management</a></li>
+            <li class="nxl-item"><a class="nxl-link" href="/coordinator/assign-classes.html"><i class="fas fa-user-tie me-2"></i>Assign Classes to Teacher</a></li>
+            <!-- <li class="nxl-item"><a class="nxl-link" href="/coordinator/classes.html"><i class="fas fa-list me-2"></i>All Classes</a></li>
+            <li class="nxl-item"><a class="nxl-link" href="/coordinator/classes.html"><i class="fas fa-plus-circle me-2"></i>Create Class</a></li>
+            <li class="nxl-item"><a class="nxl-link" href="/coordinator/classes.html"><i class="fas fa-user-tie me-2"></i>Assign Class Teacher</a></li>
+            <li class="nxl-item"><a class="nxl-link" href="/coordinator/subjects.html"><i class="fas fa-book-open me-2"></i>Assign Subjects</a></li>
+            <li class="nxl-item"><a class="nxl-link" href="/coordinator/classes.html"><i class="fas fa-users-between-lines me-2"></i>Set Max Students</a></li>
+            <li class="nxl-item"><a class="nxl-link" href="/admin/academic-year.html"><i class="fas fa-calendar-alt me-2"></i>Assign Academic Year</a></li> -->
+        </ul>
+
+        <!-- Exams dropdown with Icons -->
+        <!-- <div class="sidebar-menu-item nxl-hasmenu"  data-title="Exams" onclick="toggleDropdown(event, this)">
+            <i class="fas fa-pen-to-square"></i>
+            <span>Exams</span>
+            <i class="fas fa-chevron-right nxl-arrow" style="margin-left: auto; font-size: 12px;"></i>
+        </div>
+        <ul class="nxl-submenu">
+            <li class="nxl-item"><a class="nxl-link" href="/admin/exams.html"><i class="fas fa-cog me-2"></i>Exam Management</a></li>
+            <li class="nxl-item"><a class="nxl-link" href="/admin/exams.html"><i class="fas fa-calendar-check me-2"></i>Exam Schedule</a></li>
+            <li class="nxl-item"><a class="nxl-link" href="/admin/exams.html"><i class="fas fa-upload me-2"></i>Upload Results</a></li>
+            <li class="nxl-item"><a class="nxl-link" href="/admin/exams.html"><i class="fas fa-tag me-2"></i>Exam Types</a></li>
+            <li class="nxl-item"><a class="nxl-link" href="/admin/exams.html"><i class="fas fa-user-shield me-2"></i>Assign Invigilator</a></li>
+            <li class="nxl-item"><a class="nxl-link" href="/admin/exams.html"><i class="fas fa-chart-bar me-2"></i>Result Analytics</a></li>
+        </ul> -->
+
+        <!-- Fee dropdown with Icons -->
+        <div class="sidebar-menu-item nxl-hasmenu" data-title="Fee" onclick="toggleDropdown(event, this)">
+            <i class="fas fa-coins"></i>
+            <span>Fee</span>
+            <i class="fas fa-chevron-right nxl-arrow" style="margin-left: auto; font-size: 12px;"></i>
+        </div>
+        <ul class="nxl-submenu">
+            <li class="nxl-item"><a class="nxl-link" href="/coordinator/fees.html"><i class="fas fa-cog me-2"></i>Fee Management</a></li>
+            <!-- <li class="nxl-item"><a class="nxl-link" href="/coordinator/fees.html"><i class="fas fa-table-list me-2"></i>Fee Structure</a></li>
+            <li class="nxl-item"><a class="nxl-link" href="/coordinator/fees.html"><i class="fas fa-exclamation-triangle me-2"></i>Apply Fine</a></li>
+            <li class="nxl-item"><a class="nxl-link" href="/coordinator/fees.html"><i class="fas fa-file-invoice me-2"></i>Generate Voucher</a></li>
+            <li class="nxl-item"><a class="nxl-link" href="/coordinator/fees.html"><i class="fas fa-chart-pie me-2"></i>Monthly Collection</a></li>
+            <li class="nxl-item"><a class="nxl-link" href="/coordinator/fees.html"><i class="fas fa-credit-card me-2"></i>Record Payment</a></li>
+            <li class="nxl-item"><a class="nxl-link" href="/coordinator/fees.html"><i class="fas fa-chart-line me-2"></i>Track Payments</a></li> -->
+        </ul>
+
+        <!-- Attendance dropdown with Icons -->
+        <div class="sidebar-menu-item nxl-hasmenu" data-title="Attendance" onclick="toggleDropdown(event, this)">
+            <i class="fas fa-calendar-check"></i>
+            <span>Attendance</span>
+            <i class="fas fa-chevron-right nxl-arrow" style="margin-left: auto; font-size: 12px;"></i>
+        </div>
+        <ul class="nxl-submenu">
+            <li class="nxl-item"><a class="nxl-link" href="/coordinator/attendance.html"><i class="fas fa-cog me-2"></i>Attendance Management</a></li>
+            <!-- <li class="nxl-item"><a class="nxl-link" href="/coordinator/attendance.html"><i class="fas fa-file-alt me-2"></i>Attendance Report</a></li>
+            <li class="nxl-item"><a class="nxl-link" href="/coordinator/attendance.html"><i class="fas fa-chart-simple me-2"></i>Attendance Summary</a></li>
+            <li class="nxl-item"><a class="nxl-link" href="/coordinator/attendance.html"><i class="fas fa-database me-2"></i>Attendance Records</a></li>
+            <li class="nxl-item"><a class="nxl-link" href="/coordinator/attendance.html"><i class="fas fa-user-check me-2"></i>Student Attendance</a></li> -->
+        </ul>
+
+        <a href="#" data-logout onclick="logout();return false" class="sidebar-menu-item" data-title="Logout">
+            <i class="fas fa-right-from-bracket"></i>
+            <span>Logout</span>
+        </a>
+    </div>
+
+</div>
+
+<!-- ==================== MAIN WRAPPER ==================== -->
+<div class="main-wrapper" id="mainWrapper">
+
+    <!-- Header -->
+    <div class="header">
+        <div class="header-left">
+            <div class="hamburger-menu" id="menuToggle" onclick="toggleSidebar()">
+                <i class="fas fa-bars"></i>
+            </div>
+            <h4 class="mb-0">All Students</h4>
+        </div>
+        
+        <div class="header-right">
+            <button class="dark-toggle" onclick="toggleDarkMode()">
+                <i class="fas fa-moon"></i>
+            </button>
+            
+            <div class="header-icon" onclick="openSearch(event)">
+                <i class="fas fa-search"></i>
+            </div>
+            
+            <div class="header-icon d-none d-sm-flex" onclick="toggleFullScreen()">
+                <i class="fas fa-expand"></i>
+            </div>
+            
+            <div class="header-icon" onclick="toggleNotifications(event)">
+                <i class="fas fa-bell"></i>
+                <span class="notification-badge" id="notificationCount">0</span>
+                
+                <div class="notifications-dropdown" id="notificationsDropdown">
+                    <div class="notifications-header">
+                        <h6>Notifications</h6>
+                        <span id="newNotifications">0 New</span>
+                    </div>
+                    <div class="notifications-list" id="notificationsList"><div class="notification-item"><div class="notification-content"><h6>No new notifications</h6><p>Nothing new yet.</p></div></div></div>
+                    <div class="notifications-footer">
+                        <a href="#" onclick="markAllAsRead(event)">Mark all as read <i class="fas fa-arrow-right ms-2"></i></a>
+                    </div>
+                </div>
+            </div>
+            
+            <div class="user-avatar-container" onclick="toggleProfileDropdown(event)">
+                <img src="https://ui-avatars.com/api/?name=LA&background=e31b23&color=fff&size=50&bold=true" alt="User" class="user-avatar" id="headerProfileImage">
+                
+                <div class="profile-dropdown" id="profileDropdown">
+                    <div class="dropdown-header">
+                        <h6 class="mb-1"><span data-user-name>Admin</span></h6>
+                        <small class="text-muted"><span data-user-email></span></small>
+                    </div>
+                    <a href="/student/login.html" class="dropdown-item"><i class="fas fa-lock"></i> Change Password</a>
+                    <div class="dropdown-divider"></div>
+                    <a href="#" data-logout onclick="logout();return false" class="dropdown-item"><i class="fas fa-sign-out-alt"></i> Logout</a>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Page Header -->
+    <div class="page-header">
+        <div>
+            <h5>All Students</h5>
+            <div class="breadcrumb">
+                <span class="breadcrumb-item"><a href="/">Home</a></span>
+                <span class="breadcrumb-item"><a href="/coordinator/students.html">Student Management</a></span>
+                <span class="breadcrumb-item active">All Students</span>
+            </div>
+        </div>
+        <div>
+            <a href="#" class="btn btn-primary me-2" onclick="openAddStudentModal()">
+                <i class="fas fa-plus-circle me-2"></i>Add New
+            </a>
+            <button class="btn btn-secondary" onclick="exportStudents()">
+                <i class="fas fa-download me-2"></i>Export
+            </button>
+        </div>
+    </div>
+
+    <!-- Main Content -->
+    <div style="padding: 30px;" id="mainContent">
+
+        <!-- Search and Filter Section -->
+        <div class="filter-section fadeInUp" style="animation-delay: 0.1s">
+            <div class="row g-3">
+                <div class="col-md-3">
+                    <label class="form-label fw600 mb-2">Class</label>
+                    <select class="form-select" id="classFilter" onchange="filterStudents()">
+                        <option value="">All Classes</option>
+                        <option value="5A">Class 5A</option>
+                        <option value="8B">Class 8B</option>
+                        <option value="10A">Class 10A</option>
+                        <option value="7C">Class 7C</option>
+                    </select>
+                </div>
+                <div class="col-md-3">
+                    <label class="form-label fw600 mb-2">Status</label>
+                    <select class="form-select" id="statusFilter" onchange="filterStudents()">
+                        <option value="">All Status</option>
+                        <option value="active">Active</option>
+                        <option value="inactive">Inactive</option>
+                    </select>
+                </div>
+                <div class="col-md-6">
+                    <label class="form-label fw600 mb-2">Search Student</label>
+                    <div class="input-group">
+                        <span class="input-group-text"><i class="fas fa-search text-muted"></i></span>
+                        <input type="text" class="form-control" id="searchBox" placeholder="Search by name, ID, parent name, contact..." onkeyup="searchStudents()">
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Students Table -->
+        <div class="table-container fadeInUp" style="animation-delay: 0.2s">
+            <div class="table-responsive">
+                <table class="table" id="studentsTable">
+                    <thead>
+                        <tr>
+                            <th>ID</th>
+                            <th>Student</th>
+                            <th>Class</th>
+                            <th>Parent Name</th>
+                            <th>Contact</th>
+                            <th>Attendance</th>
+                            <th>Fees Status</th>
+                            <th>Status</th>
+                            <th>Actions</th>
+                        </tr>
+                    </thead>
+                    <tbody id="studentsTableBody"><tr><td colspan="9" class="text-center text-muted py-4"><span class="spinner-border spinner-border-sm me-2" role="status" aria-hidden="true"></span>Loading&hellip;</td></tr></tbody>
+                </table>
+            </div>
+        </div>
+
+        <!-- Pagination -->
+        <div class="pagination-container fadeInUp" style="animation-delay: 0.3s">
+            <div class="d-flex justify-content-between align-items-center flex-wrap gap-3">
+                <div class="text-muted small" id="showingInfo">
+                    Loading&hellip;
+                </div>
+                <nav aria-label="Page navigation">
+                    <ul class="pagination" id="pagination">
+                        <!-- Pagination will be loaded here -->
+                    </ul>
+                </nav>
+            </div>
+        </div>
+
+    </div>
+
+    <!-- Footer -->
+    <div class="footer">
+        <p class="mb-0">© 2026 The Little Angel School System</p>
+        <div class="d-flex gap-4">
+            <a href="/school/index.html">Help</a>
+            <a href="/school/index.html">Terms</a>
+            <a href="/school/index.html">Privacy</a>
+        </div>
+    </div>
+
+</div>
+
+<!-- Add Student Modal -->
+<div class="modal fade" id="addStudentModal" tabindex="-1">
+    <div class="modal-dialog modal-lg">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title text-black underline">Add New Student</h5>
+                <button type="button" class="btn-close btn-close-black" data-bs-dismiss="modal"></button>
+            </div>
+            <div class="modal-body">
+                <form id="addStudentForm">
+                <div class="form-section">
+                    <div class="form-section-header">
+                        <span class="form-section-badge">A</span>
+                        <span class="form-section-icon"><i class="fas fa-user-graduate"></i></span>
+                        <span class="form-section-heading">
+                            <h6 class="form-section-title">Personal Information</h6>
+                            <small class="form-section-subtitle">Student &amp; family details</small>
+                        </span>
+                    </div>
+                    <div class="form-section-body">
+                        <div class="row g-3">
+                            <div class="col-md-6">
+                            <label class="form-label">First Name *</label>
+                            <input type="text" class="form-control" id="studentFirstName" required placeholder="First name">
+                        </div>
+                        <div class="col-md-6">
+                            <label class="form-label">Last Name</label>
+                            <input type="text" class="form-control" id="studentLastName" placeholder="Last name">
+                        </div>
+                        <div class="col-md-6">
+                            <label class="form-label">Class *</label>
+                            <select class="form-select" id="studentClass" required>
+                            </select>
+                        </div>
+                        
+                        <div class="col-md-6">
+                            <label class="form-label">Gender</label>
+                            <select class="form-select" id="studentGender">
+                                <option value="Male">Male</option>
+                                <option value="Female">Female</option>
+                                <option value="Other">Other</option>
+                            </select>
+                        </div>
+                        <div class="col-md-6">
+                            <label class="form-label">Father / Guardian Name *</label>
+                            <input type="text" class="form-control" id="parentName" required placeholder="Father or guardian name">
+                        </div>
+                        <div class="col-md-6">
+                            <label class="form-label">Mother Name</label>
+                            <input type="text" class="form-control" id="motherName" placeholder="Mother name">
+                        </div>
+                        <div class="col-md-6">
+                            <label class="form-label">Date of Birth *</label>
+                            <input type="date" class="form-control" id="studentDob" required placeholder="YYYY-MM-DD">
+                        </div>
+                        
+                        <div class="col-md-6">
+                            <label class="form-label">Contact Number *</label>
+                            <input type="text" class="form-control" id="contactNumber" required placeholder="Phone number">
+                        </div>
+                        <div class="col-md-6">
+                            <label class="form-label">Email Address </label>
+                            <input type="email" class="form-control" id="studentEmail" placeholder="student@littelangle.com">
+                            <small class="text-muted">(optional — used for login if given)</small>
+                        </div>
+                        <div class="col-md-6">
+                            <label class="form-label">Roll Number</label>
+                            <input type="text" class="form-control" id="rollNumber" readonly placeholder="Auto-generated (LA-0001, LA-0002, …)">
+                            <small class="text-muted">Generated automatically when the student is saved.</small>
+                        </div>
+                        <div class="col-md-6">
+                            <label class="form-label">Residential Address</label>
+                            <input type="text" class="form-control" id="studentAddress" placeholder=" Enter home address">
+                        </div>
+                        <div class="col-md-6">
+                            <label class="form-label">B-Form Number </label>
+                            <input type="text" class="form-control" id="bFormNumber" placeholder="e.g. 35202-1234567-1">
+                        </div>
+                        <div class="col-md-6">
+                            <label class="form-label">Session</label>
+                            <input type="text" class="form-control" id="studentSession" placeholder="2026-2027" pattern="[0-9]{4}-[0-9]{4}">
+                        </div>
+                        <div class="col-md-6">
+                            <label class="form-label">Admission Date</label>
+                            <input type="date" class="form-control" id="admissionDate">
+                        </div>
+                        <div class="col-md-6">
+                            <label class="form-label">Profile Picture <small class="text-muted">(shown on the ID card)</small></label>
+                            <input type="file" class="form-control" id="studentPhoto" accept="image/*">
+                            <img id="studentPhotoPreview" alt="Student photo" style="width:48px;height:48px;border-radius:50%;object-fit:cover;margin-top:6px;display:none">
+                            <button type="button" class="btn btn-sm btn-outline-danger mt-2" id="removePhotoBtn" style="display:none" onclick="removeStudentPhoto()">Remove photo</button>
+                        </div>
+                        <div class="col-md-6">
+                            <label class="form-label">Documents <small class="text-muted">(multiple — images or PDF, max 5)</small></label>
+                            <input type="file" class="form-control" id="studentDocuments" accept="image/*,application/pdf" multiple>
+                            <small class="text-muted">B-Form, birth certificate etc. Max 5 files, 500 KB each.</small>
+                            <div id="studentDocumentsList" class="mt-2"></div>
+                        </div>
+                        </div>
+                    </div>
+                </div>
+                <div class="form-section">
+                    <div class="form-section-header">
+                        <span class="form-section-badge">B</span>
+                        <span class="form-section-icon"><i class="fas fa-kit-medical"></i></span>
+                        <span class="form-section-heading">
+                            <h6 class="form-section-title color-black">Emergency Information</h6>
+                            <small class="form-section-subtitle">Who to call in an emergency</small>
+                        </span>
+                    </div>
+                    <div class="form-section-body">
+                        <div class="row g-3">
+                        <div class="col-md-6">
+                            <label class="form-label">Emergency Contact Name *</label>
+                            <input type="text" class="form-control" id="emergencyContactName" required placeholder="Full name">
+                        </div>
+                        <div class="col-md-6">
+                            <label class="form-label">Emergency Contact Number *</label>
+                            <input type="text" class="form-control" id="emergencyContact" placeholder="Phone number" required>
+                        </div>
+                        <div class="col-12">
+                            <label class="form-label">Emergency Contact Address</label>
+                            <input type="text" class="form-control" id="emergencyContactAddress" placeholder="Address">
+                        </div>
+                        </div>
+                    </div>
+                </div>
+                <div class="form-section">
+                    <div class="form-section-header">
+                        <span class="form-section-badge">C</span>
+                        <span class="form-section-icon"><i class="fas fa-hand-holding-heart"></i></span>
+                        <span class="form-section-heading">
+                            <h6 class="form-section-title">Pickup Information</h6>
+                            <small class="form-section-subtitle">Who may collect the student</small>
+                        </span>
+                    </div>
+                    <div class="form-section-body">
+                        <div class="row g-3">
+                        <div class="col-md-6">
+                            <label class="form-label">Pickup Person Full Name</label>
+                            <input type="text" class="form-control" id="pickupPersonName" placeholder="Full name">
+                        </div>
+                        <div class="col-md-6">
+                            <label class="form-label">Pickup Person Contact Number</label>
+                            <input type="text" class="form-control" id="pickupPersonContact" placeholder="Phone number">
+                        </div>
+                        </div>
+                    </div>
+                </div>
+                <div class="form-section">
+                    <div class="form-section-header">
+                        <span class="form-section-badge">D</span>
+                        <span class="form-section-icon"><i class="fas fa-lock"></i></span>
+                        <span class="form-section-heading">
+                            <h6 class="form-section-title">Admin Use Only</h6>
+                            <small class="form-section-subtitle">Office use — fee, status &amp; notes</small>
+                        </span>
+                    </div>
+                    <div class="form-section-body">
+                        <div class="row g-3">
+                        <div class="col-md-6">
+                            <label class="form-label">Tuition Fee (PKR) *</label>
+                            <input type="number" class="form-control" id="feeTuition" min="0" step="0.01" value="" placeholder="e.g. 8500" required>
+                            <small class="text-muted">Monthly tuition — the fee challan is generated from this amount, every month on the 1st, due on the 10th.</small>
+                        </div>
+                        <div class="col-md-6">
+                            <label class="form-label">Status</label>
+                            <select class="form-select" id="studentStatus">
+                                <option value="active">Active</option>
+                                <option value="inactive">Inactive</option>
+                            </select>
+                        </div>
+                        <div class="col-12">
+                            <label class="form-label">Notes</label>
+                            <textarea class="form-control" id="studentNotes" rows="3" placeholder="Admin notes (optional)"></textarea>
+                        </div>
+                        <div class="col-12"><div id="studentCreds" class="alert alert-success" style="display:none"></div></div>
+                        </div>
+                    </div>
+                </div>
+                </form>
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancel</button>
+                <button type="button" class="btn btn-primary" id="saveStudentBtn" onclick="saveStudent()">Save Student</button>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+    // API Configuration - Change this to your backend URL
+const API_BASE_URL = (typeof window !== 'undefined' && window.location.origin && window.location.origin !== 'null' && !window.location.origin.startsWith('file')) ? window.location.origin + '/api' : 'http://localhost:5000/api';
+// ==================== STUDENTS DATA ====================
+let students = [];
+
+let currentPage = 1;
+
+
+
+// ==================== CRUD OPERATIONS ====================
+function openAddStudentModal() {
+    // Always start clean: a cancelled edit must not turn the next add into an update.
+    window._editingStudentId = null; window._editingStudentSid = null;
+    document.getElementById('addStudentForm').reset();
+    var titleEl = document.querySelector('#addStudentModal .modal-title');
+    if (titleEl) titleEl.textContent = 'Add New Student';
+    var creds = document.getElementById('studentCreds'); if (creds) creds.style.display = 'none';
+    if (typeof resetStudentPhoto === 'function') resetStudentPhoto();
+    if (typeof resetStudentDocuments === 'function') resetStudentDocuments();
+    var ses = document.getElementById('studentSession'); if (ses) ses.value = currentSession();
+    var adm = document.getElementById('admissionDate'); if (adm) adm.value = new Date().toISOString().slice(0, 10);
+    var roll = document.getElementById('rollNumber'); if (roll) roll.value = '';
+    const modal = new bootstrap.Modal(document.getElementById('addStudentModal'));
+    modal.show();
+}
+
+
+async function exportStudents() {
+    try {
+      var list = await apiList('/students?limit=100');
+      if (!list.length) { toast('No students to export yet.', true); return; }
+      downloadCSV('students.csv', ['Student ID', 'Name', 'Class', 'Roll No', 'Parent', 'Contact', 'Email', 'Status'],
+        list.map(function (s) { return [s.student_id, s.name, s.class, s.roll_no, s.parent_name, s.contact, s.email, s.status]; }));
+      toast('Students exported as CSV.');
+    } catch (e) { toast(e.message, true); }
+}
+
+// ==================== SEARCH FUNCTIONALITY ====================
+function openSearch(event) {
+    event.stopPropagation();
+    document.getElementById('searchModal').classList.add('show');
+    document.getElementById('searchInput').focus();
+    document.getElementById('searchInput').value = '';
+    showSearchResults('');
+}
+
+function closeSearch() {
+    document.getElementById('searchModal').classList.remove('show');
+}
+
+function showSearchResults(query) {
+    const resultsContainer = document.getElementById('searchResults');
+    
+    if (query.length < 2) {
+        resultsContainer.innerHTML = `
+            <div class="no-results">
+                <i class="fas fa-search"></i>
+                <p>Type at least 2 characters to search...</p>
+            </div>
+        `;
+        return;
+    }
+    
+    const filteredResults = students.filter(student =>
+        (student.name || '').toLowerCase().includes(query.toLowerCase()) ||
+        (student.student_id || student.id || '').toLowerCase().includes(query.toLowerCase())
+    ).map(student => ({
+        type: 'student',
+        title: student.name,
+        subtitle: `Class ${student.class}, Roll No: ${student.roll_no || student.rollNo || ''}`,
+        icon: 'fa-user-graduate'
+    }));
+    
+    if (filteredResults.length === 0) {
+        resultsContainer.innerHTML = `
+            <div class="no-results">
+                <i class="fas fa-exclamation-circle"></i>
+                <p>No results found for "${query}"</p>
+            </div>
+        `;
+        return;
+    }
+    
+    let html = '';
+    filteredResults.forEach(result => {
+        html += `
+            <div class="search-result-item" onclick="selectSearchResult('${result.title}')">
+                <div class="search-result-icon">
+                    <i class="fas ${result.icon}"></i>
+                </div>
+                <div class="search-result-content">
+                    <h6>${result.title}</h6>
+                    <p>${result.subtitle}</p>
+                </div>
+            </div>
+        `;
+    });
+    
+    resultsContainer.innerHTML = html;
+}
+
+function selectSearchResult(title) {
+    document.getElementById('searchBox').value = title;
+    searchStudents();
+    closeSearch();
+}
+
+// Search input listener
+document.getElementById('searchInput')?.addEventListener('input', function(e) {
+    showSearchResults(e.target.value);
+});
+
+// ==================== NOTIFICATIONS ====================
+function toggleNotifications(event) {
+    event.stopPropagation();
+    const dropdown = document.getElementById('notificationsDropdown');
+    dropdown.classList.toggle('show');
+    document.getElementById('profileDropdown').classList.remove('show');
+}
+
+function markAllAsRead(event) {
+    event.preventDefault();
+    event.stopPropagation();
+    
+    const unreadItems = document.querySelectorAll('.notification-item.unread');
+    unreadItems.forEach(item => {
+        item.classList.remove('unread');
+    });
+    document.getElementById('notificationCount').textContent = '0';
+    document.getElementById('newNotifications').textContent = '0 New';
+}
+
+function addNotification(title, message) {
+    const notificationsList = document.getElementById('notificationsList');
+    const newNotification = document.createElement('div');
+    newNotification.className = 'notification-item unread';
+    newNotification.innerHTML = `
+        <div class="notification-icon">
+            <i class="fas fa-user-graduate"></i>
+        </div>
+        <div class="notification-content">
+            <h6>${title}</h6>
+            <p>${message}</p>
+            <div class="notification-time">
+                <i class="fas fa-clock"></i> Just now
+            </div>
+        </div>
+    `;
+    
+    notificationsList.insertBefore(newNotification, notificationsList.firstChild);
+    
+    const count = parseInt(document.getElementById('notificationCount').textContent) + 1;
+    document.getElementById('notificationCount').textContent = count;
+    document.getElementById('newNotifications').textContent = count + ' New';
+}
+
+// ==================== PROFILE DROPDOWN ====================
+function toggleProfileDropdown(event) {
+    event.stopPropagation();
+    document.getElementById('profileDropdown').classList.toggle('show');
+    document.getElementById('notificationsDropdown').classList.remove('show');
+}
+
+// ==================== CLOSE DROPDOWNS ====================
+document.addEventListener('click', function(event) {
+    const profileDropdown = document.getElementById('profileDropdown');
+    const notificationsDropdown = document.getElementById('notificationsDropdown');
+    const avatarContainer = document.querySelector('.user-avatar-container');
+    const notificationsIcon = document.querySelector('.header-icon .fa-bell')?.parentElement;
+    const searchModal = document.getElementById('searchModal');
+    const searchContainer = document.querySelector('.search-container');
+    
+    if (profileDropdown && avatarContainer && !avatarContainer.contains(event.target)) {
+        profileDropdown.classList.remove('show');
+    }
+    
+    if (notificationsDropdown && notificationsIcon && !notificationsIcon.contains(event.target)) {
+        notificationsDropdown.classList.remove('show');
+    }
+    
+    // Close search modal if clicked outside
+    if (searchModal?.classList.contains('show') && 
+        searchContainer && !searchContainer.contains(event.target) &&
+        !event.target.closest('.header-icon .fa-search')) {
+        closeSearch();
+    }
+    
+    // Close sidebar on mobile
+    const sidebar = document.getElementById('sidebar');
+    const menuToggle = document.getElementById('menuToggle');
+    if (window.innerWidth <= 992 && sidebar && menuToggle) {
+        if (!sidebar.contains(event.target) && !menuToggle.contains(event.target)) {
+            sidebar.classList.remove('show');
+        }
+    }
+});
+
+// Escape key
+document.addEventListener('keydown', function(e) {
+    if (e.key === 'Escape') {
+        closeSearch();
+        document.getElementById('profileDropdown').classList.remove('show');
+        document.getElementById('notificationsDropdown').classList.remove('show');
+    }
+});
+
+// ==================== THEME TOGGLE ====================
+function toggleDarkMode() {
+    document.body.classList.toggle("dark-mode");
+    const button = document.querySelector('.dark-toggle i');
+    if (document.body.classList.contains('dark-mode')) {
+        button.className = 'fas fa-sun';
+        localStorage.setItem('theme', 'dark');
+    } else {
+        button.className = 'fas fa-moon';
+        localStorage.setItem('theme', 'light');
+    }
+}
+
+// ==================== SIDEBAR TOGGLE ====================
+function toggleSidebar() {
+    document.getElementById('sidebar').classList.toggle('show');
+}
+
+// ==================== DROPDOWN TOGGLE ====================
+
+// ==================== FULL SCREEN ====================
+function toggleFullScreen() {
+    if (!document.fullscreenElement) {
+        document.documentElement.requestFullscreen();
+    } else {
+        if (document.exitFullscreen) {
+            document.exitFullscreen();
+        }
+    }
+}
+
+// ==================== PROFILE PICTURE UPLOAD ====================
+document.getElementById('profileUpload')?.addEventListener('change', function(e) {
+    const file = e.target.files[0];
+    if (file) {
+        const reader = new FileReader();
+        reader.onload = function(e) {
+            document.getElementById('profileImage').src = e.target.result;
+            document.getElementById('headerProfileImage').src = e.target.result;
+        }
+        reader.readAsDataURL(file);
+    }
+});
+
+// ==================== INITIALIZATION ====================
+document.addEventListener('DOMContentLoaded', function() {
+    // Load theme
+    const savedTheme = localStorage.getItem('theme');
+    if (savedTheme === 'dark') {
+        document.body.classList.add('dark-mode');
+        document.querySelector('.dark-toggle i').className = 'fas fa-sun';
+    }
+});
+function toggleSidebar() {
+    const sidebar = document.getElementById("sidebar");
+    const main = document.getElementById("mainWrapper");
+
+    sidebar.classList.toggle("collapsed");
+    main.classList.toggle("collapsed");
+
+    // Save state
+    if (sidebar.classList.contains("collapsed")) {
+        localStorage.setItem("sidebar", "collapsed");
+    } else {
+        localStorage.setItem("sidebar", "expanded");
+    }
+}
+
+// Load saved state
+window.onload = function () {
+    const sidebar = document.getElementById("sidebar");
+    const main = document.getElementById("mainWrapper");
+
+    if (localStorage.getItem("sidebar") === "collapsed") {
+        sidebar.classList.add("collapsed");
+        main.classList.add("collapsed");
+    }
+};
+
+// ==================== SIDEBAR COLLAPSE ====================
+function toggleSidebarCollapse() {
+    const sidebar = document.getElementById("sidebar");
+    const main = document.getElementById("mainWrapper");
+
+    sidebar.classList.toggle("collapsed");
+    main.classList.toggle("collapsed");
+
+    if (sidebar.classList.contains("collapsed")) {
+        localStorage.setItem("sidebar", "collapsed");
+    } else {
+        localStorage.setItem("sidebar", "expanded");
+    }
+}
+
+// ==================== DROPDOWN TOGGLE (FIXED) ====================
+
+// ==================== INITIALIZATION ====================
+window.onload = function () {
+    // Load sidebar state
+    const sidebar = document.getElementById("sidebar");
+    const main = document.getElementById("mainWrapper");
+    
+    if (localStorage.getItem("sidebar") === "collapsed") {
+        sidebar.classList.add("collapsed");
+        main.classList.add("collapsed");
+    }
+    
+    // Load theme
+    const savedTheme = localStorage.getItem('theme');
+    if (savedTheme === 'dark') {
+        document.body.classList.add('dark-mode');
+        const darkToggleIcon = document.querySelector('.dark-toggle i');
+        if (darkToggleIcon) darkToggleIcon.className = 'fas fa-sun';
+    }
+};
+// API Configuration
+/* duplicate API_BASE_URL removed */
+
+// ==================== API CALLS ====================
+// All API calls below must send the admin JWT, or the API returns 401.
+function authHeaders() {
+    return { 'Content-Type': 'application/json', 'Authorization': getToken() ? 'Bearer ' + getToken() : '' };
+}
+
+async function fetchStudents(page = 1, filters = {}) {
+    try {
+        let url = `${API_BASE_URL}/students?page=${page}&limit=5`;
+        if (filters.class) url += `&class=${filters.class}`;
+        if (filters.status) url += `&status=${filters.status}`;
+        if (filters.search) url += `&search=${filters.search}`;
+        
+        const response = await fetch(url, { headers: authHeaders() });
+        if (response.status === 401) { window.location.href = '/student/login.html'; return { students: [], pagination: null }; }
+        const result = await response.json();
+        
+        if (result.success) {
+            return {
+                students: result.data,
+                pagination: result.pagination
+            };
+        }
+        return { students: [], pagination: null };
+    } catch (error) {
+        console.error('Error fetching students:', error);
+        return { students: [], pagination: null };
+    }
+}
+
+async function createStudent(studentData) {
+    try {
+        const response = await fetch(`${API_BASE_URL}/students`, {
+            method: 'POST',
+            headers: authHeaders(),
+            body: JSON.stringify(studentData)
+        });
+        return await response.json();
+    } catch (error) {
+        console.error('Error creating student:', error);
+        return { success: false, message: error.message };
+    }
+}
+
+async function updateStudent(studentId, studentData) {
+    try {
+        const response = await fetch(`${API_BASE_URL}/students/${studentId}`, {
+            method: 'PUT',
+            headers: authHeaders(),
+            body: JSON.stringify(studentData)
+        });
+        return await response.json();
+    } catch (error) {
+        console.error('Error updating student:', error);
+        return { success: false, message: error.message };
+    }
+}
+
+async function deleteStudentApi(studentId) {
+    try {
+        const response = await fetch(`${API_BASE_URL}/students/${studentId}`, {
+            method: 'DELETE',
+            headers: authHeaders()
+        });
+        return await response.json();
+    } catch (error) {
+        console.error('Error deleting student:', error);
+        return { success: false, message: error.message };
+    }
+}
+
+async function toggleStatusApi(studentId) {
+    try {
+        const response = await fetch(`${API_BASE_URL}/students/${studentId}/toggle-status`, {
+            method: 'PUT',
+            headers: authHeaders()
+        });
+        return await response.json();
+    } catch (error) {
+        console.error('Error toggling status:', error);
+        return { success: false, message: error.message };
+    }
+}
+
+async function fetchStats() {
+    try {
+        const response = await fetch(`${API_BASE_URL}/students/stats`, { headers: authHeaders() });
+        const result = await response.json();
+        if (result.success) return result.data;
+        return null;
+    } catch (error) {
+        console.error('Error fetching stats:', error);
+        return null;
+    }
+}
+
+// ==================== DISPLAY STUDENTS ====================
+/* duplicate currentPage removed */
+let currentFilters = { class: '', status: '', search: '' };
+
+async function displayStudents() {
+    const tbody = document.getElementById('studentsTableBody');
+    if (!tbody) return;
+    setTableLoading(tbody, 9, 'Loading students…');
+
+    const result = await fetchStudents(currentPage, currentFilters);
+    students = result.students || [];
+    const pagination = result.pagination;
+
+    // Real attendance + fee status per student (the /students API returns
+    // neither). Fetched once per load; any failure falls back to '—'.
+    var attendanceByStudent = {};
+    var latestFeeByStudent = {};
+    try {
+        const [attRows, feeRows] = await Promise.all([
+            apiList('/attendance/students?limit=1000').catch(function () { return []; }),
+            apiList('/fees?limit=1000').catch(function () { return []; })
+        ]);
+        attRows.forEach(function (r) {
+            var sid = r.ref_id || r.student_id;
+            if (!sid) return;
+            var rec = attendanceByStudent[sid] || (attendanceByStudent[sid] = { total: 0, present: 0 });
+            rec.total++;
+            if (r.status === 'present' || r.status === 'late') rec.present++;
+        });
+        // /fees is ordered newest first, so the first row per student is the latest voucher.
+        feeRows.forEach(function (f) {
+            if (f.student_id && !latestFeeByStudent[f.student_id]) latestFeeByStudent[f.student_id] = f;
+        });
+    } catch (e) { /* keep the '—' fallbacks below */ }
+
+    if (students.length === 0) {
+        emptyRow(tbody, 9, 'No students found');
+        updatePagination(pagination);
+        return;
+    }
+
+    let html = '';
+    students.forEach(student => {
+        const statusClass = student.status === 'active' ? 'active' : 'inactive';
+        const statusText = student.status === 'active' ? 'Active' : 'Inactive';
+
+        // Attendance % from real records ('present' and 'late' count as present);
+        // '—' with an empty bar when the student has no attendance records.
+        const att = attendanceByStudent[student.student_id];
+        const attPct = att && att.total > 0 ? Math.round(100 * att.present / att.total) : null;
+        let attendanceBarClass = 'high';
+        if (attPct !== null) {
+            if (attPct < 75) attendanceBarClass = 'low';
+            else if (attPct < 85) attendanceBarClass = 'medium';
+        }
+        const attCell = attPct === null
+            ? '<span class="attendance-percent">—</span><div class="attendance-progress"><div class="attendance-progress-bar" style="width: 0%"></div></div>'
+            : '<span class="attendance-percent">' + attPct + '%</span><div class="attendance-progress"><div class="attendance-progress-bar ' + attendanceBarClass + '" style="width: ' + attPct + '%"></div></div>';
+
+        // Fee status of the student's most recent voucher; '—' when there is none.
+        const fee = latestFeeByStudent[student.student_id];
+        const feeCell = !fee
+            ? '<span class="fee-badge" style="background:#f3f4f6;color:#6b7280">—</span>'
+            : '<span class="fee-badge ' + (fee.status === 'Paid' ? 'paid' : 'pending') + '">' + escapeHtml(fee.status) + '</span>';
+
+        const initials = (student.name || '').split(' ').map(n => n[0]).join('').toUpperCase().substring(0, 2);
+
+        html += `
+            <tr>
+                <td><strong>#${student.student_id}</strong></td>
+                <td>
+                    <div class="student-info">
+                        ${student.photo ? `<img src="${student.photo}" alt="" style="width:42px;height:42px;border-radius:50%;object-fit:cover;flex:none">` : `<div class="student-avatar">${initials}</div>`}
+                        <div class="student-details">
+                            <div class="student-name">${escapeHtml(student.name)}</div>
+                            <div class="student-roll">Roll No: ${student.roll_no}</div>
+                        </div>
+                    </div>
+                </td>
+                <td><strong>${student.class}</strong></td>
+                <td>${escapeHtml(student.parent_name)}</td>
+                <td>${student.contact}</td>
+                <td>
+                    <div class="attendance-cell">
+                        ${attCell}
+                    </div>
+                </td>
+                <td>${feeCell}</td>
+                <td><span class="status-badge ${statusClass}">${statusText}</span></td>
+                <td>
+                    <div class="action-icons">
+                        <a href="#" class="action-icon" onclick="viewStudent('${student.student_id}')" title="View"><i class="fas fa-eye"></i></a>
+                        <a href="/coordinator/student-card.html?id=${student.student_id}" target="_blank" class="action-icon" title="ID Card"><i class="fas fa-id-card"></i></a>
+                        <a href="#" class="action-icon" onclick="editStudent('${student.student_id}')" title="Edit"><i class="fas fa-edit"></i></a>
+                        <a href="#" class="action-icon" onclick="deleteStudent('${student.student_id}')" title="Delete"><i class="fas fa-trash"></i></a>
+                        <a href="#" class="action-icon" onclick="toggleStatus('${student.student_id}')" title="Toggle Status">
+                            <i class="fas fa-${student.status === 'active' ? 'toggle-on' : 'toggle-off'}"></i>
+                        </a>
+                    </div>
+                </td>
+            </tr>
+        `;
+    });
+
+    tbody.innerHTML = html;
+    updatePagination(pagination);
+}
+
+function escapeHtml(text) {
+    if (!text) return '';
+    const div = document.createElement('div');
+    div.textContent = text;
+    return div.innerHTML;
+}
+
+function updatePagination(pagination) {
+    if (!pagination) return;
+    
+    const paginationDiv = document.getElementById('pagination');
+    if (!paginationDiv) return;
+    
+    let html = '';
+    
+    html += `<li class="page-item ${currentPage === 1 ? 'disabled' : ''}">
+        <a class="page-link" href="#" onclick="changePage(${currentPage - 1})">Previous</a>
+    </li>`;
+    
+    for (let i = 1; i <= pagination.totalPages; i++) {
+        html += `<li class="page-item ${currentPage === i ? 'active' : ''}">
+            <a class="page-link" href="#" onclick="changePage(${i})">${i}</a>
+        </li>`;
+    }
+    
+    html += `<li class="page-item ${currentPage === pagination.totalPages ? 'disabled' : ''}">
+        <a class="page-link" href="#" onclick="changePage(${currentPage + 1})">Next</a>
+    </li>`;
+    
+    paginationDiv.innerHTML = html;
+    
+    const showingInfo = document.getElementById('showingInfo');
+    if (showingInfo) {
+        const start = (currentPage - 1) * 5 + 1;
+        const end = Math.min(currentPage * 5, pagination.totalItems);
+        showingInfo.textContent = `Showing ${start} to ${end} of ${pagination.totalItems} entries`;
+    }
+}
+
+function changePage(page) {
+    currentPage = page;
+    displayStudents();
+}
+
+// ==================== FILTERS ====================
+async function filterStudents() {
+    currentFilters.class = document.getElementById('classFilter')?.value || '';
+    currentFilters.status = document.getElementById('statusFilter')?.value || '';
+    currentPage = 1;
+    await displayStudents();
+}
+
+async function searchStudents() {
+    currentFilters.search = document.getElementById('searchBox')?.value || '';
+    currentPage = 1;
+    await displayStudents();
+}
+
+
+// ==================== LOAD STATS ====================
+async function loadStats() {
+    const stats = await fetchStats();
+    if (stats) {
+        const totalElement = document.getElementById('totalStudents');
+        if (totalElement) totalElement.textContent = stats.total;
+    }
+}
+
+// ==================== INITIALIZATION ====================
+document.addEventListener('DOMContentLoaded', async function() {
+    await loadStats();
+    await displayStudents();
+    
+    // Load theme
+    const savedTheme = localStorage.getItem('theme');
+    if (savedTheme === 'dark') {
+        document.body.classList.add('dark-mode');
+        const darkToggleIcon = document.querySelector('.dark-toggle i');
+        if (darkToggleIcon) darkToggleIcon.className = 'fas fa-sun';
+    }
+});
+</script>
+
+<!-- Bootstrap JS -->
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/js/bootstrap.bundle.min.js"></script>
+
+<script>
+
+function setStat(label, value){
+  var els = document.querySelectorAll('span');
+  for (var i=0;i<els.length;i++){
+    if (els[i].textContent.trim() === label){
+      var p = els[i].parentElement;
+      var h = p ? p.querySelector('h3') : null;
+      if (h) { h.textContent = value; return true; }
+    }
+  }
+  return false;
+}
+function fillUser(){
+  try { setUserChip(); } catch(e) {}
+  var u = getUser();
+  if (u){
+    document.querySelectorAll('[data-user-email]').forEach(function(el){ el.textContent = u.email || ''; });
+    document.querySelectorAll('[data-user-ref]').forEach(function(el){ el.textContent = u.ref_id || ''; });
+  }
+  return u;
+}
+async function summary(){
+  try { var r = await api('/dashboard/summary'); return r.data || r; } catch(e){ return null; }
+}
+function emptyRow(tb, cols, msg){
+  if (tb) tb.innerHTML = '<tr><td colspan="'+cols+'" class="text-center text-muted py-4">'+msg+'</td></tr>';
+}
+
+// ---- Monthly fee setup (fee challan) — tuition fee only ----
+// Reads the Tuition Fee input of the Add/Edit Student form.
+function readFeeSetup() {
+  var el = document.getElementById('feeTuition');
+  var tuition = el ? Number(el.value || 0) : 0;
+  return { tuition_fee: tuition, total: tuition };
+}
+// Saves the fee setup for a student. Returns true when a setup was saved.
+// Pass a setup object already read from the form when the form may have
+// been reset already (e.g. after closeAndReset in the create flow).
+async function saveFeeSetup(sid, s) {
+  s = s || readFeeSetup();
+  if (!sid || s.total <= 0) return false;
+  await api('/fees/setup', { method: 'POST', body: JSON.stringify({
+    student_id: sid, tuition_fee: s.tuition_fee }) });
+  return true;
+}
+
+
+// ---- Student photo / session helpers (Create + Edit modal) ----
+// Current academic session, April–March: Dec 2026 -> "2026-2027".
+function currentSession() {
+  var now = new Date();
+  var start = now.getMonth() >= 3 ? now.getFullYear() : now.getFullYear() - 1;
+  return start + '-' + (start + 1);
+}
+function setPhotoPreview(dataUrl) {
+  var img = document.getElementById('studentPhotoPreview');
+  var rm = document.getElementById('removePhotoBtn');
+  if (img) { img.src = dataUrl || ''; img.style.display = dataUrl ? 'block' : 'none'; }
+  if (rm) rm.style.display = dataUrl ? 'inline-block' : 'none';
+}
+function resetStudentPhoto() {
+  window._studentPhotoDataUrl = null;
+  var f = document.getElementById('studentPhoto'); if (f) f.value = '';
+  setPhotoPreview(null);
+}
+function removeStudentPhoto() { resetStudentPhoto(); }
+// ---- Documents (multiple upload: images + PDF, max 5, 500 KB each) ----
+// Held in window._studentDocuments as [{name,type,data_url}] and sent with
+// the save payload; the server stores them as JSON. Images are resized
+// (max 1200px JPEG) so scans stay readable but small.
+window._studentDocuments = [];
+function renderStudentDocuments() {
+  var box = document.getElementById('studentDocumentsList');
+  if (!box) return;
+  if (!window._studentDocuments.length) { box.innerHTML = ''; return; }
+  box.innerHTML = window._studentDocuments.map(function (d, i) {
+    return '<div class="d-flex align-items-center justify-content-between border rounded px-2 py-1 mb-1">'
+      + '<span class="small text-truncate me-2"><i class="fas ' + (d.type === 'application/pdf' ? 'fa-file-pdf' : 'fa-file-image') + ' me-2"></i>' + esc(d.name) + '</span>'
+      + '<button type="button" class="btn btn-sm btn-outline-danger" onclick="removeStudentDocument(' + i + ')">Remove</button></div>';
+  }).join('');
+}
+function resetStudentDocuments() {
+  window._studentDocuments = [];
+  var f = document.getElementById('studentDocuments'); if (f) f.value = '';
+  renderStudentDocuments();
+}
+function removeStudentDocument(i) {
+  window._studentDocuments.splice(i, 1);
+  renderStudentDocuments();
+}
+function documentsTotalChars(extra) {
+  return window._studentDocuments.reduce(function (n, d) { return n + d.data_url.length; }, 0) + (extra || 0);
+}
+document.addEventListener('change', function (e) {
+  if (!e.target || e.target.id !== 'studentDocuments') return;
+  var files = Array.prototype.slice.call(e.target.files || []);
+  e.target.value = '';
+  files.forEach(function (file) {
+    if (window._studentDocuments.length >= 5) { toast('Max 5 documents. Remove one before adding another.', true); return; }
+    var isPdf = file.type === 'application/pdf';
+    if (!isPdf && !/^image\//.test(file.type)) { toast('"' + file.name + '" is not an image or PDF.', true); return; }
+    if (file.size > 500 * 1024) { toast('"' + file.name + '" is too large (max 500 KB each).', true); return; }
+    var reader = new FileReader();
+    reader.onload = function () {
+      var addDoc = function (type, dataUrl) {
+        if (window._studentDocuments.length >= 5) { toast('Max 5 documents. Remove one before adding another.', true); return; }
+        if (documentsTotalChars(dataUrl.length) > 1400000) { toast('Documents are too large together. Remove one or choose smaller files.', true); return; }
+        window._studentDocuments.push({ name: file.name, type: type, data_url: dataUrl });
+        renderStudentDocuments();
+      };
+      if (isPdf) { addDoc('application/pdf', reader.result); return; }
+      var img = new Image();
+      img.onload = function () {
+        var max = 1200;
+        var scale = Math.min(1, max / Math.max(img.width, img.height));
+        var canvas = document.createElement('canvas');
+        canvas.width = Math.max(1, Math.round(img.width * scale));
+        canvas.height = Math.max(1, Math.round(img.height * scale));
+        canvas.getContext('2d').drawImage(img, 0, 0, canvas.width, canvas.height);
+        addDoc('image/jpeg', canvas.toDataURL('image/jpeg', 0.85));
+      };
+      img.onerror = function () { toast('"' + file.name + '" could not be read. Please try another file.', true); };
+      img.src = reader.result;
+    };
+    reader.readAsDataURL(file);
+  });
+});
+// Resize/compress the chosen photo in the browser (max 400px, JPEG) so the
+// saved data URL stays small; the server also enforces a 500 KB limit.
+document.addEventListener('change', function (e) {
+  if (!e.target || e.target.id !== 'studentPhoto') return;
+  var file = e.target.files && e.target.files[0];
+  if (!file) return;
+  if (!/^image\//.test(file.type)) { toast('Please choose an image file for the student photo.', true); e.target.value = ''; return; }
+  var reader = new FileReader();
+  reader.onload = function () {
+    var img = new Image();
+    img.onload = function () {
+      var max = 400;
+      var scale = Math.min(1, max / Math.max(img.width, img.height));
+      var canvas = document.createElement('canvas');
+      canvas.width = Math.max(1, Math.round(img.width * scale));
+      canvas.height = Math.max(1, Math.round(img.height * scale));
+      canvas.getContext('2d').drawImage(img, 0, 0, canvas.width, canvas.height);
+      window._studentPhotoDataUrl = canvas.toDataURL('image/jpeg', 0.85);
+      setPhotoPreview(window._studentPhotoDataUrl);
+    };
+    img.onerror = function () { toast('That photo could not be read. Please try another image.', true); };
+    img.src = reader.result;
+  };
+  reader.readAsDataURL(file);
+});
+// Optional profile fields from the modal (shared by create + edit).
+function readStudentProfile() {
+  var val = function (id) { var el = document.getElementById(id); return el ? el.value.trim() : ''; };
+  return {
+    gender: val('studentGender') || 'Male',
+    dob: val('studentDob') || null,
+    session: val('studentSession') || null,
+    admission_date: val('admissionDate') || null,
+    mother_name: val('motherName') || null,
+    emergency_contact: val('emergencyContact') || null,
+    address: val('studentAddress') || null,
+    photo: window._studentPhotoDataUrl || null,
+    b_form_number: val('bFormNumber') || null,
+    documents: window._studentDocuments || [],
+    emergency_contact_name: val('emergencyContactName') || null,
+    emergency_contact_address: val('emergencyContactAddress') || null,
+    pickup_person_name: val('pickupPersonName') || null,
+    pickup_person_contact: val('pickupPersonContact') || null,
+    notes: val('studentNotes') || null
+  };
+}
+
+// Override the original local-only save/delete/toggle with real API calls.
+window.saveStudent = async function(){
+  var saveBtn = document.getElementById('saveStudentBtn');
+  var setSaving = function (on) {
+    if (!saveBtn) return;
+    saveBtn.disabled = on;
+    saveBtn.textContent = on ? 'Saving…' : 'Save Student';
+  };
+  // Close the modal and leave it clean for the next add.
+  var closeAndReset = function () {
+    var em = document.getElementById('addStudentModal');
+    if (em && window.bootstrap) {
+      var inst = bootstrap.Modal.getInstance(em);
+      if (inst) inst.hide();
+    }
+    document.getElementById('addStudentForm').reset();
+    var titleEl = document.querySelector('#addStudentModal .modal-title');
+    if (titleEl) titleEl.textContent = 'Add New Student';
+    var creds = document.getElementById('studentCreds'); if (creds) creds.style.display = 'none';
+    window._editingStudentId = null; window._editingStudentSid = null;
+    window._hasFeeSetup = false;
+    resetStudentPhoto();
+    resetStudentDocuments();
+  };
+  var firstName = document.getElementById('studentFirstName').value.trim();
+  var lastName = document.getElementById('studentLastName').value.trim();
+  var name = [firstName, lastName].filter(Boolean).join(' ');
+  var cls = document.getElementById('studentClass').value;
+  var parent = document.getElementById('parentName').value.trim();
+  var contact = document.getElementById('contactNumber').value.trim();
+  var email = (document.getElementById('studentEmail')||{}).value || '';
+  var pw = genPassword(); // portal password is auto-generated; shown after saving
+  var status = (document.getElementById('studentStatus')||{}).value || 'active';
+  if (!firstName) { toast('Please enter the student first name.', true); return; }
+  if (!cls) { toast('Please select a class.', true); return; }
+  if (!parent) { toast('Please enter the father / guardian name.', true); return; }
+  if (!contact) { toast('Please enter a contact number.', true); return; }
+  if (email && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email.trim())) { toast('Please enter a valid email address, or leave it blank.', true); return; }
+  var profile = readStudentProfile();
+  if (profile.session && !/^\d{4}-\d{4}$/.test(profile.session)) { toast('Session must look like 2026-2027.', true); return; }
+  if (profile.dob && new Date(profile.dob) > new Date()) { toast('Date of birth cannot be in the future.', true); return; }
+  // Edit mode: update the existing student instead of creating a new one.
+  if (window._editingStudentId) {
+    setSaving(true);
+    try {
+      await api('/students/' + encodeURIComponent(window._editingStudentId), { method:'PUT', body: JSON.stringify(Object.assign({ name:name, first_name:firstName, last_name:lastName || null, class:cls, parent_name:parent, contact:contact, email:email||null, status:status }, profile)) });
+      // Save the monthly fee setup too (so existing students can get one),
+      // then generate this month's challan at once — the same as creating
+      // a student does. If a challan already exists for this month the
+      // server says so, and that is fine, not an error.
+      try {
+        var fs = readFeeSetup();
+        if (fs.total > 0 || window._hasFeeSetup) {
+          var feeSaved = await saveFeeSetup(window._editingStudentId, fs);
+          if (feeSaved) {
+            try {
+              var g2 = await api('/fees/generate', { method: 'POST', body: JSON.stringify({ student_id: window._editingStudentId }) });
+              var ch2 = g2.data || g2;
+              if (ch2 && ch2.challan_no) toast("This month's challan generated: " + ch2.challan_no + '.');
+            } catch (e3) { if (!/already exists/.test(e3.message || '')) toast('Monthly fee saved, but the challan could not be generated: ' + e3.message, true); }
+          }
+        }
+      } catch(e2) { toast('Student updated, but the monthly fee could not be saved: ' + e2.message, true); }
+      toast('Student updated.');
+      closeAndReset();
+      if (typeof displayStudents === 'function') displayStudents();
+    } catch(e){ toast(e.message, true); } finally { setSaving(false); }
+    return;
+  }
+  var feeSetup = readFeeSetup();
+  if (!feeSetup.tuition_fee || feeSetup.tuition_fee <= 0) { toast('Enter the monthly tuition fee.', true); return; }
+  setSaving(true);
+  try {
+    var r = await api('/students', { method:'POST', body: JSON.stringify(Object.assign({ name:name, first_name:firstName, last_name:lastName || null, class:cls, parent_name:parent, contact:contact, email:email||undefined, status:status }, profile)) });
+    var created = r.data || r;
+    var sid = created.student_id || created.studentId || '';
+    // Create the student portal login: username = student_id (e.g. ST001)
+    var credsNote = 'Roll number ' + (created.roll_no || '') + ' assigned. Give this username and auto-generated password to the student — they sign in at /student/login.html and must change the password on first sign-in.';
+    try {
+      var loginEmail = (email || (sid ? sid.toLowerCase() + '@student.littleangel.school' : ''));
+      await api('/auth/users', { method:'POST', body: JSON.stringify({ username: sid, email: loginEmail, password: pw, role: 'student', name: name, ref_id: sid }) });
+      toast('Student added and portal login created.');
+    } catch(e2) {
+      toast('Student added, but portal login failed: ' + e2.message, true);
+      credsNote = 'Portal login was NOT created: ' + e2.message;
+    }
+    closeAndReset();
+    if (typeof displayStudents === 'function') displayStudents();
+    showCredentialsModal(sid, pw, credsNote);
+    // ID card actions right after admission.
+    var cardActs = document.getElementById('lasCredsModal-actions');
+    if (cardActs && sid) { cardActs.style.flexWrap = 'wrap';
+      var viewCardBtn = document.createElement('button');
+      viewCardBtn.type = 'button'; viewCardBtn.className = 'btn btn-outline-danger'; viewCardBtn.textContent = 'View ID Card';
+      viewCardBtn.addEventListener('click', function () { window.open('/coordinator/student-card.html?id=' + encodeURIComponent(sid), '_blank'); });
+      cardActs.appendChild(viewCardBtn);
+      var printCardBtn = document.createElement('button');
+      printCardBtn.type = 'button'; printCardBtn.className = 'btn btn-danger'; printCardBtn.textContent = 'Print ID Card';
+      printCardBtn.addEventListener('click', function () { window.open('/coordinator/student-card.html?id=' + encodeURIComponent(sid) + '&print=1', '_blank'); });
+      cardActs.appendChild(printCardBtn);
+    }
+    // Monthly fee: save the setup, then generate this month's challan at once.
+    var challan = null;
+    try {
+      await saveFeeSetup(sid, feeSetup);
+      var g = await api('/fees/generate', { method: 'POST', body: JSON.stringify({ student_id: sid }) });
+      challan = g.data || g;
+    } catch (e2) { toast('Login created, but the first challan could not be generated: ' + e2.message, true); }
+    if (challan) {
+      var cb = document.getElementById('lasCredsModal-body');
+      if (cb) cb.insertAdjacentHTML('beforeend', '<p class="mb-0">First fee challan generated: <strong>' + esc(challan.challan_no || '') + '</strong> — ' + esc(challan.month || '') + ' ' + esc(challan.year || '') + ', PKR ' + Number(challan.total_amount || 0).toLocaleString() + ', due ' + esc(fmtDate(challan.due_date)) + '.</p>');
+      var acts = document.getElementById('lasCredsModal-actions');
+      if (acts) {
+        var vb = document.createElement('button');
+        vb.type = 'button'; vb.className = 'btn btn-primary'; vb.textContent = 'View Challan';
+        vb.addEventListener('click', function () { window.open('/student/challan.html?id=' + challan.fee_id, '_blank'); });
+        acts.appendChild(vb);
+      }
+    }
+  } catch(e){ toast(e.message, true); } finally { setSaving(false); }
+};
+window.resetStudentPassword = async function(username){ await resetUserPassword(username, 'student ' + username); };
+// View / Edit student with real data — replaces the old alert-only versions.
+function studentDocumentsHtml(documents) {
+  var docs = [];
+  try { docs = Array.isArray(documents) ? documents : (documents ? JSON.parse(documents) : []); } catch (e) { docs = []; }
+  docs = docs.filter(function (d) { return d && /^data:(image\/(jpeg|png|webp)|application\/pdf);base64,/.test(d.data_url || ''); });
+  if (!docs.length) return '<span class="detail-empty">No documents</span>';
+  return '<ul class="detail-documents">'
+    + docs.map(function (d) {
+        return '<li><i class="fas ' + (d.type === 'application/pdf' ? 'fa-file-pdf' : 'fa-file-image') + '"></i>'
+          + '<a href="' + d.data_url + '" download="' + esc(d.name || 'document') + '">' + esc(d.name || 'Document') + '</a></li>';
+      }).join('')
+    + '</ul>';
+}
+// ---- Student Details (View) modal — professional section layout matching
+// the create form panels. Create/Edit modal is untouched. ----
+function detailItem(label, value, wide) {
+  var v = (value === null || value === undefined || String(value).trim() === '')
+    ? '<span class="detail-empty">—</span>' : esc(value);
+  return '<div class="detail-item' + (wide ? ' detail-item-wide' : '') + '">'
+    + '<span class="detail-label">' + esc(label) + '</span>'
+    + '<span class="detail-value">' + v + '</span></div>';
+}
+function detailSection(letter, icon, title, subtitle, itemsHtml) {
+  return '<div class="form-section detail-section">'
+    + '<div class="form-section-header">'
+    + '<span class="form-section-badge">' + letter + '</span>'
+    + '<span class="form-section-icon"><i class="fas ' + icon + '"></i></span>'
+    + '<span class="form-section-heading">'
+    + '<h6 class="form-section-title">' + letter + '. ' + esc(title) + '</h6>'
+    + '<small class="form-section-subtitle">' + esc(subtitle) + '</small>'
+    + '</span></div>'
+    + '<div class="form-section-body"><div class="detail-grid">' + itemsHtml + '</div></div>'
+    + '</div>';
+}
+function detailDate(value) {
+  if (!value) return '';
+  var d = String(value).slice(0, 10);
+  var parts = d.split('-');
+  return parts.length === 3 ? parts[2] + '/' + parts[1] + '/' + parts[0] : d;
+}
+window.viewStudent = async function(id){
+  try {
+    var r = await api('/students/' + encodeURIComponent(id));
+    var st = r.data || r;
+    var m = document.getElementById('viewStudentModal');
+    if (!m) {
+      m = document.createElement('div');
+      m.className = 'modal fade student-detail-modal'; m.id = 'viewStudentModal'; m.tabIndex = -1; m.setAttribute('aria-hidden', 'true');
+      m.innerHTML = '<div class="modal-dialog"><div class="modal-content">'
+        + '<div class="modal-header"><h5 class="modal-title text-black">Student Details</h5>'
+        + '<button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal" aria-label="Close"></button></div>'
+        + '<div class="modal-body" id="viewStudentBody"></div>'
+        + '<div class="modal-footer" id="viewStudentFooter"></div>'
+        + '</div></div>';
+      document.body.appendChild(m);
+    }
+    var fullName = st.name || [st.first_name, st.last_name].filter(Boolean).join(' ') || 'Student';
+    var initials = fullName.trim().split(/\s+/).filter(Boolean).slice(0, 2)
+      .map(function (w) { return w.charAt(0).toUpperCase(); }).join('') || 'S';
+    var photoOk = /^data:image\/(jpeg|png|webp|gif);base64,/.test(st.photo || '');
+    var status = String(st.status || '').toLowerCase();
+    var statusLabel = status ? status.charAt(0).toUpperCase() + status.slice(1) : '—';
+    var hero = '<div class="detail-hero">'
+      + (photoOk
+          ? '<img class="detail-hero-photo" src="' + st.photo + '" alt="">'
+          : '<span class="detail-hero-photo detail-hero-initials">' + esc(initials) + '</span>')
+      + '<div class="detail-hero-main">'
+      + '<h4 class="detail-hero-name">' + esc(fullName) + '</h4>'
+      + '<div class="detail-chips">'
+      + '<span class="detail-chip"><i class="fas fa-chalkboard"></i>Class ' + esc(st.class || '—') + '</span>'
+      + '<span class="detail-chip"><i class="fas fa-hashtag"></i>Roll ' + esc(st.roll_no || '—') + '</span>'
+      + '<span class="detail-chip"><i class="fas fa-id-badge"></i>' + esc(st.student_id || '—') + '</span>'
+      + '<span class="detail-chip ' + (status === 'active' ? 'detail-chip-active' : 'detail-chip-inactive') + '">'
+      + '<i class="fas fa-circle"></i>' + esc(statusLabel) + '</span>'
+      + '</div></div></div>';
+    var personal = detailItem('Gender', st.gender)
+      + detailItem('Date of Birth', detailDate(st.dob))
+      + detailItem('Father / Guardian Name', st.parent_name)
+      + detailItem('Mother Name', st.mother_name)
+      + detailItem('Contact Number', st.contact)
+      + detailItem('Email Address', st.email)
+      + detailItem('Residential Address', st.address, true)
+      + detailItem('B-Form Number', st.b_form_number)
+      + detailItem('Session', st.session)
+      + detailItem('Admission Date', detailDate(st.admission_date))
+      + '<div class="detail-item detail-item-wide"><span class="detail-label">Documents</span>'
+      + '<span class="detail-value">' + studentDocumentsHtml(st.documents) + '</span></div>';
+    var emergency = detailItem('Emergency Contact Name', st.emergency_contact_name)
+      + detailItem('Emergency Contact Number', st.emergency_contact)
+      + detailItem('Emergency Contact Address', st.emergency_contact_address, true);
+    var pickup = detailItem('Pickup Person Full Name', st.pickup_person_name)
+      + detailItem('Pickup Person Contact Number', st.pickup_person_contact);
+    var admin = detailItem('Status', statusLabel === '—' ? '' : statusLabel)
+      + detailItem('Notes', st.notes, true);
+    document.getElementById('viewStudentBody').innerHTML = hero
+      + detailSection('A', 'fa-user-graduate', 'Personal Information', 'Student & family details', personal)
+      + detailSection('B', 'fa-kit-medical', 'Emergency Information', 'Who to call in an emergency', emergency)
+      + detailSection('C', 'fa-hand-holding-heart', 'Pickup Information', 'Who may collect the student', pickup)
+      + detailSection('D', 'fa-lock', 'Admin Use Only', 'Office use — status & notes', admin);
+    document.getElementById('viewStudentFooter').innerHTML =
+      '<button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Close</button>'
+      + '<a class="btn btn-danger" target="_blank" href="/coordinator/student-card.html?id='
+      + encodeURIComponent(st.student_id || '') + '"><i class="fas fa-id-card me-1"></i>View ID Card</a>';
+    new bootstrap.Modal(m).show();
+  } catch(e){ toast(e.message, true); }
+};
+window.editStudent = async function(id){
+  try {
+    var r = await api('/students/' + encodeURIComponent(id));
+    var st = r.data || r;
+    window._editingStudentId = st.student_id || id;
+    window._editingStudentSid = st.student_id || id;
+    var nameParts = String(st.name || '').trim().split(/\s+/).filter(Boolean);
+    document.getElementById('studentFirstName').value = st.first_name || nameParts[0] || '';
+    document.getElementById('studentLastName').value = st.last_name || nameParts.slice(1).join(' ') || '';
+    document.getElementById('studentClass').value = st.class || '';
+    document.getElementById('rollNumber').value = st.roll_no || '';
+    document.getElementById('parentName').value = st.parent_name || '';
+    document.getElementById('contactNumber').value = st.contact || '';
+    document.getElementById('studentEmail').value = st.email || '';
+    document.getElementById('studentStatus').value = st.status || 'active';
+    var setVal = function (id, v) { var el = document.getElementById(id); if (el) el.value = v || ''; };
+    setVal('studentGender', st.gender || 'Male');
+    setVal('studentDob', st.dob ? String(st.dob).slice(0, 10) : '');
+    setVal('studentSession', st.session || currentSession());
+    setVal('admissionDate', st.admission_date ? String(st.admission_date).slice(0, 10) : '');
+    setVal('motherName', st.mother_name || '');
+    setVal('emergencyContact', st.emergency_contact || '');
+    setVal('studentAddress', st.address || '');
+    setVal('bFormNumber', st.b_form_number || '');
+    setVal('emergencyContactName', st.emergency_contact_name || '');
+    setVal('emergencyContactAddress', st.emergency_contact_address || '');
+    setVal('pickupPersonName', st.pickup_person_name || '');
+    setVal('pickupPersonContact', st.pickup_person_contact || '');
+    setVal('studentNotes', st.notes || '');
+    try { window._studentDocuments = Array.isArray(st.documents) ? st.documents : (st.documents ? JSON.parse(st.documents) : []); }
+    catch (e) { window._studentDocuments = []; }
+    var docFile = document.getElementById('studentDocuments'); if (docFile) docFile.value = '';
+    renderStudentDocuments();
+    window._studentPhotoDataUrl = st.photo || null;
+    var photoFile = document.getElementById('studentPhoto'); if (photoFile) photoFile.value = '';
+    setPhotoPreview(st.photo || null);
+    var creds = document.getElementById('studentCreds'); if (creds) creds.style.display = 'none';
+    var titleEl = document.querySelector('#addStudentModal .modal-title');
+    if (titleEl) titleEl.textContent = 'Edit Student';
+    // Pre-fill the monthly fee from the student's fee setup (if any).
+    window._hasFeeSetup = false;
+    var setFee = function (id, v) { var el = document.getElementById(id); if (el) el.value = (v === null || v === undefined) ? '' : v; };
+    try {
+      var fr = await api('/fees/setup/' + encodeURIComponent(st.student_id || id));
+      var fs = fr.data || fr;
+      window._hasFeeSetup = true;
+      setFee('feeTuition', fs.tuition_fee);
+    } catch (e) { setFee('feeTuition', ''); }
+    new bootstrap.Modal(document.getElementById('addStudentModal')).show();
+  } catch(e){ toast(e.message, true); }
+};
+window.deleteStudent = async function(id){
+  if (!(await showConfirmModal('Delete student', 'Delete this student? This cannot be undone.'))) return;
+  try { await api('/students/'+encodeURIComponent(id), { method:'DELETE' }); toast('Student deleted.'); if (typeof displayStudents==='function') displayStudents(); } catch(e){ toast(e.message, true); }
+};
+window.toggleStatus = async function(id){
+  try { await api('/students/'+encodeURIComponent(id)+'/toggle-status', { method:'PUT' }); if (typeof displayStudents==='function') displayStudents(); } catch(e){ toast(e.message, true); }
+};
+(function(){
+  if (!requireAuth()) return;
+  var user = guardRole(['coordinator']); if (!user) return;
+  fillUser();
+  // Class filters list the real classes from the database, not hardcoded names.
+  apiList('/classes?limit=100').then(function (cls) {
+    var opts = cls.map(function (c) { return '<option value="' + esc(c.class_name) + '">' + esc(c.class_name) + '</option>'; }).join('');
+    var cf = document.getElementById('classFilter');
+    if (cf) cf.innerHTML = '<option value="">All Classes</option>' + opts;
+    var sc = document.getElementById('studentClass');
+    if (sc) sc.innerHTML = '<option value="">Select Class</option>' + opts;
+  }).catch(function () {});
+})();
+
+</script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/gsap.min.js"></script>
+<script src="/js/portal-animations.js"></script>
+</body>
+</html>

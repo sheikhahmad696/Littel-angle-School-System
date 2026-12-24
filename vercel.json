@@ -28,6 +28,10 @@
       "src": "/teacher"
     },
     {
+      "dest": "/public/coordinator/coordinator-dashboard.html",
+      "src": "/coordinator"
+    },
+    {
       "dest": "/public/student/student-dashboard.html",
       "src": "/student"
     },

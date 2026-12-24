@@ -119,7 +119,7 @@ function cronOrAdmin(req, res, next) {
     req.user = { role: 'admin', cron: true };
     return next();
   }
-  return verifyToken(req, res, () => checkRole('admin')(req, res, next));
+  return verifyToken(req, res, () => checkRole('admin', 'coordinator')(req, res, next));
 }
 
 const router = express.Router();
@@ -239,7 +239,7 @@ router.get('/preview', asyncHandler(async (req, res) => {
 // Only tuition_fee is accepted and stored. Any other fee fields sent by an
 // old client are ignored (not an error, not stored). The other columns stay
 // in the table with their old values untouched — they are simply unused now.
-router.post('/setup', checkRole('admin'), asyncHandler(async (req, res) => {
+router.post('/setup', checkRole('admin', 'coordinator'), asyncHandler(async (req, res) => {
   const b = req.body || {};
   const missing = requireFields(b, ['student_id']);
   if (missing) return fail(res, 400, missing);
@@ -280,7 +280,7 @@ router.get('/setup/:student_id', asyncHandler(async (req, res) => {
 }));
 
 // --- Generate one challan (used when a student is created) ---
-router.post('/generate', checkRole('admin'), asyncHandler(async (req, res) => {
+router.post('/generate', checkRole('admin', 'coordinator'), asyncHandler(async (req, res) => {
   const b = req.body || {};
   const missing = requireFields(b, ['student_id']);
   if (missing) return fail(res, 400, missing);
@@ -299,7 +299,7 @@ router.get('/structure/list', asyncHandler(async (req, res) => {
   const { rows } = await db.query('SELECT * FROM fee_structure ORDER BY year DESC, class_name');
   return ok(res, rows);
 }));
-router.post('/structure', checkRole('admin'), asyncHandler(async (req, res) => {
+router.post('/structure', checkRole('admin', 'coordinator'), asyncHandler(async (req, res) => {
   const missing = requireFields(req.body || {}, ['class_name', 'month', 'year', 'amount']);
   if (missing) return fail(res, 400, missing);
   const b = req.body;
@@ -348,7 +348,7 @@ router.get('/:id/challan', asyncHandler(async (req, res) => {
 // tuition + arrears (+ an optional fine the admin typed). Arrears default
 // to the tuition of earlier unpaid months when the client does not send
 // an explicit value. Challan number FV-YY-MM-NNNN like generated ones.
-router.post('/', checkRole('admin'), asyncHandler(async (req, res) => {
+router.post('/', checkRole('admin', 'coordinator'), asyncHandler(async (req, res) => {
   const b = req.body || {};
   const missing = requireFields(b, ['student_id', 'month', 'year']);
   if (missing) return fail(res, 400, missing);
@@ -411,7 +411,7 @@ router.post('/', checkRole('admin'), asyncHandler(async (req, res) => {
 
 // Record a real payment: creates a payment_transactions row and marks the
 // voucher Paid. This is what "record payment" means — not just a status flip.
-router.post('/:id/pay', checkRole('admin'), asyncHandler(async (req, res) => {
+router.post('/:id/pay', checkRole('admin', 'coordinator'), asyncHandler(async (req, res) => {
   const { amount, payment_method, transaction_ref } = req.body || {};
   if (!amount || Number(amount) <= 0) return fail(res, 400, 'A payment amount greater than 0 is required.');
   const fee = await db.query('SELECT * FROM fees WHERE fee_id = $1', [req.params.id]);
@@ -432,7 +432,7 @@ router.get('/:id/payments', asyncHandler(async (req, res) => {
   return ok(res, rows);
 }));
 
-router.put('/:id', checkRole('admin'), asyncHandler(async (req, res) => {
+router.put('/:id', checkRole('admin', 'coordinator'), asyncHandler(async (req, res) => {
   const b = req.body || {};
   const { rowCount } = await db.query(
     `UPDATE fees SET amount = COALESCE($1, amount), fine_amount = COALESCE($2, fine_amount),
@@ -444,7 +444,7 @@ router.put('/:id', checkRole('admin'), asyncHandler(async (req, res) => {
   return ok(res, { message: 'Fee voucher updated successfully.' });
 }));
 
-router.delete('/:id', checkRole('admin'), asyncHandler(async (req, res) => {
+router.delete('/:id', checkRole('admin', 'coordinator'), asyncHandler(async (req, res) => {
   const { rowCount } = await db.query('DELETE FROM fees WHERE fee_id = $1', [req.params.id]);
   if (!rowCount) return fail(res, 404, 'Fee voucher not found.');
   return ok(res, { message: 'Fee voucher deleted successfully.' });

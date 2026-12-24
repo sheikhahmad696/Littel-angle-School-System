@@ -57,7 +57,7 @@ function todayKarachi() {
   return new Intl.DateTimeFormat('en-CA', { timeZone: 'Asia/Karachi' }).format(new Date());
 }
 
-router.post('/scan', checkRole('admin', 'teacher'), asyncHandler(async (req, res) => {
+router.post('/scan', checkRole('admin', 'coordinator', 'teacher'), asyncHandler(async (req, res) => {
   const payload = String((req.body || {}).payload || '').trim();
   if (!payload) return fail(res, 400, 'Scan a student ID card, or type a roll number.');
 
@@ -132,7 +132,7 @@ router.post('/scan', checkRole('admin', 'teacher'), asyncHandler(async (req, res
 }));
 
 // Mark one student's attendance. One row per student per day (unique key).
-router.post('/students', checkRole('admin', 'teacher'), asyncHandler(async (req, res) => {
+router.post('/students', checkRole('admin', 'coordinator', 'teacher'), asyncHandler(async (req, res) => {
   const missing = requireFields(req.body || {}, ['ref_id', 'date', 'status']);
   if (missing) return fail(res, 400, missing);
   const b = req.body;
@@ -153,7 +153,7 @@ router.post('/students', checkRole('admin', 'teacher'), asyncHandler(async (req,
 }));
 
 // Mark a whole class roster for a date in one call.
-router.post('/students/bulk', checkRole('admin', 'teacher'), asyncHandler(async (req, res) => {
+router.post('/students/bulk', checkRole('admin', 'coordinator', 'teacher'), asyncHandler(async (req, res) => {
   const { date, records } = req.body || {};
   if (!date || !Array.isArray(records) || !records.length) return fail(res, 400, 'Provide a date and a records array.');
   const saved = [];
@@ -171,7 +171,7 @@ router.post('/students/bulk', checkRole('admin', 'teacher'), asyncHandler(async 
   return res.status(201).json({ success: true, message: `${saved.length} attendance records saved.`, data: saved });
 }));
 
-router.post('/teachers', checkRole('admin'), asyncHandler(async (req, res) => {
+router.post('/teachers', checkRole('admin', 'coordinator'), asyncHandler(async (req, res) => {
   const missing = requireFields(req.body || {}, ['ref_id', 'date', 'status']);
   if (missing) return fail(res, 400, missing);
   const b = req.body;
@@ -185,26 +185,26 @@ router.post('/teachers', checkRole('admin'), asyncHandler(async (req, res) => {
   return res.status(201).json({ success: true, message: 'Teacher attendance marked successfully.', data: rows[0] });
 }));
 
-router.put('/students/:id', checkRole('admin', 'teacher'), asyncHandler(async (req, res) => {
+router.put('/students/:id', checkRole('admin', 'coordinator', 'teacher'), asyncHandler(async (req, res) => {
   const { rowCount } = await db.query(`UPDATE attendance SET status = COALESCE($1, status), remarks = COALESCE($2, remarks) WHERE attendance_id = $3 AND type='student'`,
     [req.body.status ?? null, req.body.remarks ?? null, req.params.id]);
   if (!rowCount) return fail(res, 404, 'Attendance record not found.');
   return ok(res, { message: 'Attendance updated successfully.' });
 }));
 
-router.delete('/students/:id', checkRole('admin'), asyncHandler(async (req, res) => {
+router.delete('/students/:id', checkRole('admin', 'coordinator'), asyncHandler(async (req, res) => {
   const { rowCount } = await db.query(`DELETE FROM attendance WHERE attendance_id = $1 AND type='student'`, [req.params.id]);
   if (!rowCount) return fail(res, 404, 'Attendance record not found.');
   return ok(res, { message: 'Attendance deleted successfully.' });
 }));
 
-router.put('/teachers/:id', checkRole('admin'), asyncHandler(async (req, res) => {
+router.put('/teachers/:id', checkRole('admin', 'coordinator'), asyncHandler(async (req, res) => {
   const { rowCount } = await db.query(`UPDATE attendance SET status = COALESCE($1, status), remarks = COALESCE($2, remarks) WHERE attendance_id = $3 AND type='teacher'`, [req.body.status ?? null, req.body.remarks ?? null, req.params.id]);
   if (!rowCount) return fail(res, 404, 'Attendance record not found.');
   return ok(res, { message: 'Attendance updated successfully.' });
 }));
 
-router.delete('/teachers/:id', checkRole('admin'), asyncHandler(async (req, res) => {
+router.delete('/teachers/:id', checkRole('admin', 'coordinator'), asyncHandler(async (req, res) => {
   const { rowCount } = await db.query(`DELETE FROM attendance WHERE attendance_id = $1 AND type='teacher'`, [req.params.id]);
   if (!rowCount) return fail(res, 404, 'Attendance record not found.');
   return ok(res, { message: 'Attendance deleted successfully.' });

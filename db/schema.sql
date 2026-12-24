@@ -259,12 +259,43 @@ CREATE TABLE IF NOT EXISTS users (
   username VARCHAR(50) UNIQUE NOT NULL,
   email VARCHAR(100) UNIQUE NOT NULL,
   password VARCHAR(255) NOT NULL,
-  role VARCHAR(20) NOT NULL CHECK (role IN ('admin','teacher','student')),
+  role VARCHAR(20) NOT NULL CHECK (role IN ('admin','coordinator','teacher','student')),
   name VARCHAR(100),
   ref_id VARCHAR(20),
   must_change_password BOOLEAN DEFAULT FALSE,
   last_login TIMESTAMPTZ,
   created_at TIMESTAMPTZ DEFAULT NOW()
+);
+
+-- Coordinators: full operational admin except creating admin/coordinator
+-- accounts (Sofia, 2026-12-24). Profile fields mirror teachers; the linked
+-- login is users.role='coordinator', username = email, ref_id 'C<id>'.
+CREATE TABLE IF NOT EXISTS coordinators (
+  coordinator_id SERIAL PRIMARY KEY,
+  name VARCHAR(100) NOT NULL,
+  first_name VARCHAR(100),
+  last_name VARCHAR(100),
+  guardian_name VARCHAR(100),
+  email VARCHAR(100) UNIQUE NOT NULL,
+  phone VARCHAR(20) NOT NULL,
+  qualification VARCHAR(100),
+  specialization VARCHAR(100),
+  joining_date DATE,
+  salary NUMERIC(10,2) DEFAULT 50000.00,
+  status VARCHAR(20) DEFAULT 'active' CHECK (status IN ('active','inactive','on-leave')),
+  department VARCHAR(50) DEFAULT 'General',
+  designation VARCHAR(100),
+  address TEXT,
+  gender VARCHAR(10) DEFAULT 'Male' CHECK (gender IN ('Male','Female','Other')),
+  cnic VARCHAR(30),
+  photo TEXT,
+  documents TEXT,
+  emergency_contact VARCHAR(50),
+  emergency_contact_name VARCHAR(100),
+  emergency_contact_address TEXT,
+  notes TEXT,
+  created_at TIMESTAMPTZ DEFAULT NOW(),
+  updated_at TIMESTAMPTZ DEFAULT NOW()
 );
 
 CREATE TABLE IF NOT EXISTS events (

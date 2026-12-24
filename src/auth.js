@@ -67,4 +67,11 @@ function scopeStudent(req, res, next) {
   return next();
 }
 
-module.exports = { hashPassword, verifyPassword, signToken, verifyToken, checkRole, scopeStudent };
+// Coordinator = full operational admin (Sofia, 2026-12-24): every admin-only
+// operational route accepts admin OR coordinator. The only exceptions are
+// coordinator management and user/admin creation, which stay admin-only.
+const requireRole = checkRole;
+const isAdminOrCoordinator = (req) => !!(req.user && ['admin', 'coordinator'].includes(req.user.role));
+const requireAdminOrCoordinator = checkRole('admin', 'coordinator');
+
+module.exports = { hashPassword, verifyPassword, signToken, verifyToken, checkRole, requireRole, isAdminOrCoordinator, requireAdminOrCoordinator, scopeStudent };

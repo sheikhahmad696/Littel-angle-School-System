@@ -36,7 +36,7 @@ body{background:#0f172a;min-height:100vh;display:flex;align-items:center;justify
 <div>
 <div class="d-flex align-items-center gap-3 mb-4"><div style="width:48px;height:48px;background:linear-gradient(135deg,#e31b23,#b01018);border-radius:12px;display:flex;align-items:center;justify-content:center;font-size:24px"><i class="fas fa-graduation-cap"></i></div><div><div style="font-size:21px;font-weight:800">The Little Angel <span style="color:#e31b23">School</span></div><div style="font-size:13px;color:#94a3b8">Educational Excellence &bull; Est. 2010</div></div></div>
 <h2 style="font-size:30px;font-weight:800;line-height:1.25;margin:36px 0 14px">Empowering Minds, Shaping Tomorrow</h2>
-<p style="color:#94a3b8;font-size:15px;line-height:1.6">Welcome to the unified digital portal for students, teachers, and administrators. Access grades, attendance, curriculum, and institutional management.</p>
+<p style="color:#94a3b8;font-size:15px;line-height:1.6">Welcome to the unified digital portal for students, teachers, coordinators, and administrators. Access grades, attendance, curriculum, and institutional management.</p>
 <div class="mt-4">
 <div class="d-flex gap-3 align-items-center p-3 mb-2 rounded-3" style="background:rgba(255,255,255,.04);border:1px solid rgba(255,255,255,.06)"><i class="fas fa-award" style="color:#f87171"></i> Real-Time Academic Reports &amp; Transcripts</div>
 <div class="d-flex gap-3 align-items-center p-3 mb-2 rounded-3" style="background:rgba(255,255,255,.04);border:1px solid rgba(255,255,255,.06)"><i class="fas fa-calendar-check" style="color:#60a5fa"></i> Automated Attendance &amp; Timetable Tracking</div>
@@ -51,6 +51,7 @@ body{background:#0f172a;min-height:100vh;display:flex;align-items:center;justify
 <div class="role-selector">
 <button type="button" class="role-btn active" id="btnStudent" onclick="selectRole('student')"><i class="fas fa-user-graduate"></i> Student</button>
 <button type="button" class="role-btn" id="btnTeacher" onclick="selectRole('teacher')"><i class="fas fa-chalkboard-teacher"></i> Teacher</button>
+<button type="button" class="role-btn" id="btnCoordinator" onclick="selectRole('coordinator')"><i class="fas fa-user-tie"></i> Coordinator</button>
 <button type="button" class="role-btn" id="btnAdmin" onclick="selectRole('admin')"><i class="fas fa-user-shield"></i> Admin</button>
 </div>
 <div class="error-box" id="errorBox"></div>
@@ -95,10 +96,12 @@ function selectRole(role) {
   currentRole = role;
   document.getElementById('btnStudent').classList.toggle('active', role === 'student');
   document.getElementById('btnTeacher').classList.toggle('active', role === 'teacher');
+  document.getElementById('btnCoordinator').classList.toggle('active', role === 'coordinator');
   document.getElementById('btnAdmin').classList.toggle('active', role === 'admin');
   const lbl = document.getElementById('lblIdentifier'), input = document.getElementById('username');
   if (role === 'student') { lbl.textContent = 'Roll Number / Username'; input.placeholder = 'e.g. your username or email'; }
   if (role === 'teacher') { lbl.textContent = 'Teacher ID / Email'; input.placeholder = 'e.g. your email'; }
+  if (role === 'coordinator') { lbl.textContent = 'Coordinator Email'; input.placeholder = 'e.g. your email'; }
   if (role === 'admin') { lbl.textContent = 'Administrator ID'; input.placeholder = 'e.g. your email'; }
 }
 function togglePassword() {
@@ -151,7 +154,7 @@ document.getElementById('changePwForm').addEventListener('submit', async (e) => 
 (function () {
   const params = new URLSearchParams(location.search);
   const role = params.get('role');
-  if (role && ['student', 'teacher', 'admin'].includes(role.toLowerCase())) selectRole(role.toLowerCase());
+  if (role && ['student', 'teacher', 'coordinator', 'admin'].includes(role.toLowerCase())) selectRole(role.toLowerCase());
   try {
     const canvas = document.getElementById('bg');
     const renderer = new THREE.WebGLRenderer({ canvas, alpha: true });

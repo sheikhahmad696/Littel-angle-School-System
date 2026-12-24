@@ -192,8 +192,12 @@ router.get('/:id', asyncHandler(async (req, res) => {
   return ok(res, rows[0]);
 }));
 
-router.post('/', checkRole('admin'), asyncHandler(async (req, res) => {
+router.post('/', checkRole('admin', 'coordinator'), asyncHandler(async (req, res) => {
   const b = req.body || {};
+  // A coordinator may create teachers, but never an admin/coordinator login.
+  if (req.user.role !== 'admin' && b.role && ['admin', 'coordinator'].includes(String(b.role).toLowerCase())) {
+    return fail(res, 403, 'Only an admin can create an admin or coordinator account.');
+  }
   const invalid = validateTeacher(b, { creating: true });
   if (invalid) return fail(res, 400, invalid);
   const nameParts = normalizeName(b);
@@ -242,7 +246,7 @@ router.post('/', checkRole('admin'), asyncHandler(async (req, res) => {
   return res.status(201).json({ success: true, message: 'Teacher added successfully.', data });
 }));
 
-router.put('/:id', checkRole('admin'), asyncHandler(async (req, res) => {
+router.put('/:id', checkRole('admin', 'coordinator'), asyncHandler(async (req, res) => {
   const b = { ...(req.body || {}) };
   const invalid = validateTeacher(b, { creating: false });
   if (invalid) return fail(res, 400, invalid);
@@ -252,6 +256,16 @@ router.put('/:id', checkRole('admin'), asyncHandler(async (req, res) => {
 
   const newRole = b.role !== undefined ? String(b.role).toLowerCase() : (existing.role || 'teacher');
   const login = await findLogin(existing);
+  // A coordinator may edit ordinary teachers, but cannot promote one to
+  // admin/coordinator, nor edit (incl. password-reset) a teacher who holds
+  // an admin/coordinator role or login — that would be a takeover path.
+  if (req.user.role !== 'admin' && (
+    ['admin', 'coordinator'].includes(newRole) && b.role !== undefined ||
+    ['admin', 'coordinator'].includes(String(existing.role || '').toLowerCase()) ||
+    (login && ['admin', 'coordinator'].includes(login.role))
+  )) {
+    return fail(res, 403, 'Only an admin can manage admin or coordinator accounts.');
+  }
   // Last-admin guard: demoting the only admin login would lock Sofia out.
   if (login && login.role === 'admin' && loginRoleFor(newRole) !== 'admin' && (await adminCount()) <= 1) {
     return fail(res, 400, 'This is the only admin login, so its role cannot be changed. Make another teacher Admin first.');
@@ -320,11 +334,17 @@ router.put('/:id', checkRole('admin'), asyncHandler(async (req, res) => {
   return ok(res, { message: 'Teacher updated successfully.', teacher: rows[0] });
 }));
 
-router.delete('/:id', checkRole('admin'), asyncHandler(async (req, res) => {
+router.delete('/:id', checkRole('admin', 'coordinator'), asyncHandler(async (req, res) => {
   const { rows } = await db.query('SELECT * FROM teachers WHERE teacher_id = $1', [req.params.id]);
   const existing = rows[0];
   if (!existing) return fail(res, 404, 'Teacher not found.');
   const login = await findLogin(existing);
+  if (req.user.role !== 'admin' && (
+    ['admin', 'coordinator'].includes(String(existing.role || '').toLowerCase()) ||
+    (login && ['admin', 'coordinator'].includes(login.role))
+  )) {
+    return fail(res, 403, 'Only an admin can manage admin or coordinator accounts.');
+  }
   if (login && login.role === 'admin' && (await adminCount()) <= 1) {
     return fail(res, 400, 'This teacher holds the only admin login, so it cannot be deleted. Make another teacher Admin first.');
   }

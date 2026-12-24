@@ -1,0 +1,2391 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>The Little Angel School | Coordinator Management</title>
+
+<!-- Bootstrap 5 -->
+<link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet">
+
+<!-- Font Awesome 6 -->
+<link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.2/css/all.min.css" rel="stylesheet">
+
+<!-- Google Fonts -->
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+
+<!-- ApexCharts -->
+<script src="https://cdn.jsdelivr.net/npm/apexcharts"></script>
+
+<!-- Animate.css -->
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/animate.css/4.1.1/animate.min.css"/>
+
+<style>
+:root {
+    --primary-red: #e31b23;
+    --primary-dark-red: #b01018;
+    --primary-light-red: #fee2e2;
+    --secondary-red: #dc2626;
+    --accent-red: #ef4444;
+    --white: #ffffff;
+    --off-white: #f9fafb;
+    --light-gray: #f3f4f6;
+    --border-gray: #e5e7eb;
+    --text-dark: #111827;
+    --text-muted: #6b7280;
+    --text-light: #9ca3af;
+    --shadow-sm: 0 1px 3px rgba(0,0,0,0.05), 0 1px 2px rgba(0,0,0,0.1);
+    --shadow-md: 0 10px 40px -10px rgba(227, 27, 35, 0.2), 0 4px 6px -2px rgba(0,0,0,0.05);
+    --shadow-lg: 0 20px 60px -15px rgba(227, 27, 35, 0.3), 0 10px 25px -5px rgba(0,0,0,0.1);
+    --shadow-hover: 0 25px 50px -12px rgba(227, 27, 35, 0.35);
+    --success-green: #10b981;
+    --warning-orange: #f59e0b;
+    --info-blue: #3b82f6;
+    --gradient-primary: linear-gradient(135deg, #e31b23 0%, #b01018 100%);
+    --gradient-light: linear-gradient(135deg, #fff5f5 0%, #fee2e2 100%);
+    --transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+    
+    --dark-bg: #0f172a;
+    --dark-card: #1e293b;
+    --dark-border: #334155;
+    --dark-text: #e2e8f0;
+    --dark-text-muted: #94a3b8;
+    --dark-hover: #2d3a4f;
+}
+
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+}
+
+body {
+    background-color: var(--off-white);
+    color: var(--text-dark);
+    font-family: 'Inter', sans-serif;
+    transition: background-color 0.3s ease, color 0.3s ease;
+    overflow-x: hidden;
+    line-height: 1.5;
+}
+
+h1, h2, h3, h4, h5, h6 {
+    font-family: 'Plus Jakarta Sans', sans-serif;
+    font-weight: 700;
+    letter-spacing: -0.02em;
+}
+
+/* ==================== SIDEBAR ==================== */
+.admin-sidebar {
+    position: fixed;
+    left: 0;
+    top: 0;
+    height: 100vh;
+    width: 300px;
+    background: var(--gradient-primary);
+    color: white;
+    overflow-y: auto;
+    z-index: 1000;
+    transition: all 0.4s cubic-bezier(0.4, 0, 0.2, 1);
+    box-shadow: var(--shadow-lg);
+}
+
+.sidebar-header {
+    padding: 30px 25px;
+    text-align: center;
+    background: rgba(0, 0, 0, 0.1);
+    backdrop-filter: blur(10px);
+    border-bottom: 1px solid rgba(255,255,255,0.1);
+    position: relative;
+}
+
+.sidebar-header::after {
+    content: '';
+    position: absolute;
+    bottom: -1px;
+    left: 50%;
+    transform: translateX(-50%);
+    width: 50px;
+    height: 3px;
+    background: white;
+    border-radius: 3px;
+}
+
+.profile-upload {
+    position: relative;
+    display: inline-block;
+    margin-bottom: 15px;
+}
+
+.profile-upload img {
+    width: 100px;
+    height: 100px;
+    border-radius: 20px;
+    border: 4px solid rgba(255,255,255,0.3);
+    object-fit: cover;
+    box-shadow: var(--shadow-lg);
+    transition: var(--transition);
+}
+
+.profile-upload img:hover {
+    transform: scale(1.05);
+    border-color: white;
+}
+
+.profile-upload input {
+    display: none;
+}
+
+.profile-upload label {
+    position: absolute;
+    bottom: 5px;
+    right: 5px;
+    background: var(--gradient-primary);
+    width: 32px;
+    height: 32px;
+    border-radius: 10px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+    border: 2px solid white;
+    transition: var(--transition);
+    box-shadow: var(--shadow-md);
+}
+
+.profile-upload label:hover {
+    transform: scale(1.1) rotate(90deg);
+    background: var(--primary-dark-red);
+}
+
+.sidebar-menu {
+    padding: 20px 15px;
+}
+
+.sidebar-menu-item {
+    padding: 12px 20px;
+    color: white;
+    display: flex;
+    align-items: center;
+    gap: 15px;
+    transition: var(--transition);
+    cursor: pointer;
+    text-decoration: none;
+    font-weight: 500;
+    border-radius: 12px;
+    margin-bottom: 5px;
+    position: relative;
+    overflow: hidden;
+}
+
+.sidebar-menu-item::before {
+    content: '';
+    position: absolute;
+    left: 0;
+    top: 0;
+    height: 100%;
+    width: 0;
+    background: rgba(255,255,255,0.1);
+    transition: var(--transition);
+    z-index: -1;
+}
+
+.sidebar-menu-item:hover::before {
+    width: 100%;
+}
+
+.sidebar-menu-item:hover {
+    padding-left: 25px;
+}
+
+.sidebar-menu-item.active {
+    background: rgba(255,255,255,0.15);
+    backdrop-filter: blur(10px);
+    box-shadow: 0 4px 15px rgba(0,0,0,0.1);
+}
+
+.sidebar-menu-item i {
+    width: 22px;
+    font-size: 18px;
+}
+
+.nxl-hasmenu {
+    position: relative;
+}
+
+.nxl-submenu {
+    list-style: none;
+    padding-left: 57px;
+    margin: 0;
+    max-height: 0;
+    overflow: hidden;
+    transition: max-height 0.4s ease;
+    background: rgba(0, 0, 0, 0.1);
+    border-radius: 12px;
+}
+
+.nxl-hasmenu.open + .nxl-submenu {
+    max-height: 600px;
+    padding: 10px 0 10px 57px;
+}
+
+.nxl-submenu .nxl-item {
+    padding: 8px 0;
+}
+
+.nxl-submenu .nxl-link {
+    color: white;
+    text-decoration: none;
+    font-size: 14px;
+    display: block;
+    opacity: 0.8;
+    transition: var(--transition);
+    position: relative;
+}
+
+.nxl-submenu .nxl-link::before {
+    content: '•';
+    position: absolute;
+    left: -15px;
+    color: white;
+    opacity: 0;
+    transition: var(--transition);
+}
+
+.nxl-submenu .nxl-link:hover {
+    opacity: 1;
+    padding-left: 5px;
+}
+
+.nxl-submenu .nxl-link:hover::before {
+    opacity: 1;
+    left: -10px;
+}
+
+.sidebar-stats-card {
+    background: rgba(255,255,255,0.1);
+    backdrop-filter: blur(10px);
+    margin: 20px 15px;
+    padding: 20px;
+    border-radius: 20px;
+    border: 1px solid rgba(255,255,255,0.2);
+    box-shadow: 0 8px 32px rgba(0,0,0,0.1);
+}
+
+.sidebar-stats-card h6 {
+    color: white;
+    font-weight: 600;
+    font-size: 14px;
+    letter-spacing: 0.5px;
+    opacity: 0.9;
+}
+
+.sidebar-stats-card .progress {
+    background: rgba(255,255,255,0.2);
+    border-radius: 10px;
+    overflow: hidden;
+}
+
+.sidebar-stats-card .progress-bar {
+    background: linear-gradient(90deg, #ffd700, #ffed4e) !important;
+    border-radius: 10px;
+}
+
+/* ==================== MAIN WRAPPER ==================== */
+.main-wrapper {
+    margin-left: 300px;
+    transition: margin-left 0.4s cubic-bezier(0.4, 0, 0.2, 1);
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
+}
+
+/* ==================== HEADER ==================== */
+.header {
+    background: var(--white);
+    padding: 20px 30px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    box-shadow: var(--shadow-sm);
+    position: sticky;
+    top: 0;
+    z-index: 99;
+    backdrop-filter: blur(10px);
+    background: rgba(255,255,255,0.95);
+}
+
+.header-left {
+    display: flex;
+    align-items: center;
+    gap: 20px;
+}
+
+.header-left h4 {
+    background: var(--gradient-primary);
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    font-weight: 800;
+    font-size: 1.5rem;
+    letter-spacing: -0.5px;
+}
+
+.hamburger-menu {
+    width: 45px;
+    height: 45px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    border-radius: 15px;
+    background: var(--light-gray);
+    color: var(--primary-red);
+    cursor: pointer;
+    transition: var(--transition);
+    font-size: 20px;
+}
+
+.hamburger-menu:hover {
+    background: var(--gradient-primary);
+    color: white;
+    transform: scale(1.1);
+    box-shadow: var(--shadow-md);
+}
+
+.header-right {
+    display: flex;
+    align-items: center;
+    gap: 15px;
+}
+
+.header-icon {
+    width: 45px;
+    height: 45px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    border-radius: 15px;
+    background: var(--light-gray);
+    color: var(--text-dark);
+    cursor: pointer;
+    transition: var(--transition);
+    position: relative;
+    font-size: 18px;
+}
+
+.header-icon:hover {
+    background: var(--gradient-primary);
+    color: white;
+    transform: translateY(-3px);
+    box-shadow: var(--shadow-md);
+}
+
+.notification-badge {
+    position: absolute;
+    top: -5px;
+    right: -5px;
+    background: var(--gradient-primary);
+    color: white;
+    font-size: 11px;
+    padding: 3px 6px;
+    border-radius: 10px;
+    min-width: 20px;
+    text-align: center;
+    font-weight: 700;
+    border: 2px solid white;
+}
+
+/* Search Modal */
+.search-modal {
+    display: none;
+    position: fixed;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    background: rgba(0, 0, 0, 0.5);
+    backdrop-filter: blur(5px);
+    z-index: 9999;
+    justify-content: center;
+    align-items: flex-start;
+    padding-top: 100px;
+}
+
+.search-modal.show {
+    display: flex;
+    animation: fadeIn 0.3s ease;
+}
+
+.search-container {
+    background: var(--white);
+    border-radius: 30px;
+    width: 600px;
+    max-width: 90%;
+    box-shadow: var(--shadow-lg);
+    overflow: hidden;
+}
+
+.search-header {
+    padding: 20px 25px;
+    border-bottom: 1px solid var(--border-gray);
+    display: flex;
+    align-items: center;
+    gap: 15px;
+}
+
+.search-header i {
+    color: var(--primary-red);
+    font-size: 20px;
+}
+
+.search-header input {
+    border: none;
+    outline: none;
+    font-size: 16px;
+    width: 100%;
+    background: transparent;
+}
+
+.search-header input::placeholder {
+    color: var(--text-light);
+}
+
+.search-results {
+    max-height: 400px;
+    overflow-y: auto;
+    padding: 15px;
+}
+
+.search-result-item {
+    padding: 15px;
+    border-radius: 15px;
+    transition: var(--transition);
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    gap: 15px;
+}
+
+.search-result-item:hover {
+    background: var(--primary-light-red);
+}
+
+.search-result-icon {
+    width: 40px;
+    height: 40px;
+    background: var(--gradient-light);
+    border-radius: 12px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    color: var(--primary-red);
+}
+
+.search-result-content h6 {
+    margin-bottom: 5px;
+    font-size: 14px;
+}
+
+.search-result-content p {
+    font-size: 12px;
+    color: var(--text-muted);
+    margin: 0;
+}
+
+/* Notifications Dropdown */
+.notifications-dropdown {
+    position: absolute;
+    top: 60px;
+    right: -15px;
+    background: white;
+    border-radius: 24px;
+    box-shadow: var(--shadow-lg);
+    width: 380px;
+    display: none;
+    z-index: 1000;
+    border: none;
+    overflow: hidden;
+    animation: slideIn 0.3s ease;
+}
+
+.notifications-dropdown.show {
+    display: block;
+}
+
+.notifications-header {
+    padding: 20px 25px;
+    background: var(--gradient-light);
+    border-bottom: 1px solid var(--border-gray);
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+}
+
+.notifications-header h6 {
+    margin: 0;
+    font-weight: 700;
+    color: var(--primary-dark-red);
+}
+
+.notifications-header span {
+    background: var(--primary-red);
+    color: white;
+    padding: 3px 12px;
+    border-radius: 20px;
+    font-size: 12px;
+    font-weight: 600;
+}
+
+.notifications-list {
+    max-height: 400px;
+    overflow-y: auto;
+}
+
+.notification-item {
+    padding: 18px 25px;
+    display: flex;
+    gap: 15px;
+    transition: var(--transition);
+    cursor: pointer;
+    border-bottom: 1px solid var(--border-gray);
+}
+
+.notification-item:hover {
+    background: var(--primary-light-red);
+}
+
+.notification-icon {
+    width: 45px;
+    height: 45px;
+    background: var(--gradient-light);
+    border-radius: 15px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    color: var(--primary-red);
+    font-size: 20px;
+    flex-shrink: 0;
+}
+
+.notification-content {
+    flex: 1;
+}
+
+.notification-content h6 {
+    font-size: 14px;
+    margin-bottom: 5px;
+    font-weight: 600;
+}
+
+.notification-content p {
+    font-size: 13px;
+    color: var(--text-muted);
+    margin-bottom: 5px;
+    line-height: 1.4;
+}
+
+.notification-time {
+    font-size: 11px;
+    color: var(--text-light);
+    display: flex;
+    align-items: center;
+    gap: 5px;
+}
+
+.notification-time i {
+    font-size: 10px;
+    color: var(--primary-red);
+}
+
+.notification-item.unread {
+    background: rgba(227, 27, 35, 0.05);
+}
+
+.notification-item.unread .notification-icon {
+    background: var(--primary-red);
+    color: white;
+}
+
+/* User Avatar */
+.user-avatar-container {
+    position: relative;
+    cursor: pointer;
+}
+
+.user-avatar {
+    width: 50px;
+    height: 50px;
+    border-radius: 15px;
+    border: 3px solid transparent;
+    background: var(--gradient-primary);
+    padding: 2px;
+    object-fit: cover;
+    transition: var(--transition);
+}
+
+.user-avatar:hover {
+    transform: scale(1.05);
+    box-shadow: var(--shadow-md);
+}
+
+/* Profile Dropdown */
+.profile-dropdown {
+    position: absolute;
+    top: 70px;
+    right: 0;
+    background: white;
+    border-radius: 20px;
+    box-shadow: var(--shadow-lg);
+    width: 280px;
+    display: none;
+    z-index: 1000;
+    border: none;
+    overflow: hidden;
+    animation: slideIn 0.3s ease;
+}
+
+@keyframes slideIn {
+    from {
+        opacity: 0;
+        transform: translateY(-10px);
+    }
+    to {
+        opacity: 1;
+        transform: translateY(0);
+    }
+}
+
+.profile-dropdown.show {
+    display: block;
+}
+
+.profile-dropdown .dropdown-header {
+    padding: 20px;
+    background: var(--gradient-light);
+    border-bottom: 1px solid var(--border-gray);
+}
+
+.profile-dropdown .dropdown-item {
+    padding: 15px 20px;
+    display: flex;
+    align-items: center;
+    gap: 15px;
+    color: var(--text-dark);
+    text-decoration: none;
+    transition: var(--transition);
+    font-weight: 500;
+}
+
+.profile-dropdown .dropdown-item:hover {
+    background: var(--primary-light-red);
+    color: var(--primary-red);
+    padding-left: 25px;
+}
+
+.profile-dropdown .dropdown-item i {
+    width: 20px;
+    color: var(--primary-red);
+    font-size: 16px;
+}
+
+/* Dark Mode Toggle */
+.dark-toggle {
+    background: var(--light-gray);
+    color: var(--text-dark);
+    border: none;
+    padding: 0;
+    border-radius: 15px;
+    width: 45px;
+    height: 45px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    transition: var(--transition);
+    cursor: pointer;
+    font-size: 18px;
+}
+
+.dark-toggle:hover {
+    background: var(--gradient-primary);
+    color: white;
+    transform: translateY(-3px);
+    box-shadow: var(--shadow-md);
+}
+
+/* Page Header */
+.page-header {
+    background: var(--white);
+    padding: 20px 30px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 15px;
+    border-bottom: 1px solid var(--border-gray);
+}
+
+.page-header h5 {
+    background: var(--gradient-primary);
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    font-weight: 800;
+    font-size: 2rem;
+    margin: 0;
+}
+
+.breadcrumb {
+    margin: 0;
+    background: transparent;
+    padding: 0;
+}
+
+.breadcrumb-item a {
+    color: var(--text-muted);
+    text-decoration: none;
+    transition: var(--transition);
+    font-weight: 500;
+}
+
+.breadcrumb-item a:hover {
+    color: var(--primary-red);
+}
+
+.breadcrumb-item.active {
+    color: var(--primary-red) !important;
+    font-weight: 600;
+}
+
+/* ==================== TEACHER MANAGEMENT STYLES ==================== */
+.coordinator-stat-card {
+    background: var(--white);
+    border-radius: 20px;
+    padding: 25px;
+    transition: var(--transition);
+    border: 1px solid var(--border-gray);
+    position: relative;
+    overflow: hidden;
+    height: 100%;
+    cursor: pointer;
+}
+
+.coordinator-stat-card:hover {
+    transform: translateY(-8px);
+    box-shadow: var(--shadow-lg);
+    border-color: transparent;
+}
+
+.coordinator-stat-icon {
+    width: 60px;
+    height: 60px;
+    background: var(--gradient-light);
+    color: var(--primary-red);
+    border-radius: 18px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 24px;
+    transition: var(--transition);
+}
+
+.coordinator-stat-card:hover .coordinator-stat-icon {
+    background: var(--gradient-primary);
+    color: white;
+    transform: scale(1.1) rotate(5deg);
+}
+
+.management-card {
+    background: var(--white);
+    border-radius: 20px;
+    padding: 20px;
+    transition: var(--transition);
+    border: 1px solid var(--border-gray);
+    height: 100%;
+    text-align: center;
+    cursor: pointer;
+    text-decoration: none;
+    color: inherit;
+    display: block;
+}
+
+.management-card:hover {
+    transform: translateY(-8px);
+    box-shadow: var(--shadow-lg);
+    border-color: transparent;
+}
+
+.management-icon {
+    width: 60px;
+    height: 60px;
+    background: var(--gradient-light);
+    color: var(--primary-red);
+    border-radius: 18px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 24px;
+    margin: 0 auto 15px;
+    transition: var(--transition);
+}
+
+.management-card:hover .management-icon {
+    background: var(--gradient-primary);
+    color: white;
+    transform: scale(1.1) rotate(5deg);
+}
+
+.management-card h6 {
+    font-size: 16px;
+    margin-bottom: 5px;
+    font-weight: 700;
+}
+
+.management-card p {
+    color: var(--text-muted);
+    font-size: 12px;
+    margin: 0;
+}
+
+.filter-section {
+    background: var(--white);
+    border-radius: 20px;
+    padding: 25px;
+    margin-bottom: 25px;
+    border: 1px solid var(--border-gray);
+    transition: var(--transition);
+}
+
+.filter-section:hover {
+    box-shadow: var(--shadow-md);
+}
+
+.form-select, .form-control, .input-group-text {
+    border-radius: 12px;
+    border: 1px solid var(--border-gray);
+    padding: 10px 15px;
+    background: var(--white);
+}
+
+.form-select:focus, .form-control:focus {
+    border-color: var(--primary-red);
+    box-shadow: 0 0 0 3px rgba(227, 27, 35, 0.1);
+    outline: none;
+}
+
+.table-container {
+    background: var(--white);
+    border-radius: 24px;
+    border: 1px solid var(--border-gray);
+    overflow: hidden;
+    transition: var(--transition);
+    margin-bottom: 25px;
+}
+
+.table-container:hover {
+    box-shadow: var(--shadow-md);
+}
+
+.table {
+    margin: 0;
+    width: 100%;
+    border-collapse: collapse;
+}
+
+.table thead th {
+    background: var(--light-gray);
+    color: var(--text-dark);
+    font-weight: 600;
+    font-size: 14px;
+    padding: 18px 20px;
+    border-bottom: 2px solid var(--primary-red);
+    text-align: left;
+    white-space: nowrap;
+}
+
+.table tbody td {
+    padding: 18px 20px;
+    border-bottom: 1px solid var(--border-gray);
+    vertical-align: middle;
+    font-size: 14px;
+}
+
+.table tbody tr {
+    transition: var(--transition);
+}
+
+.table tbody tr:hover {
+    background: var(--primary-light-red);
+}
+
+.coordinator-info {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+}
+
+.coordinator-avatar {
+    width: 48px;
+    height: 48px;
+    border-radius: 12px;
+    background: var(--gradient-light);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    color: var(--primary-red);
+    font-weight: 700;
+    font-size: 18px;
+    flex-shrink: 0;
+}
+
+.coordinator-details {
+    flex: 1;
+}
+
+.coordinator-name {
+    font-weight: 700;
+    color: var(--text-dark);
+    margin-bottom: 4px;
+    font-size: 15px;
+}
+
+.coordinator-id {
+    font-size: 12px;
+    color: var(--text-muted);
+}
+
+.subject-tag {
+    background: var(--gradient-light);
+    color: var(--primary-red);
+    padding: 4px 10px;
+    border-radius: 20px;
+    font-size: 12px;
+    font-weight: 600;
+    display: inline-block;
+    margin: 2px;
+    white-space: nowrap;
+}
+
+.status-badge {
+    padding: 6px 14px;
+    border-radius: 30px;
+    font-size: 12px;
+    font-weight: 600;
+    display: inline-block;
+    white-space: nowrap;
+}
+
+.status-badge.active {
+    background: #d1fae5;
+    color: #065f46;
+}
+
+.status-badge.inactive {
+    background: #fee2e2;
+    color: #b01018;
+}
+
+.status-badge.on-leave {
+    background: #fef3c7;
+    color: #92400e;
+}
+
+.action-icons {
+    display: flex;
+    gap: 5px;
+    flex-wrap: nowrap;
+}
+
+.action-icon {
+    width: 34px;
+    height: 34px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    border-radius: 8px;
+    transition: var(--transition);
+    color: var(--text-muted);
+    background: var(--light-gray);
+    text-decoration: none;
+}
+
+.action-icon:hover {
+    background: var(--primary-red);
+    color: white;
+    transform: scale(1.1);
+}
+
+.salary-info {
+    background: var(--gradient-light);
+    padding: 8px 12px;
+    border-radius: 30px;
+    font-weight: 600;
+    font-size: 13px;
+    color: var(--primary-red);
+    display: inline-block;
+    white-space: nowrap;
+}
+
+.pagination-container {
+    background: var(--white);
+    border-radius: 20px;
+    padding: 15px 25px;
+    border: 1px solid var(--border-gray);
+}
+
+.pagination {
+    margin: 0;
+    gap: 5px;
+}
+
+.pagination .page-link {
+    border: none;
+    color: var(--text-muted);
+    border-radius: 10px;
+    padding: 8px 14px;
+    font-weight: 500;
+    transition: var(--transition);
+    background: transparent;
+}
+
+.pagination .page-item.active .page-link {
+    background: var(--gradient-primary);
+    color: white;
+}
+
+.pagination .page-link:hover {
+    background: var(--primary-light-red);
+    color: var(--primary-red);
+}
+
+.pagination .page-item.disabled .page-link {
+    opacity: 0.5;
+    pointer-events: none;
+}
+
+.footer {
+    background: var(--white);
+    border-top: 1px solid var(--border-gray);
+    padding: 20px 30px;
+    margin-top: 30px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 15px;
+}
+
+.footer p {
+    color: var(--text-muted);
+    font-size: 14px;
+    margin: 0;
+}
+
+.footer a {
+    color: var(--text-muted);
+    text-decoration: none;
+    transition: var(--transition);
+    font-weight: 500;
+    font-size: 14px;
+}
+
+.footer a:hover {
+    color: var(--primary-red);
+}
+
+/* ==================== DARK MODE ==================== */
+body.dark-mode {
+    background: var(--dark-bg);
+    color: var(--dark-text);
+}
+
+body.dark-mode .header,
+body.dark-mode .page-header,
+body.dark-mode .filter-section,
+body.dark-mode .table-container,
+body.dark-mode .pagination-container,
+body.dark-mode .management-card,
+body.dark-mode .coordinator-stat-card,
+body.dark-mode .footer,
+body.dark-mode .profile-dropdown,
+body.dark-mode .notifications-dropdown,
+body.dark-mode .search-container {
+    background: var(--dark-card);
+    border-color: var(--dark-border);
+}
+
+body.dark-mode .header-left h4 {
+    background: var(--gradient-primary);
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+}
+
+body.dark-mode .coordinator-stat-card h3 {
+    color: var(--dark-text);
+}
+
+body.dark-mode .coordinator-stat-card p {
+    color: var(--dark-text-muted);
+}
+
+body.dark-mode .coordinator-stat-icon {
+    background: rgba(227, 27, 35, 0.2);
+    color: var(--primary-red);
+}
+
+body.dark-mode .table thead th {
+    background: var(--dark-bg);
+    color: var(--primary-red);
+    border-bottom-color: var(--primary-red);
+}
+
+body.dark-mode .table tbody td {
+    border-color: var(--dark-border);
+    color: var(--dark-text);
+}
+
+body.dark-mode .table tbody tr {
+    background: var(--dark-card);
+}
+
+body.dark-mode .table tbody tr:hover {
+    background: var(--dark-hover);
+}
+
+body.dark-mode .coordinator-name {
+    color: var(--dark-text);
+}
+
+body.dark-mode .coordinator-id {
+    color: var(--dark-text-muted);
+}
+
+body.dark-mode .coordinator-avatar {
+    background: rgba(227, 27, 35, 0.2);
+    color: var(--primary-red);
+}
+
+body.dark-mode .form-select,
+body.dark-mode .form-control,
+body.dark-mode .input-group-text {
+    background: var(--dark-bg);
+    border-color: var(--dark-border);
+    color: var(--dark-text);
+}
+
+body.dark-mode .form-select option {
+    background: var(--dark-card);
+    color: var(--dark-text);
+}
+
+body.dark-mode .status-badge.active {
+    background: #065f46;
+    color: #d1fae5;
+}
+
+body.dark-mode .status-badge.inactive {
+    background: #991b1b;
+    color: #fee2e2;
+}
+
+body.dark-mode .status-badge.on-leave {
+    background: #92400e;
+    color: #fef3c7;
+}
+
+body.dark-mode .subject-tag {
+    background: rgba(227, 27, 35, 0.2);
+    color: var(--primary-red);
+}
+
+body.dark-mode .salary-info {
+    background: rgba(227, 27, 35, 0.2);
+    color: var(--primary-red);
+}
+
+body.dark-mode .action-icon {
+    background: var(--dark-bg);
+    color: var(--dark-text-muted);
+}
+
+body.dark-mode .action-icon:hover {
+    background: var(--primary-red);
+    color: white;
+}
+
+body.dark-mode .management-card h6 {
+    color: var(--dark-text);
+}
+
+body.dark-mode .management-card p {
+    color: var(--dark-text-muted);
+}
+
+body.dark-mode .management-icon {
+    background: rgba(227, 27, 35, 0.2);
+    color: var(--primary-red);
+}
+
+body.dark-mode .pagination .page-link {
+    color: var(--dark-text-muted);
+    background: transparent;
+}
+
+body.dark-mode .pagination .page-item.active .page-link {
+    background: var(--gradient-primary);
+    color: white;
+}
+
+body.dark-mode .pagination .page-link:hover {
+    background: var(--dark-hover);
+    color: var(--primary-red);
+}
+
+body.dark-mode .header-icon,
+body.dark-mode .dark-toggle,
+body.dark-mode .hamburger-menu {
+    background: var(--dark-bg);
+    color: var(--dark-text);
+}
+
+body.dark-mode .header-icon:hover,
+body.dark-mode .dark-toggle:hover,
+body.dark-mode .hamburger-menu:hover {
+    background: var(--gradient-primary);
+    color: white;
+}
+
+body.dark-mode .search-header {
+    border-bottom-color: var(--dark-border);
+}
+
+body.dark-mode .search-header input {
+    color: var(--dark-text);
+}
+
+body.dark-mode .search-header input::placeholder {
+    color: var(--dark-text-muted);
+}
+
+body.dark-mode .search-result-item:hover {
+    background: var(--dark-hover);
+}
+
+body.dark-mode .notification-item {
+    border-bottom-color: var(--dark-border);
+}
+
+body.dark-mode .notification-item:hover {
+    background: var(--dark-hover);
+}
+
+body.dark-mode .notification-content h6 {
+    color: var(--dark-text);
+}
+
+body.dark-mode .notification-content p {
+    color: var(--dark-text-muted);
+}
+
+body.dark-mode .notification-item.unread {
+    background: rgba(227, 27, 35, 0.15);
+}
+
+body.dark-mode .profile-dropdown .dropdown-header {
+    background: rgba(227, 27, 35, 0.2);
+    border-bottom-color: var(--dark-border);
+}
+
+body.dark-mode .profile-dropdown .dropdown-item {
+    color: var(--dark-text);
+}
+
+body.dark-mode .profile-dropdown .dropdown-item:hover {
+    background: var(--dark-hover);
+    color: var(--primary-red);
+}
+
+/* Animations */
+@keyframes fadeInUp {
+    from {
+        opacity: 0;
+        transform: translateY(20px);
+    }
+    to {
+        opacity: 1;
+        transform: translateY(0);
+    }
+}
+
+@keyframes fadeIn {
+    from {
+        opacity: 0;
+    }
+    to {
+        opacity: 1;
+    }
+}
+
+.fadeInUp {
+    animation: fadeInUp 0.6s ease forwards;
+}
+
+/* Responsive */
+@media (max-width: 1200px) {
+    .admin-sidebar {
+        width: 280px;
+    }
+    .main-wrapper {
+        margin-left: 280px;
+    }
+}
+
+@media (max-width: 992px) {
+    .admin-sidebar {
+        transform: translateX(-100%);
+        width: 300px;
+    }
+    
+    .admin-sidebar.show {
+        transform: translateX(0);
+    }
+    
+    .main-wrapper {
+        margin-left: 0;
+    }
+    
+    .table-container {
+        overflow-x: auto;
+    }
+    
+    .table {
+        min-width: 1200px;
+    }
+}
+
+@media (max-width: 768px) {
+    .header-left h4 {
+        display: none;
+    }
+    
+    .filter-section {
+        padding: 20px;
+    }
+    
+    .management-card {
+        padding: 15px;
+    }
+    
+    .footer {
+        flex-direction: column;
+        text-align: center;
+    }
+}
+
+@media (max-width: 576px) {
+    .header {
+        padding: 15px;
+    }
+    
+    .page-header {
+        padding: 15px;
+        flex-direction: column;
+        align-items: flex-start;
+    }
+    
+    .filter-section .row {
+        gap: 10px;
+    }
+}
+</style>
+<link href="/css/portal-design.css" rel="stylesheet">
+</head>
+<body>
+<script src="/js/app.js"></script>
+<script>
+/* Real-data guard: require a signed-in session, and attach the JWT to every
+   API call made by this page (the original pages called /api without a token). */
+(function(){
+  if (!localStorage.getItem('auth_token')) { window.location.href = '/student/login.html'; return; }
+  var _fetch = window.fetch.bind(window);
+  window.fetch = function(u, o){
+    o = o || {};
+    o.headers = Object.assign({}, o.headers, { Authorization: 'Bearer ' + localStorage.getItem('auth_token') });
+    return _fetch(u, o).then(function(r){
+      if (r.status === 401) { localStorage.removeItem('auth_token'); localStorage.removeItem('current_user'); window.location.href = '/student/login.html'; }
+      return r;
+    });
+  };
+})();
+</script>
+
+
+<!-- Search Modal -->
+<div class="search-modal" id="searchModal">
+    <div class="search-container">
+        <div class="search-header">
+            <i class="fas fa-search"></i>
+            <input type="text" id="searchInput" placeholder="Search coordinators..." autocomplete="off">
+            <button class="btn btn-sm btn-secondary" onclick="closeSearch()" style="padding: 8px 15px;">Close</button>
+        </div>
+        <div class="search-results" id="searchResults">
+            <div class="no-results">
+                <i class="fas fa-search"></i>
+                <p>Type to start searching...</p>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Sidebar -->
+<div class="admin-sidebar" id="sidebar">
+    <div class="sidebar-header">
+        <div class="profile-upload">
+            <img src="https://ui-avatars.com/api/?name=LA&background=e31b23&color=fff&size=100&bold=true" alt="Admin" id="profileImage">
+            <input type="file" id="profileUpload" accept="image/*">
+            <label for="profileUpload" title="Change Profile Picture">
+                <i class="fas fa-camera"></i>
+            </label>
+        </div>
+        <h5 class="text-white mt-2 mb-1"><span data-user-name>Admin</span></h5>
+        <p class="text-white-50 mb-0 small">Super Administrator</p>
+        <p class="text-white-50 small mt-2">
+            <i class="fas fa-calendar me-1"></i> Signed in
+        </p>
+    </div>
+
+    <div class="sidebar-menu">
+        <a href="/admin/admin-dashboard.html" class="sidebar-menu-item">
+            <i class="fas fa-chart-pie"></i>
+            <span>Dashboard</span>
+        </a>
+
+        <!-- Students Dropdown with Icons -->
+        <div class="sidebar-menu-item nxl-hasmenu" onclick="toggleDropdown(event, this)">
+            <i class="fas fa-user-graduate"></i>
+            <span>Students</span>
+            <i class="fas fa-chevron-right nxl-arrow" style="margin-left: auto; font-size: 12px;"></i>
+        </div>
+        <ul class="nxl-submenu">
+            <li class="nxl-item"><a class="nxl-link" href="/admin/students.html"><i class="fas fa-cog me-2"></i>Student Management</a></li>
+            <!-- <li class="nxl-item"><a class="nxl-link" href="/admin/students.html"><i class="fas fa-list me-2"></i>All Students</a></li>
+            <li class="nxl-item"><a class="nxl-link" href="/admin/students.html"><i class="fas fa-user-plus me-2"></i>Add New Student</a></li>
+            <li class="nxl-item"><a class="nxl-link" href="/admin/attendance.html"><i class="fas fa-calendar-check me-2"></i>Attendance</a></li>
+            <li class="nxl-item"><a class="nxl-link" href="/admin/fees.html"><i class="fas fa-coins me-2"></i>Fees</a></li>
+            <li class="nxl-item"><a class="nxl-link" href="/admin/classes.html"><i class="fas fa-layer-group me-2"></i>Assign Class</a></li>
+            <li class="nxl-item"><a class="nxl-link" href="/admin/exams.html"><i class="fas fa-chart-line me-2"></i>Exam Results</a></li>
+            <li class="nxl-item"><a class="nxl-link" href="/admin/students.html"><i class="fas fa-id-card me-2"></i>Student Details</a></li> -->
+        </ul>
+
+        <!-- Teachers Dropdown with Icons -->
+        <div class="sidebar-menu-item nxl-hasmenu" onclick="toggleDropdown(event, this)">
+            <i class="fas fa-chalkboard-user"></i>
+            <span>Teachers</span>
+            <i class="fas fa-chevron-right nxl-arrow" style="margin-left: auto; font-size: 12px;"></i>
+        </div>
+        <ul class="nxl-submenu">
+            <li class="nxl-item"><a class="nxl-link" href="/admin/teachers.html"><i class="fas fa-cog me-2"></i>Teacher Management</a></li>
+            <!-- <li class="nxl-item"><a class="nxl-link" href="/admin/teachers.html"><i class="fas fa-list me-2"></i>All Teachers</a></li>
+            <li class="nxl-item"><a class="nxl-link" href="/admin/teachers.html"><i class="fas fa-user-plus me-2"></i>Add New Teacher</a></li>
+            <li class="nxl-item"><a class="nxl-link" href="/admin/classes.html"><i class="fas fa-layer-group me-2"></i>Assign Class</a></li>
+            <li class="nxl-item"><a class="nxl-link" href="/admin/subjects.html"><i class="fas fa-book-open me-2"></i>Assign Subject</a></li>
+            <li class="nxl-item"><a class="nxl-link" href="/admin/attendance.html"><i class="fas fa-calendar-check me-2"></i>Attendance</a></li>
+            <li class="nxl-item"><a class="nxl-link" href="/admin/payroll.html"><i class="fas fa-money-bill-wave me-2"></i>Salary</a></li>
+            <li class="nxl-item"><a class="nxl-link" href="/admin/payroll.html"><i class="fas fa-clock-rotate-left me-2"></i>Salary History</a></li>
+            <li class="nxl-item"><a class="nxl-link" href="/admin/attendance.html"><i class="fas fa-file-alt me-2"></i>Attendance Report</a></li>
+            <li class="nxl-item"><a class="nxl-link" href="/admin/teachers.html"><i class="fas fa-toggle-on me-2"></i>Status</a></li>
+            <li class="nxl-item"><a class="nxl-link" href="/admin/teachers.html"><i class="fas fa-id-card me-2"></i>Teacher Details</a></li> -->
+        </ul>
+
+        <!-- Coordinators Dropdown with Icons -->
+        <div class="sidebar-menu-item nxl-hasmenu" onclick="toggleDropdown(event, this)">
+            <i class="fas fa-user-tie"></i>
+            <span>Coordinators</span>
+            <i class="fas fa-chevron-right nxl-arrow" style="margin-left: auto; font-size: 12px;"></i>
+        </div>
+        <ul class="nxl-submenu">
+            <li class="nxl-item"><a class="nxl-link" href="/admin/coordinators.html"><i class="fas fa-cog me-2"></i>Coordinator Management</a></li>
+        </ul>
+
+        <!-- Subjects Dropdown with Icons -->
+        <div class="sidebar-menu-item nxl-hasmenu" onclick="toggleDropdown(event, this)">
+            <i class="fas fa-book"></i>
+            <span>Subjects</span>
+            <i class="fas fa-chevron-right nxl-arrow" style="margin-left: auto; font-size: 12px;"></i>
+        </div>
+        <ul class="nxl-submenu">
+            <li class="nxl-item"><a class="nxl-link" href="/admin/subjects.html"><i class="fas fa-cog me-2"></i>Subject Management</a></li>
+            <!-- <li class="nxl-item"><a class="nxl-link" href="/admin/subjects.html"><i class="fas fa-list me-2"></i>All Subjects</a></li>
+            <li class="nxl-item"><a class="nxl-link" href="/admin/subjects.html"><i class="fas fa-plus-circle me-2"></i>Add New Subject</a></li>
+            <li class="nxl-item"><a class="nxl-link" href="/admin/subjects.html"><i class="fas fa-layer-group me-2"></i>Assign to Class</a></li>
+            <li class="nxl-item"><a class="nxl-link" href="/admin/subjects.html"><i class="fas fa-clock me-2"></i>Credit Hours</a></li>
+            <li class="nxl-item"><a class="nxl-link" href="/admin/subjects.html"><i class="fas fa-edit me-2"></i>Edit Subject</a></li>
+            <li class="nxl-item"><a class="nxl-link" href="/admin/teachers.html"><i class="fas fa-chalkboard-user me-2"></i>Assign Teacher</a></li> -->
+        </ul>
+
+        <!-- Classes dropdown with Icons -->
+        <div class="sidebar-menu-item nxl-hasmenu" onclick="toggleDropdown(event, this)">
+            <i class="fas fa-layer-group"></i>
+            <span>Classes</span>
+            <i class="fas fa-chevron-right nxl-arrow" style="margin-left: auto; font-size: 12px;"></i>
+        </div>
+        <ul class="nxl-submenu">
+            <li class="nxl-item"><a class="nxl-link" href="/admin/classes.html"><i class="fas fa-cog me-2"></i>Class Management</a></li>
+            <li class="nxl-item"><a class="nxl-link" href="/admin/assign-classes.html"><i class="fas fa-user-tie me-2"></i>Assign Classes to Teacher</a></li>
+            <!-- <li class="nxl-item"><a class="nxl-link" href="/admin/classes.html"><i class="fas fa-list me-2"></i>All Classes</a></li>
+            <li class="nxl-item"><a class="nxl-link" href="/admin/classes.html"><i class="fas fa-plus-circle me-2"></i>Create Class</a></li>
+            <li class="nxl-item"><a class="nxl-link" href="/admin/subjects.html"><i class="fas fa-book-open me-2"></i>Assign Subjects</a></li>
+            <li class="nxl-item"><a class="nxl-link" href="/admin/classes.html"><i class="fas fa-users-between-lines me-2"></i>Set Max Students</a></li>
+            <li class="nxl-item"><a class="nxl-link" href="/admin/academic-year.html"><i class="fas fa-calendar-alt me-2"></i>Assign Academic Year</a></li> -->
+        </ul>
+
+        <!-- Exams dropdown with Icons -->
+        <!-- <div class="sidebar-menu-item nxl-hasmenu" onclick="toggleDropdown(event, this)">
+            <i class="fas fa-pen-to-square"></i>
+            <span>Exams</span>
+            <i class="fas fa-chevron-right nxl-arrow" style="margin-left: auto; font-size: 12px;"></i>
+        </div>
+        <ul class="nxl-submenu">
+            <li class="nxl-item"><a class="nxl-link" href="/admin/exams.html"><i class="fas fa-cog me-2"></i>Exam Management</a></li>
+            <li class="nxl-item"><a class="nxl-link" href="/admin/exams.html"><i class="fas fa-calendar-check me-2"></i>Exam Schedule</a></li>
+            <li class="nxl-item"><a class="nxl-link" href="/admin/exams.html"><i class="fas fa-upload me-2"></i>Upload Results</a></li>
+            <li class="nxl-item"><a class="nxl-link" href="/admin/exams.html"><i class="fas fa-tag me-2"></i>Exam Types</a></li>
+            <li class="nxl-item"><a class="nxl-link" href="/admin/exams.html"><i class="fas fa-user-shield me-2"></i>Assign Invigilator</a></li>
+            <li class="nxl-item"><a class="nxl-link" href="/admin/exams.html"><i class="fas fa-chart-bar me-2"></i>Result Analytics</a></li>
+        </ul> -->
+
+        <!-- Fee dropdown with Icons -->
+        <div class="sidebar-menu-item nxl-hasmenu" onclick="toggleDropdown(event, this)">
+            <i class="fas fa-coins"></i>
+            <span>Fee</span>
+            <i class="fas fa-chevron-right nxl-arrow" style="margin-left: auto; font-size: 12px;"></i>
+        </div>
+        <ul class="nxl-submenu">
+            <li class="nxl-item"><a class="nxl-link" href="/admin/fees.html"><i class="fas fa-cog me-2"></i>Fee Management</a></li>
+            <!-- <li class="nxl-item"><a class="nxl-link" href="/admin/fees.html"><i class="fas fa-table-list me-2"></i>Fee Structure</a></li>
+            <li class="nxl-item"><a class="nxl-link" href="/admin/fees.html"><i class="fas fa-exclamation-triangle me-2"></i>Apply Fine</a></li>
+            <li class="nxl-item"><a class="nxl-link" href="/admin/fees.html"><i class="fas fa-file-invoice me-2"></i>Generate Voucher</a></li>
+            <li class="nxl-item"><a class="nxl-link" href="/admin/fees.html"><i class="fas fa-chart-pie me-2"></i>Monthly Collection</a></li>
+            <li class="nxl-item"><a class="nxl-link" href="/admin/fees.html"><i class="fas fa-credit-card me-2"></i>Record Payment</a></li>
+            <li class="nxl-item"><a class="nxl-link" href="/admin/fees.html"><i class="fas fa-chart-line me-2"></i>Track Payments</a></li> -->
+        </ul>
+
+        <!-- Attendance dropdown with Icons -->
+        <div class="sidebar-menu-item nxl-hasmenu" onclick="toggleDropdown(event, this)">
+            <i class="fas fa-calendar-check"></i>
+            <span>Attendance</span>
+            <i class="fas fa-chevron-right nxl-arrow" style="margin-left: auto; font-size: 12px;"></i>
+        </div>
+        <ul class="nxl-submenu">
+            <li class="nxl-item"><a class="nxl-link" href="/admin/attendance.html"><i class="fas fa-cog me-2"></i>Attendance Management</a></li>
+            <!-- <li class="nxl-item"><a class="nxl-link" href="/admin/attendance.html"><i class="fas fa-file-alt me-2"></i>Attendance Report</a></li>
+            <li class="nxl-item"><a class="nxl-link" href="/admin/attendance.html"><i class="fas fa-chart-simple me-2"></i>Attendance Summary</a></li>
+            <li class="nxl-item"><a class="nxl-link" href="/admin/attendance.html"><i class="fas fa-database me-2"></i>Attendance Records</a></li>
+            <li class="nxl-item"><a class="nxl-link" href="/admin/attendance.html"><i class="fas fa-user-check me-2"></i>Student Attendance</a></li> -->
+        </ul>
+
+        <a href="#" data-logout onclick="logout();return false" class="sidebar-menu-item">
+            <i class="fas fa-right-from-bracket"></i>
+            <span>Logout</span>
+        </a>
+    </div>
+
+</div>
+
+<!-- Main Wrapper -->
+<div class="main-wrapper" id="mainWrapper">
+
+    <!-- Header -->
+    <div class="header">
+        <div class="header-left">
+            <div class="hamburger-menu" id="menuToggle" onclick="toggleSidebar()">
+                <i class="fas fa-bars"></i>
+            </div>
+            <h4 class="mb-0">Coordinator Management</h4>
+        </div>
+        
+        <div class="header-right">
+            <button class="dark-toggle" onclick="toggleDarkMode()">
+                <i class="fas fa-moon"></i>
+            </button>
+            
+            <div class="header-icon" onclick="openSearch(event)">
+                <i class="fas fa-search"></i>
+            </div>
+            
+            <div class="header-icon d-none d-sm-flex" onclick="toggleFullScreen()">
+                <i class="fas fa-expand"></i>
+            </div>
+            
+            <div class="header-icon" onclick="toggleNotifications(event)">
+                <i class="fas fa-bell"></i>
+                <span class="notification-badge" id="notificationCount">0</span>
+                
+                <div class="notifications-dropdown" id="notificationsDropdown">
+                    <div class="notifications-header">
+                        <h6>Notifications</h6>
+                        <span id="newNotifications">0 New</span>
+                    </div>
+                    <div class="notifications-list" id="notificationsList"><div class="notification-item"><div class="notification-content"><h6>No new notifications</h6><p>Nothing new yet.</p></div></div></div>
+                    <div class="notifications-footer">
+                        <a href="#" onclick="markAllAsRead(event)">Mark all as read <i class="fas fa-arrow-right ms-2"></i></a>
+                    </div>
+                </div>
+            </div>
+            
+            <div class="user-avatar-container" onclick="toggleProfileDropdown(event)">
+                <img src="https://ui-avatars.com/api/?name=LA&background=e31b23&color=fff&size=50&bold=true" alt="User" class="user-avatar" id="headerProfileImage">
+                
+                <div class="profile-dropdown" id="profileDropdown">
+                    <div class="dropdown-header">
+                        <h6 class="mb-1"><span data-user-name>Admin</span></h6>
+                        <small class="text-muted"><span data-user-email></span></small>
+                    </div>
+                    <a href="/student/login.html" class="dropdown-item"><i class="fas fa-lock"></i> Change Password</a>
+                    <div class="dropdown-divider"></div>
+                    <a href="#" data-logout onclick="logout();return false" class="dropdown-item"><i class="fas fa-sign-out-alt"></i> Logout</a>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Same head, sidebar, header as coordinator-management.html -->
+
+<!-- Page Header -->
+<div class="page-header">
+    <div>
+        <h5>All Coordinators</h5>
+        <div class="breadcrumb">
+            <span class="breadcrumb-item"><a href="/">Home</a></span>
+            <span class="breadcrumb-item"><a href="/admin/coordinators.html">Coordinator Management</a></span>
+            <span class="breadcrumb-item active">All Coordinators</span>
+        </div>
+    </div>
+    <div>
+        <a href="#" onclick="openAddCoordinatorModal();return false" class="btn btn-primary me-2">
+            <i class="fas fa-plus-circle me-2"></i>Add New
+        </a>
+        <button class="btn btn-secondary" onclick="exportCoordinators()">
+            <i class="fas fa-download me-2"></i>Export
+        </button>
+    </div>
+</div>
+
+<!-- Main Content -->
+<div style="padding: 30px;">
+
+    <!-- Filter Section -->
+    <div class="filter-section fadeInUp">
+        <div class="row g-3">
+            <div class="col-md-3">
+                <label class="form-label" for="statusFilter">Status</label>
+                <select class="form-select" id="statusFilter">
+                    <option>All Status</option>
+                    <option>Active</option>
+                    <option>Inactive</option>
+                    <option>On Leave</option>
+                </select>
+            </div>
+            <div class="col-md-9">
+                <label class="form-label" for="coordinatorSearch">Search Coordinator</label>
+                <div class="input-group">
+                    <span class="input-group-text"><i class="fas fa-search"></i></span>
+                    <input type="text" class="form-control" id="coordinatorSearch" placeholder="Search by name, ID, email...">
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Coordinators Table -->
+    <div class="table-container">
+        <div class="table-responsive">
+            <table class="table">
+                <thead>
+                    <tr>
+                        <th>ID</th>
+                        <th>Coordinator</th>
+                        <th>Department</th>
+                        <th>Contact</th>
+                        <th>Salary</th>
+                        <th>Status</th>
+                        <th>Actions</th>
+                    </tr>
+                </thead>
+                <tbody><tr><td colspan="7" class="text-center text-muted py-4"><span class="spinner-border spinner-border-sm me-2" role="status" aria-hidden="true"></span>Loading&hellip;</td></tr></tbody>
+            </table>
+        </div>
+    </div>
+
+    <!-- Pagination -->
+    <div class="pagination-container d-flex flex-wrap align-items-center justify-content-between gap-2">
+        <span class="text-muted small" id="coordinatorShowing"></span>
+        <nav><ul class="pagination mb-0" id="coordinatorPagination"></ul></nav>
+    </div>
+</div>
+
+<!-- Add / Edit Coordinator Modal -->
+<div class="modal fade" id="addCoordinatorModal" tabindex="-1">
+    <div class="modal-dialog modal-lg">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title text-black underline">Add New Coordinator</h5>
+                <button type="button" class="btn-close btn-close-black" data-bs-dismiss="modal"></button>
+            </div>
+            <div class="modal-body">
+                <form id="addCoordinatorForm">
+                <div class="form-section">
+                    <div class="form-section-header">
+                        <span class="form-section-badge">A</span>
+                        <span class="form-section-icon"><i class="fas fa-chalkboard-coordinator"></i></span>
+                        <span class="form-section-heading">
+                            <h6 class="form-section-title">Personal Information</h6>
+                            <small class="form-section-subtitle">Coordinator &amp; family details</small>
+                        </span>
+                    </div>
+                    <div class="form-section-body">
+                    <div class="row g-3">
+                        <div class="col-md-6">
+                            <label class="form-label">First Name *</label>
+                            <input type="text" class="form-control" id="coordinatorFirstName" placeholder="First name" required>
+                        </div>
+                        <div class="col-md-6">
+                            <label class="form-label">Last Name</label>
+                            <input type="text" class="form-control" id="coordinatorLastName" placeholder="Last name">
+                        </div>
+                        <div class="col-md-6">
+                            <label class="form-label">Guardian Name</label>
+                            <input type="text" class="form-control" id="coordinatorGuardian" placeholder="Guardian name">
+                        </div>
+                        <div class="col-md-6">
+                            <label class="form-label">Gender</label>
+                            <select class="form-select" id="coordinatorGender">
+                                <option value="Male">Male</option>
+                                <option value="Female">Female</option>
+                                <option value="Other">Other</option>
+                            </select>
+                        </div>
+                        <div class="col-md-6">
+                            <label class="form-label">Contact Number *</label>
+                            <input type="text" class="form-control" id="coordinatorPhone" placeholder="Phone number" required>
+                        </div>
+                        <div class="col-md-6">
+                            <label class="form-label">Email Address *</label>
+                            <input type="email" class="form-control" id="coordinatorEmail" placeholder="coordinator@littelangle.com" required>
+                            <small class="text-muted">(this is the login username)</small>
+                        </div>
+                        <div class="col-md-6">
+                            <label class="form-label">Residential Address</label>
+                            <input type="text" class="form-control" id="coordinatorAddress" placeholder="Home address">
+                        </div>
+                        <div class="col-md-6">
+                            <label class="form-label">CNIC Number</label>
+                            <input type="text" class="form-control" id="coordinatorCnic" placeholder="35202-0000000-0">
+                        </div>
+                        <div class="col-md-6">
+                            <label class="form-label">Profile Picture</label>
+                            <input type="file" class="form-control" id="coordinatorPhoto" accept="image/*">
+                            <div class="d-flex align-items-center gap-2 mt-2">
+                                <img id="coordinatorPhotoPreview" alt="" style="width:48px;height:48px;border-radius:50%;object-fit:cover;display:none">
+                                <button type="button" class="btn btn-sm btn-outline-danger" id="removeCoordinatorPhotoBtn" style="display:none" onclick="removeCoordinatorPhoto()">Remove</button>
+                            </div>
+                        </div>
+                    </div>
+                    </div>
+                </div>
+                <div class="form-section">
+                    <div class="form-section-header">
+                        <span class="form-section-badge">B</span>
+                        <span class="form-section-icon"><i class="fas fa-graduation-cap"></i></span>
+                        <span class="form-section-heading">
+                            <h6 class="form-section-title">Education Information</h6>
+                            <small class="form-section-subtitle">Qualification &amp; documents</small>
+                        </span>
+                    </div>
+                    <div class="form-section-body">
+                    <div class="row g-3">
+                        <div class="col-md-6">
+                            <label class="form-label">Qualification</label>
+                            <input type="text" class="form-control" id="coordinatorQualification" placeholder="e.g. M.Sc. Mathematics">
+                        </div>
+                        <div class="col-md-6">
+                            <label class="form-label">Specialization</label>
+                            <input type="text" class="form-control" id="coordinatorSpecialization" placeholder="e.g. Algebra, Physics">
+                        </div>
+                        <div class="col-12">
+                            <label class="form-label">Documents (Multiple Selection / Upload)</label>
+                            <input type="file" class="form-control" id="coordinatorDocuments" accept="image/*,application/pdf" multiple>
+                            <small class="text-muted">Degree, CNIC copy etc. Max 5 files, 500 KB each.</small>
+                            <div id="coordinatorDocumentsList" class="mt-2"></div>
+                        </div>
+                    </div>
+                    </div>
+                </div>
+                <div class="form-section">
+                    <div class="form-section-header">
+                        <span class="form-section-badge">C</span>
+                        <span class="form-section-icon"><i class="fas fa-kit-medical"></i></span>
+                        <span class="form-section-heading">
+                            <h6 class="form-section-title">Emergency Information</h6>
+                            <small class="form-section-subtitle">Who to call in an emergency</small>
+                        </span>
+                    </div>
+                    <div class="form-section-body">
+                    <div class="row g-3">
+                        <div class="col-md-6">
+                            <label class="form-label">Emergency Contact Name *</label>
+                            <input type="text" class="form-control" id="coordinatorEmergencyName" placeholder="Full name" required>
+                        </div>
+                        <div class="col-md-6">
+                            <label class="form-label">Emergency Contact Number *</label>
+                            <input type="text" class="form-control" id="coordinatorEmergencyNumber" placeholder="Phone number" required>
+                        </div>
+                        <div class="col-12">
+                            <label class="form-label">Emergency Contact Address</label>
+                            <input type="text" class="form-control" id="coordinatorEmergencyAddress" placeholder="Address">
+                        </div>
+                    </div>
+                    </div>
+                </div>
+                <div class="form-section">
+                    <div class="form-section-header">
+                        <span class="form-section-badge">D</span>
+                        <span class="form-section-icon"><i class="fas fa-lock"></i></span>
+                        <span class="form-section-heading">
+                            <h6 class="form-section-title">Admin Use Only</h6>
+                            <small class="form-section-subtitle">Office use — login, salary &amp; notes</small>
+                        </span>
+                    </div>
+                    <div class="form-section-body">
+                    <div class="row g-3">
+                        <div class="col-md-6">
+                            <label class="form-label">Department</label>
+                            <select class="form-select" id="coordinatorDepartment">
+                                <option value="General">General</option>
+                                <option value="Mathematics">Mathematics</option>
+                                <option value="Science">Science</option>
+                                <option value="Languages">Languages</option>
+                            </select>
+                        </div>
+                        <div class="col-md-6">
+                            <label class="form-label">Designation</label>
+                            <input type="text" class="form-control" id="coordinatorDesignation" placeholder="e.g. Academic Coordinator">
+                        </div>
+                        <div class="col-md-6">
+                            <label class="form-label">Joining Date</label>
+                            <input type="date" class="form-control" id="coordinatorJoiningDate">
+                        </div>
+                        <div class="col-12">
+                            <label class="form-label">Portal Password <small class="text-muted">(min 8 characters)</small></label>
+                            <div class="input-group">
+                                <input type="text" class="form-control" id="coordinatorPassword" minlength="8" placeholder="Leave blank to auto-generate">
+                                <button type="button" class="btn btn-outline-secondary" onclick="document.getElementById('coordinatorPassword').value = genPassword()">Generate</button>
+                            </div>
+                            <small class="text-muted" id="coordinatorPasswordHint">Leave blank and a password will be auto-generated and shown after saving.</small>
+                        </div>
+                        <div class="col-md-6">
+                            <label class="form-label">Salary (PKR)</label>
+                            <input type="number" class="form-control" id="coordinatorSalary" min="0" step="1" placeholder="0">
+                        </div>
+                        <div class="col-md-6">
+                            <label class="form-label">Status</label>
+                            <select class="form-select" id="coordinatorStatus">
+                                <option value="active">Active</option>
+                                <option value="inactive">Inactive</option>
+                                <option value="on-leave">On Leave</option>
+                            </select>
+                        </div>
+                        <div class="col-12">
+                            <label class="form-label">Notes</label>
+                            <textarea class="form-control" id="coordinatorNotes" rows="2" placeholder="Office notes"></textarea>
+                        </div>
+                    </div>
+                    </div>
+                </div>
+                </form>
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancel</button>
+                <button type="button" class="btn btn-primary" id="saveCoordinatorBtn" onclick="saveCoordinator()">Save Coordinator</button>
+            </div>
+        </div>
+    </div>
+</div>
+<script>
+
+function setStat(label, value){
+  var els = document.querySelectorAll('span');
+  for (var i=0;i<els.length;i++){
+    if (els[i].textContent.trim() === label){
+      var p = els[i].parentElement;
+      var h = p ? p.querySelector('h3') : null;
+      if (h) { h.textContent = value; return true; }
+    }
+  }
+  return false;
+}
+function fillUser(){
+  try { setUserChip(); } catch(e) {}
+  var u = getUser();
+  if (u){
+    document.querySelectorAll('[data-user-email]').forEach(function(el){ el.textContent = u.email || ''; });
+    document.querySelectorAll('[data-user-ref]').forEach(function(el){ el.textContent = u.ref_id || ''; });
+  }
+  return u;
+}
+async function summary(){
+  try { var r = await api('/dashboard/summary'); return r.data || r; } catch(e){ return null; }
+}
+function emptyRow(tb, cols, msg){
+  if (tb) tb.innerHTML = '<tr><td colspan="'+cols+'" class="text-center text-muted py-4">'+msg+'</td></tr>';
+}
+
+var allCoordinators = [];
+var coordinatorPage = 1;
+var COORDINATORS_PER_PAGE = 10;
+
+function coordinatorStatus(t) {
+  var st = String(t.status || 'active').toLowerCase().replace(/\s+/g, '-');
+  return ['active', 'inactive', 'on-leave'].indexOf(st) !== -1 ? st : 'active';
+}
+function coordinatorStatusLabel(st) {
+  return st === 'on-leave' ? 'On Leave' : (st === 'inactive' ? 'Inactive' : 'Active');
+}
+function coordinatorInitials(name) {
+  return String(name || '').split(/\s+/).filter(Boolean).map(function (n) { return n[0]; }).join('').toUpperCase().substring(0, 2) || 'C';
+}
+function coordinatorTags(list) {
+  if (!list || !list.length) return '—';
+  return list.map(function (x) { return '<span class="subject-tag">' + esc(x) + '</span>'; }).join('');
+}
+function coordinatorRow(t){
+  var st = coordinatorStatus(t);
+  var avatar = t.photo
+    ? '<img src="' + esc(t.photo) + '" alt="" style="width:42px;height:42px;border-radius:50%;object-fit:cover;flex:none">'
+    : '<div class="coordinator-avatar">' + esc(coordinatorInitials(t.name)) + '</div>';
+  return '<tr>'
+    + '<td><strong>#C' + t.coordinator_id + '</strong></td>'
+    + '<td><div class="coordinator-info">' + avatar
+    +   '<div class="coordinator-details"><div class="coordinator-name">' + esc(t.name || '') + '</div></div></div></td>'
+    + '<td>' + esc(t.department || 'General') + '</td>'
+    + '<td>' + esc(t.phone || '—') + (t.email ? '<div class="text-muted small">' + esc(t.email) + '</div>' : '') + '</td>'
+    + '<td style="white-space:nowrap"><span class="salary-info">' + money(t.salary || 0) + '</span></td>'
+    + '<td><span class="status-badge ' + st + '">' + coordinatorStatusLabel(st) + '</span></td>'
+    + '<td style="white-space:nowrap"><div class="action-icons">'
+    +   '<a href="#" class="action-icon" onclick="viewCoordinator(' + t.coordinator_id + ');return false" title="View"><i class="fas fa-eye"></i></a>'
+    +   '<a href="#" class="action-icon" onclick="editCoordinator(' + t.coordinator_id + ');return false" title="Edit"><i class="fas fa-edit"></i></a>'
+    +   '<a href="#" class="action-icon" data-email="' + esc(t.email || '') + '" onclick="resetCoordinatorPassword(this.dataset.email);return false" title="Reset Password"><i class="fas fa-key"></i></a>'
+    +   '<a href="#" class="action-icon" onclick="delCoordinator(' + t.coordinator_id + ');return false" title="Delete"><i class="fas fa-trash"></i></a>'
+    +   '<a href="#" class="action-icon" onclick="toggleCoordinatorStatus(' + t.coordinator_id + ');return false" title="Toggle Status"><i class="fas fa-' + (st === 'active' ? 'toggle-on' : 'toggle-off') + '"></i></a>'
+    + '</div></td></tr>';
+}
+
+function renderCoordinatorPagination(total, page, totalPages) {
+  var showing = document.getElementById('coordinatorShowing');
+  var ul = document.getElementById('coordinatorPagination');
+  if (!showing || !ul) return;
+  if (!total) { showing.textContent = ''; ul.innerHTML = ''; return; }
+  var from = (page - 1) * COORDINATORS_PER_PAGE + 1;
+  var to = Math.min(total, page * COORDINATORS_PER_PAGE);
+  showing.textContent = 'Showing ' + from + ' to ' + to + ' of ' + total + ' entries';
+  var html = '<li class="page-item' + (page <= 1 ? ' disabled' : '') + '"><a class="page-link" href="#" onclick="goCoordinatorPage(' + (page - 1) + ');return false">Previous</a></li>';
+  for (var i = 1; i <= totalPages; i++) {
+    html += '<li class="page-item' + (i === page ? ' active' : '') + '"><a class="page-link" href="#" onclick="goCoordinatorPage(' + i + ');return false">' + i + '</a></li>';
+  }
+  html += '<li class="page-item' + (page >= totalPages ? ' disabled' : '') + '"><a class="page-link" href="#" onclick="goCoordinatorPage(' + (page + 1) + ');return false">Next</a></li>';
+  ul.innerHTML = html;
+}
+window.goCoordinatorPage = function (p) { coordinatorPage = Math.max(1, p); renderCoordinators(); };
+
+function renderCoordinators(){
+  var tb = document.querySelector('tbody');
+  var status = document.getElementById('statusFilter').value || 'All Status';
+  var q = (document.getElementById('coordinatorSearch').value || '').trim().toLowerCase();
+  var statusNorm = status.toLowerCase().replace(/\s+/g, '-');
+  var list = allCoordinators.filter(function(t){
+    if (status !== 'All Status' && coordinatorStatus(t) !== statusNorm) return false;
+    if (q) {
+      var hay = ((t.name || '') + ' ' + (t.coordinator_id || '') + ' ' + (t.email || '')).toLowerCase();
+      if (hay.indexOf(q) === -1) return false;
+    }
+    return true;
+  });
+  var totalPages = Math.max(1, Math.ceil(list.length / COORDINATORS_PER_PAGE));
+  if (coordinatorPage > totalPages) coordinatorPage = totalPages;
+  renderCoordinatorPagination(list.length, coordinatorPage, totalPages);
+  if (!list.length) { emptyRow(tb, 7, allCoordinators.length ? 'No coordinators match the current filters.' : 'No coordinators yet — add your first coordinator.'); return; }
+  var pageList = list.slice((coordinatorPage - 1) * COORDINATORS_PER_PAGE, coordinatorPage * COORDINATORS_PER_PAGE);
+  tb.innerHTML = pageList.map(coordinatorRow).join('');
+}
+
+window.loadCoordinators = async function(){
+  var tb = document.querySelector('tbody');
+  setTableLoading(tb, 7, 'Loading coordinators…');
+  try {
+    allCoordinators = await apiList('/coordinators?limit=100');
+    renderCoordinators();
+  } catch(e){ emptyRow(tb, 7, 'Could not load coordinators.'); }
+};
+
+(async function(){
+  if (!requireAuth()) return;
+  var user = guardRole(['admin']); if (!user) return;
+  fillUser();
+  ['statusFilter'].forEach(function (id) {
+    document.getElementById(id).addEventListener('change', function () { coordinatorPage = 1; renderCoordinators(); });
+  });
+  document.getElementById('coordinatorSearch').addEventListener('input', function () { coordinatorPage = 1; renderCoordinators(); });
+  await window.loadCoordinators();
+})();
+window.exportCoordinators = async function(){
+  try {
+    var list = await apiList('/coordinators?limit=100');
+    if (!list.length) { toast('No coordinators to export yet.', true); return; }
+    downloadCSV('coordinators.csv', ['Coordinator ID', 'Name', 'Email', 'Phone', 'Department', 'Specialization', 'Salary', 'Status'],
+      list.map(function (x) { return [x.coordinator_id, x.name, x.email, x.phone, x.department, x.specialization, x.salary, x.status]; }));
+    toast('Coordinators exported as CSV.');
+  } catch (e) { toast(e.message, true); }
+};
+window.delCoordinator = async function(id){
+  var ok = await showConfirmModal('Delete coordinator', 'Delete this coordinator? This cannot be undone.');
+  if (!ok) return;
+  try { await api('/coordinators/'+id, { method:'DELETE' }); toast('Coordinator deleted.'); await window.loadCoordinators(); } catch(e){ toast(e.message, true); }
+};
+window.toggleCoordinatorStatus = async function(id){
+  var t = allCoordinators.filter(function (x) { return x.coordinator_id === id; })[0];
+  if (!t) return;
+  var next = coordinatorStatus(t) === 'active' ? 'inactive' : 'active';
+  try {
+    await api('/coordinators/' + id, { method:'PUT', body: JSON.stringify({ status: next }) });
+    toast('Coordinator marked ' + coordinatorStatusLabel(next) + '.');
+    await window.loadCoordinators();
+  } catch(e){ toast(e.message, true); }
+};
+
+// ---- Profile picture (resized client-side, data URL like student photo) ----
+window._coordinatorPhotoDataUrl = null;
+function setCoordinatorPhotoPreview(dataUrl) {
+  var img = document.getElementById('coordinatorPhotoPreview');
+  var rm = document.getElementById('removeCoordinatorPhotoBtn');
+  if (img) { img.src = dataUrl || ''; img.style.display = dataUrl ? 'block' : 'none'; }
+  if (rm) rm.style.display = dataUrl ? 'inline-block' : 'none';
+}
+function resetCoordinatorPhoto() {
+  window._coordinatorPhotoDataUrl = null;
+  var f = document.getElementById('coordinatorPhoto'); if (f) f.value = '';
+  setCoordinatorPhotoPreview(null);
+}
+function removeCoordinatorPhoto() { resetCoordinatorPhoto(); }
+document.addEventListener('change', function (e) {
+  if (!e.target || e.target.id !== 'coordinatorPhoto') return;
+  var file = e.target.files && e.target.files[0];
+  if (!file) return;
+  if (!/^image\//.test(file.type)) { toast('Please choose an image file for the coordinator photo.', true); e.target.value = ''; return; }
+  var reader = new FileReader();
+  reader.onload = function () {
+    var img = new Image();
+    img.onload = function () {
+      var max = 400;
+      var scale = Math.min(1, max / Math.max(img.width, img.height));
+      var canvas = document.createElement('canvas');
+      canvas.width = Math.max(1, Math.round(img.width * scale));
+      canvas.height = Math.max(1, Math.round(img.height * scale));
+      canvas.getContext('2d').drawImage(img, 0, 0, canvas.width, canvas.height);
+      window._coordinatorPhotoDataUrl = canvas.toDataURL('image/jpeg', 0.85);
+      setCoordinatorPhotoPreview(window._coordinatorPhotoDataUrl);
+    };
+    img.onerror = function () { toast('That photo could not be read. Please try another image.', true); };
+    img.src = reader.result;
+  };
+  reader.readAsDataURL(file);
+});
+
+// ---- Documents (multiple upload: images + PDF, max 5, 500 KB each) ----
+window._coordinatorDocuments = [];
+function renderCoordinatorDocuments() {
+  var box = document.getElementById('coordinatorDocumentsList');
+  if (!box) return;
+  if (!window._coordinatorDocuments.length) { box.innerHTML = ''; return; }
+  box.innerHTML = window._coordinatorDocuments.map(function (d, i) {
+    return '<div class="d-flex align-items-center justify-content-between border rounded px-2 py-1 mb-1">'
+      + '<span class="small text-truncate me-2"><i class="fas ' + (d.type === 'application/pdf' ? 'fa-file-pdf' : 'fa-file-image') + ' me-2"></i>' + esc(d.name) + '</span>'
+      + '<button type="button" class="btn btn-sm btn-outline-danger" onclick="removeCoordinatorDocument(' + i + ')">Remove</button></div>';
+  }).join('');
+}
+function resetCoordinatorDocuments() {
+  window._coordinatorDocuments = [];
+  var f = document.getElementById('coordinatorDocuments'); if (f) f.value = '';
+  renderCoordinatorDocuments();
+}
+function removeCoordinatorDocument(i) {
+  window._coordinatorDocuments.splice(i, 1);
+  renderCoordinatorDocuments();
+}
+function coordinatorDocumentsTotalChars(extra) {
+  return window._coordinatorDocuments.reduce(function (n, d) { return n + d.data_url.length; }, 0) + (extra || 0);
+}
+document.addEventListener('change', function (e) {
+  if (!e.target || e.target.id !== 'coordinatorDocuments') return;
+  var files = Array.prototype.slice.call(e.target.files || []);
+  e.target.value = '';
+  files.forEach(function (file) {
+    if (window._coordinatorDocuments.length >= 5) { toast('Max 5 documents. Remove one before adding another.', true); return; }
+    var isPdf = file.type === 'application/pdf';
+    if (!isPdf && !/^image\//.test(file.type)) { toast('"' + file.name + '" is not an image or PDF.', true); return; }
+    if (file.size > 500 * 1024) { toast('"' + file.name + '" is too large (max 500 KB each).', true); return; }
+    var reader = new FileReader();
+    reader.onload = function () {
+      var addDoc = function (type, dataUrl) {
+        if (window._coordinatorDocuments.length >= 5) { toast('Max 5 documents. Remove one before adding another.', true); return; }
+        if (coordinatorDocumentsTotalChars(dataUrl.length) > 1400000) { toast('Documents are too large together. Remove one or choose smaller files.', true); return; }
+        window._coordinatorDocuments.push({ name: file.name, type: type, data_url: dataUrl });
+        renderCoordinatorDocuments();
+      };
+      if (isPdf) { addDoc('application/pdf', reader.result); return; }
+      var img = new Image();
+      img.onload = function () {
+        var max = 1200;
+        var scale = Math.min(1, max / Math.max(img.width, img.height));
+        var canvas = document.createElement('canvas');
+        canvas.width = Math.max(1, Math.round(img.width * scale));
+        canvas.height = Math.max(1, Math.round(img.height * scale));
+        canvas.getContext('2d').drawImage(img, 0, 0, canvas.width, canvas.height);
+        addDoc('image/jpeg', canvas.toDataURL('image/jpeg', 0.85));
+      };
+      img.onerror = function () { toast('"' + file.name + '" could not be read. Please try another file.', true); };
+      img.src = reader.result;
+    };
+    reader.readAsDataURL(file);
+  });
+});
+
+function closeCoordinatorModal(){
+  var m = document.getElementById('addCoordinatorModal');
+  if (m && window.bootstrap && bootstrap.Modal.getInstance(m)) bootstrap.Modal.getInstance(m).hide();
+  window._editingCoordinatorId = null;
+  document.getElementById('addCoordinatorForm').reset();
+  var titleEl = document.querySelector('#addCoordinatorModal .modal-title');
+  if (titleEl) titleEl.textContent = 'Add New Coordinator';
+  var pwEl = document.getElementById('coordinatorPassword');
+  if (pwEl) pwEl.placeholder = 'Leave blank to auto-generate';
+  var hint = document.getElementById('coordinatorPasswordHint');
+  if (hint) hint.textContent = 'Leave blank and a password will be auto-generated and shown after saving.';
+  resetCoordinatorPhoto();
+  resetCoordinatorDocuments();
+}
+
+window.openAddCoordinatorModal = function(){
+  closeCoordinatorModal();
+  new bootstrap.Modal(document.getElementById('addCoordinatorModal')).show();
+};
+
+function coordinatorVal(id) { var el = document.getElementById(id); return el ? el.value.trim() : ''; }
+
+window.saveCoordinator = async function(){
+  var firstName = coordinatorVal('coordinatorFirstName');
+  var lastName = coordinatorVal('coordinatorLastName');
+  var name = [firstName, lastName].filter(Boolean).join(' ');
+  var email = coordinatorVal('coordinatorEmail');
+  var phone = coordinatorVal('coordinatorPhone');
+  var emergencyName = coordinatorVal('coordinatorEmergencyName');
+  var emergencyNumber = coordinatorVal('coordinatorEmergencyNumber');
+  var pw = document.getElementById('coordinatorPassword').value;
+  if (!firstName) { toast('Please enter the coordinator first name.', true); return; }
+  if (!phone) { toast('Please enter the contact number.', true); return; }
+  if (!email || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) { toast('Please enter a valid email address (this is the login username).', true); return; }
+  if (!emergencyName) { toast('Please enter the emergency contact name.', true); return; }
+  if (!emergencyNumber) { toast('Please enter the emergency contact number.', true); return; }
+  if (pw && pw.length < 8) { toast('Portal password must be at least 8 characters.', true); return; }
+  var salary = document.getElementById('coordinatorSalary').value;
+  var payload = {
+    first_name: firstName, last_name: lastName || null, name: name,
+    guardian_name: coordinatorVal('coordinatorGuardian') || null,
+    gender: document.getElementById('coordinatorGender').value,
+    phone: phone, email: email,
+    address: coordinatorVal('coordinatorAddress') || null,
+    cnic: coordinatorVal('coordinatorCnic') || null,
+    photo: window._coordinatorPhotoDataUrl || null,
+    qualification: coordinatorVal('coordinatorQualification') || null,
+    specialization: coordinatorVal('coordinatorSpecialization') || null,
+    documents: window._coordinatorDocuments || [],
+    emergency_contact_name: emergencyName,
+    emergency_contact: emergencyNumber,
+    emergency_contact_address: coordinatorVal('coordinatorEmergencyAddress') || null,
+    department: document.getElementById('coordinatorDepartment').value,
+    designation: coordinatorVal('coordinatorDesignation') || null,
+    joining_date: document.getElementById('coordinatorJoiningDate').value || null,
+    salary: salary ? Number(salary) : null,
+    status: document.getElementById('coordinatorStatus').value,
+    notes: coordinatorVal('coordinatorNotes') || null
+  };
+  var saveBtn = document.getElementById('saveCoordinatorBtn');
+  if (saveBtn) { saveBtn.disabled = true; saveBtn.textContent = 'Saving…'; }
+  try {
+    if (window._editingCoordinatorId) {
+      // Edit: blank Portal Password = keep current; filled = reset it.
+      if (pw) payload.portal_password = pw;
+      await api('/coordinators/' + encodeURIComponent(window._editingCoordinatorId), { method:'PUT', body: JSON.stringify(payload) });
+      toast('Coordinator updated.');
+      closeCoordinatorModal();
+      await window.loadCoordinators();
+      return;
+    }
+    if (pw) payload.portal_password = pw;
+    var r = await api('/coordinators', { method:'POST', body: JSON.stringify(payload) });
+    var created = r.data || r;
+    var shownPassword = pw || created.generated_password || '';
+    closeCoordinatorModal();
+    toast('Coordinator added and portal login created.');
+    if (shownPassword) {
+      showCredentialsModal(email, shownPassword,
+        name + ' · Coordinator ID: #C' + (created.coordinator_id || '')
+        + '. They must change this password on first sign-in.');
+    }
+    await window.loadCoordinators();
+  } catch(e){ toast(e.message, true); }
+  finally { if (saveBtn) { saveBtn.disabled = false; saveBtn.textContent = 'Save Coordinator'; } }
+};
+
+// ---- Coordinator Details modal (professional, like Student Details) ----
+function coordinatorDetailItem(label, value, wide) {
+  var empty = value === null || value === undefined || String(value).trim() === '';
+  return '<div class="detail-item' + (wide ? ' detail-item-wide' : '') + '">'
+    + '<span class="detail-label">' + esc(label) + '</span>'
+    + '<span class="detail-value' + (empty ? ' detail-empty' : '') + '">' + (empty ? '—' : esc(value)) + '</span></div>';
+}
+function coordinatorDetailSection(letter, icon, title, subtitle, itemsHtml) {
+  return '<div class="form-section"><div class="form-section-header">'
+    + '<span class="form-section-badge">' + letter + '</span>'
+    + '<span class="form-section-icon"><i class="fas ' + icon + '"></i></span>'
+    + '<span class="form-section-heading"><h6 class="form-section-title">' + esc(title) + '</h6>'
+    + '<small class="form-section-subtitle">' + esc(subtitle) + '</small></span></div>'
+    + '<div class="form-section-body"><div class="detail-grid">' + itemsHtml + '</div></div></div>';
+}
+function coordinatorDocumentsHtml(t) {
+  var docs = [];
+  try { docs = t.documents ? JSON.parse(t.documents) : []; } catch (e) { docs = []; }
+  if (!Array.isArray(docs) || !docs.length) {
+    return '<div class="detail-item detail-item-wide"><span class="detail-label">Documents</span>'
+      + '<span class="detail-value detail-empty">No documents</span></div>';
+  }
+  var items = docs.map(function (d) {
+    var safe = /^data:(image\/(jpeg|png|webp)|application\/pdf);base64,/.test(d.data_url || '');
+    var icon = d.type === 'application/pdf' ? 'fa-file-pdf' : 'fa-file-image';
+    return '<li><i class="fas ' + icon + '"></i>'
+      + (safe ? '<a href="' + d.data_url + '" download="' + esc(d.name) + '">' + esc(d.name) + '</a>' : esc(d.name))
+      + '</li>';
+  }).join('');
+  return '<div class="detail-item detail-item-wide"><span class="detail-label">Documents</span>'
+    + '<ul class="detail-documents">' + items + '</ul></div>';
+}
+function fmtCoordinatorDate(v) {
+  if (!v) return '';
+  var d = new Date(v);
+  if (isNaN(d)) return String(v).slice(0, 10);
+  return String(d.getDate()).padStart(2, '0') + '/' + String(d.getMonth() + 1).padStart(2, '0') + '/' + d.getFullYear();
+}
+
+window.viewCoordinator = async function(id){
+  try {
+    var r = await api('/coordinators/' + encodeURIComponent(id));
+    var t = r.data || r;
+    var m = document.getElementById('viewCoordinatorModal');
+    if (!m) {
+      m = document.createElement('div');
+      m.className = 'modal fade coordinator-detail-modal'; m.id = 'viewCoordinatorModal'; m.tabIndex = -1; m.setAttribute('aria-hidden', 'true');
+      m.innerHTML = '<div class="modal-dialog modal-lg"><div class="modal-content">'
+        + '<div class="modal-header"><h5 class="modal-title text-black">Coordinator Details</h5>'
+        + '<button type="button" class="btn-close btn-close-black" data-bs-dismiss="modal" aria-label="Close"></button></div>'
+        + '<div class="modal-body" id="viewCoordinatorBody"></div>'
+        + '<div class="modal-footer"><button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Close</button></div>'
+        + '</div></div>';
+      document.body.appendChild(m);
+    }
+    var st = coordinatorStatus(t);
+    var photoOk = t.photo && /^data:image\/(jpeg|png|webp);base64,/.test(t.photo);
+    var heroPhoto = photoOk
+      ? '<img class="detail-hero-photo" src="' + t.photo + '" alt="">'
+      : '<span class="detail-hero-photo detail-hero-initials">' + esc(coordinatorInitials(t.name)) + '</span>';
+    document.getElementById('viewCoordinatorBody').innerHTML =
+      '<div class="detail-hero">' + heroPhoto
+      + '<div class="detail-hero-main"><h4 class="detail-hero-name">' + esc(t.name || '') + '</h4>'
+      + '<div class="detail-chips">'
+      + '<span class="detail-chip"><i class="fas fa-building"></i>' + esc(t.department || 'General') + '</span>'
+      + '<span class="detail-chip"><i class="fas fa-id-badge"></i>Coordinator ID: #C' + esc(t.coordinator_id || '') + '</span>'
+      + '<span class="detail-chip ' + (st === 'active' ? 'detail-chip-active' : 'detail-chip-inactive') + '"><i class="fas fa-circle"></i>' + coordinatorStatusLabel(st) + '</span>'
+      + '</div></div></div>'
+      + coordinatorDetailSection('A', 'fa-chalkboard-coordinator', 'Personal Information', 'Coordinator & family details',
+          coordinatorDetailItem('First Name', t.first_name || String(t.name || '').split(/\s+/)[0])
+          + coordinatorDetailItem('Last Name', t.last_name)
+          + coordinatorDetailItem('Guardian Name', t.guardian_name)
+          + coordinatorDetailItem('Gender', t.gender)
+          + coordinatorDetailItem('Contact Number', t.phone)
+          + coordinatorDetailItem('Email Address', t.email)
+          + coordinatorDetailItem('Residential Address', t.address, true)
+          + coordinatorDetailItem('CNIC Number', t.cnic))
+      + coordinatorDetailSection('B', 'fa-graduation-cap', 'Education Information', 'Qualification & documents',
+          coordinatorDetailItem('Qualification', t.qualification)
+          + coordinatorDetailItem('Specialization', t.specialization)
+          + coordinatorDocumentsHtml(t))
+      + coordinatorDetailSection('C', 'fa-kit-medical', 'Emergency Information', 'Who to call in an emergency',
+          coordinatorDetailItem('Emergency Contact Name', t.emergency_contact_name)
+          + coordinatorDetailItem('Emergency Contact Number', t.emergency_contact)
+          + coordinatorDetailItem('Emergency Contact Address', t.emergency_contact_address, true))
+      + coordinatorDetailSection('D', 'fa-lock', 'Admin Use Only', 'Office use — login, salary & notes',
+          coordinatorDetailItem('Department', t.department || 'General')
+          + coordinatorDetailItem('Joining Date', fmtCoordinatorDate(t.joining_date))
+          + coordinatorDetailItem('Salary', money(t.salary || 0))
+          + coordinatorDetailItem('Status', coordinatorStatusLabel(st))
+          + coordinatorDetailItem('Notes', t.notes, true));
+    new bootstrap.Modal(m).show();
+  } catch(e){ toast(e.message, true); }
+};
+
+window.editCoordinator = async function(id){
+  try {
+    var r = await api('/coordinators/' + encodeURIComponent(id));
+    var t = r.data || r;
+    window._editingCoordinatorId = t.coordinator_id || id;
+    var parts = String(t.name || '').split(/\s+/).filter(Boolean);
+    document.getElementById('coordinatorFirstName').value = t.first_name || parts[0] || '';
+    document.getElementById('coordinatorLastName').value = t.last_name || parts.slice(1).join(' ') || '';
+    document.getElementById('coordinatorGuardian').value = t.guardian_name || '';
+    document.getElementById('coordinatorGender').value = ['Male','Female','Other'].indexOf(t.gender) !== -1 ? t.gender : 'Male';
+    document.getElementById('coordinatorPhone').value = t.phone || '';
+    document.getElementById('coordinatorEmail').value = t.email || '';
+    document.getElementById('coordinatorAddress').value = t.address || '';
+    document.getElementById('coordinatorCnic').value = t.cnic || '';
+    window._coordinatorPhotoDataUrl = t.photo || null;
+    setCoordinatorPhotoPreview(window._coordinatorPhotoDataUrl);
+    document.getElementById('coordinatorQualification').value = t.qualification || '';
+    document.getElementById('coordinatorSpecialization').value = t.specialization || '';
+    try { window._coordinatorDocuments = t.documents ? JSON.parse(t.documents) : []; } catch (e) { window._coordinatorDocuments = []; }
+    if (!Array.isArray(window._coordinatorDocuments)) window._coordinatorDocuments = [];
+    renderCoordinatorDocuments();
+    document.getElementById('coordinatorEmergencyName').value = t.emergency_contact_name || '';
+    document.getElementById('coordinatorEmergencyNumber').value = t.emergency_contact || '';
+    document.getElementById('coordinatorEmergencyAddress').value = t.emergency_contact_address || '';
+    var deptEl = document.getElementById('coordinatorDepartment');
+    var dept = t.department || 'General';
+    if (!Array.prototype.some.call(deptEl.options, function(o){ return o.value === dept; })) {
+      var opt = document.createElement('option'); opt.value = dept; opt.textContent = dept; deptEl.appendChild(opt);
+    }
+    deptEl.value = dept;
+    document.getElementById('coordinatorDesignation').value = t.designation || '';
+    document.getElementById('coordinatorJoiningDate').value = t.joining_date ? String(t.joining_date).slice(0, 10) : '';
+    document.getElementById('coordinatorSalary').value = (t.salary === null || t.salary === undefined) ? '' : t.salary;
+    document.getElementById('coordinatorStatus').value = coordinatorStatus(t);
+    document.getElementById('coordinatorNotes').value = t.notes || '';
+    var pwEl = document.getElementById('coordinatorPassword');
+    pwEl.value = ''; pwEl.placeholder = 'Leave blank to keep current password';
+    var hint = document.getElementById('coordinatorPasswordHint');
+    if (hint) hint.textContent = 'Leave blank to keep the current password. Enter a new password (min 8 characters) to reset it.';
+    var titleEl = document.querySelector('#addCoordinatorModal .modal-title');
+    if (titleEl) titleEl.textContent = 'Edit Coordinator';
+    new bootstrap.Modal(document.getElementById('addCoordinatorModal')).show();
+  } catch(e){ toast(e.message, true); }
+};
+
+window.resetCoordinatorPassword = async function(email){ await resetUserPassword(email, 'coordinator ' + email); };
+</script>
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/js/bootstrap.bundle.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/gsap.min.js"></script>
+<script src="/js/portal-animations.js"></script>
+</body>
+</html>

@@ -10,12 +10,13 @@ const path = require('path');
 const ADMIN_PAGES = [
   'academic-year', 'admin-dashboard', 'assign-classes', 'attendance',
   'classes', 'exams', 'fees', 'payroll', 'settings', 'students',
-  'subjects', 'teachers',
+  'subjects', 'teachers', 'coordinators',
 ];
 
 // The only sidebar link labels allowed to be VISIBLE (not commented).
 const ALLOWED_VISIBLE = new Set([
-  'Student Management', 'Teacher Management', 'Subject Management',
+  'Student Management', 'Teacher Management', 'Coordinator Management',
+  'Subject Management',
   'Class Management', 'Assign Classes to Teacher', 'Fee Management',
   'Attendance Management',
   // settings.html only:

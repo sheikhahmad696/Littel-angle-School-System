@@ -391,7 +391,8 @@ document.addEventListener('DOMContentLoaded', function () {
     var links = document.querySelectorAll('.nxl-submenu a.nxl-link');
     if (!links.length) return;
     var sectionByPage = {
-      'students.html': 'Students', 'teachers.html': 'Teachers',
+      'students.html': 'Students', 'teachers.html': 'Teachers', 'coordinators.html': 'Coordinators',
+      'coordinator-dashboard.html': 'Dashboard',
       'subjects.html': 'Subjects', 'classes.html': 'Classes',
       'assign-classes.html': 'Classes',
       'exams.html': 'Exams', 'fees.html': 'Fee',
