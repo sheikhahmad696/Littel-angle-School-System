@@ -32,9 +32,11 @@ check('role status aria-live', app.includes("setAttribute('role', 'status')") &&
 check('reduced motion', app.includes('prefers-reduced-motion'));
 check('fetch wrapped once guard', app.includes('__lasWrapped') && app.includes('__lasLoaderInstalled'));
 check('only /api/ requests', app.includes("u.pathname.indexOf('/api/') === 0"));
-check('counter all-in-flight', app.includes('activeCount'));
+check('counter all-in-flight', app.includes('apiCount') && app.includes('manualCount'));
 check('show delay 150ms', app.includes('SHOW_DELAY_MS = 150'));
 check('min visible 300ms', app.includes('MIN_VISIBLE_MS = 300'));
+check('hide grace 550ms debounce', app.includes('HIDE_GRACE_MS = 550') && app.includes('Math.max(HIDE_GRACE_MS'));
+check('begin cancels pending hide', app.includes('cancel the pending hide'));
 check('safety hide 30s', app.includes('SAFETY_HIDE_MS = 30000'));
 check('manual show/hide', app.includes('window.showLoader') && app.includes('window.hideLoader'));
 for (const t of ['Loading data...', 'Creating...', 'Updating...', 'Deleting...', 'Signing in...']) {
@@ -139,7 +141,7 @@ async function behaviour() {
   check('mobile drawer closed left 0', byId['las-loader'].style.left === '0px' && byId['las-loader'].style.top === '90px');
   sidebarRect = { width: 300, right: 300, left: 0, height: 900, top: 0, bottom: 900 };
   await p1;
-  await sleep(400);
+  await sleep(700); // > 550ms hide grace
   check('hidden after GET completes', !byId['las-loader'].classList.contains('show'));
 
   // Two parallel: stays until BOTH finish; DELETE text on top
@@ -153,8 +155,61 @@ async function behaviour() {
   await pa;
   check('still shown while second in flight', byId['las-loader'].classList.contains('show'));
   await pb;
-  await sleep(400);
+  await sleep(700); // > 550ms hide grace
   check('hidden after both finish', !byId['las-loader'].classList.contains('show'));
+
+  // Sequential section calls with a 200ms gap: loader must NEVER hide
+  // between them (single continuous show, no fade restart).
+  let hideCount = 0;
+  const origRemove = byId['las-loader'].classList.remove.bind(byId['las-loader'].classList);
+  byId['las-loader'].classList.remove = (c) => { if (c === 'show') hideCount++; origRemove(c); };
+  fetchDelay = 300;
+  const ps1 = windowStub.fetch('/api/students');
+  await sleep(200);
+  check('sequential: shown during first GET', byId['las-loader'].classList.contains('show'));
+  await ps1;                       // counter 0 -> hide grace starts
+  await sleep(200);                // 200ms gap between section calls
+  check('sequential: still shown in 200ms gap', byId['las-loader'].classList.contains('show'));
+  check('sequential: no hide during gap', hideCount === 0);
+  fetchDelay = 300;
+  const ps2 = windowStub.fetch('/api/classes', { method: 'POST' });
+  check('sequential: text transitions to Creating in grace', byId['las-loader']._textEl.textContent === 'Creating...');
+  check('sequential: still shown, no re-fade', byId['las-loader'].classList.contains('show') && hideCount === 0);
+  await ps2;
+  await sleep(300);                // inside grace after final call
+  check('sequential: still shown inside grace', byId['las-loader'].classList.contains('show') && hideCount === 0);
+  await sleep(400);                // total quiet 700ms > grace
+  check('sequential: hides once after quiet > grace', !byId['las-loader'].classList.contains('show') && hideCount === 1);
+
+  // Rapid burst: 5 sequential calls, 100ms gaps, one continuous loader
+  hideCount = 0;
+  fetchDelay = 200;
+  for (let i = 0; i < 5; i++) {
+    await windowStub.fetch('/api/section-' + i);
+    if (i < 4) {
+      await sleep(100);
+      check('rapid ' + i + ': shown in gap', byId['las-loader'].classList.contains('show'));
+    }
+  }
+  check('rapid: never hid during burst', hideCount === 0);
+  await sleep(700);
+  check('rapid: hides once after burst', !byId['las-loader'].classList.contains('show') && hideCount === 1);
+  byId['las-loader'].classList.remove = origRemove;
+
+  // Manual/API interplay: hideLoader must not cancel an API loader,
+  // and an API finishing must not hide a manual loader.
+  fetchDelay = 400;
+  const pm = windowStub.fetch('/api/students');
+  await sleep(200);
+  windowStub.hideLoader();         // no manual show active
+  check('manual hide does not cancel API loader', byId['las-loader'].classList.contains('show'));
+  windowStub.showLoader('Please wait...');
+  await pm;                        // API done, manual still active
+  await sleep(700);                // beyond grace: manual keeps it up
+  check('API end does not hide manual loader', byId['las-loader'].classList.contains('show'));
+  windowStub.hideLoader();
+  await sleep(700);
+  check('manual hide after grace hides', !byId['las-loader'].classList.contains('show'));
 
   // Non-API fetch not wrapped in loader
   fetchDelay = 300;
@@ -171,7 +226,7 @@ async function behaviour() {
   check('login fallback full screen 0/0', byId['las-loader'].style.left === '0px' && byId['las-loader'].style.top === '0px');
   hasLayout = true;
   windowStub.hideLoader();
-  await sleep(400);
+  await sleep(700); // > 550ms hide grace
   check('manual hide', !byId['las-loader'].classList.contains('show'));
 }
 

@@ -53,17 +53,28 @@ document.addEventListener('click', function (e) {
    covers ONLY the main content area — right of the sidebar, below the
    top header bar — so sidebar and header stay visible; pages without
    them (login) get a full-screen loader. Covers modals inside the
-   content area; hides when ALL in-flight API requests finish, so the
-   toast after a save shows on top of the page, not under the loader.
+   content area; hides only after ALL in-flight API requests finish
+   AND a short quiet grace period passes with no new request, so
+   pages that load section-by-section with sequential calls keep one
+   continuous loader instead of flickering off/on between calls. The
+   toast after a save then shows on top of the page, not under it.
    Manual use: showLoader('...') / hideLoader(). */
 (function () {
   if (window.__lasLoaderInstalled) return;
   window.__lasLoaderInstalled = true;
   var SHOW_DELAY_MS = 150;      // avoid flicker on instant calls
   var MIN_VISIBLE_MS = 300;     // once shown, stay at least this long
+  var HIDE_GRACE_MS = 550;      // quiet period after last request before hiding:
+                                // bridges gaps between sequential section calls
+                                // (typically <500ms) without feeling laggy once
+                                // the final data has arrived
   var SAFETY_HIDE_MS = 30000;   // never get stuck on screen
-  var activeCount = 0;          // in-flight API requests + manual shows
-  var textStack = [];
+  var apiCount = 0;             // in-flight API requests
+  var manualCount = 0;          // manual showLoader() calls (separate counter,
+                                // so hideLoader() can never cancel an API
+                                // request's loader, or vice versa)
+  function activeCount() { return apiCount + manualCount; }
+  var textStack = [];           // entries: { text, manual }
   var overlay = null, textEl = null;
   var showTimer = null, hideTimer = null, safetyTimer = null, shownAt = 0;
   var rafId = null, observersReady = false;
@@ -145,7 +156,7 @@ document.addEventListener('click', function (e) {
     positionLoader();
     return overlay;
   }
-  function currentText() { return textStack.length ? textStack[textStack.length - 1] : 'Loading data...'; }
+  function currentText() { return textStack.length ? textStack[textStack.length - 1].text : 'Loading data...'; }
   function render() {
     var el = ensureOverlay();
     if (!el) { document.addEventListener('DOMContentLoaded', render, { once: true }); return; }
@@ -167,7 +178,7 @@ document.addEventListener('click', function (e) {
     if (showTimer || shownAt) { if (shownAt) render(); return; }
     showTimer = setTimeout(function () {
       showTimer = null;
-      if (activeCount > 0) {
+      if (activeCount() > 0) {
         render();
         if (safetyTimer) clearTimeout(safetyTimer);
         safetyTimer = setTimeout(function () {
@@ -180,25 +191,37 @@ document.addEventListener('click', function (e) {
   function scheduleHide() {
     if (showTimer) { clearTimeout(showTimer); showTimer = null; }
     if (!shownAt) return;
-    var wait = Math.max(0, MIN_VISIBLE_MS - (Date.now() - shownAt));
+    // Debounced hide: wait out the grace period (and the minimum
+    // visible time, whichever is longer). A new request starting
+    // during the grace cancels this timer in begin(), so the loader
+    // stays continuously visible — no fade-out/in, no spinner restart.
+    var wait = Math.max(HIDE_GRACE_MS, MIN_VISIBLE_MS - (Date.now() - shownAt));
     if (hideTimer) clearTimeout(hideTimer);
-    hideTimer = setTimeout(function () { hideTimer = null; if (activeCount === 0) doHide(); }, wait);
+    hideTimer = setTimeout(function () { hideTimer = null; if (activeCount() === 0) doHide(); }, wait);
   }
-  function begin(text) {
-    activeCount++;
-    textStack.push(text || 'Loading data...');
+  function begin(text, manual) {
+    if (manual) manualCount++; else apiCount++;
+    textStack.push({ text: text || 'Loading data...', manual: !!manual });
+    // New work during the hide grace: cancel the pending hide. The
+    // overlay never lost its 'show' class, so render() below only
+    // updates the text — no re-fade, spinner keeps spinning.
     if (hideTimer) { clearTimeout(hideTimer); hideTimer = null; }
     scheduleShow();
-    if (shownAt) render(); // update text immediately if already visible
+    if (shownAt) render(); // update text immediately if already visible/in grace
   }
-  function end() {
-    activeCount = Math.max(0, activeCount - 1);
-    textStack.pop();
-    if (activeCount === 0) { textStack = []; scheduleHide(); }
+  function end(manual) {
+    if (manual) manualCount = Math.max(0, manualCount - 1);
+    else apiCount = Math.max(0, apiCount - 1);
+    // Remove the newest entry of the same kind, so interleaved
+    // manual/API use keeps the other one's text on screen.
+    for (var i = textStack.length - 1; i >= 0; i--) {
+      if (textStack[i].manual === !!manual) { textStack.splice(i, 1); break; }
+    }
+    if (activeCount() === 0) { textStack = []; scheduleHide(); }
     else if (shownAt) render();
   }
-  window.showLoader = function (text) { begin(text || 'Loading data...'); };
-  window.hideLoader = function () { end(); };
+  window.showLoader = function (text) { begin(text || 'Loading data...', true); };
+  window.hideLoader = function () { end(true); };
 
   function loaderTextFor(url, method) {
     if (/\/api\/auth\/login/.test(url)) return 'Signing in...';
