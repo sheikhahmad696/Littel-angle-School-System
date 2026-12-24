@@ -934,9 +934,9 @@ body.dark-mode .las-capacity-bar { background: rgba(255,255,255,.14); }
 /* ---------- Loading overlay, main content area only (app.js measures
    sidebar/header and sets left/top; injects the same rules for pages
    without this stylesheet; semi-transparent navy, never white) ---------- */
-#las-loader{position:fixed;top:0;left:0;right:0;bottom:0;z-index:99999;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:18px;background:linear-gradient(160deg,rgba(7,13,31,.64) 0%,rgba(15,23,42,.60) 55%,rgba(30,41,59,.58) 100%);-webkit-backdrop-filter:blur(2px);backdrop-filter:blur(2px);opacity:0;pointer-events:none;transition:opacity .25s ease;font-family:Inter,system-ui,sans-serif;text-align:center;padding:24px}
+#las-loader{position:fixed;top:0;left:0;right:0;bottom:0;z-index:99999;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:18px;background:linear-gradient(160deg,rgba(7,13,31,.64) 0%,rgba(15,23,42,.60) 55%,rgba(30,41,59,.58) 100%);-webkit-backdrop-filter:blur(2px);backdrop-filter:blur(2px);opacity:0;pointer-events:none;overflow:hidden;border-radius:0;transition:opacity .25s ease,left .25s ease,top .25s ease,width .25s ease,height .25s ease,border-radius .25s ease;font-family:Inter,system-ui,sans-serif;text-align:center;padding:24px;box-sizing:border-box}
 #las-loader.show{opacity:1;pointer-events:all}
-#las-loader .las-loader-brand{color:#fff;font-family:"Plus Jakarta Sans",Inter,sans-serif;font-weight:800;font-size:15px;letter-spacing:.14em;text-transform:uppercase;opacity:.95;text-shadow:0 1px 8px rgba(2,6,23,.65)}
+#las-loader .las-loader-brand{color:#fff;font-family:"Plus Jakarta Sans",Inter,sans-serif;font-weight:800;font-size:15px;letter-spacing:.14em;text-transform:uppercase;opacity:.95;max-width:100%;text-shadow:0 1px 8px rgba(2,6,23,.65)}
 #las-loader .las-loader-brand span{color:#ff4d55}
 #las-loader .las-loader-ring{width:58px;height:58px;border-radius:50%;border:5px solid rgba(255,255,255,.28);border-top-color:#e31b23;border-right-color:#fff;box-shadow:0 2px 14px rgba(2,6,23,.35);animation:las-loader-spin .8s linear infinite}
 #las-loader .las-loader-text{color:#f1f5f9;font-size:17px;font-weight:600;letter-spacing:.01em;text-shadow:0 1px 8px rgba(2,6,23,.7)}

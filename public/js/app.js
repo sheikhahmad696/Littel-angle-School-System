@@ -47,13 +47,15 @@ document.addEventListener('click', function (e) {
   if (t) { e.preventDefault(); logout(); }
 });
 
-/* ---------- Loading system (main content area only) ----------
+/* ---------- Loading system (content area / modal bounds) ----------
    Semi-transparent navy overlay (never white) shown while any /api/
    request is in flight: data fetching, create, update and delete. It
    covers ONLY the main content area — right of the sidebar, below the
    top header bar — so sidebar and header stay visible; pages without
-   them (login) get a full-screen loader. Covers modals inside the
-   content area; hides only after ALL in-flight API requests finish
+   them (login) get a full-screen loader. When a modal is open it
+   instead covers exactly that modal dialog (header/body/footer,
+   matching border-radius), so it never cuts across the modal edge;
+   hides only after ALL in-flight API requests finish
    AND a short quiet grace period passes with no new request, so
    pages that load section-by-section with sequential calls keep one
    continuous loader instead of flickering off/on between calls. The
@@ -78,14 +80,60 @@ document.addEventListener('click', function (e) {
   var overlay = null, textEl = null;
   var showTimer = null, hideTimer = null, safetyTimer = null, shownAt = 0;
   var rafId = null, observersReady = false;
+  var requestModal = null;      // modal dialog the current work belongs to
 
-  /* Cover only the main content area: left edge at the sidebar's right
-     edge, top edge at the top header bar's bottom. Measured live from
-     the actual elements (no hardcoded widths), so collapsed sidebar,
+  /* Topmost visible Bootstrap modal dialog, if any. */
+  function topModalDialog() {
+    if (!document.querySelectorAll) return null;
+    var dialogs = document.querySelectorAll('.modal.show .modal-dialog');
+    for (var i = dialogs.length - 1; i >= 0; i--) {
+      var d = dialogs[i];
+      if (d && d.getBoundingClientRect) {
+        var r = d.getBoundingClientRect();
+        if (r.width > 0 && r.height > 0) return { el: d, rect: r };
+      }
+    }
+    return null;
+  }
+  function modalRadius(dialog) {
+    try {
+      var content = dialog.querySelector ? dialog.querySelector('.modal-content') : null;
+      var target = content || dialog;
+      if (typeof window.getComputedStyle === 'function') {
+        var radius = window.getComputedStyle(target).borderRadius;
+        if (radius && radius !== '0px') return radius;
+      }
+    } catch (e) { /* fall through to default */ }
+    return '18px';
+  }
+
+  /* Modal open: cover exactly the modal dialog. Otherwise cover only
+     the main content area: left edge at the sidebar's right edge, top
+     edge at the top header bar's bottom. Measured live from the
+     actual elements (no hardcoded widths), so collapsed sidebar,
      mobile off-canvas drawer (closed = off-screen = left 0) and pages
      without sidebar/header (login = full screen) all come out right. */
   function positionLoader() {
     if (!overlay) return;
+    var modal = topModalDialog();
+    if (modal) {
+      if (activeCount() > 0) requestModal = modal.el;
+      else if (hideTimer && requestModal && modal.el !== requestModal) {
+        // Work finished and a DIFFERENT modal (e.g. success popup)
+        // opened during the hide grace: don't cover it, hide now.
+        clearTimeout(hideTimer); hideTimer = null;
+        doHide();
+        return;
+      }
+      overlay.style.left = modal.rect.left + 'px';
+      overlay.style.top = modal.rect.top + 'px';
+      overlay.style.width = modal.rect.width + 'px';
+      overlay.style.height = modal.rect.height + 'px';
+      overlay.style.right = 'auto';
+      overlay.style.bottom = 'auto';
+      overlay.style.borderRadius = modalRadius(modal.el);
+      return;
+    }
     var left = 0, top = 0;
     var sb = document.querySelector('.admin-sidebar, .teacher-sidebar, .student-sidebar');
     if (sb && sb.getBoundingClientRect) {
@@ -99,8 +147,11 @@ document.addEventListener('click', function (e) {
     }
     overlay.style.left = left + 'px';
     overlay.style.top = top + 'px';
+    overlay.style.width = 'auto';
+    overlay.style.height = 'auto';
     overlay.style.right = '0';
     overlay.style.bottom = '0';
+    overlay.style.borderRadius = '0px';
   }
   function isShown() { return !!(overlay && overlay.classList.contains('show')); }
   function trackPosition() {
@@ -120,7 +171,10 @@ document.addEventListener('click', function (e) {
       var main = document.querySelector('.main-wrapper');
       if (sb) mo.observe(sb, { attributes: true, attributeFilter: ['class'] });
       if (main) mo.observe(main, { attributes: true, attributeFilter: ['class'] });
-      if (document.body) mo.observe(document.body, { attributes: true, attributeFilter: ['class'] });
+      // Modal open/close is a class change somewhere in the body:
+      // watch the subtree so the loader follows the dialog promptly
+      // (the rAF loop while visible also tracks it frame by frame).
+      if (document.body) mo.observe(document.body, { attributes: true, subtree: true, attributeFilter: ['class'] });
     }
   }
 
@@ -131,9 +185,9 @@ document.addEventListener('click', function (e) {
       var style = document.createElement('style');
       style.id = 'las-loader-style';
       style.textContent = [
-        '#las-loader{position:fixed;top:0;left:0;right:0;bottom:0;z-index:99999;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:18px;background:linear-gradient(160deg,rgba(7,13,31,.64) 0%,rgba(15,23,42,.60) 55%,rgba(30,41,59,.58) 100%);-webkit-backdrop-filter:blur(2px);backdrop-filter:blur(2px);opacity:0;pointer-events:none;transition:opacity .25s ease;font-family:Inter,system-ui,sans-serif;text-align:center;padding:24px}',
+        '#las-loader{position:fixed;top:0;left:0;right:0;bottom:0;z-index:99999;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:18px;background:linear-gradient(160deg,rgba(7,13,31,.64) 0%,rgba(15,23,42,.60) 55%,rgba(30,41,59,.58) 100%);-webkit-backdrop-filter:blur(2px);backdrop-filter:blur(2px);opacity:0;pointer-events:none;overflow:hidden;border-radius:0;transition:opacity .25s ease,left .25s ease,top .25s ease,width .25s ease,height .25s ease,border-radius .25s ease;font-family:Inter,system-ui,sans-serif;text-align:center;padding:24px;box-sizing:border-box}',
         '#las-loader.show{opacity:1;pointer-events:all}',
-        '#las-loader .las-loader-brand{color:#fff;font-family:"Plus Jakarta Sans",Inter,sans-serif;font-weight:800;font-size:15px;letter-spacing:.14em;text-transform:uppercase;opacity:.95;text-shadow:0 1px 8px rgba(2,6,23,.65)}',
+        '#las-loader .las-loader-brand{color:#fff;font-family:"Plus Jakarta Sans",Inter,sans-serif;font-weight:800;font-size:15px;letter-spacing:.14em;text-transform:uppercase;opacity:.95;max-width:100%;text-shadow:0 1px 8px rgba(2,6,23,.65)}',
         '#las-loader .las-loader-brand span{color:#ff4d55}',
         '#las-loader .las-loader-ring{width:58px;height:58px;border-radius:50%;border:5px solid rgba(255,255,255,.28);border-top-color:#e31b23;border-right-color:#fff;box-shadow:0 2px 14px rgba(2,6,23,.35);animation:las-loader-spin .8s linear infinite}',
         '#las-loader .las-loader-text{color:#f1f5f9;font-size:17px;font-weight:600;letter-spacing:.01em;text-shadow:0 1px 8px rgba(2,6,23,.7)}',
@@ -169,6 +223,7 @@ document.addEventListener('click', function (e) {
   }
   function doHide() {
     shownAt = 0;
+    requestModal = null;
     if (safetyTimer) { clearTimeout(safetyTimer); safetyTimer = null; }
     if (rafId !== null && typeof window.cancelAnimationFrame === 'function') window.cancelAnimationFrame(rafId);
     rafId = null;

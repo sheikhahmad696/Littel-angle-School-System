@@ -25,6 +25,13 @@ check('resize recompute', app.includes("addEventListener('resize'"));
 check('scroll recompute', app.includes("addEventListener('scroll'"));
 check('MutationObserver class watch', app.includes('MutationObserver') && app.includes("attributeFilter: ['class']"));
 check('rAF tracks transitions while visible', app.includes('requestAnimationFrame(trackPosition)'));
+check('modal dialog selector topmost', app.includes("querySelectorAll('.modal.show .modal-dialog')"));
+check('modal bounds width/height set', app.includes("overlay.style.width = modal.rect.width + 'px'") && app.includes("overlay.style.height = modal.rect.height + 'px'"));
+check('modal radius from computed style', app.includes('getComputedStyle') && app.includes("querySelector('.modal-content')") && app.includes('overlay.style.borderRadius = modalRadius(modal.el)'));
+check('no-modal resets width/height/radius', app.includes("overlay.style.width = 'auto'") && app.includes("overlay.style.borderRadius = '0px'"));
+check('bounds transition smooth', app.includes('left .25s ease,top .25s ease,width .25s ease,height .25s ease,border-radius .25s ease') && css.includes('width .25s ease'));
+check('different modal in grace hides promptly', app.includes('modal.el !== requestModal'));
+check('modal class subtree observer', app.includes('subtree: true'));
 check('above modals z-index', app.includes('z-index:99999'));
 check('spinner ring red/white', app.includes('border-top-color:#e31b23') && app.includes('las-loader-spin'));
 check('brand text', app.includes('The Little Angel'));
@@ -76,6 +83,14 @@ async function behaviour() {
   let sidebarRect = { width: 300, right: 300, left: 0, height: 900, top: 0, bottom: 900 };
   let headerRect = { width: 1200, right: 1500, left: 300, height: 90, top: 0, bottom: 90 };
   let hasLayout = true;
+  let modalDialogs = []; // visible .modal.show .modal-dialog elements
+  function makeDialog(rect, radius) {
+    const content = makeEl(); content._radius = radius;
+    const d = makeEl();
+    d.getBoundingClientRect = () => rect;
+    d.querySelector = (sel) => (sel.includes('modal-content') ? content : null);
+    return d;
+  }
   const sidebarEl = Object.assign(makeEl(), { getBoundingClientRect: () => sidebarRect });
   const headerEl = Object.assign(makeEl(), { getBoundingClientRect: () => headerRect });
   const documentStub = {
@@ -88,7 +103,7 @@ async function behaviour() {
       if (sel.includes('.header')) return headerEl;
       return null;
     },
-    querySelectorAll() { return []; },
+    querySelectorAll(sel) { return sel.includes('modal-dialog') ? modalDialogs : []; },
     addEventListener() {},
   };
   const origAppend = body.appendChild.bind(body);
@@ -102,6 +117,7 @@ async function behaviour() {
     location: { href: 'https://school.test/admin/students.html', pathname: '/admin/students.html', origin: 'https://school.test', replace() {} },
     innerWidth: 1500, innerHeight: 900,
     addEventListener(type, fn) { (windowHandlers[type] = windowHandlers[type] || []).push(fn); },
+    getComputedStyle(el) { return { borderRadius: (el && el._radius) || '0px' }; },
     requestAnimationFrame(fn) { return setTimeout(() => fn(Date.now()), 16); },
     cancelAnimationFrame(id) { clearTimeout(id); },
     fetch(url) {
@@ -228,6 +244,52 @@ async function behaviour() {
   windowStub.hideLoader();
   await sleep(700); // > 550ms hide grace
   check('manual hide', !byId['las-loader'].classList.contains('show'));
+
+  // Modal open: loader = exact dialog rect + computed radius.
+  // Modal opens while loader active (content -> modal), closes while
+  // request finishing (modal -> content), success popup (different
+  // modal) during grace hides promptly instead of being covered.
+  const dialog1 = makeDialog({ left: 270, top: 60, width: 960, height: 780, right: 1230, bottom: 840 }, '18px');
+  const dialog2 = makeDialog({ left: 550, top: 300, width: 400, height: 260, right: 950, bottom: 560 }, '16px');
+  fetchDelay = 900;
+  const pModal = windowStub.fetch('/api/teachers'); // dropdown fetch, no modal yet
+  await sleep(200);
+  check('modal seq: content bounds before modal', byId['las-loader'].style.left === '300px' && byId['las-loader'].style.top === '90px');
+  modalDialogs = [dialog1];       // modal opens while loader active
+  await sleep(60);                // rAF recompute
+  check('modal bounds left/top', byId['las-loader'].style.left === '270px' && byId['las-loader'].style.top === '60px');
+  check('modal bounds width/height', byId['las-loader'].style.width === '960px' && byId['las-loader'].style.height === '780px');
+  check('modal bounds right/bottom auto', byId['las-loader'].style.right === 'auto' && byId['las-loader'].style.bottom === 'auto');
+  check('modal radius matched', byId['las-loader'].style.borderRadius === '18px');
+  check('modal loader still shown', byId['las-loader'].classList.contains('show'));
+  // Stacked modal: topmost dialog wins
+  modalDialogs = [dialog1, dialog2];
+  await sleep(60);
+  check('stacked modal topmost bounds', byId['las-loader'].style.left === '550px' && byId['las-loader'].style.width === '400px' && byId['las-loader'].style.borderRadius === '16px');
+  modalDialogs = [dialog1];
+  await sleep(60);
+  // Modal closes while request still finishing: back to content area
+  modalDialogs = [];
+  await sleep(60);
+  check('modal close returns to content bounds', byId['las-loader'].style.left === '300px' && byId['las-loader'].style.top === '90px' && byId['las-loader'].style.right === '0' && byId['las-loader'].style.width === 'auto' && byId['las-loader'].style.borderRadius === '0px');
+  check('modal close no flicker hide', byId['las-loader'].classList.contains('show'));
+  await pModal;
+  await sleep(700);
+  check('modal seq hidden after finish', !byId['las-loader'].classList.contains('show'));
+
+  // Save inside modal, then success popup (different modal) opens
+  // during hide grace: loader hides promptly, popup not covered.
+  modalDialogs = [dialog1];
+  fetchDelay = 300;
+  const pSave = windowStub.fetch('/api/lecture-assignments', { method: 'POST' });
+  await sleep(200);
+  check('save: Creating text in modal bounds', byId['las-loader']._textEl.textContent === 'Creating...' && byId['las-loader'].style.width === '960px');
+  await pSave;                    // count 0, grace starts, still over dialog1
+  check('save: grace still over form modal', byId['las-loader'].classList.contains('show'));
+  modalDialogs = [dialog2];       // form closes, success popup opens
+  await sleep(60);                // rAF sees different modal
+  check('success popup not covered (prompt hide)', !byId['las-loader'].classList.contains('show'));
+  modalDialogs = [];
 }
 
 behaviour().then(() => {
