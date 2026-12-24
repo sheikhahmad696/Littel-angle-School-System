@@ -2553,7 +2553,6 @@ body.dark-mode .dashboard-chart-header i {
                 <div class="modal-footer">
                     <button type="button" class="btn btn-outline-danger me-auto" id="eventDetailsDelete"><i class="fas fa-trash me-1"></i>Delete</button>
                     <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Close</button>
-                    <button type="button" class="btn btn-danger" id="eventDetailsEdit"><i class="fas fa-pen me-1"></i>Edit</button>
                 </div>
             </div>
         </div>
@@ -2883,7 +2882,7 @@ function renderCalendar() {
         var ds = localDateStr(d);
         var inMonth = d.getMonth() === calMonth;
         var dayEvents = eventsOn(ds);
-        html += '<div class="gcal-cell' + (inMonth ? '' : ' other-month') + (ds === todayStr ? ' today' : '') + '" onclick="(\'' + ds + '\')" title="Add event on ' + fmtEventDate(ds) + '">'
+        html += '<div class="gcal-cell' + (inMonth ? '' : ' other-month') + (ds === todayStr ? ' today' : '') + '" onclick="(\'' + ds + '\')" title="' + fmtEventDate(ds) + '">'
             + '<div class="gcal-date">' + d.getDate() + '</div>';
         dayEvents.slice(0, 3).forEach(function (ev) {
             var cls = CATEGORY_CLASS[ev.category] || 'chip-event';
