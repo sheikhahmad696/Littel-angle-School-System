@@ -13,9 +13,18 @@ const css = fs.readFileSync(path.join(root, 'public/css/portal-design.css'), 'ut
 
 // Static: overlay design + wrapper machinery
 check('loader overlay id', app.includes("overlay.id = 'las-loader'"));
-check('navy gradient background, not white', app.includes('linear-gradient(160deg,#070d1f') && app.includes('#0f172a'));
-check('css mirror navy', css.includes('#las-loader') && css.includes('#070d1f'));
-check('full screen fixed inset 0', app.includes('position:fixed;inset:0'));
+check('semi-transparent navy rgba background, not white', app.includes('rgba(7,13,31,.64)') && app.includes('rgba(15,23,42,.60)') && app.includes('rgba(30,41,59,.58)'));
+check('css mirror semi-transparent navy', css.includes('#las-loader') && css.includes('rgba(15,23,42,.60)'));
+check('backdrop blur', app.includes('backdrop-filter:blur(2px)') && css.includes('backdrop-filter:blur(2px)'));
+check('text shadow readability', app.includes('text-shadow'));
+check('fixed, JS sets left/top (no loader inset 0)', app.includes('#las-loader{position:fixed;top:0;left:0;right:0;bottom:0') && css.includes('#las-loader{position:fixed;top:0;left:0;right:0;bottom:0') && !app.includes('#las-loader{position:fixed;inset:0'));
+check('measures sidebar rect', app.includes("'.admin-sidebar, .teacher-sidebar, .student-sidebar'") && app.includes('getBoundingClientRect'));
+check('measures header rect', app.includes("'.main-wrapper .header'"));
+check('position sets left/top px', app.includes("overlay.style.left = left + 'px'") && app.includes("overlay.style.top = top + 'px'"));
+check('resize recompute', app.includes("addEventListener('resize'"));
+check('scroll recompute', app.includes("addEventListener('scroll'"));
+check('MutationObserver class watch', app.includes('MutationObserver') && app.includes("attributeFilter: ['class']"));
+check('rAF tracks transitions while visible', app.includes('requestAnimationFrame(trackPosition)'));
 check('above modals z-index', app.includes('z-index:99999'));
 check('spinner ring red/white', app.includes('border-top-color:#e31b23') && app.includes('las-loader-spin'));
 check('brand text', app.includes('The Little Angel'));
@@ -61,11 +70,22 @@ function makeEl() {
 async function behaviour() {
   const body = makeEl(); const head = makeEl();
   const byId = {};
+  // Fake layout: sidebar 300px wide, header bar bottom at 90px.
+  let sidebarRect = { width: 300, right: 300, left: 0, height: 900, top: 0, bottom: 900 };
+  let headerRect = { width: 1200, right: 1500, left: 300, height: 90, top: 0, bottom: 90 };
+  let hasLayout = true;
+  const sidebarEl = Object.assign(makeEl(), { getBoundingClientRect: () => sidebarRect });
+  const headerEl = Object.assign(makeEl(), { getBoundingClientRect: () => headerRect });
   const documentStub = {
     body, head, cookie: '',
     createElement() { return makeEl(); },
     getElementById(id) { return byId[id] || null; },
-    querySelector() { return null; },
+    querySelector(sel) {
+      if (!hasLayout) return null;
+      if (sel.includes('sidebar')) return sidebarEl;
+      if (sel.includes('.header')) return headerEl;
+      return null;
+    },
     querySelectorAll() { return []; },
     addEventListener() {},
   };
@@ -75,9 +95,13 @@ async function behaviour() {
   head.appendChild = (c) => { if (c.id) byId[c.id] = c; return headAppend(c); };
 
   let fetchDelay = 400;
+  const windowHandlers = {};
   const windowStub = {
     location: { href: 'https://school.test/admin/students.html', pathname: '/admin/students.html', origin: 'https://school.test', replace() {} },
-    addEventListener() {},
+    innerWidth: 1500, innerHeight: 900,
+    addEventListener(type, fn) { (windowHandlers[type] = windowHandlers[type] || []).push(fn); },
+    requestAnimationFrame(fn) { return setTimeout(() => fn(Date.now()), 16); },
+    cancelAnimationFrame(id) { clearTimeout(id); },
     fetch(url) {
       return new Promise((resolve) => setTimeout(() => resolve({ ok: true, status: 200, json: async () => ({}) }), fetchDelay));
     },
@@ -88,6 +112,7 @@ async function behaviour() {
     localStorage: { getItem: () => null, setItem() {}, removeItem() {} },
     sessionStorage: { clear() {} },
     setTimeout, clearTimeout, URL, Promise, Date, Math, JSON,
+    MutationObserver: class { constructor(cb) { this.cb = cb; } observe() {} disconnect() {} },
   };
   sandbox.globalThis = sandbox;
   vm.createContext(sandbox);
@@ -101,6 +126,18 @@ async function behaviour() {
   await sleep(200);
   check('shown during GET', !!(byId['las-loader'] && byId['las-loader'].classList.contains('show')));
   check('GET text', byId['las-loader']._textEl.textContent === 'Loading data...');
+  check('loader left = sidebar right (300px)', byId['las-loader'].style.left === '300px');
+  check('loader top = header bottom (90px)', byId['las-loader'].style.top === '90px');
+  check('loader right/bottom pinned', byId['las-loader'].style.right === '0' && byId['las-loader'].style.bottom === '0');
+  // Sidebar collapses to 90px + resize: loader follows
+  sidebarRect = { width: 90, right: 90, left: 0, height: 900, top: 0, bottom: 900 };
+  (windowHandlers.resize || []).forEach((fn) => fn());
+  check('resize/collapse recompute left 90px', byId['las-loader'].style.left === '90px');
+  // Mobile drawer closed (off-canvas, right edge at 0): full width below header
+  sidebarRect = { width: 300, right: 0, left: -300, height: 900, top: 0, bottom: 900 };
+  (windowHandlers.resize || []).forEach((fn) => fn());
+  check('mobile drawer closed left 0', byId['las-loader'].style.left === '0px' && byId['las-loader'].style.top === '90px');
+  sidebarRect = { width: 300, right: 300, left: 0, height: 900, top: 0, bottom: 900 };
   await p1;
   await sleep(400);
   check('hidden after GET completes', !byId['las-loader'].classList.contains('show'));
@@ -126,10 +163,13 @@ async function behaviour() {
   check('non-api fetch no loader', !byId['las-loader'].classList.contains('show'));
   await pc;
 
-  // Manual API
+  // Manual API + login fallback (no sidebar/header -> full screen)
+  hasLayout = false;
   windowStub.showLoader('Please wait...');
   await sleep(200);
   check('manual show', byId['las-loader'].classList.contains('show') && byId['las-loader']._textEl.textContent === 'Please wait...');
+  check('login fallback full screen 0/0', byId['las-loader'].style.left === '0px' && byId['las-loader'].style.top === '0px');
+  hasLayout = true;
   windowStub.hideLoader();
   await sleep(400);
   check('manual hide', !byId['las-loader'].classList.contains('show'));
