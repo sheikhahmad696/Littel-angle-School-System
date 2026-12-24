@@ -1559,9 +1559,7 @@ body.dark-mode .las-pill-lecture { color:#fca5a5; }
 
         <div class="lecture-note fadeInUp">
             <i class="fas fa-circle-info"></i>
-            <div><strong>Lecture 1 is always taken by the Class Incharge</strong> — assignments here start from
-            Lecture 2. There are <strong>8 lectures in a single class</strong>, so Lectures 2&ndash;8 are assigned
-            below: this teacher takes that lecture of that subject in that class.</div>
+            <div><strong>Lecture 1 is always taken by the Class Incharge</strong></div>
         </div>
 
         <!-- Summary -->
@@ -1880,7 +1878,7 @@ function displayAssignments() {
     if (!filteredAssignments.length) {
         tbody.innerHTML = '<tr><td colspan="5" class="text-center text-muted py-4">'
             + (allAssignments.length ? 'No lecture assignments match the current filters.'
-                : 'No lectures assigned yet — click Add New to assign Lecture 2&ndash;8. Lecture 1 always belongs to the Class Incharge.')
+                : 'No lectures assigned yet — click Add New to assign Lectures to teachers.')
             + '</td></tr>';
         document.getElementById('pagination').innerHTML = '';
         updateShowingInfo();

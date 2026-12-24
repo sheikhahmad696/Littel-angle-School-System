@@ -1530,9 +1530,6 @@ body.dark-mode .hamburger-menu:hover {
             </div>
         </div>
         <div>
-            <button class="btn btn-primary me-2" onclick="location.href='/teacher/attendance.html'">
-                <i class="fas fa-user-graduate me-2"></i>Mark Student Attendance
-            </button>
             <button class="btn btn-secondary" onclick="document.getElementById('weeklyTrendChart').scrollIntoView({behavior:'smooth'})">
                 <i class="fas fa-chart-bar me-2"></i>View Reports
             </button>
@@ -2052,7 +2049,7 @@ window.loadAttendanceForDate = async function (date) {
     if (tp) tp.textContent = tPresent + ' / ' + totalTeachers + ' present';
     var ttb = tbodys[1];
     if (ttb) {
-      if (!tList.length) emptyRow(ttb, 7, 'No teacher attendance recorded for this date yet.');
+      if (!tList.length) emptyRow(ttb, 7, 'No attendance recorded for this date yet.');
       else ttb.innerHTML = tList.map(function(a){
         return '<tr><td>'+esc(a.ref_id||'')+'</td><td>'+esc(a.name||'')+'</td><td>'+esc(a.class_name||'—')+'</td><td><span class="badge '+esc(a.status)+'">'+esc(a.status)+'</span></td><td>—</td><td>—</td><td>'+esc(a.remarks||'')+'</td></tr>';
       }).join('');

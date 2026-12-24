@@ -325,8 +325,7 @@
     } else {
       box.innerHTML = '<div class="lecture-note" style="margin-bottom:0"><i class="fas fa-circle-info"></i><div>'
         + 'No teacher is assigned to mark attendance on <strong>' + esc(fmtDay(date)) + '</strong>'
-        + (isToday ? ' (today)' : '') + ' yet. Select <strong>one</strong> teacher below — only that teacher '
-        + 'will see the Attendance option in the teacher portal' + (isToday ? ' today' : ' on that date') + '.</div></div>';
+        + (isToday ? ' (today)' : '') +  (isToday ? ' today' : ' on that date') + '.</div></div>';
     }
   }
 
