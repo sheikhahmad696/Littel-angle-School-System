@@ -103,6 +103,32 @@ const STATEMENTS = [
    )`,
   'ALTER TABLE users DROP CONSTRAINT IF EXISTS users_role_check',
   "ALTER TABLE users ADD CONSTRAINT users_role_check CHECK (role IN ('admin','coordinator','teacher','student'))",
+  // Tasks + daily Attendance Task (Sofia, 2026-12-24): coordinator/admin
+  // assign tasks to teachers; ONE teacher per day marks attendance
+  // (UNIQUE assignment_date, upsert replaces). Additive only.
+  `CREATE TABLE IF NOT EXISTS tasks (
+     task_id SERIAL PRIMARY KEY,
+     task_name VARCHAR(200) NOT NULL,
+     assigned_teacher_id INT NOT NULL REFERENCES teachers(teacher_id) ON DELETE CASCADE,
+     due_date DATE NOT NULL,
+     description TEXT,
+     status VARCHAR(20) NOT NULL DEFAULT 'Pending' CHECK (status IN ('Pending','In Progress','Completed')),
+     created_by INT,
+     created_by_role VARCHAR(20),
+     created_by_name VARCHAR(100),
+     created_at TIMESTAMPTZ DEFAULT NOW(),
+     updated_at TIMESTAMPTZ DEFAULT NOW()
+   )`,
+  `CREATE TABLE IF NOT EXISTS attendance_assignments (
+     assignment_id SERIAL PRIMARY KEY,
+     assignment_date DATE NOT NULL UNIQUE,
+     teacher_id INT NOT NULL REFERENCES teachers(teacher_id) ON DELETE CASCADE,
+     assigned_by INT,
+     assigned_by_role VARCHAR(20),
+     assigned_by_name VARCHAR(100),
+     created_at TIMESTAMPTZ DEFAULT NOW(),
+     updated_at TIMESTAMPTZ DEFAULT NOW()
+   )`,
   // Auto roll numbers (LA-0001, LA-0002, …) must be unique school-wide.
   // Existing hand-typed roll numbers are untouched by this partial index.
   `CREATE UNIQUE INDEX IF NOT EXISTS idx_students_la_roll_unique

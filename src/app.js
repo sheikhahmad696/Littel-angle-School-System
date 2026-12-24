@@ -18,6 +18,8 @@ const academicRoutes = require('./routes/academic');
 const dashboardRoutes = require('./routes/dashboard');
 const reportRoutes = require('./routes/reports');
 const eventsRoutes = require('./routes/events');
+const taskRoutes = require('./routes/tasks');
+const attendanceAssignmentRoutes = require('./routes/attendance-assignments');
 const db = require('./db');
 const { ensureSchema } = require('./migrate');
 
@@ -30,7 +32,7 @@ function createApp() {
       if (!origin || origin === allowedOrigin) return cb(null, true);
       return cb(null, false);
     },
-    methods: ['GET', 'POST', 'PUT', 'DELETE', 'OPTIONS'],
+    methods: ['GET', 'POST', 'PUT', 'PATCH', 'DELETE', 'OPTIONS'],
     allowedHeaders: ['Content-Type', 'Authorization'],
   }));
   // Student photos arrive as data URLs (~500 KB max, validated in the
@@ -41,7 +43,7 @@ function createApp() {
   app.get('/api/health', async (req, res) => {
     try {
       await db.checkConnection();
-      res.json({ success: true, status: 'OK', message: 'The Little Angel School Management API is active and running', database: 'Postgres Connected', endpoints: ['/api/students', '/api/teachers', '/api/coordinators', '/api/classes', '/api/subjects', '/api/lecture-assignments', '/api/exams', '/api/fees', '/api/attendance', '/api/payroll', '/api/academic-year', '/api/auth', '/api/dashboard', '/api/reports', '/api/events'] });
+      res.json({ success: true, status: 'OK', message: 'The Little Angel School Management API is active and running', database: 'Postgres Connected', endpoints: ['/api/students', '/api/teachers', '/api/coordinators', '/api/classes', '/api/subjects', '/api/lecture-assignments', '/api/exams', '/api/fees', '/api/attendance', '/api/payroll', '/api/academic-year', '/api/auth', '/api/dashboard', '/api/reports', '/api/events', '/api/tasks', '/api/attendance-assignments'] });
     } catch (e) {
       res.status(503).json({ success: false, status: 'ERROR', message: 'Database unavailable. Check DATABASE_URL.', database: 'Postgres Unreachable' });
     }
@@ -71,6 +73,8 @@ function createApp() {
   app.use('/api/dashboard', dashboardRoutes);
   app.use('/api/reports', reportRoutes);
   app.use('/api/events', eventsRoutes);
+  app.use('/api/tasks', taskRoutes);
+  app.use('/api/attendance-assignments', attendanceAssignmentRoutes);
 
   app.use('/api/*', (req, res) => res.status(404).json({ success: false, message: `API route not found: ${req.originalUrl}` }));
 

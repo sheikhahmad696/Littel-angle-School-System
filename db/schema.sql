@@ -317,6 +317,36 @@ CREATE TABLE IF NOT EXISTS settings (
   setting_value TEXT NOT NULL
 );
 
+
+-- Tasks: coordinator/admin assign tasks to teachers (Sofia, 2026-12-24).
+-- Teachers see only their own tasks and update only the status.
+CREATE TABLE IF NOT EXISTS tasks (
+  task_id SERIAL PRIMARY KEY,
+  task_name VARCHAR(200) NOT NULL,
+  assigned_teacher_id INT NOT NULL REFERENCES teachers(teacher_id) ON DELETE CASCADE,
+  due_date DATE NOT NULL,
+  description TEXT,
+  status VARCHAR(20) NOT NULL DEFAULT 'Pending' CHECK (status IN ('Pending','In Progress','Completed')),
+  created_by INT,
+  created_by_role VARCHAR(20),
+  created_by_name VARCHAR(100),
+  created_at TIMESTAMPTZ DEFAULT NOW(),
+  updated_at TIMESTAMPTZ DEFAULT NOW()
+);
+
+-- Attendance Task: ONE teacher per day marks attendance (coordinator/admin
+-- assigns; UNIQUE date + upsert replaces that day's teacher).
+CREATE TABLE IF NOT EXISTS attendance_assignments (
+  assignment_id SERIAL PRIMARY KEY,
+  assignment_date DATE NOT NULL UNIQUE,
+  teacher_id INT NOT NULL REFERENCES teachers(teacher_id) ON DELETE CASCADE,
+  assigned_by INT,
+  assigned_by_role VARCHAR(20),
+  assigned_by_name VARCHAR(100),
+  created_at TIMESTAMPTZ DEFAULT NOW(),
+  updated_at TIMESTAMPTZ DEFAULT NOW()
+);
+
 CREATE INDEX IF NOT EXISTS idx_students_class ON students(class);
 -- Auto roll numbers (LA-0001, …) are unique school-wide; old hand-typed
 -- roll numbers are not affected. src/migrate.js applies the same steps to
@@ -329,3 +359,5 @@ CREATE INDEX IF NOT EXISTS idx_fees_student ON fees(student_id);
 CREATE INDEX IF NOT EXISTS idx_attendance_date ON attendance(date);
 CREATE INDEX IF NOT EXISTS idx_attendance_ref ON attendance(type, ref_id);
 CREATE INDEX IF NOT EXISTS idx_exams_student ON exams(student_id);
+CREATE INDEX IF NOT EXISTS idx_tasks_teacher ON tasks(assigned_teacher_id);
+CREATE INDEX IF NOT EXISTS idx_tasks_due ON tasks(due_date);

@@ -3,6 +3,7 @@ const db = require('../db');
 const { verifyToken, checkRole } = require('../auth');
 const { ok, fail, asyncHandler, requireFields } = require('../utils');
 const cardToken = require('../cardToken');
+const { assertCanMarkAttendance, todayKarachi: todayPKT, normalizeDate } = require('../attendanceAssignment');
 
 const router = express.Router();
 router.use(verifyToken);
@@ -58,6 +59,8 @@ function todayKarachi() {
 }
 
 router.post('/scan', checkRole('admin', 'coordinator', 'teacher'), asyncHandler(async (req, res) => {
+  // Attendance Task: only today's assigned teacher may scan/mark.
+  if (!(await assertCanMarkAttendance(req, res, todayPKT()))) return;
   const payload = String((req.body || {}).payload || '').trim();
   if (!payload) return fail(res, 400, 'Scan a student ID card, or type a roll number.');
 
@@ -136,6 +139,7 @@ router.post('/students', checkRole('admin', 'coordinator', 'teacher'), asyncHand
   const missing = requireFields(req.body || {}, ['ref_id', 'date', 'status']);
   if (missing) return fail(res, 400, missing);
   const b = req.body;
+  if (!(await assertCanMarkAttendance(req, res, b.date))) return;
   if (!['present', 'absent', 'late', 'leave'].includes(b.status)) return fail(res, 400, 'Status must be present, absent, late or leave.');
   try {
     const { rows } = await db.query(
@@ -156,6 +160,7 @@ router.post('/students', checkRole('admin', 'coordinator', 'teacher'), asyncHand
 router.post('/students/bulk', checkRole('admin', 'coordinator', 'teacher'), asyncHandler(async (req, res) => {
   const { date, records } = req.body || {};
   if (!date || !Array.isArray(records) || !records.length) return fail(res, 400, 'Provide a date and a records array.');
+  if (!(await assertCanMarkAttendance(req, res, date))) return;
   const saved = [];
   for (const r of records) {
     if (!r.ref_id || !r.status) continue;
@@ -186,6 +191,12 @@ router.post('/teachers', checkRole('admin', 'coordinator'), asyncHandler(async (
 }));
 
 router.put('/students/:id', checkRole('admin', 'coordinator', 'teacher'), asyncHandler(async (req, res) => {
+  // Editing is marking too: a teacher may edit only on their assigned date.
+  if (req.user.role === 'teacher') {
+    const { rows } = await db.query(`SELECT date FROM attendance WHERE attendance_id = $1 AND type='student'`, [req.params.id]);
+    if (!rows[0]) return fail(res, 404, 'Attendance record not found.');
+    if (!(await assertCanMarkAttendance(req, res, normalizeDate(rows[0].date)))) return;
+  }
   const { rowCount } = await db.query(`UPDATE attendance SET status = COALESCE($1, status), remarks = COALESCE($2, remarks) WHERE attendance_id = $3 AND type='student'`,
     [req.body.status ?? null, req.body.remarks ?? null, req.params.id]);
   if (!rowCount) return fail(res, 404, 'Attendance record not found.');

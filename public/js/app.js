@@ -236,6 +236,7 @@ document.addEventListener('click', function (e) {
   function isApiUrl(url) {
     try {
       var u = new URL(url, window.location.href);
+      if (u.pathname === '/api/attendance-assignments/me/today') return false; // silent visibility check
       return u.origin === window.location.origin && u.pathname.indexOf('/api/') === 0;
     } catch (e) { return false; }
   }
@@ -607,6 +608,7 @@ document.addEventListener('DOMContentLoaded', function () {
       'assign-classes.html': 'Classes',
       'exams.html': 'Exams', 'fees.html': 'Fee',
       'attendance.html': 'Attendance', 'payroll.html': 'Teachers',
+      'tasks.html': 'Tasks', 'attendance-task.html': 'Tasks',
       'academic-year.html': 'Classes'
     };
     var wanted = sectionByPage[path.split('/').pop()] || null;
@@ -677,3 +679,72 @@ document.addEventListener('DOMContentLoaded', function () {
     }
   }).catch(function () { setAllCounters('—'); });
 });
+
+
+/* ---- Teacher portal: My Tasks + daily Attendance Task visibility ----
+   Sofia (2026-12-24): coordinator assigns ONE teacher per day to mark
+   attendance. Only that teacher sees the Attendance option in the teacher
+   portal; for everyone else it stays hidden (fail-closed: hidden until
+   the check confirms assignment, and hidden on any error). The backend
+   enforces the same rule on marking/scanning. My Tasks is added to the
+   teacher sidebar here so every teacher page gets it. */
+(function () {
+  var user = getUser();
+  if (!user || user.role !== 'teacher' || !getToken()) return;
+  // Hide attendance links immediately (no flash) until assignment confirmed.
+  var style = document.createElement('style');
+  style.id = 'las-attendance-visibility';
+  style.textContent = 'a[href="/teacher/attendance.html"]{display:none!important}';
+  (document.head || document.documentElement).appendChild(style);
+
+  document.addEventListener('DOMContentLoaded', function () {
+    // My Tasks sidebar item, right after Attendance.
+    try {
+      var menu = document.querySelector('.teacher-sidebar .sidebar-menu');
+      if (menu && !menu.querySelector('a[href="/teacher/my-tasks.html"]')) {
+        var item = document.createElement('a');
+        item.href = '/teacher/my-tasks.html';
+        item.className = 'sidebar-menu-item' +
+          (window.location.pathname === '/teacher/my-tasks.html' ? ' active' : '');
+        item.innerHTML = '<i class="fas fa-list-check"></i><span>My Tasks</span>';
+        var att = menu.querySelector('a[href="/teacher/attendance.html"]');
+        if (att && att.nextSibling) menu.insertBefore(item, att.nextSibling);
+        else if (att) menu.appendChild(item);
+        else menu.appendChild(item);
+        // Other pages hardcode a wrong `active` item; keep only ours here.
+        if (window.location.pathname === '/teacher/my-tasks.html') {
+          menu.querySelectorAll('.sidebar-menu-item.active').forEach(function (el) {
+            if (el !== item) el.classList.remove('active');
+          });
+        }
+      }
+    } catch (e) {}
+
+    api('/attendance-assignments/me/today').then(function (r) {
+      var d = (r && r.data) || {};
+      window.__lasAttendanceAssignedToday = !!d.assigned;
+      if (d.assigned) {
+        var st = document.getElementById('las-attendance-visibility');
+        if (st) st.remove();
+        return;
+      }
+      if (window.location.pathname === '/teacher/attendance.html') {
+        var main = document.getElementById('mainWrapper');
+        if (main) {
+          main.innerHTML = '<div style="padding:60px 30px;text-align:center">'
+            + '<i class="fas fa-user-check" style="font-size:44px;color:#e31b23"></i>'
+            + '<h4 class="mt-3 fw-bold">Attendance is not assigned to you today</h4>'
+            + '<p class="text-muted">Only the teacher assigned by the coordinator can mark attendance today. '
+            + 'Taking you back to your dashboard…</p></div>';
+        }
+        setTimeout(function () { window.location.replace('/teacher/teacher-dashboard.html'); }, 2200);
+      }
+    }).catch(function () {
+      // Fail closed: attendance stays hidden; marking is blocked server-side.
+      window.__lasAttendanceAssignedToday = false;
+      if (window.location.pathname === '/teacher/attendance.html') {
+        setTimeout(function () { window.location.replace('/teacher/teacher-dashboard.html'); }, 800);
+      }
+    });
+  });
+})();

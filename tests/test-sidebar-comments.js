@@ -10,7 +10,7 @@ const path = require('path');
 const ADMIN_PAGES = [
   'academic-year', 'admin-dashboard', 'assign-classes', 'attendance',
   'classes', 'exams', 'fees', 'payroll', 'settings', 'students',
-  'subjects', 'teachers', 'coordinators',
+  'subjects', 'teachers', 'coordinators', 'tasks', 'attendance-task',
 ];
 
 // The only sidebar link labels allowed to be VISIBLE (not commented).
@@ -19,6 +19,8 @@ const ALLOWED_VISIBLE = new Set([
   'Subject Management',
   'Class Management', 'Assign Classes to Teacher', 'Fee Management',
   'Attendance Management',
+  // Tasks dropdown (Sofia, 2026-12-24) — intentionally visible:
+  'Task Management', 'Attendance Task',
   // settings.html only:
   'System Settings', 'Attendance Configuration', 'School Timings',
   'Late Threshold', 'Working Hours',
@@ -70,6 +72,33 @@ for (const page of ADMIN_PAGES) {
 
   const missing = REQUIRED_COMMENTED.filter(r => !commented.includes(r));
   check(page + ': commented code kept (not deleted)', missing.length === 0,
+    'missing from comments: ' + missing.join(', '));
+}
+
+// Coordinator portal mirrors the admin sidebar (minus Coordinator
+// Management) with the same commented sub-items + visible Tasks dropdown.
+const COORDINATOR_PAGES = [
+  'coordinator-dashboard', 'students', 'teachers', 'subjects', 'classes',
+  'assign-classes', 'fees', 'attendance', 'tasks', 'attendance-task',
+];
+for (const page of COORDINATOR_PAGES) {
+  const file = path.join(__dirname, '..', 'public', 'coordinator', page + '.html');
+  const html = fs.readFileSync(file, 'utf8');
+  const region = sidebarRegion(html);
+  check('coordinator/' + page + ': sidebar found', !!region);
+  if (!region) continue;
+  const comments = [...region.matchAll(/<!--([\s\S]*?)-->/g)].map(m => m[1]);
+  const commented = comments.flatMap(c =>
+    [...c.matchAll(/>([^<>]{2,45})<\/a>/g)].map(m => m[1].trim()));
+  const visibleHtml = region.replace(/<!--[\s\S]*?-->/g, '');
+  const visible = labels(visibleHtml);
+  const badVisible = visible.filter(v => !ALLOWED_VISIBLE.has(v) || v === 'Coordinator Management');
+  check('coordinator/' + page + ': no uncommented sub-items visible', badVisible.length === 0,
+    'visible: ' + badVisible.join(', '));
+  check('coordinator/' + page + ': Tasks dropdown visible',
+    visible.includes('Task Management') && visible.includes('Attendance Task'));
+  const missing = REQUIRED_COMMENTED.filter(r => !commented.includes(r));
+  check('coordinator/' + page + ': commented code kept (not deleted)', missing.length === 0,
     'missing from comments: ' + missing.join(', '));
 }
 
