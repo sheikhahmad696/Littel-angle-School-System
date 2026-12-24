@@ -47,6 +47,138 @@ document.addEventListener('click', function (e) {
   if (t) { e.preventDefault(); logout(); }
 });
 
+/* ---------- Full-screen loading system ----------
+   Navy overlay (never white) shown while any /api/ request is in flight:
+   data fetching, create, update and delete. Covers modals too; hides when
+   ALL in-flight API requests finish, so the toast after a save shows on top
+   of the page, not under the loader. Manual use: showLoader('...') /
+   hideLoader(). */
+(function () {
+  if (window.__lasLoaderInstalled) return;
+  window.__lasLoaderInstalled = true;
+  var SHOW_DELAY_MS = 150;      // avoid flicker on instant calls
+  var MIN_VISIBLE_MS = 300;     // once shown, stay at least this long
+  var SAFETY_HIDE_MS = 30000;   // never get stuck on screen
+  var activeCount = 0;          // in-flight API requests + manual shows
+  var textStack = [];
+  var overlay = null, textEl = null;
+  var showTimer = null, hideTimer = null, safetyTimer = null, shownAt = 0;
+
+  function ensureOverlay() {
+    if (overlay) return overlay;
+    if (!document.body) return null;
+    if (!document.getElementById('las-loader-style')) {
+      var style = document.createElement('style');
+      style.id = 'las-loader-style';
+      style.textContent = [
+        '#las-loader{position:fixed;inset:0;z-index:99999;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:18px;background:linear-gradient(160deg,#070d1f 0%,#0f172a 55%,#1e293b 100%);opacity:0;pointer-events:none;transition:opacity .25s ease;font-family:Inter,system-ui,sans-serif;text-align:center;padding:24px}',
+        '#las-loader.show{opacity:1;pointer-events:all}',
+        '#las-loader .las-loader-brand{color:#fff;font-family:"Plus Jakarta Sans",Inter,sans-serif;font-weight:800;font-size:15px;letter-spacing:.14em;text-transform:uppercase;opacity:.85}',
+        '#las-loader .las-loader-brand span{color:#e31b23}',
+        '#las-loader .las-loader-ring{width:58px;height:58px;border-radius:50%;border:5px solid rgba(255,255,255,.15);border-top-color:#e31b23;border-right-color:#fff;animation:las-loader-spin .8s linear infinite}',
+        '#las-loader .las-loader-text{color:#e2e8f0;font-size:17px;font-weight:600;letter-spacing:.01em}',
+        '@keyframes las-loader-spin{to{transform:rotate(360deg)}}',
+        '@media (prefers-reduced-motion:reduce){#las-loader .las-loader-ring{animation-duration:2.4s}#las-loader{transition:none}}'
+      ].join('');
+      document.head.appendChild(style);
+    }
+    overlay = document.createElement('div');
+    overlay.id = 'las-loader';
+    overlay.setAttribute('role', 'status');
+    overlay.setAttribute('aria-live', 'polite');
+    overlay.setAttribute('aria-hidden', 'true');
+    overlay.innerHTML = '<div class="las-loader-brand">The Little Angel <span>School System</span></div>' +
+      '<div class="las-loader-ring" aria-hidden="true"></div>' +
+      '<div class="las-loader-text">Loading data...</div>';
+    document.body.appendChild(overlay);
+    textEl = overlay.querySelector('.las-loader-text');
+    return overlay;
+  }
+  function currentText() { return textStack.length ? textStack[textStack.length - 1] : 'Loading data...'; }
+  function render() {
+    var el = ensureOverlay();
+    if (!el) { document.addEventListener('DOMContentLoaded', render, { once: true }); return; }
+    if (textEl) textEl.textContent = currentText();
+    el.classList.add('show');
+    el.setAttribute('aria-hidden', 'false');
+    if (!shownAt) shownAt = Date.now();
+  }
+  function doHide() {
+    shownAt = 0;
+    if (safetyTimer) { clearTimeout(safetyTimer); safetyTimer = null; }
+    if (overlay) { overlay.classList.remove('show'); overlay.setAttribute('aria-hidden', 'true'); }
+  }
+  function scheduleShow() {
+    if (showTimer || shownAt) { if (shownAt) render(); return; }
+    showTimer = setTimeout(function () {
+      showTimer = null;
+      if (activeCount > 0) {
+        render();
+        if (safetyTimer) clearTimeout(safetyTimer);
+        safetyTimer = setTimeout(function () {
+          console.warn('[loader] Safety hide after 30s — request still running in background.');
+          doHide();
+        }, SAFETY_HIDE_MS);
+      }
+    }, SHOW_DELAY_MS);
+  }
+  function scheduleHide() {
+    if (showTimer) { clearTimeout(showTimer); showTimer = null; }
+    if (!shownAt) return;
+    var wait = Math.max(0, MIN_VISIBLE_MS - (Date.now() - shownAt));
+    if (hideTimer) clearTimeout(hideTimer);
+    hideTimer = setTimeout(function () { hideTimer = null; if (activeCount === 0) doHide(); }, wait);
+  }
+  function begin(text) {
+    activeCount++;
+    textStack.push(text || 'Loading data...');
+    if (hideTimer) { clearTimeout(hideTimer); hideTimer = null; }
+    scheduleShow();
+    if (shownAt) render(); // update text immediately if already visible
+  }
+  function end() {
+    activeCount = Math.max(0, activeCount - 1);
+    textStack.pop();
+    if (activeCount === 0) { textStack = []; scheduleHide(); }
+    else if (shownAt) render();
+  }
+  window.showLoader = function (text) { begin(text || 'Loading data...'); };
+  window.hideLoader = function () { end(); };
+
+  function loaderTextFor(url, method) {
+    if (/\/api\/auth\/login/.test(url)) return 'Signing in...';
+    if (/\/api\/auth\/change-password/.test(url)) return 'Updating password...';
+    switch ((method || 'GET').toUpperCase()) {
+      case 'POST': return 'Creating...';
+      case 'PUT': case 'PATCH': return 'Updating...';
+      case 'DELETE': return 'Deleting...';
+      default: return 'Loading data...';
+    }
+  }
+  function isApiUrl(url) {
+    try {
+      var u = new URL(url, window.location.href);
+      return u.origin === window.location.origin && u.pathname.indexOf('/api/') === 0;
+    } catch (e) { return false; }
+  }
+  var nativeFetch = window.fetch;
+  if (typeof nativeFetch === 'function' && !nativeFetch.__lasWrapped) {
+    var wrappedFetch = function (input, init) {
+      var url = typeof input === 'string' ? input : (input && input.url) || '';
+      var method = (init && init.method) || (input && input.method) || 'GET';
+      if (!isApiUrl(url)) return nativeFetch.apply(this, arguments);
+      begin(loaderTextFor(url, method));
+      var self = this, args = arguments;
+      return nativeFetch.apply(self, args).then(
+        function (res) { end(); return res; },
+        function (err) { end(); throw err; }
+      );
+    };
+    wrappedFetch.__lasWrapped = true;
+    window.fetch = wrappedFetch;
+  }
+})();
+
 async function api(path, options = {}) {
   const res = await fetch(API_URL + path, {
     ...options,
