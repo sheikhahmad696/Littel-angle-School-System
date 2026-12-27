@@ -13,11 +13,11 @@ function ok(cond, name) {
 
 const dir = path.join(__dirname, '..', 'public', 'teacher');
 const allFiles = fs.readdirSync(dir).filter(f => f.endsWith('.html')).sort();
-// Exams + Salary & Payroll removed from teacher portal (Sofia, 2026-12-27):
-// those two files are redirect stubs to the dashboard, not real pages.
-const stubs = ['exams.html', 'salary.html'];
+// Exams + Salary & Payroll + Study Material removed from teacher portal
+// (Sofia, 2026-12-27): those files are redirect stubs, not real pages.
+const stubs = ['exams.html', 'salary.html', 'materials.html'];
 const pages = allFiles.filter(f => !stubs.includes(f));
-ok(pages.length === 8, 'teacher portal has 8 pages');
+ok(pages.length === 7, 'teacher portal has 7 pages');
 for (const stub of stubs) {
   const html = fs.readFileSync(path.join(dir, stub), 'utf8');
   ok(html.includes('/teacher/teacher-dashboard.html') && html.includes('location.replace'),
@@ -38,8 +38,8 @@ for (const page of pages) {
   ok(actives.length === 1 && actives[0][1] === '/teacher/' + page,
     page + ' exactly one active nav item = itself');
   ok(html.includes('href="/teacher/my-tasks.html"'), page + ' My Tasks in sidebar');
-  ok(!html.includes('href="/teacher/exams.html"') && !html.includes('href="/teacher/salary.html"'),
-    page + ' no Exams/Salary links (removed 2026-12-27)');
+  ok(!html.includes('href="/teacher/exams.html"') && !html.includes('href="/teacher/salary.html"') && !html.includes('href="/teacher/materials.html"') && !html.includes('Study Material'),
+    page + ' no Exams/Salary/Study Material links (removed 2026-12-27)');
   ok(html.includes('<a href="/teacher/teacher-dashboard.html">Home</a>'),
     page + ' breadcrumb Home -> teacher dashboard');
   ok(!html.includes('<span data-user-name>Admin</span>'), page + ' no Admin name fallback');

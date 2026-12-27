@@ -57,7 +57,7 @@ for (const dir of portalDirs) {
   for (const f of fs.readdirSync(path.join(root, 'public', dir))) {
     if (!f.endsWith('.html')) continue;
     // Teacher Exams/Salary are redirect stubs (removed 2026-12-27), not pages.
-    if (dir === 'teacher' && (f === 'exams.html' || f === 'salary.html')) continue;
+    if (dir === 'teacher' && (f === 'exams.html' || f === 'salary.html' || f === 'materials.html')) continue;
     pages++;
     const html = fs.readFileSync(path.join(root, 'public', dir, f), 'utf8');
     check(`${dir}/${f} includes app.js`, html.includes('js/app.js'));
