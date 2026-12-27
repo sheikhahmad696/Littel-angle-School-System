@@ -2,6 +2,20 @@ const express = require('express');
 const { verifyToken, checkRole } = require('../auth');
 const db = require('../db');
 const { ok, fail, asyncHandler, pageParams } = require('../utils');
+const { notifyAll } = require('../notifications');
+
+function eventPayload(kind, row, actorId) {
+  const date = String(row.event_date).slice(0, 10);
+  return {
+    type: `event_${kind}`, icon: 'fa-calendar-days',
+    title: kind === 'created' ? `New event: ${row.title}`
+      : kind === 'updated' ? `Event updated: ${row.title}` : `Event cancelled: ${row.title}`,
+    message: `${row.category || 'Event'} on ${date}${row.event_time ? ' at ' + row.event_time : ''}${row.location ? ' — ' + row.location : ''}`,
+    entityType: 'event', entityId: row.event_id,
+    dedupeKey: `event-${kind}-${row.event_id}-${Date.now()}`,
+    excludeUserId: actorId,
+  };
+}
 
 // Self-creating: the live database gets the events table (and the newer
 // end_date / end_time / category columns) without anyone running SQL by
@@ -126,6 +140,7 @@ router.post('/', checkRole('admin', 'coordinator'), asyncHandler(async (req, res
   const { rows } = await db.query(
     `INSERT INTO events (${cols.join(',')}) VALUES (${cols.map((_, i) => `$${i + 1}`).join(',')}) RETURNING *`,
     cols.map((c) => values[c]));
+  await notifyAll(eventPayload('created', rows[0], req.user.id));
   return res.status(201).json({ success: true, message: 'Event created successfully.', data: rows[0] });
 }));
 
@@ -144,11 +159,14 @@ router.put('/:id', checkRole('admin', 'coordinator'), asyncHandler(async (req, r
   const { rows } = await db.query(
     `UPDATE events SET ${cols.map((c, i) => `${c} = $${i + 1}`).join(', ')} WHERE event_id = $${cols.length + 1} RETURNING *`,
     [...cols.map((c) => values[c]), req.params.id]);
+  await notifyAll(eventPayload('updated', rows[0], req.user.id));
   return ok(res, rows[0]);
 }));
 
 router.delete('/:id', checkRole('admin', 'coordinator'), asyncHandler(async (req, res) => {
+  const { rows: existing } = await db.query('SELECT * FROM events WHERE event_id = $1', [req.params.id]);
   const { rowCount } = await db.query('DELETE FROM events WHERE event_id = $1', [req.params.id]);
+  if (rowCount && existing[0]) await notifyAll(eventPayload('deleted', existing[0], req.user.id));
   if (!rowCount) return fail(res, 404, 'Event not found.');
   return ok(res, { message: 'Event deleted successfully.' });
 }));

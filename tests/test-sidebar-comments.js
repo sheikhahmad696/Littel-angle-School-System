@@ -10,7 +10,7 @@ const path = require('path');
 const ADMIN_PAGES = [
   'academic-year', 'admin-dashboard', 'assign-classes', 'attendance',
   'classes', 'exams', 'fees', 'payroll', 'settings', 'students',
-  'subjects', 'teachers', 'coordinators', 'tasks', 'attendance-task',
+  'subjects', 'teachers', 'coordinators', 'tasks', 'attendance-task', 'leave-requests',
 ];
 
 // The only sidebar link labels allowed to be VISIBLE (not commented).
@@ -21,6 +21,8 @@ const ALLOWED_VISIBLE = new Set([
   'Attendance Management',
   // Tasks dropdown (Sofia, 2026-12-24) — intentionally visible:
   'Task Management', 'Attendance Task',
+  // Leave Requests in Tasks dropdown (Sofia, 2026-12-27) — intentionally visible:
+  'Leave Requests',
   // settings.html only:
   'System Settings', 'Attendance Configuration', 'School Timings',
   'Late Threshold', 'Working Hours',
@@ -79,7 +81,7 @@ for (const page of ADMIN_PAGES) {
 // Management) with the same commented sub-items + visible Tasks dropdown.
 const COORDINATOR_PAGES = [
   'coordinator-dashboard', 'students', 'teachers', 'subjects', 'classes',
-  'assign-classes', 'fees', 'attendance', 'tasks', 'attendance-task',
+  'assign-classes', 'fees', 'attendance', 'tasks', 'attendance-task', 'leave-requests',
 ];
 for (const page of COORDINATOR_PAGES) {
   const file = path.join(__dirname, '..', 'public', 'coordinator', page + '.html');

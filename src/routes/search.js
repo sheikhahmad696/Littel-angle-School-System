@@ -15,13 +15,13 @@ const LIMIT = 6;
 
 function linksFor(role) {
   if (role === 'admin') {
-    return { student: '/admin/students.html', teacher: '/admin/teachers.html', class: '/admin/classes.html', subject: '/admin/subjects.html', task: '/admin/tasks.html' };
+    return { student: '/admin/students.html', teacher: '/admin/teachers.html', class: '/admin/classes.html', subject: '/admin/subjects.html', task: '/admin/tasks.html', leave: '/admin/leave-requests.html' };
   }
   if (role === 'coordinator') {
-    return { student: '/coordinator/students.html', teacher: '/coordinator/teachers.html', class: '/coordinator/classes.html', subject: '/coordinator/subjects.html', task: '/coordinator/tasks.html' };
+    return { student: '/coordinator/students.html', teacher: '/coordinator/teachers.html', class: '/coordinator/classes.html', subject: '/coordinator/subjects.html', task: '/coordinator/tasks.html', leave: '/coordinator/leave-requests.html' };
   }
   if (role === 'teacher') {
-    return { student: '/teacher/classes.html', teacher: '/teacher/profile.html', class: '/teacher/classes.html', subject: '/teacher/subjects.html', task: '/teacher/my-tasks.html' };
+    return { student: '/teacher/classes.html', teacher: '/teacher/profile.html', class: '/teacher/classes.html', subject: '/teacher/subjects.html', task: '/teacher/my-tasks.html', leave: '/teacher/leave.html' };
   }
   return { student: '/student/profile.html', teacher: '/student/subjects.html', class: '/student/subjects.html', subject: '/student/subjects.html', task: '/student/student-dashboard.html' };
 }
@@ -38,7 +38,7 @@ router.get('/', asyncHandler(async (req, res) => {
   };
 
   if (role === 'admin' || role === 'coordinator') {
-    const [students, teachers, classes, subjects, tasks] = await Promise.all([
+    const [students, teachers, classes, subjects, tasks, leaves] = await Promise.all([
       db.query(`SELECT name, student_id, roll_no, class FROM students
                  WHERE name ILIKE $1 OR student_id ILIKE $1 OR roll_no ILIKE $1
                  ORDER BY name LIMIT ${LIMIT}`, [like]),
@@ -55,12 +55,17 @@ router.get('/', asyncHandler(async (req, res) => {
                  JOIN teachers t ON t.teacher_id = tk.assigned_teacher_id
                  WHERE tk.task_name ILIKE $1 OR tk.description ILIKE $1
                  ORDER BY tk.due_date LIMIT ${LIMIT}`, [like]),
+      db.query(`SELECT l.leave_type, l.status, t.name AS teacher_name FROM leave_requests l
+                 JOIN teachers t ON t.teacher_id = l.teacher_id
+                 WHERE l.leave_type ILIKE $1 OR l.reason ILIKE $1 OR t.name ILIKE $1
+                 ORDER BY l.created_at DESC LIMIT ${LIMIT}`, [like]),
     ]);
     students.rows.forEach((r) => push('student', 'fa-user-graduate', r.name, [r.roll_no, r.class].filter(Boolean).join(' · ')));
     teachers.rows.forEach((r) => push('teacher', 'fa-chalkboard-user', r.name, [r.specialization || r.department, r.email].filter(Boolean).join(' · ')));
     classes.rows.forEach((r) => push('class', 'fa-users', r.class_name, [r.grade_level, r.section && `Section ${r.section}`].filter(Boolean).join(' · ')));
     subjects.rows.forEach((r) => push('subject', 'fa-book-open', r.subject_name, [r.subject_code, r.class_name].filter(Boolean).join(' · ')));
     tasks.rows.forEach((r) => push('task', 'fa-list-check', r.task_name, [r.teacher_name, r.status].filter(Boolean).join(' · ')));
+    leaves.rows.forEach((r) => push('leave', 'fa-calendar-alt', `${r.leave_type} — ${r.teacher_name}`, r.status));
     return ok(res, { query: q, results });
   }
 
@@ -68,7 +73,7 @@ router.get('/', asyncHandler(async (req, res) => {
     const scope = await teacherScope(req.user);
     if (!scope.teacherId) return ok(res, { query: q, results: [] });
     const classIds = scope.classIds.length ? scope.classIds : [0];
-    const [students, me, classes, subjects, tasks] = await Promise.all([
+    const [students, me, classes, subjects, tasks, leaves] = await Promise.all([
       db.query(`SELECT name, roll_no, class FROM students
                  WHERE (class_id = ANY($2::int[]) OR class = ANY($3::text[]))
                    AND (name ILIKE $1 OR student_id ILIKE $1 OR roll_no ILIKE $1)
@@ -92,12 +97,16 @@ router.get('/', asyncHandler(async (req, res) => {
                  WHERE assigned_teacher_id = $2
                    AND (task_name ILIKE $1 OR description ILIKE $1)
                  ORDER BY due_date LIMIT ${LIMIT}`, [like, scope.teacherId]),
+      db.query(`SELECT leave_type, status FROM leave_requests
+                 WHERE teacher_id = $2 AND (leave_type ILIKE $1 OR reason ILIKE $1)
+                 ORDER BY created_at DESC LIMIT ${LIMIT}`, [like, scope.teacherId]),
     ]);
     students.rows.forEach((r) => push('student', 'fa-user-graduate', r.name, [r.roll_no, r.class].filter(Boolean).join(' · ')));
     me.rows.forEach((r) => push('teacher', 'fa-chalkboard-user', r.name, [r.specialization || r.department, r.email].filter(Boolean).join(' · ')));
     classes.rows.forEach((r) => push('class', 'fa-users', r.class_name, [r.grade_level, r.section && `Section ${r.section}`].filter(Boolean).join(' · ')));
     subjects.rows.forEach((r) => push('subject', 'fa-book-open', r.subject_name, [r.subject_code, r.class_name].filter(Boolean).join(' · ')));
     tasks.rows.forEach((r) => push('task', 'fa-list-check', r.task_name, r.status));
+    leaves.rows.forEach((r) => push('leave', 'fa-calendar-alt', r.leave_type, r.status));
     return ok(res, { query: q, results });
   }
 

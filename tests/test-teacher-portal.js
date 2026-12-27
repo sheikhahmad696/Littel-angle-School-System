@@ -12,8 +12,17 @@ function ok(cond, name) {
 }
 
 const dir = path.join(__dirname, '..', 'public', 'teacher');
-const pages = fs.readdirSync(dir).filter(f => f.endsWith('.html')).sort();
-ok(pages.length === 10, 'teacher portal has 10 pages');
+const allFiles = fs.readdirSync(dir).filter(f => f.endsWith('.html')).sort();
+// Exams + Salary & Payroll removed from teacher portal (Sofia, 2026-12-27):
+// those two files are redirect stubs to the dashboard, not real pages.
+const stubs = ['exams.html', 'salary.html'];
+const pages = allFiles.filter(f => !stubs.includes(f));
+ok(pages.length === 8, 'teacher portal has 8 pages');
+for (const stub of stubs) {
+  const html = fs.readFileSync(path.join(dir, stub), 'utf8');
+  ok(html.includes('/teacher/teacher-dashboard.html') && html.includes('location.replace'),
+    stub + ' redirects to teacher dashboard');
+}
 
 for (const page of pages) {
   const html = fs.readFileSync(path.join(dir, page), 'utf8');
@@ -29,6 +38,8 @@ for (const page of pages) {
   ok(actives.length === 1 && actives[0][1] === '/teacher/' + page,
     page + ' exactly one active nav item = itself');
   ok(html.includes('href="/teacher/my-tasks.html"'), page + ' My Tasks in sidebar');
+  ok(!html.includes('href="/teacher/exams.html"') && !html.includes('href="/teacher/salary.html"'),
+    page + ' no Exams/Salary links (removed 2026-12-27)');
   ok(html.includes('<a href="/teacher/teacher-dashboard.html">Home</a>'),
     page + ' breadcrumb Home -> teacher dashboard');
   ok(!html.includes('<span data-user-name>Admin</span>'), page + ' no Admin name fallback');
@@ -59,7 +70,7 @@ ok(!subjects.includes('Credit Hours') && !subjects.includes('credit_hours'),
   'teacher subjects has no Credit Hours column');
 
 // List pages: search filter + showing count + correct colspan
-for (const [page, cols] of [['classes.html', 5], ['exams.html', 9], ['salary.html', 6], ['subjects.html', 4]]) {
+for (const [page, cols] of [['classes.html', 5], ['subjects.html', 4]]) {
   const html = fs.readFileSync(path.join(dir, page), 'utf8');
   ok(html.includes('id="listSearch"') && html.includes('id="showingInfo"'),
     page + ' has search filter + showing count');

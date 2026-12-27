@@ -7,6 +7,7 @@ const db = require('../db');
 const { verifyToken, checkRole } = require('../auth');
 const { ok, fail, asyncHandler } = require('../utils');
 const { todayKarachi, normalizeDate, resolveTeacherId, assignmentForDate } = require('../attendanceAssignment');
+const { notifyTeacher, notifyRoles } = require('../notifications');
 
 const router = express.Router();
 router.use(verifyToken);
@@ -79,6 +80,7 @@ async function assign(req, res) {
   if (!teacherId || Number.isNaN(teacherId)) return fail(res, 400, 'Select a teacher to assign.');
   const { rows: teacher } = await db.query('SELECT teacher_id, name FROM teachers WHERE teacher_id = $1', [teacherId]);
   if (!teacher[0]) return fail(res, 400, 'That teacher does not exist.');
+  const previous = await assignmentForDate(date);
   await db.query(
     `INSERT INTO attendance_assignments (assignment_date, teacher_id, assigned_by, assigned_by_role, assigned_by_name)
      VALUES ($1,$2,$3,$4,$5)
@@ -91,6 +93,33 @@ async function assign(req, res) {
     [date, teacherId, req.user.id, req.user.role, req.user.name || null]
   );
   const assignment = await assignmentForDate(date);
+  if (!previous || previous.teacher_id !== teacherId) {
+    await notifyTeacher(teacherId, {
+      type: 'attendance_assigned', icon: 'fa-user-check',
+      title: 'You are assigned to mark attendance',
+      message: `You will mark student attendance on ${date}.`,
+      url: '/teacher/attendance.html', entityType: 'attendance_assignment', entityId: date,
+      dedupeKey: `attendance-assigned-${date}-${teacherId}-${Date.now()}`,
+    });
+    if (previous) {
+      await notifyTeacher(previous.teacher_id, {
+        type: 'attendance_unassigned', icon: 'fa-user-check',
+        title: 'Attendance assignment changed',
+        message: `You are no longer assigned to mark attendance on ${date}.`,
+        url: '/teacher/teacher-dashboard.html', entityType: 'attendance_assignment', entityId: date,
+        dedupeKey: `attendance-unassigned-${date}-${previous.teacher_id}-${Date.now()}`,
+      });
+    }
+    await notifyRoles(['admin', 'coordinator'], {
+      type: 'attendance_assigned', icon: 'fa-user-check',
+      title: `Attendance task: ${teacher[0].name}`,
+      message: `${teacher[0].name} is assigned to mark attendance on ${date}.`,
+      url: { admin: '/admin/attendance-task.html', coordinator: '/coordinator/attendance-task.html' },
+      entityType: 'attendance_assignment', entityId: date,
+      dedupeKey: `attendance-assigned-mgr-${date}-${teacherId}-${Date.now()}`,
+      excludeUserId: req.user.id,
+    });
+  }
   return res.status(201).json({
     success: true,
     message: `${teacher[0].name} is assigned to mark attendance on ${date}.`,
@@ -104,8 +133,27 @@ router.put('/', MANAGERS, asyncHandler(assign));
 async function remove(req, res) {
   const date = normalizeDate(req.params.date || req.query.date || (req.body || {}).date || (req.body || {}).assignment_date);
   if (!date) return fail(res, 400, 'A valid date is required.');
+  const previous = await assignmentForDate(date);
   const { rowCount } = await db.query('DELETE FROM attendance_assignments WHERE assignment_date = $1', [date]);
   if (!rowCount) return fail(res, 404, 'No attendance assignment found for that date.');
+  if (previous) {
+    await notifyTeacher(previous.teacher_id, {
+      type: 'attendance_unassigned', icon: 'fa-user-check',
+      title: 'Attendance assignment removed',
+      message: `You are no longer assigned to mark attendance on ${date}.`,
+      url: '/teacher/teacher-dashboard.html', entityType: 'attendance_assignment', entityId: date,
+      dedupeKey: `attendance-removed-${date}-${previous.teacher_id}-${Date.now()}`,
+    });
+    await notifyRoles(['admin', 'coordinator'], {
+      type: 'attendance_unassigned', icon: 'fa-user-check',
+      title: 'Attendance assignment removed',
+      message: `No teacher is assigned to mark attendance on ${date}.`,
+      url: { admin: '/admin/attendance-task.html', coordinator: '/coordinator/attendance-task.html' },
+      entityType: 'attendance_assignment', entityId: date,
+      dedupeKey: `attendance-removed-mgr-${date}-${Date.now()}`,
+      excludeUserId: req.user.id,
+    });
+  }
   return ok(res, { message: `Attendance assignment removed for ${date}.`, date });
 }
 router.delete('/:date', MANAGERS, asyncHandler(remove));

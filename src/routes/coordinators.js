@@ -3,6 +3,7 @@ const crypto = require('crypto');
 const db = require('../db');
 const { verifyToken, checkRole, hashPassword } = require('../auth');
 const { ok, fail, asyncHandler, pageParams, buildUpdate } = require('../utils');
+const { notifyRoles, notifyUsers } = require('../notifications');
 
 const router = express.Router();
 router.use(verifyToken);
@@ -214,6 +215,23 @@ router.post('/', adminOnly, asyncHandler(async (req, res) => {
     if (e.code === '23505') return fail(res, 400, 'A login with that email already exists. Use a different email for this coordinator.');
     throw e;
   }
+  const { rows: newUser } = await db.query('SELECT id FROM users WHERE ref_id = $1', ['C' + coordinator.coordinator_id]);
+  if (newUser[0]) {
+    await notifyUsers([newUser[0].id], {
+      type: 'welcome', icon: 'fa-user-tie',
+      title: 'Welcome to The Little Angel School System',
+      message: 'Your coordinator account is ready. Please change your password on first sign-in.',
+      url: '/coordinator/coordinator-dashboard.html', entityType: 'coordinator', entityId: coordinator.coordinator_id,
+      dedupeKey: `coordinator-welcome-${coordinator.coordinator_id}`,
+    });
+  }
+  await notifyRoles(['admin'], {
+    type: 'coordinator_created', icon: 'fa-user-tie',
+    title: `New coordinator added: ${coordinator.name}`,
+    message: `${coordinator.department || 'General'}.`,
+    url: '/admin/coordinators.html', entityType: 'coordinator', entityId: coordinator.coordinator_id,
+    dedupeKey: `coordinator-created-${coordinator.coordinator_id}`, excludeUserId: req.user.id,
+  });
   const data = { ...coordinator, username: email };
   if (generated) data.generated_password = password;
   return res.status(201).json({ success: true, message: 'Coordinator added successfully.', data });

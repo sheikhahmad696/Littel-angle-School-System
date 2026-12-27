@@ -136,6 +136,47 @@ const STATEMENTS = [
   // Existing hand-typed roll numbers are untouched by this partial index.
   `CREATE UNIQUE INDEX IF NOT EXISTS idx_students_la_roll_unique
      ON students (roll_no) WHERE roll_no LIKE 'LA-%'`,
+  // Teacher Leave Management + header-bell notifications (Sofia,
+  // 2026-12-27). Additive only; existing rows untouched.
+  `CREATE TABLE IF NOT EXISTS leave_requests (
+     leave_id SERIAL PRIMARY KEY,
+     teacher_id INT NOT NULL REFERENCES teachers(teacher_id) ON DELETE CASCADE,
+     leave_type VARCHAR(30) NOT NULL DEFAULT 'Casual Leave',
+     duration_type VARCHAR(20) NOT NULL DEFAULT 'Full Day',
+     from_date DATE NOT NULL,
+     to_date DATE NOT NULL,
+     start_time VARCHAR(10),
+     end_time VARCHAR(10),
+     reason TEXT NOT NULL,
+     status VARCHAR(30) NOT NULL DEFAULT 'Pending Coordinator'
+       CHECK (status IN ('Pending Coordinator','Pending Admin','Approved','Rejected','Cancelled')),
+     coordinator_id INT, coordinator_name VARCHAR(100),
+     coordinator_decision VARCHAR(20), coordinator_note TEXT, coordinator_at TIMESTAMPTZ,
+     admin_id INT, admin_name VARCHAR(100),
+     admin_decision VARCHAR(20), admin_note TEXT, admin_at TIMESTAMPTZ,
+     rejected_by_role VARCHAR(20),
+     created_at TIMESTAMPTZ DEFAULT NOW(),
+     updated_at TIMESTAMPTZ DEFAULT NOW()
+   )`,
+  `CREATE TABLE IF NOT EXISTS notifications (
+     notification_id SERIAL PRIMARY KEY,
+     user_id INT NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+     type VARCHAR(50) NOT NULL DEFAULT 'info',
+     title VARCHAR(200) NOT NULL,
+     message TEXT,
+     url VARCHAR(300),
+     icon VARCHAR(50) DEFAULT 'fa-bell',
+     entity_type VARCHAR(50),
+     entity_id VARCHAR(50),
+     dedupe_key VARCHAR(200),
+     is_read BOOLEAN NOT NULL DEFAULT FALSE,
+     read_at TIMESTAMPTZ,
+     created_at TIMESTAMPTZ DEFAULT NOW()
+   )`,
+  `CREATE UNIQUE INDEX IF NOT EXISTS idx_notifications_dedupe
+     ON notifications (user_id, dedupe_key)`,
+  'CREATE INDEX IF NOT EXISTS idx_notifications_user_unread ON notifications (user_id, is_read, created_at DESC)',
+  'CREATE INDEX IF NOT EXISTS idx_leave_requests_teacher_status ON leave_requests (teacher_id, status)',
 ];
 
 let migrationPromise = null;

@@ -2,6 +2,26 @@ const express = require('express');
 const db = require('../db');
 const { verifyToken, checkRole } = require('../auth');
 const { ok, fail, asyncHandler, pageParams, requireFields } = require('../utils');
+const { notifyStudent, notifyRoles } = require('../notifications');
+async function notifyFeeVoucher(row, actorId) {
+  const amount = Number(row.total_amount || row.amount || 0).toLocaleString();
+  await notifyStudent(row.student_id, {
+    type: 'fee_voucher', icon: 'fa-file-invoice',
+    title: `Fee voucher ${row.challan_no || ''} created`,
+    message: `${row.month} ${row.year} — PKR ${amount}. Due ${String(row.due_date || '').slice(0, 10)}.`,
+    url: '/student/fees.html', entityType: 'fee', entityId: row.fee_id,
+    dedupeKey: `fee-voucher-${row.fee_id}`,
+  });
+  await notifyRoles(['admin', 'coordinator'], {
+    type: 'fee_voucher', icon: 'fa-file-invoice',
+    title: `Fee voucher created — ${row.student_name || row.student_id}`,
+    message: `${row.challan_no || ''} ${row.month} ${row.year} — PKR ${amount}.`,
+    url: { admin: '/admin/fees.html', coordinator: '/coordinator/fees.html' },
+    entityType: 'fee', entityId: row.fee_id,
+    dedupeKey: `fee-voucher-mgr-${row.fee_id}`, excludeUserId: actorId,
+  });
+}
+
 
 // ---------------------------------------------------------------------------
 // Fee challans — self-creating tables/columns (same pattern as events.js):
@@ -140,6 +160,7 @@ router.post('/generate-monthly', cronOrAdmin, asyncHandler(async (req, res) => {
     if (row) { generated++; created.push(row); }
     else skipped.push({ student_id: s.student_id, reason });
   }
+  for (const row of created) await notifyFeeVoucher(row, req.user && req.user.id);
   return res.json({ success: true, message: `Generated ${generated} challan(s) for ${month} ${year}.`, data: { month, year, generated, skipped, created } });
 }));
 
@@ -291,6 +312,7 @@ router.post('/generate', checkRole('admin', 'coordinator'), asyncHandler(async (
   if (!rows[0]) return fail(res, 404, 'Student not found.');
   const { row, reason } = await generateChallan(rows[0], month, year);
   if (!row) return fail(res, 400, reason || 'Challan could not be generated.');
+  await notifyFeeVoucher(row, req.user.id);
   return res.status(201).json({ success: true, message: `Challan ${row.challan_no} generated.`, data: row });
 }));
 
@@ -398,6 +420,7 @@ router.post('/', checkRole('admin', 'coordinator'), asyncHandler(async (req, res
          tuition, fine, total, dueDate, b.payment_method || 'Cash',
          arrears, LATE_FEE, b.notes || null]
       );
+      await notifyFeeVoucher(rows[0], req.user.id);
       return res.status(201).json({ success: true, message: `Fee voucher ${challanNo} created.`, data: rows[0] });
     } catch (e) {
       if (e.code === '23505' && attempt < 2) continue; // challan_no race — retry
@@ -424,6 +447,21 @@ router.post('/:id/pay', checkRole('admin', 'coordinator'), asyncHandler(async (r
   );
   await db.query(`UPDATE fees SET status='Paid', payment_date=CURRENT_DATE, payment_method=$1, transaction_id=$2 WHERE fee_id=$3`,
     [payment_method || 'Cash', transaction_ref || rows[0].receipt_no, req.params.id]);
+  await notifyStudent(fee.rows[0].student_id, {
+    type: 'fee_paid', icon: 'fa-circle-check',
+    title: 'Fee payment received',
+    message: `${fee.rows[0].challan_no || 'Voucher'} (${fee.rows[0].month} ${fee.rows[0].year}) — PKR ${Number(amount).toLocaleString()} paid. Thank you.`,
+    url: '/student/fees.html', entityType: 'fee', entityId: req.params.id,
+    dedupeKey: `fee-paid-${req.params.id}`,
+  });
+  await notifyRoles(['admin', 'coordinator'], {
+    type: 'fee_paid', icon: 'fa-circle-check',
+    title: `Fee paid — ${fee.rows[0].student_name || fee.rows[0].student_id}`,
+    message: `${fee.rows[0].challan_no || ''} ${fee.rows[0].month} ${fee.rows[0].year} — PKR ${Number(amount).toLocaleString()}.`,
+    url: { admin: '/admin/fees.html', coordinator: '/coordinator/fees.html' },
+    entityType: 'fee', entityId: req.params.id,
+    dedupeKey: `fee-paid-mgr-${req.params.id}`, excludeUserId: req.user.id,
+  });
   return res.status(201).json({ success: true, message: 'Payment recorded successfully.', data: rows[0] });
 }));
 

@@ -211,7 +211,7 @@ function check(name, cond, extra = '') {
   r = await get(admin, '/api/reports/charts');
   check('admin charts unscoped totals', (r.body.data.totals || {}).students === 3);
 
-  // ---- Exams + payroll scoping ----
+  // ---- Exams + payroll: removed from teacher portal (2026-12-27) ----
   await post(admin, '/api/exams', {
     exam_name: 'Mont Maths Test', class_id: mont1.class_id, class_name: 'Mont 1',
     subject_id: maths.subject_id, subject_name: 'Mathematics',
@@ -223,9 +223,7 @@ function check(name, cond, extra = '') {
     student_name: 'Otherclass Kid', marks_obtained: 70, total_marks: 100,
   });
   r = await get(tA, '/api/exams?limit=100');
-  check('teacher exams = own class/subject only',
-    r.body.data.length === 1 && r.body.data[0].exam_name === 'Mont Maths Test',
-    JSON.stringify(r.body.data.map((e) => e.exam_name)));
+  check('teacher exams blocked 403 (removed from teacher portal)', r.status === 403, `got ${r.status}`);
   r = await get(stu, '/api/exams?limit=100');
   check('student exams = own only',
     r.body.data.length === 1 && r.body.data[0].student_id === stuA);
@@ -238,9 +236,7 @@ function check(name, cond, extra = '') {
     month: 'December', year: 2026, basic_salary: 60000, net_salary: 60000,
   });
   r = await get(tA, '/api/payroll?limit=100');
-  check('teacher payroll = own salary only',
-    r.body.data.length === 1 && Number(r.body.data[0].net_salary) === 50000,
-    JSON.stringify(r.body.data.map((x) => x.teacher_name)));
+  check('teacher payroll blocked 403 (removed from teacher portal)', r.status === 403, `got ${r.status}`);
   r = await get(admin, '/api/payroll?limit=100');
   check('admin payroll unscoped (2)', r.body.data.length === 2);
 

@@ -4,6 +4,7 @@ const db = require('../db');
 const { verifyToken, checkRole, hashPassword } = require('../auth');
 const { ok, fail, asyncHandler, pageParams, buildUpdate } = require('../utils');
 const { resolveTeacherId } = require('../teacherScope');
+const { notifyTeacher, notifyRoles } = require('../notifications');
 
 const router = express.Router();
 router.use(verifyToken);
@@ -262,6 +263,21 @@ router.post('/', checkRole('admin', 'coordinator'), asyncHandler(async (req, res
     if (e.code === '23505') return fail(res, 400, 'A login with that email already exists. Use a different email for this teacher.');
     throw e;
   }
+  await notifyTeacher(teacher.teacher_id, {
+    type: 'welcome', icon: 'fa-chalkboard-user',
+    title: 'Welcome to The Little Angel School System',
+    message: 'Your teacher account is ready. Please change your password on first sign-in.',
+    url: '/teacher/teacher-dashboard.html', entityType: 'teacher', entityId: teacher.teacher_id,
+    dedupeKey: `teacher-welcome-${teacher.teacher_id}`,
+  });
+  await notifyRoles(['admin', 'coordinator'], {
+    type: 'teacher_created', icon: 'fa-chalkboard-user',
+    title: `New teacher added: ${teacher.name}`,
+    message: `${teacher.department || 'General'}${teacher.specialization ? ' — ' + teacher.specialization : ''}.`,
+    url: { admin: '/admin/teachers.html', coordinator: '/coordinator/teachers.html' },
+    entityType: 'teacher', entityId: teacher.teacher_id,
+    dedupeKey: `teacher-created-${teacher.teacher_id}`, excludeUserId: req.user.id,
+  });
   const data = { ...teacher, username: email };
   if (generated) data.generated_password = password;
   return res.status(201).json({ success: true, message: 'Teacher added successfully.', data });

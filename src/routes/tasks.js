@@ -7,6 +7,7 @@ const db = require('../db');
 const { verifyToken, checkRole } = require('../auth');
 const { ok, fail, asyncHandler, pageParams } = require('../utils');
 const { todayKarachi, normalizeDate, resolveTeacherId } = require('../attendanceAssignment');
+const { notifyTeacher, notifyUsers } = require('../notifications');
 
 const router = express.Router();
 router.use(verifyToken);
@@ -149,6 +150,13 @@ router.post('/', MANAGERS, asyncHandler(async (req, res) => {
      'Pending', req.user.id, req.user.role, req.user.name || null]
   );
   const created = await db.query(`${SELECT_TASK} WHERE tk.task_id = $1`, [rows[0].task_id]);
+  await notifyTeacher(teacherId, {
+    type: 'task_assigned', icon: 'fa-list-check',
+    title: `New task assigned: ${created.rows[0].task_name}`,
+    message: `Due ${normalizeDate(created.rows[0].due_date)}.${created.rows[0].description ? ' ' + created.rows[0].description : ''}`,
+    url: '/teacher/my-tasks.html', entityType: 'task', entityId: rows[0].task_id,
+    dedupeKey: `task-assigned-${rows[0].task_id}`,
+  });
   return res.status(201).json({ success: true, message: 'Task created successfully.', data: present(created.rows[0]) });
 }));
 
@@ -177,6 +185,15 @@ router.put('/:id', MANAGERS, asyncHandler(async (req, res) => {
      req.params.id]
   );
   const { rows } = await db.query(`${SELECT_TASK} WHERE tk.task_id = $1`, [req.params.id]);
+  if (teacherId !== undefined && parseInt(teacherId, 10) !== existing[0].assigned_teacher_id) {
+    await notifyTeacher(parseInt(teacherId, 10), {
+      type: 'task_assigned', icon: 'fa-list-check',
+      title: `Task assigned to you: ${rows[0].task_name}`,
+      message: `Due ${normalizeDate(rows[0].due_date)}.`,
+      url: '/teacher/my-tasks.html', entityType: 'task', entityId: req.params.id,
+      dedupeKey: `task-reassigned-${req.params.id}-${teacherId}-${Date.now()}`,
+    });
+  }
   return ok(res, present(rows[0]));
 }));
 
@@ -196,11 +213,31 @@ router.patch('/:id/status', checkRole('teacher'), asyncHandler(async (req, res) 
   }
   await db.query('UPDATE tasks SET status = $1, updated_at = NOW() WHERE task_id = $2', [status, req.params.id]);
   const { rows } = await db.query(`${SELECT_TASK} WHERE tk.task_id = $1`, [req.params.id]);
+  if (existing[0].created_by && status !== existing[0].status) {
+    await notifyUsers([existing[0].created_by], {
+      type: 'task_status', icon: 'fa-list-check',
+      title: `Task ${status}: ${rows[0].task_name}`,
+      message: `${rows[0].teacher_name} set the status to ${status}.`,
+      url: { admin: '/admin/tasks.html', coordinator: '/coordinator/tasks.html' },
+      entityType: 'task', entityId: req.params.id,
+      dedupeKey: `task-status-${req.params.id}-${status}-${Date.now()}`,
+    });
+  }
   return ok(res, present(rows[0]));
 }));
 
 router.delete('/:id', MANAGERS, asyncHandler(async (req, res) => {
+  const { rows: existing } = await db.query('SELECT * FROM tasks WHERE task_id = $1', [req.params.id]);
   const { rowCount } = await db.query('DELETE FROM tasks WHERE task_id = $1', [req.params.id]);
+  if (rowCount && existing[0]) {
+    await notifyTeacher(existing[0].assigned_teacher_id, {
+      type: 'task_deleted', icon: 'fa-list-check',
+      title: `Task removed: ${existing[0].task_name}`,
+      message: 'This task was deleted by the office.',
+      url: '/teacher/my-tasks.html', entityType: 'task', entityId: req.params.id,
+      dedupeKey: `task-deleted-${req.params.id}`,
+    });
+  }
   if (!rowCount) return fail(res, 404, 'Task not found.');
   return ok(res, { message: 'Task deleted successfully.' });
 }));

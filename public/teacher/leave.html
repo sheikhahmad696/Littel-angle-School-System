@@ -1243,7 +1243,7 @@ body.dark-mode .hamburger-menu:hover {
 </style>
 <link href="/css/portal-design.css" rel="stylesheet">
 </head>
-<body>
+<body data-leave-mode="teacher">
 <script src="/js/app.js"></script>
 <script>
 /* Real-data guard: require a signed-in session, and attach the JWT to every
@@ -1290,7 +1290,7 @@ body.dark-mode .hamburger-menu:hover {
         <p class="text-white-50 mb-0 small">Teacher</p>
         <p class="text-white-50 small mt-2"><i class="fas fa-calendar me-1"></i> Signed in</p>
     </div>
-    <div class="sidebar-menu"><a href="/teacher/teacher-dashboard.html" class="sidebar-menu-item"><i class="fas fa-chart-pie"></i><span>Dashboard</span></a><a href="/teacher/classes.html" class="sidebar-menu-item"><i class="fas fa-users"></i><span>My Classes</span></a><a href="/teacher/attendance.html" class="sidebar-menu-item"><i class="fas fa-calendar-check"></i><span>Attendance</span></a><a href="/teacher/my-tasks.html" class="sidebar-menu-item"><i class="fas fa-list-check"></i><span>My Tasks</span></a><a href="/teacher/exams.html" class="sidebar-menu-item"><i class="fas fa-pen-to-square"></i><span>Exams</span></a><a href="/teacher/subjects.html" class="sidebar-menu-item"><i class="fas fa-book-open"></i><span>Syllabus & Subjects</span></a><a href="/teacher/materials.html" class="sidebar-menu-item"><i class="fas fa-folder-open"></i><span>Study Material</span></a><a href="/teacher/salary.html" class="sidebar-menu-item"><i class="fas fa-money-bill-wave"></i><span>Salary & Payroll</span></a><a href="/teacher/leave.html" class="sidebar-menu-item active"><i class="fas fa-calendar-alt"></i><span>Leave Management</span></a><a href="/teacher/profile.html" class="sidebar-menu-item"><i class="fas fa-user"></i><span>My Profile</span></a>
+    <div class="sidebar-menu"><a href="/teacher/teacher-dashboard.html" class="sidebar-menu-item"><i class="fas fa-chart-pie"></i><span>Dashboard</span></a><a href="/teacher/classes.html" class="sidebar-menu-item"><i class="fas fa-users"></i><span>My Classes</span></a><a href="/teacher/attendance.html" class="sidebar-menu-item"><i class="fas fa-calendar-check"></i><span>Attendance</span></a><a href="/teacher/my-tasks.html" class="sidebar-menu-item"><i class="fas fa-list-check"></i><span>My Tasks</span></a><a href="/teacher/subjects.html" class="sidebar-menu-item"><i class="fas fa-book-open"></i><span>Syllabus & Subjects</span></a><a href="/teacher/materials.html" class="sidebar-menu-item"><i class="fas fa-folder-open"></i><span>Study Material</span></a><a href="/teacher/leave.html" class="sidebar-menu-item active"><i class="fas fa-calendar-alt"></i><span>Leave Management</span></a><a href="/teacher/profile.html" class="sidebar-menu-item"><i class="fas fa-user"></i><span>My Profile</span></a>
         <div style="margin-top: 30px; padding-top: 20px; border-top: 1px solid rgba(255,255,255,0.1);">
             <a href="#" data-logout onclick="logout();return false" class="sidebar-menu-item"><i class="fas fa-sign-out-alt"></i><span>Logout</span></a>
         </div>
@@ -1304,7 +1304,7 @@ body.dark-mode .hamburger-menu:hover {
             <div class="hamburger-menu" id="menuToggle" onclick="toggleSidebar()">
                 <i class="fas fa-bars"></i>
             </div>
-            <h4 class="mb-0">Leave</h4>
+            <h4 class="mb-0">Leave Management</h4>
         </div>
         
         <div class="header-right">
@@ -1360,14 +1360,152 @@ body.dark-mode .hamburger-menu:hover {
             <h5>Leave Management</h5>
             <div class="breadcrumb">
                 <span class="breadcrumb-item"><a href="/teacher/teacher-dashboard.html">Home</a></span>
-                <span class="breadcrumb-item active">Leave</span>
+                <span class="breadcrumb-item active">Leave Management</span>
             </div>
+        </div>
+        <div>
+            <button type="button" class="btn btn-primary" onclick="openLeaveModal()">
+                <i class="fas fa-plus-circle me-2"></i>Request Leave
+            </button>
         </div>
     </div>
     <div style="padding: 30px;">
-<div class="table-container fadeInUp"><div class="empty-state"><i class="fas fa-calendar-alt"></i>
-            <p class="mb-1">Teacher leave requests are not available yet. Please contact the school office to request leave.</p>
-            <small>Nothing has been added yet.</small><div class="mt-3"><a class="btn btn-primary" href="/teacher/teacher-dashboard.html"><i class="fas fa-chart-pie me-2"></i>Back to Dashboard</a></div></div></div></div>
+
+        <div class="lecture-stat-grid fadeInUp" style="animation-delay: 0.05s; grid-template-columns:repeat(5,1fr)">
+            <div class="lecture-stat"><span class="lecture-stat-icon"><i class="fas fa-calendar-alt"></i></span><div><h3 id="statLeaveTotal">&mdash;</h3><p>Total Requests</p></div></div>
+            <div class="lecture-stat"><span class="lecture-stat-icon"><i class="fas fa-hourglass-half"></i></span><div><h3 id="statLeaveAwaiting">&mdash;</h3><p>Pending Approval</p></div></div>
+            <div class="lecture-stat"><span class="lecture-stat-icon"><i class="fas fa-user-tie"></i></span><div><h3 id="statLeavePendingCoord">&mdash;</h3><p>Pending Coordinator</p></div></div>
+            <div class="lecture-stat"><span class="lecture-stat-icon"><i class="fas fa-circle-check"></i></span><div><h3 id="statLeaveApproved">&mdash;</h3><p>Approved</p></div></div>
+            <div class="lecture-stat"><span class="lecture-stat-icon"><i class="fas fa-circle-xmark"></i></span><div><h3 id="statLeaveRejected">&mdash;</h3><p>Rejected</p></div></div>
+        </div>
+
+        <div class="filter-section fadeInUp" style="animation-delay: 0.1s">
+            <div class="row g-3">
+                <div class="col-md-4">
+                    <label class="form-label fw600 mb-2">Status</label>
+                    <select class="form-select" id="leaveStatusFilter" onchange="applyLeaveFilters()">
+                        <option value="">All Status</option>
+                        <option>Pending Coordinator</option>
+                        <option>Pending Admin</option>
+                        <option>Approved</option>
+                        <option>Rejected</option>
+                        <option>Cancelled</option>
+                    </select>
+                </div>
+                <div class="col-md-8">
+                    <label class="form-label fw600 mb-2">Search</label>
+                    <div class="input-group">
+                        <span class="input-group-text"><i class="fas fa-search text-muted"></i></span>
+                        <input type="text" class="form-control" id="leaveSearchBox" placeholder="Search teacher, leave type, reason..." onkeyup="applyLeaveFilters()">
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="table-container fadeInUp" style="animation-delay: 0.2s">
+            <div class="table-responsive">
+                <table class="table" id="leaveTable">
+                    <thead><tr><th>Leave</th><th>Dates</th><th>Status</th><th>Applied</th><th>Actions</th></tr></thead>
+                    <tbody id="leaveTableBody"><tr><td colspan="5" class="text-center text-muted py-4"><span class="spinner-border spinner-border-sm me-2" role="status" aria-hidden="true"></span>Loading&hellip;</td></tr></tbody>
+                </table>
+            </div>
+        </div>
+        <div class="pagination-container fadeInUp" style="animation-delay: 0.3s">
+            <div class="d-flex justify-content-between align-items-center flex-wrap gap-3">
+                <div class="text-muted small" id="leaveShowingInfo">Loading&hellip;</div>
+            </div>
+        </div>
+    </div>
+
+    <div class="modal fade" id="leaveModal" tabindex="-1" aria-hidden="true">
+        <div class="modal-dialog">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h5 class="modal-title">Request Leave</h5>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+                </div>
+                <form onsubmit="submitLeaveForm(event)">
+                    <div class="modal-body">
+                        <div class="alert alert-danger" id="leaveFormError" style="display:none"></div>
+                        <div class="form-section">
+                            <div class="form-section-header">
+                                <span class="form-section-badge">A</span>
+                                <span class="form-section-icon"><i class="fas fa-calendar-alt"></i></span>
+                                <span class="form-section-heading">
+                                    <span class="form-section-title">Leave Details</span>
+                                    <span class="form-section-subtitle">Type, dates, time and reason — first goes to the coordinator, then admin for final approval</span>
+                                </span>
+                            </div>
+                            <div class="form-section-body">
+                                <div class="row g-3">
+                                    <div class="col-md-6">
+                                        <label class="form-label">Leave Type *</label>
+                                        <select class="form-select" id="f_leave_type" required>
+                                            <option>Sick Leave</option>
+                                            <option selected>Casual Leave</option>
+                                            <option>Annual Leave</option>
+                                            <option>Emergency Leave</option>
+                                            <option>Personal Leave</option>
+                                            <option>Other</option>
+                                        </select>
+                                    </div>
+                                    <div class="col-md-6">
+                                        <label class="form-label">Duration *</label>
+                                        <select class="form-select" id="f_leave_duration" required>
+                                            <option selected>Full Day</option>
+                                            <option>Half Day</option>
+                                        </select>
+                                    </div>
+                                    <div class="col-md-6">
+                                        <label class="form-label">From Date *</label>
+                                        <input type="date" class="form-control" id="f_leave_from" required>
+                                    </div>
+                                    <div class="col-md-6">
+                                        <label class="form-label">To Date *</label>
+                                        <input type="date" class="form-control" id="f_leave_to" required>
+                                    </div>
+                                    <div class="col-md-6">
+                                        <label class="form-label">Start Time</label>
+                                        <input type="time" class="form-control" id="f_leave_start">
+                                        <div class="form-text">Optional — for half day / short leave.</div>
+                                    </div>
+                                    <div class="col-md-6">
+                                        <label class="form-label">End Time</label>
+                                        <input type="time" class="form-control" id="f_leave_end">
+                                    </div>
+                                    <div class="col-md-12">
+                                        <label class="form-label">Reason for Leave *</label>
+                                        <textarea class="form-control" id="f_leave_reason" rows="3" placeholder="Why do you need this leave?" required></textarea>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="modal-footer">
+                        <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancel</button>
+                        <button type="submit" class="btn btn-primary" id="leaveSaveBtn"><i class="fas fa-paper-plane me-2"></i>Submit Request</button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+
+    <div class="modal fade class-detail-modal" id="leaveDetailModal" tabindex="-1" aria-hidden="true">
+        <div class="modal-dialog">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h5 class="modal-title">Leave Request Details</h5>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+                </div>
+                <div class="modal-body" id="leaveDetailBody"></div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Close</button>
+                    <span id="leaveDetailActions"></span>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
 <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/js/bootstrap.bundle.min.js"></script>
 <script>
 function setStat(label, value){ var els=document.querySelectorAll('span'); for(var i=0;i<els.length;i++){ if(els[i].textContent.trim()===label){ var p=els[i].parentElement; var h=p?p.querySelector('h3'):null; if(h){h.textContent=value; return true;} } } return false; }
@@ -1378,8 +1516,9 @@ function toggleProfileDropdown(e){ if(e) e.stopPropagation(); var d=document.get
 function toggleNotifications(e){ if(e) e.stopPropagation(); var d=document.getElementById('notificationsDropdown'); if(d) d.classList.toggle('show'); }
 function markAllAsRead(e){ if(e) e.preventDefault(); var c=document.getElementById('notificationCount'); if(c) c.textContent='0'; }
 function exportData(){ toast('Export is not available for this list yet.'); }
-(async function(){ if(!requireAuth()) return; var u=guardRole(["teacher", "admin"]); if(!u) return; fillUser(); })();
+(async function(){ if(!requireAuth()) return; var u=guardRole(["teacher"]); if(!u) return; fillUser(); })();
 </script>
+<script src="/js/leave.js"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/gsap.min.js"></script>
 <script src="/js/portal-animations.js"></script>

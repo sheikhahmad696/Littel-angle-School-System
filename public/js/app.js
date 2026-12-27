@@ -294,6 +294,7 @@ document.addEventListener('click', function (e) {
       if (u.pathname === '/api/attendance-assignments/me/today') return false; // silent visibility check
       if (u.pathname === '/api/search') return false; // search modal has its own loading state
       if (u.pathname === '/api/auth/me') return false; // silent identity refresh
+      if (u.pathname.indexOf('/api/notifications') === 0) return false; // silent bell poll
       return u.origin === window.location.origin && u.pathname.indexOf('/api/') === 0;
     } catch (e) { return false; }
   }
@@ -657,9 +658,6 @@ document.addEventListener('DOMContentLoaded', function () {
 if (typeof window.toggleProfileDropdown === 'undefined') {
   window.toggleProfileDropdown = function (e) { if (e) e.stopPropagation(); var d = document.getElementById('profileDropdown'); if (d) d.classList.toggle('show'); };
 }
-if (typeof window.toggleNotifications === 'undefined') {
-  window.toggleNotifications = function (e) { if (e) e.stopPropagation(); var d = document.getElementById('notificationsDropdown'); if (d) d.classList.toggle('show'); };
-}
 /* ---- Global search — THE single canonical implementation ----
    Queries GET /api/search (role-scoped server-side) with a debounce and
    renders clickable results. Reassigned on DOMContentLoaded so per-page
@@ -679,7 +677,7 @@ if (typeof window.toggleNotifications === 'undefined') {
       showMessage('fa-search', 'No results for "' + q + '".');
       return;
     }
-    var labels = { student: 'Student', teacher: 'Teacher', class: 'Class', subject: 'Subject', task: 'Task' };
+    var labels = { student: 'Student', teacher: 'Teacher', class: 'Class', subject: 'Subject', task: 'Task', leave: 'Leave' };
     el.innerHTML = results.map(function (r) {
       return '<a class="search-result-item" href="' + esc(r.url) + '">'
         + '<span class="search-result-icon"><i class="fas ' + esc(r.icon || 'fa-search') + '"></i></span>'
@@ -745,14 +743,152 @@ if (typeof window.toggleNotifications === 'undefined') {
     bindSearch();
   });
 })();
-if (typeof window.markAllAsRead === 'undefined') {
-  window.markAllAsRead = function (e) {
-    if (e) e.preventDefault();
-    document.querySelectorAll('.notification-item.unread').forEach(function (it) { it.classList.remove('unread'); });
-    var c = document.getElementById('notificationCount'); if (c) c.textContent = '0';
-    var n = document.getElementById('newNotifications'); if (n) n.textContent = '0 New';
+
+
+/* ---- Header-bell notifications — THE single canonical implementation ----
+   Real per-user notifications from GET /api/notifications (tasks, leave,
+   attendance task, events, fees, admissions). Reassigned on
+   DOMContentLoaded so per-page toggleNotifications/markAllAsRead stubs
+   that only flipped the badge can never win. Polls quietly every 60s;
+   the loader ignores /api/notifications. */
+(function () {
+  var items = [];
+  var unread = 0;
+  var loaded = false;
+  function bellEl() {
+    var icon = document.querySelector('.header-icon .fa-bell, .header-icon .fa-solid.fa-bell');
+    return icon ? icon.closest('.header-icon') : null;
+  }
+  function ensureDropdown() {
+    var bell = bellEl();
+    if (!bell) return null;
+    bell.style.position = bell.style.position || 'relative';
+    if (!bell.getAttribute('onclick')) bell.setAttribute('onclick', 'toggleNotifications(event)');
+    var badge = bell.querySelector('.notification-badge');
+    if (!badge) {
+      badge = document.createElement('span');
+      badge.className = 'notification-badge';
+      bell.appendChild(badge);
+    }
+    badge.id = 'notificationCount';
+    var d = document.getElementById('notificationsDropdown');
+    if (!d) {
+      d = document.createElement('div');
+      d.className = 'notifications-dropdown';
+      d.id = 'notificationsDropdown';
+      d.innerHTML = '<div class="notifications-header"><h6>Notifications</h6>'
+        + '<span id="newNotifications">0 New</span></div>'
+        + '<div class="notifications-list" id="notificationsList"></div>'
+        + '<div class="notifications-footer"><a href="#" onclick="markAllAsRead(event)">Mark all as read '
+        + '<i class="fas fa-arrow-right ms-2"></i></a></div>';
+      bell.appendChild(d);
+    }
+    var list = d.querySelector('.notifications-list');
+    if (list && !list.id) list.id = 'notificationsList';
+    var head = d.querySelector('.notifications-header span');
+    if (head && !head.id) head.id = 'newNotifications';
+    return d;
+  }
+  function relTime(iso) {
+    var t = Date.parse(iso);
+    if (!t) return '';
+    var mins = Math.max(0, Math.round((Date.now() - t) / 60000));
+    if (mins < 1) return 'Just now';
+    if (mins < 60) return mins + ' min ago';
+    var hrs = Math.round(mins / 60);
+    if (hrs < 24) return hrs + (hrs === 1 ? ' hour ago' : ' hours ago');
+    var days = Math.round(hrs / 24);
+    if (days < 7) return days + (days === 1 ? ' day ago' : ' days ago');
+    return new Date(t).toLocaleDateString();
+  }
+  function render() {
+    ensureDropdown();
+    var badge = document.getElementById('notificationCount');
+    if (badge) {
+      badge.textContent = unread > 99 ? '99+' : String(unread);
+      badge.style.display = unread ? '' : 'none';
+    }
+    var head = document.getElementById('newNotifications');
+    if (head) head.textContent = unread + ' New';
+    var list = document.getElementById('notificationsList');
+    if (!list) return;
+    if (!loaded) {
+      list.innerHTML = '<div class="notification-item"><div class="notification-content">'
+        + '<h6>Loading notifications…</h6></div></div>';
+      return;
+    }
+    if (!items.length) {
+      list.innerHTML = '<div class="notification-item"><div class="notification-content">'
+        + '<h6>No new notifications</h6><p>Nothing new yet.</p></div></div>';
+      return;
+    }
+    list.innerHTML = items.map(function (n) {
+      return '<a href="' + esc(n.url || '#') + '" class="notification-item' + (n.is_read ? '' : ' unread')
+        + '" data-notification-id="' + n.notification_id + '">'
+        + '<span class="notification-icon"><i class="fas ' + esc(n.icon || 'fa-bell') + '"></i></span>'
+        + '<span class="notification-content"><h6>' + esc(n.title) + '</h6>'
+        + (n.message ? '<p>' + esc(n.message) + '</p>' : '')
+        + '<span class="notification-time"><i class="far fa-clock"></i> ' + esc(relTime(n.created_at)) + '</span>'
+        + '</span></a>';
+    }).join('');
+    list.querySelectorAll('[data-notification-id]').forEach(function (a) {
+      a.addEventListener('click', function (e) {
+        e.preventDefault();
+        e.stopPropagation();
+        var id = a.getAttribute('data-notification-id');
+        var href = a.getAttribute('href');
+        api('/notifications/' + id + '/read', { method: 'PATCH' }).catch(function () {}).then(function () {
+          if (href && href !== '#') window.location.href = href;
+          else refresh();
+        });
+      });
+    });
+  }
+  function refresh() {
+    if (!getToken() || !bellEl()) return Promise.resolve();
+    return api('/notifications?limit=30').then(function (r) {
+      var d = r.data || {};
+      items = d.notifications || [];
+      unread = d.unread_count || 0;
+      loaded = true;
+      render();
+    }).catch(function () { loaded = true; render(); });
+  }
+  var lasToggleNotifications = function (e) {
+    if (e) e.stopPropagation();
+    var d = ensureDropdown();
+    if (!d) return;
+    var opening = !d.classList.contains('show');
+    d.classList.toggle('show');
+    if (opening) refresh();
   };
-}
+  var lasMarkAllAsRead = function (e) {
+    if (e) { e.preventDefault(); e.stopPropagation(); }
+    if (!getToken()) return;
+    api('/notifications/read-all', { method: 'POST' }).then(function () {
+      items.forEach(function (n) { n.is_read = true; });
+      unread = 0;
+      render();
+    }).catch(function () {});
+  };
+  window.toggleNotifications = lasToggleNotifications;
+  window.markAllAsRead = lasMarkAllAsRead;
+  window.refreshNotifications = refresh;
+  document.addEventListener('DOMContentLoaded', function () {
+    window.toggleNotifications = lasToggleNotifications;
+    window.markAllAsRead = lasMarkAllAsRead;
+    if (!getToken() || !bellEl()) return;
+    ensureDropdown();
+    render();
+    refresh();
+    setInterval(refresh, 60000);
+    document.addEventListener('click', function (e) {
+      var d = document.getElementById('notificationsDropdown');
+      var bell = bellEl();
+      if (d && bell && !bell.contains(e.target)) d.classList.remove('show');
+    });
+  });
+})();
 
 // Sidebar: on page load, open ONLY the dropdown section that owns the
 // current page (e.g. Teachers stays open on the Teachers page), and keep it
@@ -776,7 +912,7 @@ document.addEventListener('DOMContentLoaded', function () {
       'assign-classes.html': 'Classes',
       'exams.html': 'Exams', 'fees.html': 'Fee',
       'attendance.html': 'Attendance', 'payroll.html': 'Teachers',
-      'tasks.html': 'Tasks', 'attendance-task.html': 'Tasks',
+      'tasks.html': 'Tasks', 'attendance-task.html': 'Tasks', 'leave-requests.html': 'Tasks',
       'academic-year.html': 'Classes'
     };
     var wanted = sectionByPage[path.split('/').pop()] || null;

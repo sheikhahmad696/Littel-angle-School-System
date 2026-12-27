@@ -3,6 +3,7 @@ const db = require('../db');
 const { verifyToken, checkRole, scopeStudent } = require('../auth');
 const { ok, fail, asyncHandler, pageParams, requireFields, buildUpdate } = require('../utils');
 const cardToken = require('../cardToken');
+const { notifyRoles } = require('../notifications');
 
 const router = express.Router();
 router.use(verifyToken, scopeStudent);
@@ -214,6 +215,14 @@ router.post('/', checkRole('admin', 'coordinator'), asyncHandler(async (req, res
          clean(b.b_form_number), documents, clean(b.emergency_contact_name), clean(b.emergency_contact_address),
          clean(b.pickup_person_name), clean(b.pickup_person_contact), clean(b.notes)]
       );
+      await notifyRoles(['admin', 'coordinator'], {
+        type: 'student_created', icon: 'fa-user-graduate',
+        title: `New student admitted: ${rows[0].name}`,
+        message: `${rows[0].student_id} — ${rows[0].class}, roll ${rows[0].roll_no}.`,
+        url: { admin: '/admin/students.html', coordinator: '/coordinator/students.html' },
+        entityType: 'student', entityId: rows[0].student_id,
+        dedupeKey: `student-created-${rows[0].student_id}`, excludeUserId: req.user.id,
+      });
       return res.status(201).json({ success: true, message: 'Student created successfully.', data: withCardPayload(rows[0], req.user.role) });
     } catch (e) {
       if (e.code === '23505' && attempt < 4) continue; // roll race — take the next number
