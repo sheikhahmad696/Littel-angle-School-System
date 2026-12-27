@@ -1,6 +1,7 @@
 // Tasks (Sofia, 2026-12-24): coordinator (or admin) creates tasks and
-// assigns them TO TEACHERS; teachers see only their own tasks and may
-// update only the status. Students have no access.
+// assigns them TO TEACHERS; the teacher owns the status (Pending on
+// create, then In Progress / Completed from My Tasks) and managers only
+// see it. Students have no access.
 const express = require('express');
 const db = require('../db');
 const { verifyToken, checkRole } = require('../auth');
@@ -48,9 +49,8 @@ function validateTask(b, { creating }) {
   if (creating || b.due_date !== undefined) {
     if (!normalizeDate(b.due_date)) return 'A valid Due Date is required.';
   }
-  if (b.status !== undefined && !STATUSES.includes(b.status)) {
-    return `Status must be one of: ${STATUSES.join(', ')}.`;
-  }
+  // Status is teacher-owned: any status sent by a manager on create/edit
+  // is ignored (create forces Pending, edit preserves the current value).
   return null;
 }
 
@@ -146,7 +146,7 @@ router.post('/', MANAGERS, asyncHandler(async (req, res) => {
      VALUES ($1,$2,$3,$4,$5,$6,$7,$8) RETURNING task_id`,
     [String(b.task_name).trim(), teacherId, normalizeDate(b.due_date),
      b.description ? String(b.description).trim() : null,
-     b.status || 'Pending', req.user.id, req.user.role, req.user.name || null]
+     'Pending', req.user.id, req.user.role, req.user.name || null]
   );
   const created = await db.query(`${SELECT_TASK} WHERE tk.task_id = $1`, [rows[0].task_id]);
   return res.status(201).json({ success: true, message: 'Task created successfully.', data: present(created.rows[0]) });
@@ -168,23 +168,22 @@ router.put('/:id', MANAGERS, asyncHandler(async (req, res) => {
        assigned_teacher_id = COALESCE($2, assigned_teacher_id),
        due_date = COALESCE($3, due_date),
        description = $4,
-       status = COALESCE($5, status),
        updated_at = NOW()
-     WHERE task_id = $6`,
+     WHERE task_id = $5`,
     [b.task_name !== undefined ? String(b.task_name).trim() : null,
      teacherId !== undefined ? parseInt(teacherId, 10) : null,
      b.due_date !== undefined ? normalizeDate(b.due_date) : null,
      b.description !== undefined ? (b.description ? String(b.description).trim() : null) : existing[0].description,
-     b.status || null, req.params.id]
+     req.params.id]
   );
   const { rows } = await db.query(`${SELECT_TASK} WHERE tk.task_id = $1`, [req.params.id]);
   return ok(res, present(rows[0]));
 }));
 
-// Status-only update: the assigned teacher (or admin/coordinator).
-// A teacher cannot change name/due date/assignee through this route —
-// those fields are simply never read here.
-router.patch('/:id/status', checkRole('admin', 'coordinator', 'teacher'), asyncHandler(async (req, res) => {
+// Status-only update: ONLY the assigned teacher sets status (Pending ->
+// In Progress when work starts -> Completed). Admin/coordinator see the
+// status but cannot change it. Name/due date/assignee are never read here.
+router.patch('/:id/status', checkRole('teacher'), asyncHandler(async (req, res) => {
   const status = (req.body || {}).status;
   if (!STATUSES.includes(status)) return fail(res, 400, `Status must be one of: ${STATUSES.join(', ')}.`);
   const { rows: existing } = await db.query('SELECT * FROM tasks WHERE task_id = $1', [req.params.id]);

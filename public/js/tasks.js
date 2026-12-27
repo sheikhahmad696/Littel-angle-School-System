@@ -126,8 +126,6 @@
         + '<td><div class="action-icons">'
         + '<a href="#" class="action-icon" onclick="viewTask(' + t.task_id + ');return false;" title="View"><i class="fas fa-eye"></i></a>'
         + '<a href="#" class="action-icon" onclick="openTaskModal(' + t.task_id + ');return false;" title="Edit"><i class="fas fa-edit"></i></a>'
-        + (t.status !== 'Completed'
-          ? '<a href="#" class="action-icon" onclick="completeTask(' + t.task_id + ');return false;" title="Mark Completed"><i class="fas fa-circle-check"></i></a>' : '')
         + '<a href="#" class="action-icon" onclick="delTask(' + t.task_id + ');return false;" title="Delete"><i class="fas fa-trash"></i></a>'
         + '</div></td></tr>';
     }).join('');
@@ -192,7 +190,6 @@
     document.getElementById('f_task_name').value = task ? task.task_name : '';
     document.getElementById('f_due_date').value = task ? String(task.due_date).slice(0, 10) : todayPKT();
     document.getElementById('f_description').value = task ? (task.description || '') : '';
-    document.getElementById('f_status').value = task ? task.status : 'Pending';
     fillTaskTeacherDropdown(task ? task.assigned_teacher_id : '');
     new bootstrap.Modal(document.getElementById('taskModal')).show();
   };
@@ -204,8 +201,8 @@
       task_name: document.getElementById('f_task_name').value.trim(),
       assigned_teacher_id: parseInt(document.getElementById('f_teacher').value, 10) || null,
       due_date: document.getElementById('f_due_date').value,
-      description: document.getElementById('f_description').value.trim(),
-      status: document.getElementById('f_status').value
+      description: document.getElementById('f_description').value.trim()
+      // No status: new tasks start Pending and the teacher updates it.
     };
     if (!body.task_name || !body.assigned_teacher_id || !body.due_date) {
       err.textContent = 'Task Name, Assigned To and Due Date are required.';
@@ -248,14 +245,6 @@
   window.editTaskFromDetail = function () {
     bootstrap.Modal.getInstance(document.getElementById('taskDetailModal')).hide();
     if (detailTaskId) openTaskModal(detailTaskId);
-  };
-
-  window.completeTask = async function (id) {
-    try {
-      await api('/tasks/' + id + '/status', { method: 'PATCH', body: JSON.stringify({ status: 'Completed' }) });
-      toast('Task marked Completed.');
-      loadTasksPage();
-    } catch (e) { toast(e.message, true); }
   };
 
   window.delTask = async function (id) {

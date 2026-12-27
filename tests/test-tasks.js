@@ -113,11 +113,11 @@ function shiftDay(dateStr, days) {
   // ---- Tasks CRUD ----
   r = await post(coord, '/api/tasks', {
     task_name: 'Prepare monthly test papers', assigned_teacher_id: teacherA.teacher_id,
-    due_date: tomorrow, description: 'Class 5 maths + english',
+    due_date: tomorrow, description: 'Class 5 maths + english', status: 'Completed',
   });
   check('coordinator creates task for teacher A -> 201', r.status === 201, `got ${r.status} ${JSON.stringify(r.body).slice(0, 200)}`);
   const task1 = r.body.data || {};
-  check('task fields + default Pending + teacher name joined',
+  check('create forces Pending even if manager sends Completed + teacher name joined',
     task1.task_name === 'Prepare monthly test papers' && task1.status === 'Pending'
     && task1.teacher_name === 'Ayesha Teacher' && task1.due_date === tomorrow && task1.is_overdue === false);
 
@@ -171,13 +171,20 @@ function shiftDay(dateStr, days) {
   r = await del(tA, `/api/tasks/${task1.task_id}`);
   check('teacher delete -> 403', r.status === 403, `got ${r.status}`);
 
-  // Coordinator edit + reassign, admin delete.
+  // Manager cannot set status via PATCH either — teacher owns it.
+  r = await patch(coord, `/api/tasks/${task1.task_id}/status`, { status: 'Completed' });
+  check('coordinator cannot set task status -> 403', r.status === 403, `got ${r.status}`);
+  r = await patch(admin, `/api/tasks/${task1.task_id}/status`, { status: 'Completed' });
+  check('admin cannot set task status -> 403', r.status === 403, `got ${r.status}`);
+
+  // Coordinator edit + reassign preserves teacher-set status, admin delete.
   r = await put(coord, `/api/tasks/${task1.task_id}`, {
     task_name: 'Prepare monthly test papers (revised)', assigned_teacher_id: teacherB.teacher_id,
-    due_date: tomorrow, description: 'Updated', status: 'Pending',
+    due_date: tomorrow, description: 'Updated', status: 'Completed',
   });
-  check('coordinator edits + reassigns task', r.status === 200
-    && r.body.data.assigned_teacher_id === teacherB.teacher_id && r.body.data.status === 'Pending');
+  check('coordinator edits + reassigns, status preserved (In Progress)', r.status === 200
+    && r.body.data.assigned_teacher_id === teacherB.teacher_id && r.body.data.status === 'In Progress',
+    `got ${r.status} ${JSON.stringify(r.body.data)}`);
   r = await call('/api/tasks?limit=100', tA);
   check('teacher A no longer sees reassigned task', r.status === 200 && r.body.data.length === 0);
 
@@ -279,6 +286,38 @@ function shiftDay(dateStr, days) {
   const appJs = fs.readFileSync(path.join(__dirname, '..', 'public', 'js', 'app.js'), 'utf8');
   check('tasks fetch counts toward global loader (no exclusion)',
     !appJs.includes("u.pathname === '/api/tasks'"));
+
+  // Status input removed from manager modal (Sofia, 2026-12-27): teacher
+  // sets status, coordinator/admin only see it. No mark-complete action.
+  for (const portal of ['admin', 'coordinator']) {
+    const page = fs.readFileSync(path.join(__dirname, '..', 'public', portal, 'tasks.html'), 'utf8');
+    check(`${portal} task modal has no Status input`, !page.includes('id="f_status"'));
+    check(`${portal} task modal explains teacher-set status`,
+      page.includes('Status starts as Pending'));
+    check(`${portal} list still shows Status column + filter`,
+      page.includes('<th>Status</th>') && page.includes('id="statusFilter"'));
+  }
+  const tasksJs = fs.readFileSync(path.join(__dirname, '..', 'public', 'js', 'tasks.js'), 'utf8');
+  check('tasks.js sends no status on create/edit', !tasksJs.includes('f_status'));
+  check('manager mark-complete action removed', !tasksJs.includes('completeTask'));
+  check('teacher My Tasks status dropdown Pending/In Progress/Completed',
+    tasksJs.includes("['Pending', 'In Progress', 'Completed']") && tasksJs.includes('updateMyTaskStatus'));
+
+  // Route-mount regression (Sofia saw "API route not found: /api/tasks"
+  // in the Create Task modal): the mounts must stay in src/app.js, the
+  // Vercel entry api/index.js must build that same app, and vercel.json
+  // must route /api/* to it. The POST checks above already prove the
+  // routes answer through createApp(); these guard the deploy chain.
+  const serverApp = fs.readFileSync(path.join(__dirname, '..', 'src', 'app.js'), 'utf8');
+  check('src/app.js mounts /api/tasks', serverApp.includes("app.use('/api/tasks', taskRoutes)"));
+  check('src/app.js mounts /api/attendance-assignments',
+    serverApp.includes("app.use('/api/attendance-assignments', attendanceAssignmentRoutes)"));
+  const apiEntry = fs.readFileSync(path.join(__dirname, '..', 'api', 'index.js'), 'utf8');
+  check('api/index.js (Vercel entry) uses createApp from src/app',
+    apiEntry.includes("require('../src/app')") && apiEntry.includes('createApp()'));
+  const vercel = JSON.parse(fs.readFileSync(path.join(__dirname, '..', 'vercel.json'), 'utf8'));
+  check('vercel.json routes /api/* to api/index.js',
+    (vercel.routes || []).some((rt) => rt.src === '/api/(.*)' && rt.dest === '/api/index.js'));
 
   server.close();
   console.log(`test-tasks: ${passed} passed, ${failed} failed`);
