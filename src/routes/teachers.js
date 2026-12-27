@@ -3,6 +3,7 @@ const crypto = require('crypto');
 const db = require('../db');
 const { verifyToken, checkRole, hashPassword } = require('../auth');
 const { ok, fail, asyncHandler, pageParams, buildUpdate } = require('../utils');
+const { resolveTeacherId } = require('../teacherScope');
 
 const router = express.Router();
 router.use(verifyToken);
@@ -147,6 +148,12 @@ router.get('/', asyncHandler(async (req, res) => {
   const { page, limit, offset } = pageParams(req);
   const where = [];
   const params = [];
+  // Teacher scope: a teacher login only ever sees their own record.
+  if (req.user.role === 'teacher') {
+    const tid = await resolveTeacherId(req.user);
+    if (!tid) where.push('FALSE');
+    else { params.push(tid); where.push(`teacher_id = $${params.length}`); }
+  }
   if (req.query.status) { params.push(req.query.status); where.push(`status = $${params.length}`); }
   if (req.query.department) { params.push(req.query.department); where.push(`department = $${params.length}`); }
   if (req.query.search) { params.push(`%${req.query.search}%`); where.push(`(name ILIKE $${params.length} OR email ILIKE $${params.length})`); }
@@ -182,11 +189,25 @@ router.get('/', asyncHandler(async (req, res) => {
 }));
 
 router.get('/stats', asyncHandler(async (req, res) => {
+  if (req.user.role === 'teacher') {
+    const tid = await resolveTeacherId(req.user);
+    if (!tid) return ok(res, { total: 0, active: 0 });
+    const { rows } = await db.query(
+      `SELECT COUNT(*)::int AS total, COUNT(*) FILTER (WHERE status='active')::int AS active
+         FROM teachers WHERE teacher_id = $1`, [tid]);
+    return ok(res, rows[0]);
+  }
   const { rows } = await db.query(`SELECT COUNT(*)::int AS total, COUNT(*) FILTER (WHERE status='active')::int AS active FROM teachers`);
   return ok(res, rows[0]);
 }));
 
 router.get('/:id', asyncHandler(async (req, res) => {
+  if (req.user.role === 'teacher') {
+    const tid = await resolveTeacherId(req.user);
+    if (!tid || String(tid) !== String(req.params.id)) {
+      return fail(res, 404, 'Teacher not found.');
+    }
+  }
   const { rows } = await db.query('SELECT * FROM teachers WHERE teacher_id = $1', [req.params.id]);
   if (!rows[0]) return fail(res, 404, 'Teacher not found.');
   return ok(res, rows[0]);

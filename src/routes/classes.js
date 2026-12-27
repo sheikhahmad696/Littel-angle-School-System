@@ -8,6 +8,7 @@ const express = require('express');
 const db = require('../db');
 const { verifyToken, checkRole } = require('../auth');
 const { ok, fail, asyncHandler, pageParams } = require('../utils');
+const { ownClassWhere, resolveTeacherId } = require('../teacherScope');
 
 const router = express.Router();
 router.use(verifyToken);
@@ -126,6 +127,10 @@ router.get('/', asyncHandler(async (req, res) => {
   const { page, limit, offset } = pageParams(req);
   const where = [];
   const params = [];
+  // Teacher scope: only classes they are incharge of or lecture in.
+  if (req.user.role === 'teacher') {
+    where.push(ownClassWhere(params, await resolveTeacherId(req.user)));
+  }
   if (req.query.search) {
     params.push(`%${req.query.search}%`);
     where.push(`(c.class_name ILIKE $${params.length} OR c.grade_level ILIKE $${params.length}
@@ -153,7 +158,12 @@ router.get('/', asyncHandler(async (req, res) => {
 }));
 
 router.get('/:id', asyncHandler(async (req, res) => {
-  const { rows } = await db.query(`${SELECT} WHERE c.class_id = $1`, [req.params.id]);
+  const params = [req.params.id];
+  let scope = '';
+  if (req.user.role === 'teacher') {
+    scope = ` AND ${ownClassWhere(params, await resolveTeacherId(req.user))}`;
+  }
+  const { rows } = await db.query(`${SELECT} WHERE c.class_id = $1${scope}`, params);
   if (!rows[0]) return fail(res, 404, 'Class not found.');
   return ok(res, (await enrich(rows))[0]);
 }));

@@ -423,7 +423,7 @@
       renderMyTasks();
     } catch (e) {
       var tb = document.getElementById('myTasksBody');
-      if (tb) tb.innerHTML = '<tr><td colspan="4" class="text-center text-muted py-4">Could not load your tasks.</td></tr>';
+      if (tb) tb.innerHTML = '<tr><td colspan="5" class="text-center text-muted py-4">Could not load your tasks.</td></tr>';
     }
   }
 
@@ -439,14 +439,15 @@
       return true;
     });
     if (!list.length) {
-      tbody.innerHTML = '<tr><td colspan="4" class="text-center text-muted py-4">'
+      tbody.innerHTML = '<tr><td colspan="5" class="text-center text-muted py-4">'
         + (myTasks.length ? 'No tasks match the current filters.' : 'No tasks assigned to you yet.') + '</td></tr>';
       return;
     }
     tbody.innerHTML = list.map(function (t) {
       return '<tr>'
         + '<td><span class="fw-bold">' + esc(t.task_name) + '</span>'
-        + (t.description ? '<br><span class="text-muted small">' + esc(t.description) + '</span>' : '') + '</td>'
+        + '<br><span class="text-muted small">' + esc(t.description || 'No description') + '</span></td>'
+        + '<td>' + esc(fmtDay(t.created_at)) + '</td>'
         + '<td>' + esc(fmtDay(t.due_date)) + (t.is_overdue ? ' <span class="text-danger fw-bold small">(overdue)</span>' : '') + '</td>'
         + '<td>' + statusPill(t) + '</td>'
         + '<td><select class="form-select form-select-sm" style="min-width:140px" onchange="updateMyTaskStatus(' + t.task_id + ', this.value)">'

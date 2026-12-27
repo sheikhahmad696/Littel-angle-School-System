@@ -11,6 +11,7 @@ const express = require('express');
 const db = require('../db');
 const { verifyToken, checkRole } = require('../auth');
 const { ok, fail, asyncHandler } = require('../utils');
+const { resolveTeacherId } = require('../teacherScope');
 
 const router = express.Router();
 router.use(verifyToken);
@@ -111,6 +112,12 @@ router.get('/', asyncHandler(async (req, res) => {
   const offset = (page - 1) * limit;
   const where = [];
   const params = [];
+  // Teacher scope: only their own lecture assignments.
+  if (req.user.role === 'teacher') {
+    const tid = await resolveTeacherId(req.user);
+    if (!tid) where.push('FALSE');
+    else { params.push(tid); where.push(`la.teacher_id = $${params.length}`); }
+  }
   if (req.query.class_id) {
     params.push(parseInt(req.query.class_id, 10));
     where.push(`la.class_id = $${params.length}`);
@@ -145,7 +152,14 @@ router.get('/', asyncHandler(async (req, res) => {
 }));
 
 router.get('/:id', asyncHandler(async (req, res) => {
-  const { rows } = await db.query(`${SELECT} WHERE la.lecture_assignment_id = $1`, [req.params.id]);
+  const params = [req.params.id];
+  let scope = '';
+  if (req.user.role === 'teacher') {
+    const tid = await resolveTeacherId(req.user);
+    if (!tid) scope = ' AND FALSE';
+    else { params.push(tid); scope = ` AND la.teacher_id = $${params.length}`; }
+  }
+  const { rows } = await db.query(`${SELECT} WHERE la.lecture_assignment_id = $1${scope}`, params);
   if (!rows[0]) return fail(res, 404, 'Lecture assignment not found.');
   return ok(res, rows[0]);
 }));

@@ -1377,7 +1377,20 @@ function toggleNotifications(e){ if(e) e.stopPropagation(); var d=document.getEl
 function markAllAsRead(e){ if(e) e.preventDefault(); var c=document.getElementById('notificationCount'); if(c) c.textContent='0'; }
 function exportData(){ toast('Export is not available for this list yet.'); }
 (async function(){ if(!requireAuth()) return; var u=guardRole(["teacher", "admin"]); if(!u) return; fillUser();
-          try{ var me=await loadMe(); document.getElementById('profileCard').innerHTML='<div class="detail-hero"><span class="detail-hero-photo detail-hero-initials">'+esc((me.name||me.username||'?').slice(0,1).toUpperCase())+'</span><div class="detail-hero-main"><h3 class="detail-hero-name">'+esc(me.name||me.username)+'</h3><div class="detail-chips"><span class="detail-chip"><i class="fas fa-user-tie"></i>'+esc(me.role)+'</span>'+(me.ref_id?'<span class="detail-chip"><i class="fas fa-id-card"></i>'+esc(me.ref_id)+'</span>':'')+'</div></div></div><div class="detail-grid"><div class="detail-item"><span class="detail-label">Username</span><span class="detail-value">'+esc(me.username)+'</span></div><div class="detail-item"><span class="detail-label">Email</span><span class="detail-value">'+esc(me.email||'—')+'</span></div><div class="detail-item"><span class="detail-label">Role</span><span class="detail-value">'+esc(me.role)+'</span></div><div class="detail-item"><span class="detail-label">Last login</span><span class="detail-value">'+fmtDate(me.last_login)+'</span></div></div><p class="text-muted mt-4 mb-0"><i class="fas fa-lock me-2"></i>To change your password, sign out and use Forgot Password, or ask an administrator to reset it.</p>'; }
+          try{ var me=await loadMe();
+          var item=function(label,value){ return value?'<div class="detail-item"><span class="detail-label">'+label+'</span><span class="detail-value">'+esc(value)+'</span></div>':''; };
+          var heroPhoto=me.photo?'<img class="detail-hero-photo" src="'+esc(me.photo)+'" alt="">':'<span class="detail-hero-photo detail-hero-initials">'+esc(userInitials(me.name||me.username))+'</span>';
+          document.getElementById('profileCard').innerHTML='<div class="detail-hero">'+heroPhoto+'<div class="detail-hero-main"><h3 class="detail-hero-name">'+esc(me.name||me.username)+'</h3><div class="detail-chips"><span class="detail-chip"><i class="fas fa-user-tie"></i>'+esc(roleLabel(me.role))+'</span>'+(me.ref_id?'<span class="detail-chip"><i class="fas fa-id-card"></i>'+esc(me.ref_id)+'</span>':'')+(me.department?'<span class="detail-chip"><i class="fas fa-building"></i>'+esc(me.department)+'</span>':'')+'</div></div></div>'
+          +'<div class="detail-grid">'
+          +item('Username',me.username)
+          +item('Email',me.email||'—')
+          +item('Role',roleLabel(me.role))
+          +item('Department',me.department)
+          +item('Subject',me.subject||me.specialization)
+          +item('Phone',me.phone)
+          +item('Qualification',me.qualification)
+          +'<div class="detail-item"><span class="detail-label">Last login</span><span class="detail-value">'+fmtDate(me.last_login)+'</span></div>'
+          +'</div><p class="text-muted mt-4 mb-0"><i class="fas fa-lock me-2"></i>To change your password, sign out and use Forgot Password, or ask an administrator to reset it.</p>'; }
           catch(e){ document.getElementById('profileCard').innerHTML='<p class="text-muted">Could not load your profile.</p>'; } })();
 </script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>

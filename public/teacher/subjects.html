@@ -1393,7 +1393,7 @@ async function loadList(){
   var tb=document.getElementById('listBody'); if(!tb) return;
   try{
     var list=await apiList('/subjects?limit=100');
-    if(!list.length){ tb.innerHTML='<tr><td colspan="4" class="text-center text-muted py-4"><i class="fas fa-inbox fa-2x mb-2 d-block" style="color:#fca5a5"></i>No subjects yet. Subjects added by the school office will appear here.</td></tr>'; var si=document.getElementById('showingInfo'); if(si) si.textContent='Showing 0 records'; return; }
+    if(!list.length){ tb.innerHTML='<tr><td colspan="4" class="text-center text-muted py-4"><i class="fas fa-inbox fa-2x mb-2 d-block" style="color:#fca5a5"></i>No subjects assigned to you yet. Subjects assigned to you by the school office will appear here.</td></tr>'; var si=document.getElementById('showingInfo'); if(si) si.textContent='Showing 0 records'; return; }
     tb.innerHTML=list.map(function(r){
       return '<tr><td><div class="las-entity-cell"><span class="las-entity-tile">'+esc((r.subject_name||'?').slice(0,2).toUpperCase())+'</span><span class="las-entity-name">'+esc(r.subject_name||'—')+'</span></div></td><td><span class="las-pill las-pill-code">'+esc(r.subject_code||'—')+'</span></td><td><span class="las-pill las-pill-class">'+esc(r.class_name||'—')+'</span></td><td>'+esc(r.teacher_name||'—')+'</td></tr>';
     }).join('');

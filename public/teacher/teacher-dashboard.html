@@ -1522,7 +1522,7 @@
                         </a>
                     </div>
                     <div class="activity-list" id="recentActivityList">
-                        <p class="text-muted py-3 mb-0">No recent activity yet.</p>
+                        <p class="text-muted py-3 mb-0">Loading recent activity…</p>
                     </div>
                 </div>
             </div>
@@ -1779,17 +1779,24 @@ async function loadPendingTasks(){
   if (!requireAuth()) return;
   var user = guardRole(['teacher','admin']); if (!user) return;
   fillUser();
-  loadPendingTasks();
+  // Deterministic load order: every section is awaited in turn below, so
+  // cards never flip between stale and fresh values between loads.
+  await loadPendingTasks();
   var td = document.getElementById('todayDate');
   if (td) td.textContent = new Date().toLocaleDateString('en-GB', { day: 'numeric', month: 'long', year: 'numeric' });
   // Teacher's real subject / specialisation from their own record
   // (matched by email — the login ref_id is 'T'+id, not the teacher id).
+  var me = null;
   try {
-    var allTeachers = await apiList('/teachers?limit=100');
-    var rec = allTeachers.filter(function (x) { return user.email && x.email === user.email; })[0] || null;
-    var subj = rec ? (rec.specialization || '') : '';
+    me = await loadMe();
+    var subj = me ? (me.specialization || me.subject || '') : '';
     document.querySelectorAll('[data-teacher-subject]').forEach(function (el) { el.textContent = subj ? subj + ' Teacher' : 'Teacher'; });
   } catch (e) {}
+  // Own classes only — the API scopes /classes to this teacher.
+  var myClasses = [];
+  try { myClasses = await apiList('/classes?limit=100'); } catch (e) {}
+  var myClassNames = {};
+  myClasses.forEach(function (c) { if (c.class_name) myClassNames[c.class_name] = true; });
   var d = await summary();
   var set = function (id, v) { var el = document.getElementById(id); if (el) el.textContent = v; };
   if (d) {
@@ -1799,15 +1806,14 @@ async function loadPendingTasks(){
   }
   try {
     var subjects = await apiList('/subjects?limit=100');
-    var mine = subjects.filter(function (s) { return user.ref_id && String(s.teacher_id) === String(user.ref_id); });
-    var names = (mine.length ? mine : subjects).map(function (s) { return s.subject_name; }).filter(function (v, i, a) { return v && a.indexOf(v) === i; }).slice(0, 3);
+    var names = subjects.map(function (s) { return s.subject_name; }).filter(function (v, i, a) { return v && a.indexOf(v) === i; }).slice(0, 3);
     var cf = document.getElementById('statClassesFooter');
     if (cf) cf.innerHTML = '<i class="fas fa-book-open"></i> ' + (names.length ? esc(names.join(', ')) : 'No subjects assigned yet');
   } catch (e) {}
   // Today's real attendance (students only — teachers mark student attendance).
   try {
     var today = new Date().toISOString().slice(0, 10);
-    var att = await apiList('/attendance/students?date=' + today);
+    var att = (await apiList('/attendance/students?date=' + today)).filter(function (a) { return myClassNames[a.class_name]; });
     var present = att.filter(function (a) { return a.status === 'present'; }).length;
     var absent = att.filter(function (a) { return a.status === 'absent'; }).length;
     set('statMarkedToday', att.length);
@@ -1829,31 +1835,32 @@ async function loadPendingTasks(){
       var avg = document.getElementById('attAvg');
       if (avg) avg.innerHTML = '<i class="fas fa-chart-line me-2"></i> Average: ' + (n ? Math.round(totalPct / n) : 0) + '%';
     }
-    // Recent activity = the latest real attendance records.
-    var recent = await apiList('/attendance/students?limit=5');
+  } catch (e) {}
+  // Recent activity = latest real attendance in MY classes. Its own
+  // awaited step with a loading placeholder, so it can never race the
+  // attendance summary above or flip between loads.
+  try {
+    var recentAll = await apiList('/attendance/students');
+    var recent = recentAll.filter(function (a) { return myClassNames[a.class_name]; }).slice(0, 5);
     var rl = document.getElementById('recentActivityList');
     if (rl) {
       rl.innerHTML = recent.length ? recent.map(function (a) {
         return '<div class="activity-item"><div class="activity-icon"><i class="fas fa-check-circle"></i></div><div class="activity-content"><div class="activity-text">Attendance marked for ' + esc(a.class_name || a.name || '') + ' &mdash; ' + esc(a.status) + '</div><div class="activity-time">' + fmtDate(a.date) + '</div></div><span class="activity-status status-success">Completed</span></div>';
-      }).join('') : '<p class="text-muted py-3 mb-0">No recent activity yet.</p>';
+      }).join('') : '<p class="text-muted py-3 mb-0">No recent activity in your classes yet.</p>';
     }
-  } catch (e) {}
+  } catch (e) {
+    var rl2 = document.getElementById('recentActivityList');
+    if (rl2) rl2.innerHTML = '<p class="text-muted py-3 mb-0">Could not load recent activity.</p>';
+  }
   // Lecture schedule: Lecture 1 for classes where this teacher is
   // incharge + Lectures 2-8 assigned to this teacher.
   try {
-    var rec2 = null;
-    try {
-      var allT = await apiList('/teachers?limit=100');
-      rec2 = allT.filter(function (x) { return user.email && x.email === user.email; })[0] || null;
-    } catch (e3) {}
-    var myId = rec2 ? rec2.teacher_id : null;
+    var myId = me ? me.teacher_id : null;
+    // Both APIs are teacher-scoped server-side: lectures = mine only,
+    // classes = classes I am incharge of or lecture in.
     var lectures = await apiList('/lecture-assignments?limit=100');
-    var mine = myId ? lectures.filter(function (l) { return String(l.teacher_id) === String(myId); }) : [];
-    var inchargeOf = [];
-    try {
-      var classes = await apiList('/classes?limit=100');
-      inchargeOf = myId ? classes.filter(function (c) { return String(c.class_teacher_id) === String(myId); }) : [];
-    } catch (e4) {}
+    var mine = myId ? lectures.filter(function (l) { return String(l.teacher_id) === String(myId); }) : lectures;
+    var inchargeOf = myId ? myClasses.filter(function (c) { return String(c.class_teacher_id) === String(myId); }) : [];
     var items = inchargeOf.map(function (c) {
       return { lecture_no: 1, class_name: c.class_name, subject_name: 'Class Incharge' };
     }).concat(mine).sort(function (a, b) { return a.lecture_no - b.lecture_no; });
@@ -1866,9 +1873,8 @@ async function loadPendingTasks(){
           + '<span class="badge bg-danger">' + esc(l.class_name || '') + '</span></div>';
       }).join('') : '<p class="text-muted py-3 mb-0">No lectures assigned yet — your schedule will appear when the admin assigns classes to you.</p>';
     }
-    var taught = {};
-    items.forEach(function (l) { if (l.class_name) taught[l.class_name] = true; });
-    if (Object.keys(taught).length) set('statClasses', Object.keys(taught).length);
+    // statClasses already shows my scoped class count from the summary;
+    // never overwrite it here (that was the flipping-count race).
   } catch (e5) {
     var sl2 = document.getElementById('scheduleList');
     if (sl2) sl2.innerHTML = '<p class="text-muted py-3 mb-0">No lectures assigned yet.</p>';

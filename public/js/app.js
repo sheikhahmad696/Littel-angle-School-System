@@ -292,6 +292,8 @@ document.addEventListener('click', function (e) {
     try {
       var u = new URL(url, window.location.href);
       if (u.pathname === '/api/attendance-assignments/me/today') return false; // silent visibility check
+      if (u.pathname === '/api/search') return false; // search modal has its own loading state
+      if (u.pathname === '/api/auth/me') return false; // silent identity refresh
       return u.origin === window.location.origin && u.pathname.indexOf('/api/') === 0;
     } catch (e) { return false; }
   }
@@ -362,13 +364,45 @@ function guardRole(roles) {
   }
   return user;
 }
+function userInitials(name) {
+  const parts = String(name || '').trim().split(/\s+/).filter(Boolean);
+  if (!parts.length) return 'LA';
+  return (parts[0][0] + (parts.length > 1 ? parts[parts.length - 1][0] : '')).toUpperCase();
+}
+function roleLabel(role) {
+  const r = String(role || '');
+  return r ? r[0].toUpperCase() + r.slice(1) : '';
+}
+// One identity everywhere: full name + photo (or initials avatar) in the
+// sidebar, header and profile dropdown on every portal page.
 function setUserChip() {
   const user = getUser();
-  document.querySelectorAll('[data-user-name]').forEach((el) => { el.textContent = user ? (user.name || user.username) : ''; });
-  document.querySelectorAll('[data-user-role]').forEach((el) => { el.textContent = user ? user.role : ''; });
+  const fullName = user ? (user.name || user.username || '') : '';
+  document.querySelectorAll('[data-user-name]').forEach((el) => { el.textContent = fullName; });
+  document.querySelectorAll('[data-user-role]').forEach((el) => { el.textContent = user ? roleLabel(user.role) : ''; });
   document.querySelectorAll('[data-user-email]').forEach((el) => { el.textContent = user ? (user.email || '') : ''; });
   document.querySelectorAll('[data-user-ref]').forEach((el) => { el.textContent = user ? (user.ref_id || '') : ''; });
+  if (user) {
+    const avatar = user.photo
+      || 'https://ui-avatars.com/api/?name=' + encodeURIComponent(userInitials(fullName))
+        + '&background=e31b23&color=fff&size=100&bold=true';
+    document.querySelectorAll('#profileImage, #headerProfileImage, [data-user-avatar]')
+      .forEach((img) => { if (img.tagName === 'IMG') { img.src = avatar; img.alt = fullName; } });
+  }
 }
+// Refresh the stored identity from /api/auth/me once per page so a name or
+// photo changed by the office shows everywhere (never first-name-only).
+document.addEventListener('DOMContentLoaded', function () {
+  if (!getToken() || window.location.pathname === '/student/login.html') return;
+  setUserChip();
+  loadMe().then(function (me) {
+    if (!me) return;
+    const merged = Object.assign({}, getUser() || {}, me);
+    delete merged.must_change_password;
+    localStorage.setItem(USER_KEY, JSON.stringify(merged));
+    setUserChip();
+  }).catch(function () {});
+});
 
 function genPassword() {
   var chars = 'abcdefghjkmnpqrstuvwxyzABCDEFGHJKMNPQRSTUVWXYZ23456789!@#';
@@ -626,12 +660,91 @@ if (typeof window.toggleProfileDropdown === 'undefined') {
 if (typeof window.toggleNotifications === 'undefined') {
   window.toggleNotifications = function (e) { if (e) e.stopPropagation(); var d = document.getElementById('notificationsDropdown'); if (d) d.classList.toggle('show'); };
 }
-if (typeof window.openSearch === 'undefined') {
-  window.openSearch = function (e) { if (e) e.stopPropagation(); var m = document.getElementById('searchModal'); if (m) { m.classList.add('show'); var i = document.getElementById('searchInput'); if (i) i.focus(); } };
-}
-if (typeof window.closeSearch === 'undefined') {
-  window.closeSearch = function () { var m = document.getElementById('searchModal'); if (m) m.classList.remove('show'); };
-}
+/* ---- Global search — THE single canonical implementation ----
+   Queries GET /api/search (role-scoped server-side) with a debounce and
+   renders clickable results. Reassigned on DOMContentLoaded so per-page
+   openSearch() stubs that only opened the modal can never win. */
+(function () {
+  var timer = null;
+  var seq = 0;
+  function resultsEl() { return document.getElementById('searchResults'); }
+  function showMessage(icon, text) {
+    var el = resultsEl();
+    if (el) el.innerHTML = '<div class="no-results"><i class="fas ' + icon + '"></i><p>' + esc(text) + '</p></div>';
+  }
+  function render(results, q) {
+    var el = resultsEl();
+    if (!el) return;
+    if (!results.length) {
+      showMessage('fa-search', 'No results for "' + q + '".');
+      return;
+    }
+    var labels = { student: 'Student', teacher: 'Teacher', class: 'Class', subject: 'Subject', task: 'Task' };
+    el.innerHTML = results.map(function (r) {
+      return '<a class="search-result-item" href="' + esc(r.url) + '">'
+        + '<span class="search-result-icon"><i class="fas ' + esc(r.icon || 'fa-search') + '"></i></span>'
+        + '<span class="search-result-main"><span class="search-result-title">' + esc(r.title) + '</span>'
+        + (r.subtitle ? '<span class="search-result-sub">' + esc(r.subtitle) + '</span>' : '')
+        + '</span><span class="search-result-type">' + esc(labels[r.type] || r.type || '') + '</span></a>';
+    }).join('');
+  }
+  function runSearch(q) {
+    var mySeq = ++seq;
+    if (q.length < 2) { showMessage('fa-search', 'Type to start searching...'); return; }
+    var el = resultsEl();
+    if (el) el.innerHTML = '<div class="no-results"><span class="spinner-border spinner-border-sm" role="status" aria-hidden="true"></span><p>Searching...</p></div>';
+    api('/search?q=' + encodeURIComponent(q)).then(function (r) {
+      if (mySeq !== seq) return; // a newer keystroke already superseded this
+      render((r.data && r.data.results) || [], q);
+    }).catch(function () {
+      if (mySeq !== seq) return;
+      showMessage('fa-triangle-exclamation', 'Search could not be completed. Please try again.');
+    });
+  }
+  function bindSearch() {
+    var input = document.getElementById('searchInput');
+    if (!input || input.__lasSearchBound) return;
+    input.__lasSearchBound = true;
+    input.addEventListener('input', function () {
+      var q = input.value.trim();
+      clearTimeout(timer);
+      timer = setTimeout(function () { runSearch(q); }, 300);
+    });
+    input.addEventListener('keydown', function (e) {
+      if (e.key === 'Enter') {
+        var first = document.querySelector('#searchResults .search-result-item');
+        if (first) window.location.href = first.getAttribute('href');
+      }
+    });
+    var modal = document.getElementById('searchModal');
+    if (modal && !modal.__lasSearchBound) {
+      modal.__lasSearchBound = true;
+      modal.addEventListener('click', function (e) { if (e.target === modal) window.closeSearch(); });
+    }
+  }
+  var lasOpenSearch = function (e) {
+    if (e) e.stopPropagation();
+    bindSearch();
+    var m = document.getElementById('searchModal');
+    if (m) {
+      m.classList.add('show');
+      var i = document.getElementById('searchInput');
+      if (i) { i.focus(); if (i.value.trim().length >= 2) runSearch(i.value.trim()); }
+    }
+  };
+  var lasCloseSearch = function () {
+    var m = document.getElementById('searchModal');
+    if (m) m.classList.remove('show');
+  };
+  window.openSearch = lasOpenSearch;
+  window.closeSearch = lasCloseSearch;
+  document.addEventListener('DOMContentLoaded', function () {
+    // Beat per-page openSearch/closeSearch stubs parsed after app.js.
+    window.openSearch = lasOpenSearch;
+    window.closeSearch = lasCloseSearch;
+    bindSearch();
+  });
+})();
 if (typeof window.markAllAsRead === 'undefined') {
   window.markAllAsRead = function (e) {
     if (e) e.preventDefault();

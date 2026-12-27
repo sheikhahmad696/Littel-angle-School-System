@@ -6,6 +6,7 @@ const express = require('express');
 const db = require('../db');
 const { verifyToken } = require('../auth');
 const { ok, asyncHandler } = require('../utils');
+const { teacherScope } = require('../teacherScope');
 
 const router = express.Router();
 router.use(verifyToken);
@@ -57,7 +58,10 @@ function feeDisplayStatus(f, today) {
   return f.status;
 }
 
-async function schoolCharts() {
+// scope=null -> whole school (admin/coordinator). A teacher scope limits
+// every series to their own classes/subjects; fees/payroll are office
+// data and come back empty for a teacher.
+async function schoolCharts(scope) {
   const months = lastMonths(6);
   const days = lastDays(7);
   const today = days[days.length - 1].key;
@@ -66,14 +70,45 @@ async function schoolCharts() {
   const [fees, attendance, students, exams, payroll, classes, teachers, subjects, lectures] = await Promise.all([
     db.query('SELECT month, year, amount, total_amount, fine_amount, status, due_date, class_name FROM fees'),
     db.query('SELECT type, ref_id, name, status, date, class_name FROM attendance WHERE date >= $1', [since]),
-    db.query('SELECT class, status, admission_date, created_at FROM students'),
+    db.query('SELECT class, class_id, status, admission_date, created_at FROM students'),
     db.query('SELECT subject_name, class_name, marks_obtained, total_marks, exam_date, status FROM exams'),
     db.query('SELECT month, year, net_salary, payment_status FROM payroll'),
-    db.query('SELECT class_name FROM classes'),
+    db.query('SELECT class_id, class_name FROM classes'),
     db.query('SELECT COUNT(*)::int AS total FROM teachers'),
-    db.query('SELECT COUNT(*)::int AS total FROM subjects'),
-    db.query('SELECT COUNT(*)::int AS total FROM lecture_assignments').catch(() => ({ rows: [{ total: 0 }] })),
+    db.query('SELECT subject_id FROM subjects'),
+    db.query('SELECT teacher_id FROM lecture_assignments').catch(() => ({ rows: [] })),
   ]);
+
+  let feeRows = fees.rows;
+  let attRows = attendance.rows;
+  let studentRows = students.rows;
+  let examRows = exams.rows;
+  let payrollRows = payroll.rows;
+  let classRows = classes.rows;
+  let subjectRows = subjects.rows;
+  let lectureRows = lectures.rows;
+  let teacherTotal = teachers.rows[0] ? teachers.rows[0].total : 0;
+  if (scope) {
+    const classIds = new Set(scope.classIds);
+    const classNames = new Set(scope.classNames);
+    const subjectIds = new Set(scope.subjectIds);
+    feeRows = [];
+    payrollRows = [];
+    attRows = attRows.filter((a) => a.type !== 'teacher' && classNames.has(a.class_name));
+    studentRows = studentRows.filter((st) => classIds.has(st.class_id) || classNames.has(st.class));
+    classRows = classRows.filter((c) => classIds.has(c.class_id));
+    subjectRows = subjectRows.filter((sb) => subjectIds.has(sb.subject_id));
+    lectureRows = lectureRows.filter((l) => l.teacher_id === scope.teacherId);
+    teacherTotal = scope.teacherId ? 1 : 0;
+    const ownSubjectNames = new Set(
+      (await db.query(`SELECT subject_name FROM subjects
+                        WHERE teacher_id = $1
+                           OR subject_id IN (SELECT subject_id FROM lecture_assignments
+                                              WHERE teacher_id = $1)`,
+        [scope.teacherId || 0])).rows.map((r) => r.subject_name));
+    examRows = examRows.filter((e) => ownSubjectNames.has(e.subject_name)
+      && (!e.class_name || classNames.has(e.class_name)));
+  }
 
   // --- Fees: monthly collection (Paid vouchers, by voucher month) + status
   const feeMonthly = months.map(() => 0);
@@ -82,7 +117,7 @@ async function schoolCharts() {
     Pending: { count: 0, amount: 0 },
     Overdue: { count: 0, amount: 0 },
   };
-  fees.rows.forEach((f) => {
+  feeRows.forEach((f) => {
     const st = feeDisplayStatus(f, today);
     if (feeStatus[st]) {
       feeStatus[st].count += 1;
@@ -102,7 +137,7 @@ async function schoolCharts() {
   const weeklyTeachers = days.map(() => 0);
   const monthAtt = months.map(() => ({ present: 0, total: 0 }));
   const todayDist = { present: 0, absent: 0, late: 0, leave: 0 };
-  attendance.rows.forEach((a) => {
+  attRows.forEach((a) => {
     const day = isoDay(a.date);
     const di = days.findIndex((d) => d.key === day);
     if (di >= 0 && a.status === 'present') {
@@ -122,13 +157,13 @@ async function schoolCharts() {
   // --- Students: cumulative growth + distribution by class
   const growth = months.map((m) => {
     const end = `${m.key}-31`;
-    return students.rows.filter((s) => {
+    return studentRows.filter((s) => {
       const d = isoDay(s.admission_date || s.created_at);
       return !d || d <= end;
     }).length;
   });
   const byClass = {};
-  students.rows.forEach((s) => {
+  studentRows.forEach((s) => {
     const k = s.class || '—';
     byClass[k] = (byClass[k] || 0) + 1;
   });
@@ -137,7 +172,7 @@ async function schoolCharts() {
 
   // --- Exams: average % per subject (only rows with real marks)
   const examBySubject = {};
-  exams.rows.forEach((e) => {
+  examRows.forEach((e) => {
     const total = num(e.total_marks);
     if (!e.subject_name || total <= 0 || e.marks_obtained === null || e.marks_obtained === undefined) return;
     const k = e.subject_name;
@@ -154,7 +189,7 @@ async function schoolCharts() {
   // --- Payroll: monthly net salary paid vs pending (last 6 months)
   const payrollPaid = months.map(() => 0);
   const payrollPending = months.map(() => 0);
-  payroll.rows.forEach((p) => {
+  payrollRows.forEach((p) => {
     const mi = MONTHS.indexOf(p.month);
     if (mi < 0) return;
     const idx = months.findIndex((m) => m.key === monthKey(p.year, mi + 1));
@@ -165,7 +200,7 @@ async function schoolCharts() {
 
   // Students below 75% attendance (marked days in the window).
   const perStudent = {};
-  attendance.rows.forEach((a) => {
+  attRows.forEach((a) => {
     if (a.type === 'teacher' || !a.ref_id) return;
     perStudent[a.ref_id] = perStudent[a.ref_id] || {
       ref_id: a.ref_id, name: a.name || '', class_name: a.class_name || '',
@@ -183,8 +218,8 @@ async function schoolCharts() {
     .filter((s) => s.total > 0 && s.percent < 75)
     .sort((a, b) => a.percent - b.percent);
 
-  const classCount = classes.rows.length;
-  const lectureCount = lectures.rows[0] ? lectures.rows[0].total : 0;
+  const classCount = classRows.length;
+  const lectureCount = lectureRows.length;
   return {
     months: months.map((m) => m.label),
     month_keys: months.map((m) => m.key),
@@ -204,11 +239,11 @@ async function schoolCharts() {
     payroll_monthly: { paid: payrollPaid, pending: payrollPending },
     low_attendance: lowAttendance,
     totals: {
-      students: students.rows.length,
-      teachers: teachers.rows[0] ? teachers.rows[0].total : 0,
+      students: studentRows.length,
+      teachers: teacherTotal,
       classes: classCount,
-      subjects: subjects.rows[0] ? subjects.rows[0].total : 0,
-      fee_vouchers: fees.rows.length,
+      subjects: subjectRows.length,
+      fee_vouchers: feeRows.length,
       fee_collected: feeStatus.Paid.amount,
       fee_pending: feeStatus.Pending.amount + feeStatus.Overdue.amount,
       fee_overdue_count: feeStatus.Overdue.count,
@@ -271,7 +306,10 @@ router.get('/charts', asyncHandler(async (req, res) => {
   if (req.user.role === 'student') {
     return ok(res, await studentCharts(req.user.ref_id));
   }
-  return ok(res, await schoolCharts());
+  if (req.user.role === 'teacher') {
+    return ok(res, await schoolCharts(await teacherScope(req.user)));
+  }
+  return ok(res, await schoolCharts(null));
 }));
 
 module.exports = router;

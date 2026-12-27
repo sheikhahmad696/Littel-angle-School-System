@@ -129,6 +129,9 @@ const STATEMENTS = [
      created_at TIMESTAMPTZ DEFAULT NOW(),
      updated_at TIMESTAMPTZ DEFAULT NOW()
    )`,
+  // Last-login tracking for the profile page (additive; existing rows
+  // stay NULL and show '—' until their next sign-in).
+  'ALTER TABLE users ADD COLUMN IF NOT EXISTS last_login TIMESTAMPTZ',
   // Auto roll numbers (LA-0001, LA-0002, …) must be unique school-wide.
   // Existing hand-typed roll numbers are untouched by this partial index.
   `CREATE UNIQUE INDEX IF NOT EXISTS idx_students_la_roll_unique

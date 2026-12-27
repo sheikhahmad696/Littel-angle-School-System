@@ -1393,7 +1393,7 @@ async function loadList(){
   var tb=document.getElementById('listBody'); if(!tb) return;
   try{
     var list=await apiList('/classes?limit=100');
-    if(!list.length){ tb.innerHTML='<tr><td colspan="5" class="text-center text-muted py-4"><i class="fas fa-inbox fa-2x mb-2 d-block" style="color:#fca5a5"></i>No classes yet. Classes added by the school office will appear here.</td></tr>'; var si=document.getElementById('showingInfo'); if(si) si.textContent='Showing 0 records'; return; }
+    if(!list.length){ tb.innerHTML='<tr><td colspan="5" class="text-center text-muted py-4"><i class="fas fa-inbox fa-2x mb-2 d-block" style="color:#fca5a5"></i>No classes assigned to you yet. Classes where you are class incharge or take a lecture will appear here.</td></tr>'; var si=document.getElementById('showingInfo'); if(si) si.textContent='Showing 0 records'; return; }
     tb.innerHTML=list.map(function(r){
       return '<tr><td><div class="las-entity-cell"><span class="las-entity-tile">'+esc((r.class_name||'?').slice(0,2).toUpperCase())+'</span><span class="las-entity-name">'+esc(r.class_name||'—')+'</span></div></td><td><span class="las-pill las-pill-class">'+esc(r.grade_level||'—')+'</span></td><td>'+esc(r.section||'—')+'</td><td>'+esc(r.capacity==null?'—':r.capacity)+'</td><td>'+esc(r.class_teacher||'—')+'</td></tr>';
     }).join('');

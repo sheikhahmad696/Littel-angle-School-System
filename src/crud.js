@@ -5,12 +5,16 @@ const db = require('./db');
 const { checkRole } = require('./auth');
 const { ok, fail, asyncHandler, pageParams, buildUpdate } = require('./utils');
 
-function crud({ table, idCol, allowed, searchCols = [], orderBy = 'created_at DESC', insertCols }) {
+function crud({ table, idCol, allowed, searchCols = [], orderBy = 'created_at DESC', insertCols, scopeWhere }) {
   const router = express.Router();
   router.get('/', asyncHandler(async (req, res) => {
     const { page, limit, offset } = pageParams(req);
     const where = [];
     const params = [];
+    if (scopeWhere) {
+      const frag = await scopeWhere(req, params);
+      if (frag) where.push(frag);
+    }
     if (req.query.search && searchCols.length) {
       params.push(`%${req.query.search}%`);
       where.push(`(${searchCols.map((c) => `${c} ILIKE $${params.length}`).join(' OR ')})`);
@@ -21,7 +25,13 @@ function crud({ table, idCol, allowed, searchCols = [], orderBy = 'created_at DE
     return res.json({ success: true, data: rows.rows, pagination: { currentPage: page, totalPages: Math.ceil(total.rows[0].total / limit), totalItems: total.rows[0].total, itemsPerPage: limit } });
   }));
   router.get('/:id', asyncHandler(async (req, res) => {
-    const { rows } = await db.query(`SELECT * FROM ${table} WHERE ${idCol} = $1`, [req.params.id]);
+    const params = [req.params.id];
+    let scope = '';
+    if (scopeWhere) {
+      const frag = await scopeWhere(req, params);
+      if (frag) scope = ` AND ${frag}`;
+    }
+    const { rows } = await db.query(`SELECT * FROM ${table} WHERE ${idCol} = $1${scope}`, params);
     if (!rows[0]) return fail(res, 404, 'Record not found.');
     return ok(res, rows[0]);
   }));

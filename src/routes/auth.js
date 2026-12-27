@@ -26,16 +26,47 @@ router.post('/login', asyncHandler(async (req, res) => {
   if (role && user.role.toLowerCase() !== String(role).toLowerCase()) {
     return fail(res, 403, `Access denied for role ${role}.`);
   }
-  await db.query('UPDATE users SET last_login = NOW() WHERE id = $1', [user.id]);
+  const loginAt = new Date();
+  await db.query('UPDATE users SET last_login = $2 WHERE id = $1', [user.id, loginAt]);
   const token = signToken(user);
   return res.json({
     success: true, message: 'Login successful', token,
-    user: { id: user.id, username: user.username, email: user.email, name: user.name, role: user.role, ref_id: user.ref_id, must_change_password: user.must_change_password },
+    user: { id: user.id, username: user.username, email: user.email, name: user.name, role: user.role, ref_id: user.ref_id, must_change_password: user.must_change_password, last_login: loginAt },
     redirectUrl: redirectFor(user.role),
   });
 }));
 
-router.get('/me', verifyToken, (req, res) => ok(res, req.user));
+// Current user from the database (not just the JWT): email, last_login and,
+// for teachers/coordinators, their profile fields (department, subject,
+// phone, photo) so the profile page and sidebar show real values.
+router.get('/me', verifyToken, asyncHandler(async (req, res) => {
+  const { rows } = await db.query(
+    'SELECT id, username, email, role, name, ref_id, must_change_password, last_login, created_at FROM users WHERE id = $1',
+    [req.user.id]);
+  const user = rows[0] || req.user;
+  if (user.role === 'teacher' || user.role === 'coordinator') {
+    const table = user.role === 'teacher' ? 'teachers' : 'coordinators';
+    const idCol = user.role === 'teacher' ? 'teacher_id' : 'coordinator_id';
+    const m = /^[TC](\d+)$/.exec(String(user.ref_id || ''));
+    const profile = m
+      ? (await db.query(`SELECT * FROM ${table} WHERE ${idCol} = $1`, [parseInt(m[1], 10)])).rows[0]
+      : (await db.query(`SELECT * FROM ${table} WHERE email = $1 LIMIT 1`, [user.email])).rows[0];
+    if (profile) {
+      user.name = profile.name || user.name;
+      user.first_name = profile.first_name || null;
+      user.last_name = profile.last_name || null;
+      user.phone = profile.phone || null;
+      user.department = profile.department || null;
+      user.specialization = profile.specialization || null;
+      user.subject = profile.specialization || null;
+      user.qualification = profile.qualification || null;
+      user.photo = profile.photo || null;
+      user.teacher_id = profile.teacher_id || null;
+      if (!user.email) user.email = profile.email || null;
+    }
+  }
+  return ok(res, user);
+}));
 
 router.post('/logout', (req, res) => ok(res, { message: 'Logged out successfully.' }));
 
