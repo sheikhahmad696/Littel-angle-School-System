@@ -942,3 +942,30 @@ body.dark-mode .las-capacity-bar { background: rgba(255,255,255,.14); }
 #las-loader .las-loader-text{color:#f1f5f9;font-size:17px;font-weight:600;letter-spacing:.01em;text-shadow:0 1px 8px rgba(2,6,23,.7)}
 @keyframes las-loader-spin{to{transform:rotate(360deg)}}
 @media (prefers-reduced-motion:reduce){#las-loader .las-loader-ring{animation-duration:2.4s}#las-loader{transition:none}}
+
+/* ==========================================================================
+   Teacher portal consistency (Sofia, 2026-12-27): teacher pages use the
+   same sidebar header, stat cards and list design as admin/coordinator.
+   Scoped to .teacher-sidebar / .teacher-stat-card so admin, coordinator
+   and student pages render exactly as before.
+   ========================================================================== */
+.teacher-sidebar .sidebar-header { text-align: center; }
+.teacher-sidebar .profile-upload { display: flex; justify-content: center; }
+.teacher-sidebar .profile-upload img { width: 84px; height: 84px; border-radius: 50%; object-fit: cover; }
+.teacher-stat-card { padding: 20px 12px; height: 100%; background: #fff; }
+.teacher-stat-card .stat-icon {
+  width: 52px; height: 52px; border-radius: 16px; margin-bottom: 10px;
+  display: flex; align-items: center; justify-content: center;
+  background: linear-gradient(135deg, #fff1f2, #ffe8e8); color: #e31b23; font-size: 21px;
+}
+.teacher-stat-card h3 { font-size: 1.7rem; }
+body.dark-mode .teacher-stat-card { background: var(--las-navy-800); }
+@media (max-width: 992px) {
+  .teacher-stat-row > .col { flex: 0 0 33.333%; max-width: 33.333%; }
+}
+@media (max-width: 576px) {
+  .teacher-stat-row > .col { flex: 0 0 50%; max-width: 50%; }
+  .teacher-stat-card { padding: 14px 8px; }
+  .teacher-stat-card .stat-icon { width: 42px; height: 42px; font-size: 17px; }
+  .teacher-stat-card h3 { font-size: 1.35rem; }
+}

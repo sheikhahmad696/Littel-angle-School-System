@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Subjects | The Little Angel School System</title>
+<title>The Little Angel School | Syllabus & Subjects</title>
 
 <!-- Bootstrap 5 -->
 <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet">
@@ -1268,7 +1268,7 @@ body.dark-mode .hamburger-menu:hover {
     <div class="search-container">
         <div class="search-header">
             <i class="fas fa-search"></i>
-            <input type="text" id="searchInput" placeholder="Search classes..." autocomplete="off">
+            <input type="text" id="searchInput" placeholder="Search subjects..." autocomplete="off">
             <button class="btn btn-sm btn-secondary" onclick="closeSearch()" style="padding: 8px 15px;">Close</button>
         </div>
         <div class="search-results" id="searchResults">
@@ -1281,17 +1281,16 @@ body.dark-mode .hamburger-menu:hover {
 </div>
 
 <!-- Sidebar -->
-<div class="admin-sidebar" id="sidebar">
+<div class="admin-sidebar teacher-sidebar" id="sidebar">
     <div class="sidebar-header">
-        <div class="logo"><i class="fas fa-graduation-cap"></i><span>The Little Angel School</span></div>
+        <div class="profile-upload">
+            <img src="https://ui-avatars.com/api/?name=LA&background=e31b23&color=fff&size=100&bold=true" alt="Teacher" id="profileImage">
+        </div>
+        <h5 class="text-white mt-2 mb-1"><span data-user-name>Teacher</span></h5>
+        <p class="text-white-50 mb-0 small">Teacher</p>
+        <p class="text-white-50 small mt-2"><i class="fas fa-calendar me-1"></i> Signed in</p>
     </div>
-    <div class="sidebar-profile">
-        <img src="https://ui-avatars.com/api/?name=LA&background=e31b23&color=fff&size=100&bold=true" alt="User">
-        <h5><span data-user-name>User</span></h5>
-        <p><span data-user-email></span></p>
-        <p><span data-user-role></span> &middot; <span data-user-ref></span></p>
-    </div>
-    <div class="sidebar-menu"><a href="/teacher/teacher-dashboard.html" class="sidebar-menu-item"><i class="fas fa-chart-pie"></i><span>Dashboard</span></a><a href="/teacher/classes.html" class="sidebar-menu-item"><i class="fas fa-users"></i><span>My Classes</span></a><a href="/teacher/attendance.html" class="sidebar-menu-item"><i class="fas fa-calendar-check"></i><span>Attendance</span></a><a href="/teacher/exams.html" class="sidebar-menu-item"><i class="fas fa-pen-to-square"></i><span>Exams</span></a><a href="/teacher/subjects.html" class="sidebar-menu-item active"><i class="fas fa-book-open"></i><span>Syllabus & Subjects</span></a><a href="/teacher/materials.html" class="sidebar-menu-item"><i class="fas fa-folder-open"></i><span>Study Material</span></a><a href="/teacher/salary.html" class="sidebar-menu-item"><i class="fas fa-money-bill-wave"></i><span>Salary & Payroll</span></a><a href="/teacher/leave.html" class="sidebar-menu-item"><i class="fas fa-calendar-alt"></i><span>Leave Management</span></a><a href="/teacher/profile.html" class="sidebar-menu-item"><i class="fas fa-user"></i><span>My Profile</span></a>
+    <div class="sidebar-menu"><a href="/teacher/teacher-dashboard.html" class="sidebar-menu-item"><i class="fas fa-chart-pie"></i><span>Dashboard</span></a><a href="/teacher/classes.html" class="sidebar-menu-item"><i class="fas fa-users"></i><span>My Classes</span></a><a href="/teacher/attendance.html" class="sidebar-menu-item"><i class="fas fa-calendar-check"></i><span>Attendance</span></a><a href="/teacher/my-tasks.html" class="sidebar-menu-item"><i class="fas fa-list-check"></i><span>My Tasks</span></a><a href="/teacher/exams.html" class="sidebar-menu-item"><i class="fas fa-pen-to-square"></i><span>Exams</span></a><a href="/teacher/subjects.html" class="sidebar-menu-item active"><i class="fas fa-book-open"></i><span>Syllabus & Subjects</span></a><a href="/teacher/materials.html" class="sidebar-menu-item"><i class="fas fa-folder-open"></i><span>Study Material</span></a><a href="/teacher/salary.html" class="sidebar-menu-item"><i class="fas fa-money-bill-wave"></i><span>Salary & Payroll</span></a><a href="/teacher/leave.html" class="sidebar-menu-item"><i class="fas fa-calendar-alt"></i><span>Leave Management</span></a><a href="/teacher/profile.html" class="sidebar-menu-item"><i class="fas fa-user"></i><span>My Profile</span></a>
         <div style="margin-top: 30px; padding-top: 20px; border-top: 1px solid rgba(255,255,255,0.1);">
             <a href="#" data-logout onclick="logout();return false" class="sidebar-menu-item"><i class="fas fa-sign-out-alt"></i><span>Logout</span></a>
         </div>
@@ -1342,7 +1341,7 @@ body.dark-mode .hamburger-menu:hover {
                 
                 <div class="profile-dropdown" id="profileDropdown">
                     <div class="dropdown-header">
-                        <h6 class="mb-1"><span data-user-name>Admin</span></h6>
+                        <h6 class="mb-1"><span data-user-name>Teacher</span></h6>
                         <small class="text-muted"><span data-user-email></span></small>
                     </div>
                     <a href="/teacher/profile.html" class="dropdown-item"><i class="fas fa-user"></i> My Profile</a>
@@ -1360,16 +1359,21 @@ body.dark-mode .hamburger-menu:hover {
         <div>
             <h5>Syllabus & Subjects</h5>
             <div class="breadcrumb">
-                <span class="breadcrumb-item"><a href="/">Home</a></span>
+                <span class="breadcrumb-item"><a href="/teacher/teacher-dashboard.html">Home</a></span>
                 <span class="breadcrumb-item active">Subjects</span>
             </div>
         </div>
     </div>
     <div style="padding: 30px;">
+        <div class="filter-section fadeInUp"><div class="row g-3"><div class="col-md-12">
+            <label class="form-label fw600 mb-2">Search</label>
+            <div class="input-group"><span class="input-group-text"><i class="fas fa-search text-muted"></i></span>
+            <input type="text" class="form-control" id="listSearch" placeholder="Search this list..." onkeyup="filterRows()"></div>
+        </div></div></div>
 <div class="table-container fadeInUp"><div class="table-responsive">
-            <table class="table"><thead><tr><th>Subject</th><th>Code</th><th>Class</th><th>Teacher</th><th>Credit Hours</th><th>Type</th></tr></thead>
-            <tbody id="listBody"><tr><td colspan="9" class="text-center text-muted py-4">Loading…</td></tr></tbody></table>
-            </div></div></div>
+            <table class="table"><thead><tr><th>Subject</th><th>Code</th><th>Class</th><th>Teacher</th></tr></thead>
+            <tbody id="listBody"><tr><td colspan="4" class="text-center text-muted py-4"><span class="spinner-border spinner-border-sm me-2" role="status" aria-hidden="true"></span>Loading…</td></tr></tbody></table>
+            </div></div><div class="pagination-container fadeInUp"><div class="text-muted small" id="showingInfo">Loading…</div></div></div>
 <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/js/bootstrap.bundle.min.js"></script>
 <script>
 function setStat(label, value){ var els=document.querySelectorAll('span'); for(var i=0;i<els.length;i++){ if(els[i].textContent.trim()===label){ var p=els[i].parentElement; var h=p?p.querySelector('h3'):null; if(h){h.textContent=value; return true;} } } return false; }
@@ -1379,18 +1383,22 @@ function toggleDarkMode(){ document.body.classList.toggle('dark-mode'); }
 function toggleProfileDropdown(e){ if(e) e.stopPropagation(); var d=document.getElementById('profileDropdown'); if(d) d.classList.toggle('show'); }
 function toggleNotifications(e){ if(e) e.stopPropagation(); var d=document.getElementById('notificationsDropdown'); if(d) d.classList.toggle('show'); }
 function markAllAsRead(e){ if(e) e.preventDefault(); var c=document.getElementById('notificationCount'); if(c) c.textContent='0'; }
-function openSearch(e){ if(e) e.stopPropagation(); } function closeSearch(){} function exportData(){ toast('Export is not available for this list yet.'); }
+function exportData(){ toast('Export is not available for this list yet.'); }
 (async function(){ if(!requireAuth()) return; var u=guardRole(["teacher", "admin"]); if(!u) return; fillUser(); loadList(); })();
+
+function statusBadge(v){ if(!v) return '—'; var k=String(v).toLowerCase(); var cls=k==='paid'||k==='completed'||k==='present'?'bg-success':(k==='pending'?'bg-warning':(k==='absent'||k==='overdue'?'bg-danger':'bg-info')); return '<span class="badge '+cls+'">'+esc(v)+'</span>'; }
+function fmtMoney(v){ return v==null||v===''?'—':'PKR '+Number(v).toLocaleString('en-PK'); }
+function filterRows(){ var q=(document.getElementById('listSearch').value||'').toLowerCase(); var n=0; document.querySelectorAll('#listBody tr').forEach(function(tr){ if(tr.querySelector('td[colspan]')) return; var show=tr.textContent.toLowerCase().indexOf(q)>-1; tr.style.display=show?'':'none'; if(show)n++; }); var si=document.getElementById('showingInfo'); if(si) si.textContent='Showing '+n+' record'+(n===1?'':'s'); }
 async function loadList(){
   var tb=document.getElementById('listBody'); if(!tb) return;
   try{
     var list=await apiList('/subjects?limit=100');
-    if(!list.length){ tb.innerHTML='<tr><td colspan="9" class="text-center text-muted py-4">No records yet — add a record and it will appear here.</td></tr>'; return; }
+    if(!list.length){ tb.innerHTML='<tr><td colspan="4" class="text-center text-muted py-4"><i class="fas fa-inbox fa-2x mb-2 d-block" style="color:#fca5a5"></i>No subjects yet. Subjects added by the school office will appear here.</td></tr>'; var si=document.getElementById('showingInfo'); if(si) si.textContent='Showing 0 records'; return; }
     tb.innerHTML=list.map(function(r){
-      var cells=[r.subject_name, r.subject_code, r.class_name, r.teacher_name, r.credit_hours, r.type].map(function(v){ return '<td>'+esc(v==null||v===''?'—':v)+'</td>'; }).join('');
-      return '<tr>'+cells;
+      return '<tr><td><div class="las-entity-cell"><span class="las-entity-tile">'+esc((r.subject_name||'?').slice(0,2).toUpperCase())+'</span><span class="las-entity-name">'+esc(r.subject_name||'—')+'</span></div></td><td><span class="las-pill las-pill-code">'+esc(r.subject_code||'—')+'</span></td><td><span class="las-pill las-pill-class">'+esc(r.class_name||'—')+'</span></td><td>'+esc(r.teacher_name||'—')+'</td></tr>';
     }).join('');
-  }catch(e){ tb.innerHTML='<tr><td colspan="9" class="text-center text-muted py-4">Could not load records.</td></tr>'; }
+    var si=document.getElementById('showingInfo'); if(si) si.textContent='Showing '+list.length+' record'+(list.length===1?'':'s');
+  }catch(e){ tb.innerHTML='<tr><td colspan="4" class="text-center text-muted py-4">Could not load records.</td></tr>'; }
 }
 </script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>

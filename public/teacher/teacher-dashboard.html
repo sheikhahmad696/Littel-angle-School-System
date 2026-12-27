@@ -1249,7 +1249,8 @@
             }
         }
     </style>
-<link href="/css/portal-design.css" rel="stylesheet">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/animate.css/4.1.1/animate.min.css">
+    <link href="/css/portal-design.css" rel="stylesheet">
 </head>
 <body>
 <script src="/js/app.js"></script>
@@ -1290,74 +1291,22 @@
     </div>
 
     <!-- Sidebar -->
-     <div class="teacher-sidebar" id="sidebar">
-        <div class="sidebar-header">
-            <img src="https://ui-avatars.com/api/?name=LA&background=e31b23&color=fff&size=100&bold=true" alt="Teacher" class="teacher-avatar">
-            <div class="teacher-info">
-                <h5><span data-user-name>Teacher</span></h5>
-                <p><i class="fas fa-id-card me-2"></i> <span data-user-ref>&mdash;</span></p>
-                <p><i class="fas fa-book me-2"></i> <span data-teacher-subject>Teacher</span></p>
-                <span class="teacher-badge"><i class="fas fa-star me-1"></i> Teacher</span>
-            </div>
+     <div class="admin-sidebar teacher-sidebar" id="sidebar">
+    <div class="sidebar-header">
+        <div class="profile-upload">
+            <img src="https://ui-avatars.com/api/?name=LA&background=e31b23&color=fff&size=100&bold=true" alt="Teacher" id="profileImage">
         </div>
-
-        <div class="sidebar-menu">
-            <a href="/teacher/teacher-dashboard.html" class="sidebar-menu-item">
-                <i class="fas fa-chart-pie"></i>
-                <span>Dashboard</span>
-            </a>
-
-            <a href="/teacher/classes.html" class="sidebar-menu-item">
-                <i class="fas fa-users"></i>
-                <span>My Classes</span>
-            </a>
-
-            <a href="/teacher/attendance.html" class="sidebar-menu-item">
-                <i class="fas fa-calendar-check"></i>
-                <span>Attendance</span>
-            </a>
-
-            <a href="/teacher/exams.html" class="sidebar-menu-item">
-                <i class="fas fa-pen-to-square"></i>
-                <span>Exams</span>
-            </a>
-
-            <a href="/teacher/subjects.html" class="sidebar-menu-item">
-                <i class="fas fa-book-open"></i>
-                <span>Syllabus & Subjects</span>
-            </a>
-
-            <a href="/teacher/materials.html" class="sidebar-menu-item">
-                <i class="fas fa-folder-open"></i>
-                <span>Study Material</span>
-            </a>
-
-            <a href="/teacher/salary.html" class="sidebar-menu-item">
-                <i class="fas fa-money-bill-wave"></i>
-                <span>Salary & Payroll</span>
-            </a>
-
-            <a href="/teacher/leave.html" class="sidebar-menu-item active">
-                <i class="fas fa-calendar-alt"></i>
-                <span>Leave Management</span>
-            </a>
-
-            <a href="/teacher/profile.html" class="sidebar-menu-item">
-                <i class="fas fa-user"></i>
-                <span>My Profile</span>
-            </a>
-
-            <div style="margin-top: 30px; padding-top: 20px; border-top: 1px solid rgba(255,255,255,0.1);">
-                <a href="#" data-logout onclick="logout();return false" class="sidebar-menu-item">
-                    <i class="fas fa-sign-out-alt"></i>
-                    <span>Logout</span>
-                </a>
-            </div>
+        <h5 class="text-white mt-2 mb-1"><span data-user-name>Teacher</span></h5>
+        <p class="text-white-50 mb-0 small">Teacher</p>
+        <p class="text-white-50 small mt-2"><i class="fas fa-calendar me-1"></i> Signed in</p>
+    </div>
+    <div class="sidebar-menu"><a href="/teacher/teacher-dashboard.html" class="sidebar-menu-item active"><i class="fas fa-chart-pie"></i><span>Dashboard</span></a><a href="/teacher/classes.html" class="sidebar-menu-item"><i class="fas fa-users"></i><span>My Classes</span></a><a href="/teacher/attendance.html" class="sidebar-menu-item"><i class="fas fa-calendar-check"></i><span>Attendance</span></a><a href="/teacher/my-tasks.html" class="sidebar-menu-item"><i class="fas fa-list-check"></i><span>My Tasks</span></a><a href="/teacher/exams.html" class="sidebar-menu-item"><i class="fas fa-pen-to-square"></i><span>Exams</span></a><a href="/teacher/subjects.html" class="sidebar-menu-item"><i class="fas fa-book-open"></i><span>Syllabus & Subjects</span></a><a href="/teacher/materials.html" class="sidebar-menu-item"><i class="fas fa-folder-open"></i><span>Study Material</span></a><a href="/teacher/salary.html" class="sidebar-menu-item"><i class="fas fa-money-bill-wave"></i><span>Salary & Payroll</span></a><a href="/teacher/leave.html" class="sidebar-menu-item"><i class="fas fa-calendar-alt"></i><span>Leave Management</span></a><a href="/teacher/profile.html" class="sidebar-menu-item"><i class="fas fa-user"></i><span>My Profile</span></a>
+        <div style="margin-top: 30px; padding-top: 20px; border-top: 1px solid rgba(255,255,255,0.1);">
+            <a href="#" data-logout onclick="logout();return false" class="sidebar-menu-item"><i class="fas fa-sign-out-alt"></i><span>Logout</span></a>
         </div>
     </div>
-
-    <!-- Main Wrapper -->
-    <div class="main-wrapper" id="mainWrapper">
+</div>
+<div class="main-wrapper" id="mainWrapper">
 
         <!-- Header -->
         <div class="header">
@@ -1410,7 +1359,7 @@
             <div>
                 <h5>Teacher Dashboard</h5>
                 <div class="breadcrumb">
-                    <span class="breadcrumb-item"><a href="/">Home</a></span>
+                    <span class="breadcrumb-item"><a href="/teacher/teacher-dashboard.html">Home</a></span>
                     <span class="breadcrumb-item active">Dashboard</span>
                 </div>
             </div>
@@ -1422,7 +1371,7 @@
 
         <!-- Welcome Section -->
         <div class="welcome-section">
-            <h2 class="welcome-title">Welcome back, <span data-user-name>Teacher</span>! 👋</h2>
+            <h2 class="welcome-title">Welcome back, <span data-user-name>Teacher</span>!</h2>
             <p class="welcome-subtitle">Here's what's happening with your classes today.</p>
         </div>
 
@@ -1434,7 +1383,7 @@
                     <i class="fas fa-chalkboard"></i>
                 </div>
                 <div class="stat-label">Assigned Classes</div>
-                <div class="stat-value" id="statClasses">0</div>
+                <div class="stat-value" id="statClasses">&mdash;</div>
                 <div class="stat-trend">
                     <i class="fas fa-book-open"></i> Classes in the school
                 </div>
@@ -1449,7 +1398,7 @@
                     <i class="fas fa-users"></i>
                 </div>
                 <div class="stat-label">Total Students</div>
-                <div class="stat-value" id="statStudents">0</div>
+                <div class="stat-value" id="statStudents">&mdash;</div>
                 <div class="stat-trend">
                     <i class="fas fa-users"></i> Enrolled students
                 </div>
@@ -1464,7 +1413,7 @@
                     <i class="fas fa-calendar-day"></i>
                 </div>
                 <div class="stat-label">Attendance Marked Today</div>
-                <div class="stat-value" id="statMarkedToday">0</div>
+                <div class="stat-value" id="statMarkedToday">&mdash;</div>
                 <div class="stat-trend">
                     <i class="fas fa-clock"></i> Students marked today
                 </div>
@@ -1611,16 +1560,16 @@
                 <div class="quick-action-icon">
                     <i class="fas fa-pen"></i>
                 </div>
-                <div class="quick-action-title">Enter Marks</div>
-                <div class="quick-action-desc">For exams</div>
+                <div class="quick-action-title">View Exams</div>
+                <div class="quick-action-desc">Exam records</div>
             </a>
 
             <a href="/teacher/materials.html" class="quick-action-item">
                 <div class="quick-action-icon">
                     <i class="fas fa-upload"></i>
                 </div>
-                <div class="quick-action-title">Upload Material</div>
-                <div class="quick-action-desc">Share study resources</div>
+                <div class="quick-action-title">Study Material</div>
+                <div class="quick-action-desc">Shared resources</div>
             </a>
 
             <a href="/teacher/classes.html" class="quick-action-item">
@@ -1635,11 +1584,7 @@
         <!-- Footer -->
         <div class="footer">
             <p class="mb-0 small">© 2026 The Little Angel School System | Teacher Portal</p>
-            <div class="d-flex gap-4">
-                <a href="/school/index.html">Help</a>
-                <a href="/school/index.html">Privacy</a>
-                <a href="/school/index.html">Terms</a>
-            </div>
+            
         </div>
 
     </div>

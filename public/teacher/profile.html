@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>My Profile | The Little Angel School System</title>
+<title>The Little Angel School | My Profile</title>
 
 <!-- Bootstrap 5 -->
 <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet">
@@ -1268,7 +1268,7 @@ body.dark-mode .hamburger-menu:hover {
     <div class="search-container">
         <div class="search-header">
             <i class="fas fa-search"></i>
-            <input type="text" id="searchInput" placeholder="Search classes..." autocomplete="off">
+            <input type="text" id="searchInput" placeholder="Search..." autocomplete="off">
             <button class="btn btn-sm btn-secondary" onclick="closeSearch()" style="padding: 8px 15px;">Close</button>
         </div>
         <div class="search-results" id="searchResults">
@@ -1281,17 +1281,16 @@ body.dark-mode .hamburger-menu:hover {
 </div>
 
 <!-- Sidebar -->
-<div class="admin-sidebar" id="sidebar">
+<div class="admin-sidebar teacher-sidebar" id="sidebar">
     <div class="sidebar-header">
-        <div class="logo"><i class="fas fa-graduation-cap"></i><span>The Little Angel School</span></div>
+        <div class="profile-upload">
+            <img src="https://ui-avatars.com/api/?name=LA&background=e31b23&color=fff&size=100&bold=true" alt="Teacher" id="profileImage">
+        </div>
+        <h5 class="text-white mt-2 mb-1"><span data-user-name>Teacher</span></h5>
+        <p class="text-white-50 mb-0 small">Teacher</p>
+        <p class="text-white-50 small mt-2"><i class="fas fa-calendar me-1"></i> Signed in</p>
     </div>
-    <div class="sidebar-profile">
-        <img src="https://ui-avatars.com/api/?name=LA&background=e31b23&color=fff&size=100&bold=true" alt="User">
-        <h5><span data-user-name>User</span></h5>
-        <p><span data-user-email></span></p>
-        <p><span data-user-role></span> &middot; <span data-user-ref></span></p>
-    </div>
-    <div class="sidebar-menu"><a href="/teacher/teacher-dashboard.html" class="sidebar-menu-item"><i class="fas fa-chart-pie"></i><span>Dashboard</span></a><a href="/teacher/classes.html" class="sidebar-menu-item"><i class="fas fa-users"></i><span>My Classes</span></a><a href="/teacher/attendance.html" class="sidebar-menu-item"><i class="fas fa-calendar-check"></i><span>Attendance</span></a><a href="/teacher/exams.html" class="sidebar-menu-item"><i class="fas fa-pen-to-square"></i><span>Exams</span></a><a href="/teacher/subjects.html" class="sidebar-menu-item"><i class="fas fa-book-open"></i><span>Syllabus & Subjects</span></a><a href="/teacher/materials.html" class="sidebar-menu-item"><i class="fas fa-folder-open"></i><span>Study Material</span></a><a href="/teacher/salary.html" class="sidebar-menu-item"><i class="fas fa-money-bill-wave"></i><span>Salary & Payroll</span></a><a href="/teacher/leave.html" class="sidebar-menu-item"><i class="fas fa-calendar-alt"></i><span>Leave Management</span></a><a href="/teacher/profile.html" class="sidebar-menu-item active"><i class="fas fa-user"></i><span>My Profile</span></a>
+    <div class="sidebar-menu"><a href="/teacher/teacher-dashboard.html" class="sidebar-menu-item"><i class="fas fa-chart-pie"></i><span>Dashboard</span></a><a href="/teacher/classes.html" class="sidebar-menu-item"><i class="fas fa-users"></i><span>My Classes</span></a><a href="/teacher/attendance.html" class="sidebar-menu-item"><i class="fas fa-calendar-check"></i><span>Attendance</span></a><a href="/teacher/my-tasks.html" class="sidebar-menu-item"><i class="fas fa-list-check"></i><span>My Tasks</span></a><a href="/teacher/exams.html" class="sidebar-menu-item"><i class="fas fa-pen-to-square"></i><span>Exams</span></a><a href="/teacher/subjects.html" class="sidebar-menu-item"><i class="fas fa-book-open"></i><span>Syllabus & Subjects</span></a><a href="/teacher/materials.html" class="sidebar-menu-item"><i class="fas fa-folder-open"></i><span>Study Material</span></a><a href="/teacher/salary.html" class="sidebar-menu-item"><i class="fas fa-money-bill-wave"></i><span>Salary & Payroll</span></a><a href="/teacher/leave.html" class="sidebar-menu-item"><i class="fas fa-calendar-alt"></i><span>Leave Management</span></a><a href="/teacher/profile.html" class="sidebar-menu-item active"><i class="fas fa-user"></i><span>My Profile</span></a>
         <div style="margin-top: 30px; padding-top: 20px; border-top: 1px solid rgba(255,255,255,0.1);">
             <a href="#" data-logout onclick="logout();return false" class="sidebar-menu-item"><i class="fas fa-sign-out-alt"></i><span>Logout</span></a>
         </div>
@@ -1342,7 +1341,7 @@ body.dark-mode .hamburger-menu:hover {
                 
                 <div class="profile-dropdown" id="profileDropdown">
                     <div class="dropdown-header">
-                        <h6 class="mb-1"><span data-user-name>Admin</span></h6>
+                        <h6 class="mb-1"><span data-user-name>Teacher</span></h6>
                         <small class="text-muted"><span data-user-email></span></small>
                     </div>
                     <a href="/teacher/profile.html" class="dropdown-item"><i class="fas fa-user"></i> My Profile</a>
@@ -1360,7 +1359,7 @@ body.dark-mode .hamburger-menu:hover {
         <div>
             <h5>My Profile</h5>
             <div class="breadcrumb">
-                <span class="breadcrumb-item"><a href="/">Home</a></span>
+                <span class="breadcrumb-item"><a href="/teacher/teacher-dashboard.html">Home</a></span>
                 <span class="breadcrumb-item active">My Profile</span>
             </div>
         </div>
@@ -1376,9 +1375,9 @@ function toggleDarkMode(){ document.body.classList.toggle('dark-mode'); }
 function toggleProfileDropdown(e){ if(e) e.stopPropagation(); var d=document.getElementById('profileDropdown'); if(d) d.classList.toggle('show'); }
 function toggleNotifications(e){ if(e) e.stopPropagation(); var d=document.getElementById('notificationsDropdown'); if(d) d.classList.toggle('show'); }
 function markAllAsRead(e){ if(e) e.preventDefault(); var c=document.getElementById('notificationCount'); if(c) c.textContent='0'; }
-function openSearch(e){ if(e) e.stopPropagation(); } function closeSearch(){} function exportData(){ toast('Export is not available for this list yet.'); }
+function exportData(){ toast('Export is not available for this list yet.'); }
 (async function(){ if(!requireAuth()) return; var u=guardRole(["teacher", "admin"]); if(!u) return; fillUser();
-          try{ var me=await loadMe(); document.getElementById('profileCard').innerHTML='<p><strong>Name:</strong> '+esc(me.name||me.username)+'</p><p><strong>Username:</strong> '+esc(me.username)+'</p><p><strong>Email:</strong> '+esc(me.email||'—')+'</p><p><strong>Role:</strong> '+esc(me.role)+'</p><p><strong>Reference:</strong> '+esc(me.ref_id||'—')+'</p><p><strong>Last login:</strong> '+fmtDate(me.last_login)+'</p><p class="text-muted">To change your password, sign out and use Forgot Password, or ask an administrator to reset it.</p>'; }
+          try{ var me=await loadMe(); document.getElementById('profileCard').innerHTML='<div class="detail-hero"><span class="detail-hero-photo detail-hero-initials">'+esc((me.name||me.username||'?').slice(0,1).toUpperCase())+'</span><div class="detail-hero-main"><h3 class="detail-hero-name">'+esc(me.name||me.username)+'</h3><div class="detail-chips"><span class="detail-chip"><i class="fas fa-user-tie"></i>'+esc(me.role)+'</span>'+(me.ref_id?'<span class="detail-chip"><i class="fas fa-id-card"></i>'+esc(me.ref_id)+'</span>':'')+'</div></div></div><div class="detail-grid"><div class="detail-item"><span class="detail-label">Username</span><span class="detail-value">'+esc(me.username)+'</span></div><div class="detail-item"><span class="detail-label">Email</span><span class="detail-value">'+esc(me.email||'—')+'</span></div><div class="detail-item"><span class="detail-label">Role</span><span class="detail-value">'+esc(me.role)+'</span></div><div class="detail-item"><span class="detail-label">Last login</span><span class="detail-value">'+fmtDate(me.last_login)+'</span></div></div><p class="text-muted mt-4 mb-0"><i class="fas fa-lock me-2"></i>To change your password, sign out and use Forgot Password, or ask an administrator to reset it.</p>'; }
           catch(e){ document.getElementById('profileCard').innerHTML='<p class="text-muted">Could not load your profile.</p>'; } })();
 </script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
