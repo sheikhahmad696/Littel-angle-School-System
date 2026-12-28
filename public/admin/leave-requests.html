@@ -1611,8 +1611,8 @@ body.dark-mode .las-pill-lecture { color:#fca5a5; }
                     <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
                 </div>
                 <div class="modal-body" id="leaveDetailBody"></div>
-                <div class="modal-footer">
-                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Close</button>
+                <div class="modal-footer leave-modal-footer">
+                    <button type="button" class="leave-action-btn leave-action-close" data-bs-dismiss="modal">Close</button>
                     <span id="leaveDetailActions"></span>
                 </div>
             </div>
@@ -1629,13 +1629,13 @@ body.dark-mode .las-pill-lecture { color:#fca5a5; }
                 <form onsubmit="submitLeaveDecision(event)">
                     <div class="modal-body">
                         <div class="alert alert-danger" id="leaveDecisionError" style="display:none"></div>
-                        <p class="text-muted" id="leaveDecisionSummary"></p>
+                        <p class="text-muted leave-decision-summary" id="leaveDecisionSummary"></p>
                         <label class="form-label" id="leaveDecisionNoteLabel">Note (optional)</label>
                         <textarea class="form-control" id="leaveDecisionNote" rows="3" placeholder="Write a note for the teacher..."></textarea>
                     </div>
-                    <div class="modal-footer">
-                        <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancel</button>
-                        <button type="submit" class="btn btn-success" id="leaveDecisionBtn"><i class="fas fa-check me-2"></i>Approve</button>
+                    <div class="modal-footer leave-modal-footer">
+                        <button type="button" class="leave-action-btn leave-action-close" data-bs-dismiss="modal">Cancel</button>
+                        <button type="submit" class="leave-action-btn leave-action-approve" id="leaveDecisionBtn"><i class="fas fa-check"></i>Approve</button>
                     </div>
                 </form>
             </div>

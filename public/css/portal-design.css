@@ -1081,3 +1081,46 @@ body.dark-mode .lecture-stat h3 { color: #f1f5f9; }
 body.dark-mode .leave-detail-box, body.dark-mode .leave-timeline {
   background: rgba(255, 255, 255, .04); border-color: rgba(255, 255, 255, .1);
 }
+
+/* Leave actions: uniform professional buttons (list + modal footers, all portals) */
+.leave-actions { display: inline-flex; align-items: center; gap: 8px; flex-wrap: wrap; justify-content: flex-end; }
+.leave-action-btn {
+  display: inline-flex; align-items: center; justify-content: center; gap: 7px;
+  height: 38px; min-height: 38px; padding: 0 16px; border-radius: 12px; border: 1px solid transparent;
+  font-size: 13px; font-weight: 700; line-height: 1; white-space: nowrap; cursor: pointer;
+  transition: transform .15s ease, box-shadow .15s ease, background .15s ease, border-color .15s ease;
+}
+.leave-action-btn i { font-size: 13px; }
+.leave-action-btn:hover { transform: translateY(-1px); }
+.leave-action-btn:active { transform: translateY(0); }
+.leave-action-btn:focus-visible { outline: 3px solid rgba(227, 27, 35, .35); outline-offset: 2px; }
+.leave-action-view { width: 38px; padding: 0; background: #fff; border-color: #e2e8f0; color: #475569; box-shadow: 0 4px 14px -8px rgba(15,23,42,.35); }
+.leave-action-view:hover { color: #e31b23; border-color: rgba(227,27,35,.45); box-shadow: 0 8px 20px -10px rgba(227,27,35,.55); }
+.leave-action-approve { background: linear-gradient(135deg, #16a34a, #15803d); color: #fff; box-shadow: 0 8px 20px -10px rgba(22,163,74,.8); }
+.leave-action-approve:hover { color: #fff; box-shadow: 0 12px 24px -10px rgba(22,163,74,.9); }
+.leave-action-reject { background: #fff; border-color: rgba(227,27,35,.5); color: #c1121c; box-shadow: 0 4px 14px -8px rgba(227,27,35,.45); }
+.leave-action-reject:hover { background: #e31b23; color: #fff; box-shadow: 0 12px 24px -10px rgba(227,27,35,.85); }
+.leave-action-cancel { background: #fff; border-color: #fecaca; color: #b91c1c; }
+.leave-action-cancel:hover { background: #fef2f2; color: #991b1b; }
+.leave-modal-footer { display: flex; align-items: center; justify-content: flex-end; gap: 10px; flex-wrap: wrap; padding: 16px 20px; }
+.leave-modal-footer .leave-action-btn { height: 44px; min-height: 44px; padding: 0 22px; border-radius: 13px; font-size: 14px; }
+.leave-modal-footer .leave-action-close { background: #f1f5f9; border-color: #e2e8f0; color: #334155; }
+.leave-modal-footer .leave-action-close:hover { background: #e2e8f0; color: #0f172a; }
+.leave-modal-footer .leave-action-reject { background: linear-gradient(135deg, #e31b23, #b01018); border-color: transparent; color: #fff; }
+.leave-modal-footer .leave-action-reject:hover { color: #fff; }
+#leaveDetailActions { display: inline-flex; gap: 10px; flex-wrap: wrap; }
+.leave-decision-summary { background: #f8fafc; border: 1px solid #eef2f7; border-radius: 14px; padding: 14px 16px; color: #334155 !important; font-weight: 600; }
+#leaveDecisionNote { border-radius: 14px; border: 1.5px solid #e2e8f0; padding: 12px 14px; resize: vertical; }
+#leaveDecisionNote:focus { border-color: rgba(227,27,35,.55); box-shadow: 0 0 0 4px rgba(227,27,35,.12); }
+body.dark-mode .leave-action-view, body.dark-mode .leave-action-reject, body.dark-mode .leave-action-cancel { background: #1e293b; border-color: rgba(255,255,255,.16); color: #e2e8f0; }
+body.dark-mode .leave-action-reject { color: #fca5a5; }
+body.dark-mode .leave-action-reject:hover { background: #e31b23; color: #fff; }
+body.dark-mode .leave-modal-footer .leave-action-close { background: rgba(255,255,255,.08); border-color: rgba(255,255,255,.14); color: #e2e8f0; }
+body.dark-mode .leave-decision-summary { background: rgba(255,255,255,.04); border-color: rgba(255,255,255,.1); color: #e2e8f0 !important; }
+@media (max-width: 640px) {
+  .leave-actions { gap: 6px; }
+  .leave-action-btn { height: 36px; min-height: 36px; padding: 0 12px; border-radius: 11px; font-size: 12px; }
+  .leave-action-view { width: 36px; padding: 0; }
+  .leave-modal-footer { padding: 14px 16px; }
+  .leave-modal-footer .leave-action-btn { flex: 1 1 auto; padding: 0 14px; }
+}

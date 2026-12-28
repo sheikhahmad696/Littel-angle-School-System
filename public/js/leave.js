@@ -96,15 +96,16 @@
       || (mode === 'admin' && l.status === 'Pending Admin');
   }
   function actions(l) {
-    var html = '<button type="button" class="btn btn-sm btn-outline-secondary" title="View details" onclick="viewLeave(' + l.leave_id + ')"><i class="fas fa-eye"></i></button>';
+    var html = '<span class="leave-actions">'
+      + '<button type="button" class="leave-action-btn leave-action-view" title="View details" aria-label="View details" onclick="viewLeave(' + l.leave_id + ')"><i class="fas fa-eye"></i></button>';
     if (canDecide(l)) {
-      html += ' <button type="button" class="btn btn-sm btn-success" title="Approve" onclick="openLeaveDecision(' + l.leave_id + ',\'approve\')"><i class="fas fa-check"></i></button>'
-        + ' <button type="button" class="btn btn-sm btn-danger" title="Reject" onclick="openLeaveDecision(' + l.leave_id + ',\'reject\')"><i class="fas fa-xmark"></i></button>';
+      html += '<button type="button" class="leave-action-btn leave-action-approve" title="Approve this leave request" onclick="openLeaveDecision(' + l.leave_id + ',\'approve\')"><i class="fas fa-check"></i>Approve</button>'
+        + '<button type="button" class="leave-action-btn leave-action-reject" title="Reject this leave request" onclick="openLeaveDecision(' + l.leave_id + ',\'reject\')"><i class="fas fa-xmark"></i>Reject</button>';
     }
     if (mode === 'teacher' && ['Pending Coordinator', 'Pending Admin'].includes(l.status)) {
-      html += ' <button type="button" class="btn btn-sm btn-outline-danger" title="Cancel request" onclick="cancelLeave(' + l.leave_id + ')"><i class="fas fa-ban"></i></button>';
+      html += '<button type="button" class="leave-action-btn leave-action-cancel" title="Cancel this request" onclick="cancelLeave(' + l.leave_id + ')"><i class="fas fa-ban"></i>Cancel</button>';
     }
-    return html;
+    return html + '</span>';
   }
   function render() {
     var status = (document.getElementById('leaveStatusFilter') || {}).value || '';
@@ -193,8 +194,8 @@
     var footer = document.getElementById('leaveDetailActions');
     if (footer) {
       footer.innerHTML = canDecide(l)
-        ? '<button type="button" class="btn btn-danger" onclick="openLeaveDecision(' + id + ',\'reject\')"><i class="fas fa-xmark me-2"></i>Reject</button>'
-          + '<button type="button" class="btn btn-success" onclick="openLeaveDecision(' + id + ',\'approve\')"><i class="fas fa-check me-2"></i>'
+        ? '<button type="button" class="leave-action-btn leave-action-reject" title="Reject this leave request" onclick="openLeaveDecision(' + id + ',\'reject\')"><i class="fas fa-xmark"></i>Reject</button>'
+          + '<button type="button" class="leave-action-btn leave-action-approve" title="Approve this leave request" onclick="openLeaveDecision(' + id + ',\'approve\')"><i class="fas fa-check"></i>'
           + (mode === 'coordinator' ? 'Approve &amp; Send to Admin' : 'Approve (Final)') + '</button>'
         : '';
     }
@@ -217,8 +218,8 @@
     if (label) label.textContent = action === 'reject' ? 'Reason for rejection *' : 'Note (optional)';
     var btn = document.getElementById('leaveDecisionBtn');
     if (btn) {
-      btn.className = 'btn ' + (action === 'approve' ? 'btn-success' : 'btn-danger');
-      btn.innerHTML = action === 'approve' ? '<i class="fas fa-check me-2"></i>Approve' : '<i class="fas fa-xmark me-2"></i>Reject';
+      btn.className = 'leave-action-btn ' + (action === 'approve' ? 'leave-action-approve' : 'leave-action-reject');
+      btn.innerHTML = action === 'approve' ? '<i class="fas fa-check"></i>Approve' : '<i class="fas fa-xmark"></i>Reject';
     }
     var err = document.getElementById('leaveDecisionError');
     if (err) err.style.display = 'none';

@@ -60,5 +60,30 @@ check('leave.js detail boxes + timeline panel',
   read('public/js/leave.js').includes('leave-detail-box')
   && read('public/js/leave.js').includes('leave-timeline'));
 
+const leaveJs = read('public/js/leave.js');
+check('leave list actions labeled uniform buttons',
+  leaveJs.includes('leave-actions') && leaveJs.includes('leave-action-btn leave-action-view')
+  && leaveJs.includes('leave-action-approve') && leaveJs.includes('>Approve</button>')
+  && leaveJs.includes('leave-action-reject') && leaveJs.includes('>Reject</button>')
+  && leaveJs.includes('leave-action-cancel') && !leaveJs.includes('btn btn-sm btn-success')
+  && !leaveJs.includes('btn btn-sm btn-danger'));
+check('leave modal footer buttons uniform classes',
+  leaveJs.includes("btn.className = 'leave-action-btn '")
+  && css.includes('.leave-modal-footer .leave-action-btn { height: 44px')
+  && css.includes('.leave-action-btn {') && css.includes('height: 38px')
+  && css.includes('.leave-action-approve') && css.includes('.leave-action-reject:hover')
+  && css.includes('@media (max-width: 640px)'));
+['public/admin/leave-requests.html', 'public/coordinator/leave-requests.html']
+  .forEach((p) => {
+    const s = read(p);
+    check(p + ' leave modal footers + decision note styling',
+      (s.match(/leave-modal-footer/g) || []).length >= 2
+      && s.includes('leave-action-close') && s.includes('leave-decision-summary')
+      && s.includes('leave-action-btn leave-action-approve" id="leaveDecisionBtn"'));
+  });
+check('teacher leave detail footer uniform',
+  read('public/teacher/leave.html').includes('leave-modal-footer')
+  && read('public/teacher/leave.html').includes('leave-action-close'));
+
 console.log(`test-teacher-department-leave-design: ${passed} passed, ${failed} failed`);
 process.exit(failed ? 1 : 0);
