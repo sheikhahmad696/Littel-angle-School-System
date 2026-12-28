@@ -119,7 +119,7 @@
         + '</span></div></td>'
         + '<td><div class="las-entity-cell">' + avatar(t.teacher_photo, t.teacher_name)
         + '<span><span class="las-entity-name">' + esc(t.teacher_name) + '</span>'
-        + (t.teacher_department ? '<br><span class="las-entity-sub">' + esc(t.teacher_department) + '</span>' : '')
+        + (t.teacher_specialization ? '<br><span class="las-entity-sub">' + esc(t.teacher_specialization) + '</span>' : '')
         + '</span></div></td>'
         + '<td>' + esc(fmtDay(t.due_date)) + (t.is_overdue ? ' <span class="text-danger fw-bold small">(overdue)</span>' : '') + '</td>'
         + '<td>' + statusPill(t) + '</td>'
@@ -175,7 +175,7 @@
     }
     sel.innerHTML = '<option value="">Select teacher</option>' + taskTeachers.map(function (t) {
       return '<option value="' + t.teacher_id + '">' + esc(t.name)
-        + (t.department ? ' (' + esc(t.department) + ')' : '') + '</option>';
+        + (t.specialization ? ' (' + esc(t.specialization) + ')' : '') + '</option>';
     }).join('');
     if (selected) sel.value = String(selected);
   }
@@ -234,7 +234,7 @@
       + '<h5 class="mt-2 mb-1">' + esc(t.task_name) + '</h5>' + statusPill(t) + '</div>'
       + '<table class="table table-borderless mb-0"><tbody>'
       + '<tr><td class="text-muted" style="width:38%">Assigned To</td><td class="fw-bold">' + esc(t.teacher_name)
-      + (t.teacher_department ? ' <span class="text-muted fw-normal">(' + esc(t.teacher_department) + ')</span>' : '') + '</td></tr>'
+      + (t.teacher_specialization ? ' <span class="text-muted fw-normal">(' + esc(t.teacher_specialization) + ')</span>' : '') + '</td></tr>'
       + '<tr><td class="text-muted">Due Date</td><td class="fw-bold">' + esc(fmtDay(t.due_date)) + '</td></tr>'
       + '<tr><td class="text-muted">Status</td><td class="fw-bold">' + esc(t.status) + (t.is_overdue ? ' (overdue)' : '') + '</td></tr>'
       + '<tr><td class="text-muted">Description</td><td>' + esc(t.description || '—') + '</td></tr>'
@@ -261,9 +261,9 @@
 
   window.exportTasks = function () {
     downloadCSV('tasks.csv',
-      ['Task Name', 'Assigned To', 'Department', 'Due Date', 'Status', 'Overdue', 'Description'],
+      ['Task Name', 'Assigned To', 'Due Date', 'Status', 'Overdue', 'Description'],
       filteredTasks.map(function (t) {
-        return [t.task_name, t.teacher_name, t.teacher_department || '', String(t.due_date).slice(0, 10),
+        return [t.task_name, t.teacher_name, String(t.due_date).slice(0, 10),
           t.status, t.is_overdue ? 'Yes' : 'No', t.description || ''];
       }));
   };
@@ -323,7 +323,7 @@
     if (!tbody) return;
     var q = ((document.getElementById('attSearch') || {}).value || '').toLowerCase().trim();
     var list = attTeachers.filter(function (t) {
-      return !q || ((t.name || '') + ' ' + (t.department || '') + ' ' + (t.email || '')).toLowerCase().indexOf(q) !== -1;
+      return !q || ((t.name || '') + ' ' + (t.specialization || '') + ' ' + (t.email || '')).toLowerCase().indexOf(q) !== -1;
     });
     if (!list.length) {
       tbody.innerHTML = '<tr><td colspan="4" class="text-center text-muted py-4">'
@@ -337,7 +337,7 @@
         + '<td><div class="las-entity-cell">' + avatar(t.photo, t.name)
         + '<span><span class="las-entity-name">' + esc(t.name) + '</span>'
         + '<br><span class="las-entity-sub">' + esc(t.email || '') + '</span></span></div></td>'
-        + '<td>' + esc(t.department || '—') + '</td>'
+        + '<td>' + esc(t.specialization || '—') + '</td>'
         + '<td>' + esc(classes) + '</td>'
         + '<td>' + (assigned
           ? '<span class="las-pill" style="background:#dcfce7;color:#15803d;border-color:#bbf7d0"><i class="fas fa-circle-check"></i>Assigned</span>'

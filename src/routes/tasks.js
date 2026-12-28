@@ -30,7 +30,7 @@ const SELECT_TASK = `
          tk.description, tk.status, tk.created_by, tk.created_by_role,
          tk.created_by_name, tk.created_at, tk.updated_at,
          t.name AS teacher_name, t.email AS teacher_email,
-         t.department AS teacher_department, t.photo AS teacher_photo
+         t.specialization AS teacher_specialization, t.photo AS teacher_photo
     FROM tasks tk
     JOIN teachers t ON t.teacher_id = tk.assigned_teacher_id`;
 

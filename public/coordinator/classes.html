@@ -1911,7 +1911,7 @@ function teacherOptions(selectedId) {
     if (!allTeachers.length) return '<option value="" disabled selected>No teachers yet — add a teacher first</option>';
     return '<option value="">Select Incharge</option>' + allTeachers.map(function (t) {
         return '<option value="' + t.teacher_id + '"' + (String(t.teacher_id) === String(selectedId || '') ? ' selected' : '') + '>' + esc(t.name)
-            + (t.department ? ' (' + esc(t.department) + ')' : '') + '</option>';
+            + (t.specialization ? ' (' + esc(t.specialization) + ')' : '') + '</option>';
     }).join('');
 }
 async function fillTeacherDropdown(selectId, selectedId) {
@@ -2081,10 +2081,10 @@ function viewClass(id) {
         + detailSection('B', 'fa-user-tie', 'Class Incharge', 'The teacher responsible for this class',
             '<div class="detail-item detail-item-wide"><div class="las-entity-cell">' + inchargeAvatar.replace('detail-hero-photo', 'las-entity-tile las-entity-tile-round')
             + '<span><span class="las-entity-name">' + esc(cls.class_teacher || 'No incharge assigned') + '</span>'
-            + (cls.teacher_department ? '<br><span class="las-entity-sub">' + esc(cls.teacher_department) + '</span>' : '')
+            + (cls.teacher_specialization ? '<br><span class="las-entity-sub">' + esc(cls.teacher_specialization) + '</span>' : '')
             + '</span></div></div>'
             + detailItem('Incharge Name', cls.class_teacher)
-            + detailItem('Department', cls.teacher_department)
+            + detailItem('Specialization', cls.teacher_specialization)
             + detailItem('Contact', cls.teacher_phone)
             + detailItem('Notes', cls.notes, true));
     document.getElementById('classDetailEditBtn').onclick = function () {

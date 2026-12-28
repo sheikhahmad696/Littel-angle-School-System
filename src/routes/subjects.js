@@ -20,7 +20,7 @@ const SELECT = `
          COALESCE(c.class_name, s.class_name) AS class_name,
          COALESCE(t.name, s.teacher_name) AS teacher_name,
          t.photo AS teacher_photo,
-         t.department AS teacher_department
+         t.specialization AS teacher_specialization
     FROM subjects s
     LEFT JOIN classes c ON c.class_id = s.class_id
     LEFT JOIN teachers t ON t.teacher_id = s.teacher_id`;

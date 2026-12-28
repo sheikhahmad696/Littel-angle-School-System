@@ -18,7 +18,7 @@ const SELECT_ASSIGNMENT = `
   SELECT a.assignment_id, a.assignment_date, a.teacher_id, a.assigned_by,
          a.assigned_by_role, a.assigned_by_name, a.created_at, a.updated_at,
          t.name AS teacher_name, t.email AS teacher_email,
-         t.department AS teacher_department, t.photo AS teacher_photo,
+         t.specialization AS teacher_specialization, t.photo AS teacher_photo,
          t.status AS teacher_status
     FROM attendance_assignments a
     JOIN teachers t ON t.teacher_id = a.teacher_id`;

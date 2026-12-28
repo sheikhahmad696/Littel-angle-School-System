@@ -1909,7 +1909,7 @@ function displayAssignments() {
             + '</span></div></td>'
             + '<td><div class="las-entity-cell">' + teacherAvatar(a.teacher_photo, a.teacher_name)
             + '<span><span class="las-entity-name">' + esc(a.teacher_name) + '</span>'
-            + (a.teacher_department ? '<br><span class="las-entity-sub">' + esc(a.teacher_department) + '</span>' : '')
+            + (a.teacher_specialization ? '<br><span class="las-entity-sub">' + esc(a.teacher_specialization) + '</span>' : '')
             + '</span></div></td>'
             + '<td><div class="action-icons">'
             + '<a href="#" class="action-icon" onclick="viewAssignment(' + a.lecture_assignment_id + ');return false;" title="View"><i class="fas fa-eye"></i></a>'
@@ -1998,7 +1998,7 @@ async function fillTeacherDropdown(selectId, selectedId) {
     sel.innerHTML = '<option value="" disabled selected>Loading teachers…</option>';
     try { await fetchTeachers(); } catch (e) { toast('Could not load teachers. Please retry.', true); }
     sel.innerHTML = dropdownOptions(teachersState, allTeachers, selectedId, 'teachers', function (t) {
-        return t.name + (t.department ? ' (' + t.department + ')' : '');
+        return t.name + (t.specialization ? ' (' + t.specialization + ')' : '');
     });
 }
 async function fillSubjectDropdown(selectId, selectedId) {
@@ -2127,10 +2127,10 @@ function viewAssignment(id) {
             '<div class="detail-item detail-item-wide"><div class="las-entity-cell">'
             + teacherAvatar(a.teacher_photo, a.teacher_name)
             + '<span><span class="las-entity-name">' + esc(a.teacher_name) + '</span>'
-            + (a.teacher_department ? '<br><span class="las-entity-sub">' + esc(a.teacher_department) + '</span>' : '')
+            + (a.teacher_specialization ? '<br><span class="las-entity-sub">' + esc(a.teacher_specialization) + '</span>' : '')
             + '</span></div></div>'
             + detailItem('Teacher Name', a.teacher_name)
-            + detailItem('Department', a.teacher_department)
+            + detailItem('Specialization', a.teacher_specialization)
             + detailItem('Notes', a.notes, true));
     document.getElementById('lectureDetailEditBtn').onclick = function () {
         bootstrap.Modal.getInstance(document.getElementById('lectureDetailModal')).hide();
@@ -2151,10 +2151,10 @@ async function delAssignment(id) {
 }
 
 function exportData() {
-    var rows = [['Class', 'Grade Level', 'Section', 'Lecture', 'Subject', 'Subject Code', 'Teacher', 'Department', 'Class Incharge (Lecture 1)', 'Notes']].concat(
+    var rows = [['Class', 'Grade Level', 'Section', 'Lecture', 'Subject', 'Subject Code', 'Teacher', 'Specialization', 'Class Incharge (Lecture 1)', 'Notes']].concat(
         filteredAssignments.map(function (a) {
             return [a.class_name, a.grade_level || '', a.section || '', 'Lecture ' + a.lecture_no,
-                a.subject_name, a.subject_code || '', a.teacher_name, a.teacher_department || '',
+                a.subject_name, a.subject_code || '', a.teacher_name, a.teacher_specialization || '',
                 a.incharge_name || '', a.notes || ''];
         }));
     var csv = rows.map(function (r) {

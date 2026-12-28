@@ -299,8 +299,8 @@ function check(name, cond, extra = '') {
   check('my tasks Assigned column + colspan 5',
     myTasks.includes('<th>Assigned</th>') && myTasks.includes('colspan="5"'));
   const profile = read('public/teacher/profile.html');
-  check('profile role capitalized + department/subject/phone/last login',
-    profile.includes('roleLabel(me.role)') && profile.includes("item('Department',me.department)")
+  check('profile role capitalized + subject/phone/last login, no department',
+    profile.includes('roleLabel(me.role)') && !profile.includes('me.department') && profile.includes("item('Subject'")
     && profile.includes("item('Phone',me.phone)") && profile.includes('fmtDate(me.last_login)'));
   const dash = read('public/teacher/teacher-dashboard.html');
   check('dashboard deterministic awaited load',

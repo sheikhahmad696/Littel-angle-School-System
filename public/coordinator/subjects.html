@@ -1851,7 +1851,7 @@ function teacherOptions(selectedId) {
     if (!allTeachers.length) return '<option value="" disabled selected>No teachers yet — add a teacher first</option>';
     return '<option value="">— No teacher assigned —</option>' + allTeachers.map(function (t) {
         return '<option value="' + t.teacher_id + '"' + (String(t.teacher_id) === String(selectedId || '') ? ' selected' : '') + '>' + esc(t.name)
-            + (t.department ? ' (' + esc(t.department) + ')' : '') + '</option>';
+            + (t.specialization ? ' (' + esc(t.specialization) + ')' : '') + '</option>';
     }).join('');
 }
 async function fillAssignmentDropdowns(subjectId) {
@@ -1954,7 +1954,7 @@ function viewSubject(id) {
         + detailSection('B', 'fa-layer-group', 'Assignment', 'Which class and teacher this subject belongs to',
             detailItem('Class', s.class_name ? 'Class ' + s.class_name : null)
             + detailItem('Teacher', s.teacher_name)
-            + detailItem('Teacher Department', s.teacher_department)
+            + detailItem('Teacher Specialization', s.teacher_specialization)
             + detailItem('Notes', s.notes, true));
     document.getElementById('subjectDetailEditBtn').onclick = function () {
         bootstrap.Modal.getInstance(document.getElementById('subjectDetailModal')).hide();

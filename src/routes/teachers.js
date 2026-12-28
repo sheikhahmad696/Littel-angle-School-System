@@ -273,7 +273,7 @@ router.post('/', checkRole('admin', 'coordinator'), asyncHandler(async (req, res
   await notifyRoles(['admin', 'coordinator'], {
     type: 'teacher_created', icon: 'fa-chalkboard-user',
     title: `New teacher added: ${teacher.name}`,
-    message: `${teacher.department || 'General'}${teacher.specialization ? ' — ' + teacher.specialization : ''}.`,
+    message: `${teacher.specialization || 'Teacher'}.`,
     url: { admin: '/admin/teachers.html', coordinator: '/coordinator/teachers.html' },
     entityType: 'teacher', entityId: teacher.teacher_id,
     dedupeKey: `teacher-created-${teacher.teacher_id}`, excludeUserId: req.user.id,

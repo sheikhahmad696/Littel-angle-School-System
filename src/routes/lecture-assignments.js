@@ -24,10 +24,10 @@ const SELECT = `
          c.class_teacher_id AS incharge_id,
          COALESCE(it.name, c.class_teacher) AS incharge_name,
          it.photo AS incharge_photo,
-         it.department AS incharge_department,
+         it.specialization AS incharge_specialization,
          s.subject_name, s.subject_code,
          t.name AS teacher_name, t.photo AS teacher_photo,
-         t.department AS teacher_department
+         t.specialization AS teacher_specialization
     FROM lecture_assignments la
     JOIN classes c ON c.class_id = la.class_id
     JOIN subjects s ON s.subject_id = la.subject_id

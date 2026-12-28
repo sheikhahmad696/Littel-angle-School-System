@@ -1677,16 +1677,7 @@ body.dark-mode .profile-dropdown .dropdown-item:hover {
     <!-- Filter Section -->
     <div class="filter-section fadeInUp">
         <div class="row g-3">
-            <div class="col-md-3">
-                <label class="form-label" for="deptFilter">Department</label>
-                <select class="form-select" id="deptFilter">
-                    <option>All Departments</option>
-                    <option>Mathematics</option>
-                    <option>Science</option>
-                    <option>Languages</option>
-                </select>
-            </div>
-            <div class="col-md-3">
+            <div class="col-md-4">
                 <label class="form-label" for="statusFilter">Status</label>
                 <select class="form-select" id="statusFilter">
                     <option>All Status</option>
@@ -1695,7 +1686,7 @@ body.dark-mode .profile-dropdown .dropdown-item:hover {
                     <option>On Leave</option>
                 </select>
             </div>
-            <div class="col-md-6">
+            <div class="col-md-8">
                 <label class="form-label" for="teacherSearch">Search Teacher</label>
                 <div class="input-group">
                     <span class="input-group-text"><i class="fas fa-search"></i></span>
@@ -1713,7 +1704,6 @@ body.dark-mode .profile-dropdown .dropdown-item:hover {
                     <tr>
                         <th>ID</th>
                         <th>Teacher</th>
-                        <th>Department</th>
                         <th>Subjects</th>
                         <th>Classes</th>
                         <th>Salary</th>
@@ -1721,7 +1711,7 @@ body.dark-mode .profile-dropdown .dropdown-item:hover {
                         <th>Actions</th>
                     </tr>
                 </thead>
-                <tbody><tr><td colspan="8" class="text-center text-muted py-4"><span class="spinner-border spinner-border-sm me-2" role="status" aria-hidden="true"></span>Loading&hellip;</td></tr></tbody>
+                <tbody><tr><td colspan="7" class="text-center text-muted py-4"><span class="spinner-border spinner-border-sm me-2" role="status" aria-hidden="true"></span>Loading&hellip;</td></tr></tbody>
             </table>
         </div>
     </div>
@@ -1868,15 +1858,6 @@ body.dark-mode .profile-dropdown .dropdown-item:hover {
                     <div class="form-section-body">
                     <div class="row g-3">
                         <div class="col-md-6">
-                            <label class="form-label">Department</label>
-                            <select class="form-select" id="teacherDepartment">
-                                <option value="General">General</option>
-                                <option value="Mathematics">Mathematics</option>
-                                <option value="Science">Science</option>
-                                <option value="Languages">Languages</option>
-                            </select>
-                        </div>
-                        <div class="col-md-6">
                             <label class="form-label">Joining Date</label>
                             <input type="date" class="form-control" id="teacherJoiningDate">
                         </div>
@@ -1972,7 +1953,6 @@ function teacherRow(t){
     + '<td><strong>#T' + t.teacher_id + '</strong></td>'
     + '<td><div class="teacher-info">' + avatar
     +   '<div class="teacher-details"><div class="teacher-name">' + esc(t.name || '') + '</div></div></div></td>'
-    + '<td>' + esc(t.department || 'General') + '</td>'
     + '<td>' + teacherTags(t.subjects && t.subjects.length ? t.subjects : (t.specialization ? [t.specialization] : [])) + '</td>'
     + '<td>' + teacherTags(t.classes) + '</td>'
     + '<td style="white-space:nowrap"><span class="salary-info">' + money(t.salary || 0) + '</span></td>'
@@ -2005,12 +1985,10 @@ window.goTeacherPage = function (p) { teacherPage = Math.max(1, p); renderTeache
 
 function renderTeachers(){
   var tb = document.querySelector('tbody');
-  var dept = document.getElementById('deptFilter').value || 'All Departments';
   var status = document.getElementById('statusFilter').value || 'All Status';
   var q = (document.getElementById('teacherSearch').value || '').trim().toLowerCase();
   var statusNorm = status.toLowerCase().replace(/\s+/g, '-');
   var list = allTeachers.filter(function(t){
-    if (dept !== 'All Departments' && (t.department || 'General') !== dept) return false;
     if (status !== 'All Status' && teacherStatus(t) !== statusNorm) return false;
     if (q) {
       var hay = ((t.name || '') + ' ' + (t.teacher_id || '') + ' ' + (t.email || '')).toLowerCase();
@@ -2021,25 +1999,25 @@ function renderTeachers(){
   var totalPages = Math.max(1, Math.ceil(list.length / TEACHERS_PER_PAGE));
   if (teacherPage > totalPages) teacherPage = totalPages;
   renderTeacherPagination(list.length, teacherPage, totalPages);
-  if (!list.length) { emptyRow(tb, 8, allTeachers.length ? 'No teachers match the current filters.' : 'No teachers yet — add your first teacher.'); return; }
+  if (!list.length) { emptyRow(tb, 7, allTeachers.length ? 'No teachers match the current filters.' : 'No teachers yet — add your first teacher.'); return; }
   var pageList = list.slice((teacherPage - 1) * TEACHERS_PER_PAGE, teacherPage * TEACHERS_PER_PAGE);
   tb.innerHTML = pageList.map(teacherRow).join('');
 }
 
 window.loadTeachers = async function(){
   var tb = document.querySelector('tbody');
-  setTableLoading(tb, 9, 'Loading teachers…');
+  setTableLoading(tb, 7, 'Loading teachers…');
   try {
     allTeachers = await apiList('/teachers?limit=100');
     renderTeachers();
-  } catch(e){ emptyRow(tb, 8, 'Could not load teachers.'); }
+  } catch(e){ emptyRow(tb, 7, 'Could not load teachers.'); }
 };
 
 (async function(){
   if (!requireAuth()) return;
   var user = guardRole(['coordinator']); if (!user) return;
   fillUser();
-  ['deptFilter', 'statusFilter'].forEach(function (id) {
+  ['statusFilter'].forEach(function (id) {
     document.getElementById(id).addEventListener('change', function () { teacherPage = 1; renderTeachers(); });
   });
   document.getElementById('teacherSearch').addEventListener('input', function () { teacherPage = 1; renderTeachers(); });
@@ -2049,8 +2027,8 @@ window.exportTeachers = async function(){
   try {
     var list = await apiList('/teachers?limit=100');
     if (!list.length) { toast('No teachers to export yet.', true); return; }
-    downloadCSV('teachers.csv', ['Teacher ID', 'Name', 'Email', 'Phone', 'Department', 'Specialization', 'Salary', 'Status'],
-      list.map(function (x) { return [x.teacher_id, x.name, x.email, x.phone, x.department, x.specialization, x.salary, x.status]; }));
+    downloadCSV('teachers.csv', ['Teacher ID', 'Name', 'Email', 'Phone', 'Specialization', 'Salary', 'Status'],
+      list.map(function (x) { return [x.teacher_id, x.name, x.email, x.phone, x.specialization, x.salary, x.status]; }));
     toast('Teachers exported as CSV.');
   } catch (e) { toast(e.message, true); }
 };
@@ -2219,7 +2197,6 @@ window.saveTeacher = async function(){
     emergency_contact_name: emergencyName,
     emergency_contact: emergencyNumber,
     emergency_contact_address: teacherVal('teacherEmergencyAddress') || null,
-    department: document.getElementById('teacherDepartment').value,
     joining_date: document.getElementById('teacherJoiningDate').value || null,
     salary: salary ? Number(salary) : null,
     status: document.getElementById('teacherStatus').value,
@@ -2317,7 +2294,6 @@ window.viewTeacher = async function(id){
       '<div class="detail-hero">' + heroPhoto
       + '<div class="detail-hero-main"><h4 class="detail-hero-name">' + esc(t.name || '') + '</h4>'
       + '<div class="detail-chips">'
-      + '<span class="detail-chip"><i class="fas fa-building"></i>' + esc(t.department || 'General') + '</span>'
       + '<span class="detail-chip"><i class="fas fa-id-badge"></i>Teacher ID: #T' + esc(t.teacher_id || '') + '</span>'
       + '<span class="detail-chip ' + (st === 'active' ? 'detail-chip-active' : 'detail-chip-inactive') + '"><i class="fas fa-circle"></i>' + teacherStatusLabel(st) + '</span>'
       + '</div></div></div>'
@@ -2339,8 +2315,7 @@ window.viewTeacher = async function(id){
           + teacherDetailItem('Emergency Contact Number', t.emergency_contact)
           + teacherDetailItem('Emergency Contact Address', t.emergency_contact_address, true))
       + teacherDetailSection('D', 'fa-lock', 'Admin Use Only', 'Office use — login, salary & notes',
-          teacherDetailItem('Department', t.department || 'General')
-          + teacherDetailItem('Joining Date', fmtTeacherDate(t.joining_date))
+          teacherDetailItem('Joining Date', fmtTeacherDate(t.joining_date))
           + teacherDetailItem('Salary', money(t.salary || 0))
           + teacherDetailItem('Status', teacherStatusLabel(st))
           + teacherDetailItem('Notes', t.notes, true));
@@ -2372,12 +2347,6 @@ window.editTeacher = async function(id){
     document.getElementById('teacherEmergencyName').value = t.emergency_contact_name || '';
     document.getElementById('teacherEmergencyNumber').value = t.emergency_contact || '';
     document.getElementById('teacherEmergencyAddress').value = t.emergency_contact_address || '';
-    var deptEl = document.getElementById('teacherDepartment');
-    var dept = t.department || 'General';
-    if (!Array.prototype.some.call(deptEl.options, function(o){ return o.value === dept; })) {
-      var opt = document.createElement('option'); opt.value = dept; opt.textContent = dept; deptEl.appendChild(opt);
-    }
-    deptEl.value = dept;
     document.getElementById('teacherJoiningDate').value = t.joining_date ? String(t.joining_date).slice(0, 10) : '';
     document.getElementById('teacherSalary').value = (t.salary === null || t.salary === undefined) ? '' : t.salary;
     document.getElementById('teacherStatus').value = teacherStatus(t);

@@ -127,7 +127,7 @@
         var teacherCell = mode === 'teacher' ? '' :
           '<td><div class="las-entity-cell">' + avatar(l.teacher_photo, l.teacher_name)
           + '<span><span class="las-entity-name">' + esc(l.teacher_name) + '</span>'
-          + (l.teacher_department ? '<br><span class="las-entity-sub">' + esc(l.teacher_department) + '</span>' : '')
+          + (l.teacher_specialization ? '<br><span class="las-entity-sub">' + esc(l.teacher_specialization) + '</span>' : '')
           + '</span></div></td>';
         var note = l.status === 'Rejected'
           ? '<br><span class="las-entity-sub text-danger">' + esc(l.rejected_by_role === 'admin' ? (l.admin_note || '') : (l.coordinator_note || '')) + '</span>' : '';
@@ -185,10 +185,10 @@
       body.innerHTML = '<div class="text-center mb-3"><span class="las-entity-tile" style="width:64px;height:64px;font-size:26px"><i class="fas fa-calendar-alt"></i></span>'
         + '<h5 class="mt-2 mb-1">' + esc(l.leave_type) + ' — ' + esc(l.teacher_name || '') + '</h5>' + statusPill(l) + '</div>'
         + '<div class="row g-3 mb-3">'
-        + '<div class="col-md-6"><div class="text-muted small">Dates</div><div class="fw-bold">' + esc(rangeText(l)) + '</div></div>'
-        + '<div class="col-md-6"><div class="text-muted small">Duration</div><div class="fw-bold">' + esc(l.duration_type) + ' · ' + esc(l.days || 1) + ' day(s)</div></div>'
-        + '<div class="col-md-12"><div class="text-muted small">Reason</div><div>' + esc(l.reason) + '</div></div></div>'
-        + '<h6 class="fw-bold mb-3">Approval Progress</h6>' + timeline(l);
+        + '<div class="col-md-6"><div class="leave-detail-box"><div class="text-muted small">Dates</div><div class="fw-bold">' + esc(rangeText(l)) + '</div></div></div>'
+        + '<div class="col-md-6"><div class="leave-detail-box"><div class="text-muted small">Duration</div><div class="fw-bold">' + esc(l.duration_type) + ' · ' + esc(l.days || 1) + ' day(s)</div></div></div>'
+        + '<div class="col-md-12"><div class="leave-detail-box"><div class="text-muted small">Reason</div><div>' + esc(l.reason) + '</div></div></div></div>'
+        + '<h6 class="fw-bold mb-3">Approval Progress</h6><div class="leave-timeline">' + timeline(l) + '</div>';
     }
     var footer = document.getElementById('leaveDetailActions');
     if (footer) {

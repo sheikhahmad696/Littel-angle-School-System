@@ -24,7 +24,7 @@ const TIME_RE = /^([01]\d|2[0-3]):[0-5]\d$/;
 
 const SELECT_LEAVE = `
   SELECT l.*, t.name AS teacher_name, t.email AS teacher_email,
-         t.department AS teacher_department, t.photo AS teacher_photo
+         t.specialization AS teacher_specialization, t.photo AS teacher_photo
     FROM leave_requests l
     JOIN teachers t ON t.teacher_id = l.teacher_id`;
 

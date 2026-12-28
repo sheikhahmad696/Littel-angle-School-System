@@ -1380,12 +1380,11 @@ function exportData(){ toast('Export is not available for this list yet.'); }
           try{ var me=await loadMe();
           var item=function(label,value){ return value?'<div class="detail-item"><span class="detail-label">'+label+'</span><span class="detail-value">'+esc(value)+'</span></div>':''; };
           var heroPhoto=me.photo?'<img class="detail-hero-photo" src="'+esc(me.photo)+'" alt="">':'<span class="detail-hero-photo detail-hero-initials">'+esc(userInitials(me.name||me.username))+'</span>';
-          document.getElementById('profileCard').innerHTML='<div class="detail-hero">'+heroPhoto+'<div class="detail-hero-main"><h3 class="detail-hero-name">'+esc(me.name||me.username)+'</h3><div class="detail-chips"><span class="detail-chip"><i class="fas fa-user-tie"></i>'+esc(roleLabel(me.role))+'</span>'+(me.ref_id?'<span class="detail-chip"><i class="fas fa-id-card"></i>'+esc(me.ref_id)+'</span>':'')+(me.department?'<span class="detail-chip"><i class="fas fa-building"></i>'+esc(me.department)+'</span>':'')+'</div></div></div>'
+          document.getElementById('profileCard').innerHTML='<div class="detail-hero">'+heroPhoto+'<div class="detail-hero-main"><h3 class="detail-hero-name">'+esc(me.name||me.username)+'</h3><div class="detail-chips"><span class="detail-chip"><i class="fas fa-user-tie"></i>'+esc(roleLabel(me.role))+'</span>'+(me.ref_id?'<span class="detail-chip"><i class="fas fa-id-card"></i>'+esc(me.ref_id)+'</span>':'')+((me.subject||me.specialization)?'<span class="detail-chip"><i class="fas fa-book-open"></i>'+esc(me.subject||me.specialization)+'</span>':'')+'</div></div></div>'
           +'<div class="detail-grid">'
           +item('Username',me.username)
           +item('Email',me.email||'—')
           +item('Role',roleLabel(me.role))
-          +item('Department',me.department)
           +item('Subject',me.subject||me.specialization)
           +item('Phone',me.phone)
           +item('Qualification',me.qualification)

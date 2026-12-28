@@ -42,8 +42,8 @@ router.get('/', asyncHandler(async (req, res) => {
       db.query(`SELECT name, student_id, roll_no, class FROM students
                  WHERE name ILIKE $1 OR student_id ILIKE $1 OR roll_no ILIKE $1
                  ORDER BY name LIMIT ${LIMIT}`, [like]),
-      db.query(`SELECT name, email, department, specialization FROM teachers
-                 WHERE name ILIKE $1 OR email ILIKE $1 OR department ILIKE $1 OR specialization ILIKE $1
+      db.query(`SELECT name, email, specialization FROM teachers
+                 WHERE name ILIKE $1 OR email ILIKE $1 OR specialization ILIKE $1
                  ORDER BY name LIMIT ${LIMIT}`, [like]),
       db.query(`SELECT class_name, grade_level, section FROM classes
                  WHERE class_name ILIKE $1 OR grade_level ILIKE $1
@@ -61,7 +61,7 @@ router.get('/', asyncHandler(async (req, res) => {
                  ORDER BY l.created_at DESC LIMIT ${LIMIT}`, [like]),
     ]);
     students.rows.forEach((r) => push('student', 'fa-user-graduate', r.name, [r.roll_no, r.class].filter(Boolean).join(' · ')));
-    teachers.rows.forEach((r) => push('teacher', 'fa-chalkboard-user', r.name, [r.specialization || r.department, r.email].filter(Boolean).join(' · ')));
+    teachers.rows.forEach((r) => push('teacher', 'fa-chalkboard-user', r.name, [r.specialization, r.email].filter(Boolean).join(' · ')));
     classes.rows.forEach((r) => push('class', 'fa-users', r.class_name, [r.grade_level, r.section && `Section ${r.section}`].filter(Boolean).join(' · ')));
     subjects.rows.forEach((r) => push('subject', 'fa-book-open', r.subject_name, [r.subject_code, r.class_name].filter(Boolean).join(' · ')));
     tasks.rows.forEach((r) => push('task', 'fa-list-check', r.task_name, [r.teacher_name, r.status].filter(Boolean).join(' · ')));
@@ -79,9 +79,9 @@ router.get('/', asyncHandler(async (req, res) => {
                    AND (name ILIKE $1 OR student_id ILIKE $1 OR roll_no ILIKE $1)
                  ORDER BY name LIMIT ${LIMIT}`,
         [like, classIds, scope.classNames.length ? scope.classNames : ['']]),
-      db.query(`SELECT name, email, department, specialization FROM teachers
+      db.query(`SELECT name, email, specialization FROM teachers
                  WHERE teacher_id = $2 AND (name ILIKE $1 OR email ILIKE $1
-                   OR department ILIKE $1 OR specialization ILIKE $1) LIMIT 1`,
+                   OR specialization ILIKE $1) LIMIT 1`,
         [like, scope.teacherId]),
       db.query(`SELECT class_name, grade_level, section FROM classes
                  WHERE class_id = ANY($2::int[])
@@ -102,7 +102,7 @@ router.get('/', asyncHandler(async (req, res) => {
                  ORDER BY created_at DESC LIMIT ${LIMIT}`, [like, scope.teacherId]),
     ]);
     students.rows.forEach((r) => push('student', 'fa-user-graduate', r.name, [r.roll_no, r.class].filter(Boolean).join(' · ')));
-    me.rows.forEach((r) => push('teacher', 'fa-chalkboard-user', r.name, [r.specialization || r.department, r.email].filter(Boolean).join(' · ')));
+    me.rows.forEach((r) => push('teacher', 'fa-chalkboard-user', r.name, [r.specialization, r.email].filter(Boolean).join(' · ')));
     classes.rows.forEach((r) => push('class', 'fa-users', r.class_name, [r.grade_level, r.section && `Section ${r.section}`].filter(Boolean).join(' · ')));
     subjects.rows.forEach((r) => push('subject', 'fa-book-open', r.subject_name, [r.subject_code, r.class_name].filter(Boolean).join(' · ')));
     tasks.rows.forEach((r) => push('task', 'fa-list-check', r.task_name, r.status));
