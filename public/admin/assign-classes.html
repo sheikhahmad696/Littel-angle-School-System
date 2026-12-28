@@ -1977,7 +1977,9 @@ function dropdownOptions(state, items, selectedId, noun, labelFn) {
         return '<option value="" disabled selected>No ' + noun + ' yet — add one first</option>';
     }
     return '<option value="">Select ' + ({ classes: 'class', teachers: 'teacher', subjects: 'subject' })[noun] + '</option>' + items.map(function (it) {
-        var id = it.class_id || it.teacher_id || it.subject_id;
+        // Explicit id per dropdown: subject rows also carry class_id/teacher_id,
+        // so a generic fallback would save the subject's class as the subject.
+        var id = it[({ classes: 'class_id', teachers: 'teacher_id', subjects: 'subject_id' })[noun]];
         return '<option value="' + id + '"' + (String(id) === String(selectedId || '') ? ' selected' : '') + '>'
             + esc(labelFn(it)) + '</option>';
     }).join('');

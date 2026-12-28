@@ -192,6 +192,58 @@ function check(name, cond, extra = '') {
   r = await call(`/api/lecture-assignments/${lec2.lecture_assignment_id}`, auth);
   check('details by id', r.status === 200 && r.body.data.incharge_name === 'Ayesha Khan');
 
+  // ---- Regression (2026-12-28): selected subject must be the saved subject ----
+  // Live bug: Science (subject_id 4, class_id 1) saved as Computer
+  // (subject_id 1) because the modal dropdown used the subject row's
+  // class_id as the option value. Subject rows carry class_id/teacher_id,
+  // so each dropdown must use its own explicit id field.
+  for (const page of ['public/admin/assign-classes.html', 'public/coordinator/assign-classes.html']) {
+    const html = fs.readFileSync(path.join(__dirname, '..', page), 'utf8');
+    check(`${page} dropdown uses explicit subject_id`,
+      html.includes("subjects: 'subject_id'") && html.includes("classes: 'class_id'")
+      && html.includes("teachers: 'teacher_id'")
+      && !html.includes('it.class_id || it.teacher_id || it.subject_id'));
+  }
+  // English subject whose class_id equals Mathematics' subject_id: creating
+  // with English must show English everywhere, never Mathematics.
+  r = await call('/api/subjects', {
+    ...auth, method: 'POST',
+    body: JSON.stringify({ subject_name: 'English', subject_code: 'ENG', class_id: mont2.class_id }),
+  });
+  const english = r.body.data;
+  check('english subject carries class_id', r.status === 201
+    && english.class_id === mont2.class_id && english.subject_id !== english.class_id,
+    JSON.stringify(r.body));
+  r = await call('/api/lecture-assignments', {
+    ...auth, method: 'POST',
+    body: JSON.stringify({
+      class_id: mont2.class_id, lecture_no: 4, subject_id: english.subject_id,
+      teacher_id: teacher2.teacher_id,
+    }),
+  });
+  check('create with English shows English, not first subject', r.status === 201
+    && r.body.data.subject_id === english.subject_id
+    && r.body.data.subject_name === 'English', JSON.stringify(r.body));
+  const lec4 = r.body.data;
+  r = await call('/api/lecture-assignments?search=English', auth);
+  check('search/list join shows English', r.status === 200 && r.body.data.length === 1
+    && r.body.data[0].subject_name === 'English', JSON.stringify(r.body.data));
+  r = await call(`/api/lecture-assignments?subject_id=${english.subject_id}`, auth);
+  check('filter by subject_id English', r.status === 200 && r.body.data.length === 1
+    && r.body.data[0].lecture_assignment_id === lec4.lecture_assignment_id);
+  // Edit changing subject English -> Science is saved and shown.
+  r = await call(`/api/lecture-assignments/${lec4.lecture_assignment_id}`, {
+    ...auth, method: 'PUT', body: JSON.stringify({ subject_id: science.subject_id }),
+  });
+  check('edit subject English -> Science', r.status === 200
+    && r.body.data.subject_id === science.subject_id
+    && r.body.data.subject_name === 'Science', JSON.stringify(r.body));
+  r = await call(`/api/lecture-assignments/${lec4.lecture_assignment_id}`, auth);
+  check('details after subject edit shows Science', r.status === 200
+    && r.body.data.subject_name === 'Science');
+  r = await call(`/api/lecture-assignments/${lec4.lecture_assignment_id}`, { ...auth, method: 'DELETE' });
+  check('cleanup regression assignment', r.status === 200);
+
   // ---- Delete ----
   r = await call(`/api/lecture-assignments/${lec3.lecture_assignment_id}`, { ...auth, method: 'DELETE' });
   check('delete assignment', r.status === 200);
