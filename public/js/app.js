@@ -524,23 +524,110 @@ function downloadCSV(filename, headers, rows) {
   document.body.appendChild(a); a.click(); a.remove();
   setTimeout(function () { URL.revokeObjectURL(a.href); }, 1000);
 }
-// Shared header/sidebar helpers. Pages that define their own versions later
-// in the page override these; these fallbacks exist so header buttons and
-// sidebar dropdowns work on pages that do not define them (e.g. teachers).
-if (typeof window.toggleFullScreen === 'undefined') {
-  window.toggleFullScreen = function () {
-    if (!document.fullscreenElement) { document.documentElement.requestFullscreen && document.documentElement.requestFullscreen(); }
-    else if (document.exitFullscreen) { document.exitFullscreen(); }
-  };
+/* ---- Shared list/detail helpers (were copied per page; one copy here) ---- */
+// Set a stat-card number by its label text.
+function setStat(label, value) {
+  var els = document.querySelectorAll('span');
+  for (var i = 0; i < els.length; i++) {
+    if (els[i].textContent.trim() === label) {
+      var p = els[i].parentElement;
+      var h = p ? p.querySelector('h3') : null;
+      if (h) { h.textContent = value; return true; }
+    }
+  }
+  return false;
 }
-if (typeof window.toggleDarkMode === 'undefined') {
-  window.toggleDarkMode = function () {
-    document.body.classList.toggle('dark-mode');
-    try { localStorage.setItem('theme', document.body.classList.contains('dark-mode') ? 'dark' : 'light'); } catch (e) {}
-    var icon = document.querySelector('.dark-toggle i');
-    if (icon) icon.className = document.body.classList.contains('dark-mode') ? 'fas fa-sun' : 'fas fa-moon';
-  };
+function emptyRow(tb, cols, msg) {
+  if (tb) tb.innerHTML = '<tr><td colspan="' + cols + '" class="text-center text-muted py-4">' + msg + '</td></tr>';
 }
+// Dashboard summary payload, or null when the call fails.
+async function summary() {
+  try { var r = await api('/dashboard/summary'); return r.data || r; } catch (e) { return null; }
+}
+// Identity chip refresh used by every portal page header/sidebar.
+function fillUser() {
+  try { setUserChip(); } catch (e) {}
+  var u = getUser();
+  if (u) {
+    document.querySelectorAll('[data-user-email]').forEach(function (el) { el.textContent = u.email || ''; });
+    document.querySelectorAll('[data-user-ref]').forEach(function (el) { el.textContent = u.ref_id || ''; });
+  }
+  return u;
+}
+// Details-modal building blocks (section panel + label/value item).
+function detailItem(label, value, wide) {
+  var empty = value === null || value === undefined || value === '';
+  return '<div class="detail-item' + (wide ? ' detail-item-wide' : '') + '">'
+    + '<span class="detail-label">' + esc(label) + '</span>'
+    + '<span class="detail-value' + (empty ? ' detail-empty' : '') + '">' + (empty ? '—' : esc(value)) + '</span></div>';
+}
+function detailSection(letter, icon, title, subtitle, inner) {
+  return '<div class="form-section"><div class="form-section-header">'
+    + '<span class="form-section-badge">' + letter + '</span>'
+    + '<span class="form-section-icon"><i class="fas ' + icon + '"></i></span>'
+    + '<span class="form-section-heading"><span class="form-section-title">' + esc(title) + '</span>'
+    + '<span class="form-section-subtitle">' + esc(subtitle) + '</span></span></div>'
+    + '<div class="form-section-body"><div class="detail-grid">' + inner + '</div></div></div>';
+}
+/* List pagination shared by the Classes/Subjects/Assign-Classes pages.
+   Those pages keep their own filtered array + display function and their
+   currentPage/itemsPerPage globals; these helpers do the identical math
+   and markup. Page wrappers stay one line each. */
+function renderPagination(totalItems) {
+  var totalPages = Math.max(1, Math.ceil(totalItems / itemsPerPage));
+  var html = '<li class="page-item' + (currentPage <= 1 ? ' disabled' : '') + '"><a class="page-link" href="#" onclick="changePage(\'prev\');return false;">Previous</a></li>';
+  for (var i = 1; i <= totalPages; i++) {
+    html += '<li class="page-item' + (i === currentPage ? ' active' : '') + '"><a class="page-link" href="#" onclick="changePage(' + i + ');return false;">' + i + '</a></li>';
+  }
+  html += '<li class="page-item' + (currentPage >= totalPages ? ' disabled' : '') + '"><a class="page-link" href="#" onclick="changePage(\'next\');return false;">Next</a></li>';
+  document.getElementById('pagination').innerHTML = html;
+}
+function updateShowing(totalItems) {
+  var el = document.getElementById('showingInfo');
+  if (!el) return;
+  if (!totalItems) { el.textContent = 'Showing 0 entries'; return; }
+  var start = (currentPage - 1) * itemsPerPage + 1;
+  var end = Math.min(currentPage * itemsPerPage, totalItems);
+  el.textContent = 'Showing ' + start + ' to ' + end + ' of ' + totalItems + ' entries';
+}
+function changeListPage(page, totalItems, render) {
+  var totalPages = Math.max(1, Math.ceil(totalItems / itemsPerPage));
+  if (page === 'prev') currentPage = Math.max(1, currentPage - 1);
+  else if (page === 'next') currentPage = Math.min(totalPages, currentPage + 1);
+  else currentPage = page;
+  render();
+}
+// Shared header helpers — THE single canonical implementations (per-page
+// copies removed; assigned on DOMContentLoaded below so they always win,
+// like toggleSidebar/search/notifications).
+var lasToggleFullScreen = function () {
+  if (!document.fullscreenElement) {
+    if (document.documentElement.requestFullscreen) document.documentElement.requestFullscreen().catch(function () {});
+  } else if (document.exitFullscreen) document.exitFullscreen();
+};
+var lasToggleDarkMode = function () {
+  document.body.classList.toggle('dark-mode');
+  var dark = document.body.classList.contains('dark-mode');
+  var studentBtn = document.getElementById('themeToggleBtn');
+  try { localStorage.setItem(studentBtn ? 'studentTheme' : 'theme', dark ? 'dark' : 'light'); } catch (e) {}
+  var icon = studentBtn ? studentBtn.querySelector('i') : document.querySelector('.dark-toggle i');
+  if (icon) icon.className = dark ? 'fas fa-sun' : 'fas fa-moon';
+};
+var lasToggleProfileDropdown = function (e) {
+  if (e && e.stopPropagation) e.stopPropagation();
+  var d = document.getElementById('profileDropdown');
+  if (d) d.classList.toggle('show');
+  var n = document.getElementById('notificationsDropdown');
+  if (n) n.classList.remove('show');
+};
+window.toggleFullScreen = lasToggleFullScreen;
+window.toggleDarkMode = lasToggleDarkMode;
+window.toggleProfileDropdown = lasToggleProfileDropdown;
+document.addEventListener('DOMContentLoaded', function () {
+  window.toggleFullScreen = lasToggleFullScreen;
+  window.toggleDarkMode = lasToggleDarkMode;
+  window.toggleProfileDropdown = lasToggleProfileDropdown;
+});
 // Sidebar accordion — THE single canonical implementation. Per-page copies
 // were removed: several of them only toggled the clicked section, and the
 // accordion ones "closed" others with submenu.style.maxHeight = null, which
@@ -655,9 +742,6 @@ document.addEventListener('DOMContentLoaded', function () {
   window.addEventListener('resize', function () { if (!lasIsMobileNav()) lasCloseNav(); else lasSyncNav(); });
   lasSyncNav();
 });
-if (typeof window.toggleProfileDropdown === 'undefined') {
-  window.toggleProfileDropdown = function (e) { if (e) e.stopPropagation(); var d = document.getElementById('profileDropdown'); if (d) d.classList.toggle('show'); };
-}
 /* ---- Global search — THE single canonical implementation ----
    Queries GET /api/search (role-scoped server-side) with a debounce and
    renders clickable results. Reassigned on DOMContentLoaded so per-page

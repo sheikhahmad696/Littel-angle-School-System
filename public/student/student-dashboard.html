@@ -1407,19 +1407,6 @@
         });
 
         // Theme Toggle Function
-        function toggleDarkMode() {
-            document.body.classList.toggle('dark-mode');
-            const toggleBtn = document.getElementById('themeToggleBtn');
-            const icon = toggleBtn.querySelector('i');
-            
-            if (document.body.classList.contains('dark-mode')) {
-                icon.className = 'fas fa-sun';
-                localStorage.setItem('studentTheme', 'dark');
-            } else {
-                icon.className = 'fas fa-moon';
-                localStorage.setItem('studentTheme', 'light');
-            }
-        }
 
         // Load saved theme
         function loadSavedTheme() {
@@ -1437,16 +1424,8 @@
         }
 
         // Sidebar Toggle
-        function toggleSidebar() {
-            document.getElementById('sidebar').classList.toggle('show');
-        }
 
         // Profile Dropdown
-        function toggleProfileDropdown(event) {
-            event.stopPropagation();
-            const dropdown = document.getElementById('profileDropdown');
-            dropdown.classList.toggle('show');
-        }
 
         // Pay Now: there is no online payment in the system — fees are paid at
         // the school office and the admin marks the voucher Paid with a receipt.
@@ -1492,26 +1471,6 @@
     <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
 <script>
 
-function setStat(label, value){
-  var els = document.querySelectorAll('span');
-  for (var i=0;i<els.length;i++){
-    if (els[i].textContent.trim() === label){
-      var p = els[i].parentElement;
-      var h = p ? p.querySelector('h3') : null;
-      if (h) { h.textContent = value; return true; }
-    }
-  }
-  return false;
-}
-function fillUser(){
-  try { setUserChip(); } catch(e) {}
-  var u = getUser();
-  if (u){
-    document.querySelectorAll('[data-user-email]').forEach(function(el){ el.textContent = u.email || ''; });
-    document.querySelectorAll('[data-user-ref]').forEach(function(el){ el.textContent = u.ref_id || ''; });
-  }
-  return u;
-}
 function setText(id, v) { var el = document.getElementById(id); if (el) el.textContent = v; }
 
 (async function(){

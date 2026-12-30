@@ -1921,32 +1921,6 @@ body.dark-mode .profile-dropdown .dropdown-item:hover {
 </div>
 <script>
 
-function setStat(label, value){
-  var els = document.querySelectorAll('span');
-  for (var i=0;i<els.length;i++){
-    if (els[i].textContent.trim() === label){
-      var p = els[i].parentElement;
-      var h = p ? p.querySelector('h3') : null;
-      if (h) { h.textContent = value; return true; }
-    }
-  }
-  return false;
-}
-function fillUser(){
-  try { setUserChip(); } catch(e) {}
-  var u = getUser();
-  if (u){
-    document.querySelectorAll('[data-user-email]').forEach(function(el){ el.textContent = u.email || ''; });
-    document.querySelectorAll('[data-user-ref]').forEach(function(el){ el.textContent = u.ref_id || ''; });
-  }
-  return u;
-}
-async function summary(){
-  try { var r = await api('/dashboard/summary'); return r.data || r; } catch(e){ return null; }
-}
-function emptyRow(tb, cols, msg){
-  if (tb) tb.innerHTML = '<tr><td colspan="'+cols+'" class="text-center text-muted py-4">'+msg+'</td></tr>';
-}
 
 var allCoordinators = [];
 var coordinatorPage = 1;

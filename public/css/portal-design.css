@@ -1124,3 +1124,32 @@ body.dark-mode .leave-decision-summary { background: rgba(255,255,255,.04); bord
   .leave-modal-footer { padding: 14px 16px; }
   .leave-modal-footer .leave-action-btn { flex: 1 1 auto; padding: 0 14px; }
 }
+
+/* Assign Classes to Teachers — lecture system (was an identical inline
+   block on 8 pages; stat-card rules above already cover .lecture-stat). */
+.lecture-note { display:flex; gap:12px; align-items:flex-start; background:#fff5f5; border:1px solid #fecaca;
+  border-left:4px solid #e31b23; border-radius:14px; padding:14px 18px; margin-bottom:20px; color:#7f1d1d; }
+.lecture-note i { color:#e31b23; font-size:18px; margin-top:2px; }
+body.dark-mode .lecture-note { background:rgba(227,27,35,.12); border-color:rgba(227,27,35,.4); color:#fecaca; }
+.lecture-schedule { background:#fff; border:1px solid rgba(15,23,42,.07); border-radius:18px; padding:20px;
+  margin-bottom:20px; box-shadow:0 10px 30px -12px rgba(15,23,42,.18); }
+body.dark-mode .lecture-schedule { background:#1e293b; }
+.lecture-schedule h6 { font-weight:800; color:#0f172a; margin-bottom:4px; }
+body.dark-mode .lecture-schedule h6 { color:#f1f5f9; }
+.lecture-grid { display:grid; grid-template-columns:repeat(4,1fr); gap:12px; margin-top:14px; }
+@media (max-width:1200px){ .lecture-grid{ grid-template-columns:repeat(2,1fr);} }
+@media (max-width:560px){ .lecture-grid{ grid-template-columns:1fr;} }
+.lecture-slot { border:1.5px solid #e2e8f0; border-radius:14px; padding:14px; min-height:104px;
+  display:flex; flex-direction:column; gap:4px; background:#f8fafc; }
+body.dark-mode .lecture-slot { background:rgba(255,255,255,.04); border-color:rgba(255,255,255,.12); }
+.lecture-slot-no { font-size:11px; font-weight:800; letter-spacing:.06em; text-transform:uppercase; color:#e31b23; }
+.lecture-slot-subject { font-weight:800; color:#0f172a; font-size:15px; }
+body.dark-mode .lecture-slot-subject { color:#f1f5f9; }
+.lecture-slot-teacher { font-size:13px; color:#64748b; font-weight:600; }
+.lecture-slot-incharge { border-color:#fecaca; background:#fff5f5; }
+body.dark-mode .lecture-slot-incharge { background:rgba(227,27,35,.12); }
+.lecture-slot-empty { border-style:dashed; align-items:flex-start; justify-content:center; cursor:pointer; }
+.lecture-slot-empty:hover { border-color:#e31b23; background:#fff5f5; }
+.lecture-slot-empty .lecture-assign { color:#e31b23; font-weight:800; font-size:14px; }
+.las-pill-lecture { background:#ffe8e8; color:#b81717; border-color:#fecaca; }
+body.dark-mode .las-pill-lecture { color:#fca5a5; }

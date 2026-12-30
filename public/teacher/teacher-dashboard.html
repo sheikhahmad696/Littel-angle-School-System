@@ -1590,15 +1590,8 @@
         });
 
         // Sidebar Toggle
-        function toggleSidebar() {
-            document.getElementById('sidebar').classList.toggle('show');
-        }
 
         // Profile Dropdown
-        function toggleProfileDropdown(event) {
-            event.stopPropagation();
-            document.getElementById('profileDropdown').classList.toggle('show');
-        }
 
         // Close dropdowns on click outside
         document.addEventListener('click', function(event) {
@@ -1619,14 +1612,7 @@
         });
 
         // Search
-        function openSearch() {
-            document.getElementById('searchModal').classList.add('show');
-            document.getElementById('searchInput').focus();
-        }
 
-        function closeSearch() {
-            document.getElementById('searchModal').classList.remove('show');
-        }
 
         // View Functions — go straight to the real pages.
         function viewClasses() { window.location.href = '/teacher/classes.html'; }
@@ -1639,28 +1625,8 @@
         // Dropdown Toggle
 
         // Dark Mode
-        function toggleDarkMode() {
-            document.body.classList.toggle('dark-mode');
-            const icon = document.querySelector('.dark-toggle i');
-            if (document.body.classList.contains('dark-mode')) {
-                icon.className = 'fas fa-sun';
-                localStorage.setItem('theme', 'dark');
-            } else {
-                icon.className = 'fas fa-moon';
-                localStorage.setItem('theme', 'light');
-            }
-        }
 
         // Full Screen
-        function toggleFullScreen() {
-            if (!document.fullscreenElement) {
-                document.documentElement.requestFullscreen();
-            } else {
-                if (document.exitFullscreen) {
-                    document.exitFullscreen();
-                }
-            }
-        }
 
         // Load saved theme
         document.addEventListener('DOMContentLoaded', function() {
@@ -1684,32 +1650,6 @@
     <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/js/bootstrap.bundle.min.js"></script>
 <script>
 
-function setStat(label, value){
-  var els = document.querySelectorAll('span');
-  for (var i=0;i<els.length;i++){
-    if (els[i].textContent.trim() === label){
-      var p = els[i].parentElement;
-      var h = p ? p.querySelector('h3') : null;
-      if (h) { h.textContent = value; return true; }
-    }
-  }
-  return false;
-}
-function fillUser(){
-  try { setUserChip(); } catch(e) {}
-  var u = getUser();
-  if (u){
-    document.querySelectorAll('[data-user-email]').forEach(function(el){ el.textContent = u.email || ''; });
-    document.querySelectorAll('[data-user-ref]').forEach(function(el){ el.textContent = u.ref_id || ''; });
-  }
-  return u;
-}
-async function summary(){
-  try { var r = await api('/dashboard/summary'); return r.data || r; } catch(e){ return null; }
-}
-function emptyRow(tb, cols, msg){
-  if (tb) tb.innerHTML = '<tr><td colspan="'+cols+'" class="text-center text-muted py-4">'+msg+'</td></tr>';
-}
 // Pending Tasks widget — the teacher's OWN tasks from /api/tasks (the API
 // scopes a teacher to tasks assigned to them, same source as My Tasks).
 // Started in parallel with the other dashboard calls so the global loader
