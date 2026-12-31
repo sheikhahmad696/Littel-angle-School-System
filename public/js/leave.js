@@ -7,6 +7,9 @@
   'use strict';
   var mode = (document.body && document.body.getAttribute('data-leave-mode')) || 'teacher';
   var all = [];
+  var LEAVE_PAGE_SIZE = 10;
+  var leavePage = 1;
+  var leaveFilteredTotal = 0;
   var detailId = null;
   var decision = null; // { id, action }
 
@@ -117,6 +120,9 @@
     });
     var tb = document.getElementById('leaveTableBody');
     if (!tb) return;
+    leaveFilteredTotal = rows.length;
+    var paged = paginateItems(rows, leavePage, LEAVE_PAGE_SIZE);
+    leavePage = paged.page;
     var cols = mode === 'teacher' ? 4 : 5;
     if (!rows.length) {
       tb.innerHTML = '<tr><td colspan="' + cols + '"><div class="empty-state"><i class="fas fa-calendar-alt"></i>'
@@ -124,7 +130,7 @@
           : mode === 'teacher' ? 'No leave requests yet. Use Request Leave to apply.'
           : 'No leave requests yet.') + '</p></div></td></tr>';
     } else {
-      tb.innerHTML = rows.map(function (l) {
+      tb.innerHTML = paged.items.map(function (l) {
         var teacherCell = mode === 'teacher' ? '' :
           '<td><div class="las-entity-cell">' + avatar(l.teacher_photo, l.teacher_name)
           + '<span><span class="las-entity-name">' + esc(l.teacher_name) + '</span>'
@@ -142,9 +148,15 @@
           + '<td class="leave-actions-cell">' + actions(l) + '</td></tr>';
       }).join('');
     }
-    var info = document.getElementById('leaveShowingInfo');
-    if (info) info.textContent = 'Showing ' + rows.length + ' of ' + all.length + ' leave requests';
+    leavePage = renderPaginationControls('leavePagination', 'leaveShowingInfo',
+      rows.length, leavePage, LEAVE_PAGE_SIZE, 'changeLeavePage');
   }
+  window.changeLeavePage = function (page) {
+    if (page === 'prev') leavePage = clampListPage(leavePage - 1, leaveFilteredTotal, LEAVE_PAGE_SIZE);
+    else if (page === 'next') leavePage = clampListPage(leavePage + 1, leaveFilteredTotal, LEAVE_PAGE_SIZE);
+    else leavePage = clampListPage(page, leaveFilteredTotal, LEAVE_PAGE_SIZE);
+    render();
+  };
   function setStats(d) {
     if (!d) return;
     var map = {
@@ -172,9 +184,12 @@
     } catch (e) {
       var tb = document.getElementById('leaveTableBody');
       if (tb) tb.innerHTML = '<tr><td colspan="' + (mode === 'teacher' ? 4 : 5) + '" class="text-center text-muted py-4">Could not load leave requests.</td></tr>';
+      leaveFilteredTotal = 0;
+      leavePage = renderPaginationControls('leavePagination', 'leaveShowingInfo',
+        0, 1, LEAVE_PAGE_SIZE, 'changeLeavePage');
     }
   }
-  window.applyLeaveFilters = render;
+  window.applyLeaveFilters = function () { leavePage = 1; render(); };
 
   window.viewLeave = function (id) {
     var l = all.find(function (x) { return x.leave_id === id; });

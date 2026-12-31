@@ -124,6 +124,35 @@ for (const file of ['public/admin/fees.html', 'public/coordinator/fees.html']) {
 ok(read('public/student/challan.html').includes('challan_no'),
   'printable challan still shows its voucher number');
 
+// ---- 6) Leave pagination: admin + coordinator + teacher, 10/page ----
+for (const file of ['public/admin/leave-requests.html',
+                    'public/coordinator/leave-requests.html',
+                    'public/teacher/leave.html']) {
+  const html = read(file);
+  ok(html.includes('id="leaveShowingInfo"') && html.includes('id="leavePagination"'),
+    file + ' has showing-info + pagination footer');
+  ok(html.includes('<nav aria-label="Leave request pages"><ul class="pagination" id="leavePagination"></ul></nav>'),
+    file + ' pagination markup matches other lists');
+  ok(html.includes('onchange="applyLeaveFilters()"') && html.includes('onkeyup="applyLeaveFilters()"'),
+    file + ' status filter + search go through applyLeaveFilters (page reset)');
+}
+ok(leaveJs.includes('var LEAVE_PAGE_SIZE = 10'), 'leave page size is 10');
+ok(leaveJs.includes('paginateItems(rows, leavePage, LEAVE_PAGE_SIZE)'),
+  'leave list paginates the filtered rows');
+ok(leaveJs.includes('tb.innerHTML = paged.items.map('),
+  'only the current page rows render');
+ok(leaveJs.includes("renderPaginationControls('leavePagination', 'leaveShowingInfo'"),
+  'leave renders shared Previous/numbered/Next + Showing entries controls');
+ok(leaveJs.includes('window.changeLeavePage') &&
+   leaveJs.includes("page === 'prev'") && leaveJs.includes("page === 'next'"),
+  'leave page-change handler covers prev/next/numbered');
+ok(leaveJs.includes('window.applyLeaveFilters = function () { leavePage = 1; render(); };'),
+  'filters/search reset leave list to page 1');
+ok(!leaveJs.includes("' leave requests'"),
+  'old Showing X of Y leave requests text replaced by entries text');
+ok(leaveJs.includes('<span class="leave-actions">') &&
+   leaveJs.includes('leave-action-approve') && leaveJs.includes('leave-action-reject'),
+  'actions row design unchanged by pagination');
 
 console.log(`test-list-columns-pagination: ${passed} passed, ${failed} failed`);
 process.exit(failed ? 1 : 0);
