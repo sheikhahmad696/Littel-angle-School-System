@@ -334,6 +334,31 @@ CREATE TABLE IF NOT EXISTS tasks (
   updated_at TIMESTAMPTZ DEFAULT NOW()
 );
 
+-- Task History (Sofia, 2026-12-31): one row per task event (created,
+-- assigned/reassigned, updated, status_changed, remarks, deleted).
+-- task_id is a plain snapshot (no FK) and task/teacher names are copied,
+-- so history survives task deletion. src/migrate.js creates the same on
+-- live and backfills created/assigned events for existing tasks.
+CREATE TABLE IF NOT EXISTS task_history (
+  history_id SERIAL PRIMARY KEY,
+  task_id INT NOT NULL,
+  task_name VARCHAR(200) NOT NULL,
+  assigned_teacher_id INT,
+  teacher_name VARCHAR(100),
+  event_type VARCHAR(30) NOT NULL,
+  actor_id INT,
+  actor_name VARCHAR(100),
+  actor_role VARCHAR(20),
+  from_status VARCHAR(20),
+  to_status VARCHAR(20),
+  remarks TEXT,
+  details TEXT,
+  created_at TIMESTAMPTZ DEFAULT NOW()
+);
+CREATE INDEX IF NOT EXISTS idx_task_history_task ON task_history (task_id, created_at DESC, history_id DESC);
+CREATE INDEX IF NOT EXISTS idx_task_history_teacher ON task_history (assigned_teacher_id, created_at DESC);
+CREATE INDEX IF NOT EXISTS idx_task_history_event ON task_history (event_type, created_at DESC);
+
 -- Attendance Task: ONE teacher per day marks attendance (coordinator/admin
 -- assigns; UNIQUE date + upsert replaces that day's teacher).
 CREATE TABLE IF NOT EXISTS attendance_assignments (

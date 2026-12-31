@@ -177,6 +177,49 @@ const STATEMENTS = [
      ON notifications (user_id, dedupe_key)`,
   'CREATE INDEX IF NOT EXISTS idx_notifications_user_unread ON notifications (user_id, is_read, created_at DESC)',
   'CREATE INDEX IF NOT EXISTS idx_leave_requests_teacher_status ON leave_requests (teacher_id, status)',
+  // Task History (Sofia, 2026-12-31): one row per task event. task_id is
+  // a plain snapshot (no FK) and task/teacher names are copied, so the
+  // history survives task deletion. Additive only.
+  `CREATE TABLE IF NOT EXISTS task_history (
+     history_id SERIAL PRIMARY KEY,
+     task_id INT NOT NULL,
+     task_name VARCHAR(200) NOT NULL,
+     assigned_teacher_id INT,
+     teacher_name VARCHAR(100),
+     event_type VARCHAR(30) NOT NULL,
+     actor_id INT,
+     actor_name VARCHAR(100),
+     actor_role VARCHAR(20),
+     from_status VARCHAR(20),
+     to_status VARCHAR(20),
+     remarks TEXT,
+     details TEXT,
+     created_at TIMESTAMPTZ DEFAULT NOW()
+   )`,
+  'CREATE INDEX IF NOT EXISTS idx_task_history_task ON task_history (task_id, created_at DESC, history_id DESC)',
+  'CREATE INDEX IF NOT EXISTS idx_task_history_teacher ON task_history (assigned_teacher_id, created_at DESC)',
+  'CREATE INDEX IF NOT EXISTS idx_task_history_event ON task_history (event_type, created_at DESC)',
+  // Backfill existing tasks: created + assigned events at the task's own
+  // created_at, from its recorded creator. Past status-change times are
+  // unknown, so none are invented. The anti-join keeps this idempotent.
+  `INSERT INTO task_history (task_id, task_name, assigned_teacher_id, teacher_name,
+       event_type, actor_id, actor_name, actor_role, from_status, to_status, details, created_at)
+     SELECT tk.task_id, tk.task_name, tk.assigned_teacher_id, t.name,
+       'created', tk.created_by, tk.created_by_name, tk.created_by_role,
+       NULL, 'Pending', 'Task created', tk.created_at
+       FROM tasks tk LEFT JOIN teachers t ON t.teacher_id = tk.assigned_teacher_id
+       LEFT JOIN task_history h ON h.task_id = tk.task_id AND h.event_type = 'created'
+      WHERE h.history_id IS NULL`,
+  `INSERT INTO task_history (task_id, task_name, assigned_teacher_id, teacher_name,
+       event_type, actor_id, actor_name, actor_role, from_status, to_status, details, created_at)
+     SELECT tk.task_id, tk.task_name, tk.assigned_teacher_id, t.name,
+       'assigned', tk.created_by, tk.created_by_name, tk.created_by_role,
+       NULL, 'Pending',
+       CASE WHEN t.name IS NULL THEN 'Task assigned' ELSE 'Assigned to ' || t.name END,
+       tk.created_at
+       FROM tasks tk LEFT JOIN teachers t ON t.teacher_id = tk.assigned_teacher_id
+       LEFT JOIN task_history h ON h.task_id = tk.task_id AND h.event_type = 'assigned'
+      WHERE h.history_id IS NULL`,
 ];
 
 let migrationPromise = null;
@@ -199,4 +242,4 @@ function ensureSchema() {
   return migrationPromise;
 }
 
-module.exports = { ensureSchema };
+module.exports = { ensureSchema, STATEMENTS };

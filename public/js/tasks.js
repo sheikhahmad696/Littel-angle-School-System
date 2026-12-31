@@ -23,6 +23,19 @@
     var dt = new Date(s + 'T00:00:00');
     return isNaN(dt) ? s : dt.toLocaleDateString('en-GB', { day: 'numeric', month: 'short', year: 'numeric' });
   }
+  function fmtDateTime(d) {
+    if (!d) return '—';
+    var dt = new Date(d);
+    if (isNaN(dt)) return String(d);
+    return new Intl.DateTimeFormat('en-GB', {
+      timeZone: 'Asia/Karachi', day: 'numeric', month: 'short', year: 'numeric',
+      hour: 'numeric', minute: '2-digit', hour12: true
+    }).format(dt);
+  }
+  function roleLabel(role) {
+    if (!role) return '';
+    return role.charAt(0).toUpperCase() + role.slice(1);
+  }
   function statusPill(task) {
     if (task.is_overdue) return '<span class="las-pill" style="background:#fee2e2;color:#b91c1c;border-color:#fecaca"><i class="fas fa-triangle-exclamation"></i>Overdue</span>';
     if (task.status === 'Completed') return '<span class="las-pill" style="background:#dcfce7;color:#15803d;border-color:#bbf7d0"><i class="fas fa-circle-check"></i>Completed</span>';
@@ -126,6 +139,7 @@
         + '<td><div class="action-icons">'
         + '<a href="#" class="action-icon" onclick="viewTask(' + t.task_id + ');return false;" title="View"><i class="fas fa-eye"></i></a>'
         + '<a href="#" class="action-icon" onclick="openTaskModal(' + t.task_id + ');return false;" title="Edit"><i class="fas fa-edit"></i></a>'
+        + '<a href="task-history.html?task_id=' + t.task_id + '" class="action-icon" title="Task History"><i class="fas fa-clock-rotate-left"></i></a>'
         + '<a href="#" class="action-icon" onclick="delTask(' + t.task_id + ');return false;" title="Delete"><i class="fas fa-trash"></i></a>'
         + '</div></td></tr>';
     }).join('');
@@ -265,6 +279,202 @@
       filteredTasks.map(function (t) {
         return [t.task_name, t.teacher_name, String(t.due_date).slice(0, 10),
           t.status, t.is_overdue ? 'Yes' : 'No', t.description || ''];
+      }));
+  };
+
+
+  /* ================= Task History (admin / coordinator) ================= */
+  var allHistory = [], histTeachers = [], histPage = 1, histSeq = 0;
+  var HIST_PER_PAGE = 10;
+  var EVENT_META = {
+    created:        { label: 'Created',        icon: 'fa-circle-plus',        bg: '#e0e7ff', fg: '#3730a3', bd: '#c7d2fe' },
+    assigned:       { label: 'Assigned',       icon: 'fa-user-check',         bg: '#fef9c3', fg: '#a16207', bd: '#fde68a' },
+    reassigned:     { label: 'Reassigned',     icon: 'fa-user-pen',           bg: '#ffedd5', fg: '#c2410c', bd: '#fed7aa' },
+    updated:        { label: 'Updated',        icon: 'fa-pen',                bg: '#f1f5f9', fg: '#475569', bd: '#e2e8f0' },
+    status_changed: { label: 'Status Changed', icon: 'fa-spinner',            bg: '#dcfce7', fg: '#15803d', bd: '#bbf7d0' },
+    remarks:        { label: 'Remarks',        icon: 'fa-comment-dots',       bg: '#fae8ff', fg: '#a21caf', bd: '#f5d0fe' },
+    deleted:        { label: 'Deleted',        icon: 'fa-trash',              bg: '#fee2e2', fg: '#b91c1c', bd: '#fecaca' }
+  };
+  function eventPill(h) {
+    var m = EVENT_META[h.event_type] || { label: h.event_type || 'Event', icon: 'fa-clock-rotate-left', bg: '#f1f5f9', fg: '#475569', bd: '#e2e8f0' };
+    return '<span class="las-pill" style="background:' + m.bg + ';color:' + m.fg + ';border-color:' + m.bd + '">'
+      + '<i class="fas ' + m.icon + '"></i>' + esc(m.label) + '</span>';
+  }
+  function historyStatusText(h) {
+    if (h.from_status && h.to_status && h.from_status !== h.to_status) return h.from_status + ' → ' + h.to_status;
+    return h.to_status || h.from_status || '—';
+  }
+  function histTaskId() {
+    return new URLSearchParams(location.search).get('task_id') || '';
+  }
+
+  async function loadTaskHistoryPage() {
+    try {
+      var results = await Promise.all([
+        fetchTeachers().catch(function () { return []; }),
+        api('/tasks/history/stats' + (histTaskId() ? '?task_id=' + encodeURIComponent(histTaskId()) : ''))
+          .catch(function () { return null; })
+      ]);
+      histTeachers = results[0] || [];
+      var sel = document.getElementById('histTeacherFilter');
+      if (sel) {
+        sel.innerHTML = '<option value="">All Teachers</option>' + histTeachers.map(function (t) {
+          return '<option value="' + t.teacher_id + '">' + esc(t.name) + '</option>';
+        }).join('');
+      }
+      var st = (results[1] && results[1].data) || {};
+      var set = function (id, v) { var el = document.getElementById(id); if (el) el.textContent = v != null ? v : '—'; };
+      set('statHistTotal', st.total); set('statHistCreated', st.created);
+      set('statHistAssigned', st.assigned); set('statHistStatus', st.status_changed);
+      set('statHistCompleted', st.completed);
+      var note = document.getElementById('histTaskFilterNote');
+      if (note && histTaskId()) note.textContent = 'Showing history for one task — Clear Filters shows all tasks.';
+      await applyHistoryFilters();
+    } catch (e) {
+      var tb = document.getElementById('historyTableBody');
+      if (tb) tb.innerHTML = '<tr><td colspan="8" class="text-center text-muted py-4">Could not load task history.</td></tr>';
+    }
+  }
+
+  var histDebounce = null;
+  window.applyHistoryFilters = function () {
+    clearTimeout(histDebounce);
+    histDebounce = setTimeout(fetchHistory, 250);
+  };
+  async function fetchHistory() {
+    var seq = ++histSeq;
+    var params = new URLSearchParams({ limit: '100' });
+    var val = function (id) { var el = document.getElementById(id); return el ? el.value : ''; };
+    if (histTaskId()) params.set('task_id', histTaskId());
+    if (val('histEventFilter')) params.set('event_type', val('histEventFilter'));
+    if (val('histStatusFilter')) params.set('status', val('histStatusFilter'));
+    if (val('histTeacherFilter')) params.set('teacher_id', val('histTeacherFilter'));
+    if (val('histSearchBox').trim()) params.set('search', val('histSearchBox').trim());
+    if (val('histFromDate')) params.set('date_from', val('histFromDate'));
+    if (val('histToDate')) params.set('date_to', val('histToDate'));
+    try {
+      allHistory = await apiList('/tasks/history?' + params.toString()) || [];
+    } catch (e) {
+      if (seq !== histSeq) return;
+      var tb = document.getElementById('historyTableBody');
+      if (tb) tb.innerHTML = '<tr><td colspan="8" class="text-center text-muted py-4">Could not load task history.</td></tr>';
+      return;
+    }
+    if (seq !== histSeq) return; // a newer filter already answered
+    histPage = 1;
+    displayHistory();
+  }
+  window.clearHistoryFilters = function () {
+    ['histEventFilter', 'histStatusFilter', 'histTeacherFilter', 'histSearchBox', 'histFromDate', 'histToDate']
+      .forEach(function (id) { var el = document.getElementById(id); if (el) el.value = ''; });
+    if (histTaskId()) history.replaceState(null, '', location.pathname);
+    var note = document.getElementById('histTaskFilterNote');
+    if (note) note.textContent = '';
+    loadTaskHistoryPage();
+  };
+
+  function displayHistory() {
+    var tbody = document.getElementById('historyTableBody');
+    if (!tbody) return;
+    if (!allHistory.length) {
+      tbody.innerHTML = '<tr><td colspan="8" class="text-center text-muted py-4">'
+        + 'No task history matches the current filters.</td></tr>';
+      document.getElementById('pagination').innerHTML = '';
+      updateHistoryShowing();
+      return;
+    }
+    var start = (histPage - 1) * HIST_PER_PAGE;
+    tbody.innerHTML = allHistory.slice(start, start + HIST_PER_PAGE).map(function (h) {
+      return '<tr>'
+        + '<td class="text-nowrap">' + esc(fmtDateTime(h.created_at)) + '</td>'
+        + '<td><div class="las-entity-cell"><span class="las-entity-tile"><i class="fas fa-list-check"></i></span>'
+        + '<span><span class="las-entity-name">' + esc(h.task_name) + '</span>'
+        + (h.details ? '<br><span class="las-entity-sub">' + esc(h.details) + '</span>' : '')
+        + '</span></div></td>'
+        + '<td>' + eventPill(h) + '</td>'
+        + '<td>' + esc(h.teacher_name || '—') + '</td>'
+        + '<td>' + esc(h.actor_name || '—')
+        + (h.actor_role ? '<br><span class="las-entity-sub">' + esc(roleLabel(h.actor_role)) + '</span>' : '') + '</td>'
+        + '<td>' + esc(historyStatusText(h)) + '</td>'
+        + '<td>' + (h.remarks ? esc(h.remarks) : '<span class="text-muted">—</span>') + '</td>'
+        + '<td><div class="action-icons">'
+        + '<a href="#" class="action-icon" onclick="viewTaskHistory(' + h.task_id + ');return false;" title="View Timeline"><i class="fas fa-eye"></i></a>'
+        + '</div></td></tr>';
+    }).join('');
+    updateHistoryPagination();
+    updateHistoryShowing();
+  }
+  function updateHistoryShowing() {
+    var el = document.getElementById('showingInfo');
+    if (!el) return;
+    if (!allHistory.length) { el.textContent = 'Showing 0 entries'; return; }
+    var start = (histPage - 1) * HIST_PER_PAGE + 1;
+    var end = Math.min(histPage * HIST_PER_PAGE, allHistory.length);
+    el.textContent = 'Showing ' + start + ' to ' + end + ' of ' + allHistory.length + ' entries';
+  }
+  function updateHistoryPagination() {
+    var ul = document.getElementById('pagination');
+    if (!ul) return;
+    var pages = Math.ceil(allHistory.length / HIST_PER_PAGE);
+    var html = '<li class="page-item' + (histPage === 1 ? ' disabled' : '') + '"><a class="page-link" href="#" onclick="goHistoryPage(' + (histPage - 1) + ');return false;">Previous</a></li>';
+    for (var i = 1; i <= pages; i++) {
+      html += '<li class="page-item' + (i === histPage ? ' active' : '') + '"><a class="page-link" href="#" onclick="goHistoryPage(' + i + ');return false;">' + i + '</a></li>';
+    }
+    html += '<li class="page-item' + (histPage === pages ? ' disabled' : '') + '"><a class="page-link" href="#" onclick="goHistoryPage(' + (histPage + 1) + ');return false;">Next</a></li>';
+    ul.innerHTML = html;
+  }
+  window.goHistoryPage = function (p) {
+    var pages = Math.ceil(allHistory.length / HIST_PER_PAGE);
+    if (p < 1 || p > pages) return;
+    histPage = p; displayHistory();
+  };
+
+  window.viewTaskHistory = async function (taskId) {
+    var body = document.getElementById('taskHistoryDetailBody');
+    if (!body) return;
+    body.innerHTML = '<p class="text-muted text-center py-4">Loading timeline…</p>';
+    new bootstrap.Modal(document.getElementById('taskHistoryDetailModal')).show();
+    try {
+      var r = await api('/tasks/' + taskId + '/history');
+      var events = (r && r.data) || [];
+      if (!events.length) {
+        body.innerHTML = '<p class="text-muted text-center py-4">No history recorded for this task yet.</p>';
+        return;
+      }
+      var first = events[0];
+      body.innerHTML =
+        '<div class="text-center mb-3"><span class="las-entity-tile" style="width:64px;height:64px;font-size:26px"><i class="fas fa-list-check"></i></span>'
+        + '<h5 class="mt-2 mb-1">' + esc(first.task_name) + '</h5>'
+        + '<p class="text-muted small mb-0">Assigned to ' + esc(first.teacher_name || '—') + '</p></div>'
+        + '<div class="task-history-timeline">' + events.map(function (h) {
+            var m = EVENT_META[h.event_type] || { label: h.event_type, icon: 'fa-clock-rotate-left' };
+            return '<div class="task-history-item">'
+              + '<span class="task-history-dot"><i class="fas ' + m.icon + '"></i></span>'
+              + '<div class="task-history-content">'
+              + '<div class="d-flex justify-content-between align-items-start flex-wrap gap-2">'
+              + '<strong>' + esc(m.label) + '</strong>'
+              + '<span class="text-muted small">' + esc(fmtDateTime(h.created_at)) + '</span></div>'
+              + '<div class="text-muted small">By ' + esc(h.actor_name || '—')
+              + (h.actor_role ? ' (' + esc(roleLabel(h.actor_role)) + ')' : '')
+              + ' · Teacher: ' + esc(h.teacher_name || '—')
+              + ' · Status: ' + esc(historyStatusText(h)) + '</div>'
+              + (h.details ? '<div>' + esc(h.details) + '</div>' : '')
+              + (h.remarks ? '<div class="task-history-remarks"><i class="fas fa-comment-dots me-1"></i>' + esc(h.remarks) + '</div>' : '')
+              + '</div></div>';
+          }).join('') + '</div>';
+    } catch (e) {
+      body.innerHTML = '<p class="text-danger text-center py-4">' + esc(e.message) + '</p>';
+    }
+  };
+
+  window.exportTaskHistory = function () {
+    downloadCSV('task-history.csv',
+      ['Date & Time', 'Task', 'Event', 'Assigned Teacher', 'By', 'Role', 'Status', 'Details', 'Remarks'],
+      allHistory.map(function (h) {
+        var m = EVENT_META[h.event_type] || { label: h.event_type };
+        return [fmtDateTime(h.created_at), h.task_name, m.label, h.teacher_name || '',
+          h.actor_name || '', roleLabel(h.actor_role), historyStatusText(h),
+          h.details || '', h.remarks || ''];
       }));
   };
 
@@ -450,27 +660,73 @@
         + '<td>' + esc(fmtDay(t.created_at)) + '</td>'
         + '<td>' + esc(fmtDay(t.due_date)) + (t.is_overdue ? ' <span class="text-danger fw-bold small">(overdue)</span>' : '') + '</td>'
         + '<td>' + statusPill(t) + '</td>'
-        + '<td><select class="form-select form-select-sm" style="min-width:140px" onchange="updateMyTaskStatus(' + t.task_id + ', this.value)">'
+        + '<td><div class="d-flex align-items-center gap-2"><select class="form-select form-select-sm" style="min-width:140px" onchange="openTaskStatusModal(' + t.task_id + ', this.value)">'
         + ['Pending', 'In Progress', 'Completed'].map(function (s) {
             return '<option value="' + s + '"' + (t.status === s ? ' selected' : '') + '>' + s + '</option>';
           }).join('')
-        + '</select></td></tr>';
+        + '</select><button type="button" class="btn btn-sm btn-outline-secondary" title="Update status with remarks" onclick="openTaskStatusModal(' + t.task_id + ', \'' + t.status + '\')"><i class="fas fa-comment-dots"></i></button></div></td></tr>';
     }).join('');
   }
   window.renderMyTasks = renderMyTasks;
 
-  window.updateMyTaskStatus = async function (id, status) {
+  window.updateMyTaskStatus = async function (id, status, remarks) {
     try {
-      await api('/tasks/' + id + '/status', { method: 'PATCH', body: JSON.stringify({ status: status }) });
+      await api('/tasks/' + id + '/status', {
+        method: 'PATCH',
+        body: JSON.stringify({ status: status, remarks: remarks || undefined })
+      });
       toast('Task status updated to ' + status + '.');
       loadMyTasksPage();
-    } catch (e) { toast(e.message, true); loadMyTasksPage(); }
+      return true;
+    } catch (e) { toast(e.message, true); loadMyTasksPage(); return false; }
+  };
+
+  // Status + optional remarks modal (Sofia, 2026-12-31): choosing a
+  // status opens it so the teacher can add remarks for Task History;
+  // cancelling restores the select to the saved status.
+  var pendingStatusTaskId = null;
+  window.openTaskStatusModal = function (id, status) {
+    var modalEl = document.getElementById('taskStatusModal');
+    if (!modalEl) { updateMyTaskStatus(id, status); return; }
+    pendingStatusTaskId = id;
+    var task = myTasks.find(function (t) { return t.task_id === id; });
+    var nameEl = document.getElementById('taskStatusTaskName');
+    if (nameEl) nameEl.textContent = task ? task.task_name : '';
+    document.getElementById('taskStatusSelect').value = status;
+    document.getElementById('taskStatusRemarks').value = '';
+    new bootstrap.Modal(modalEl).show();
+  };
+  window.cancelTaskStatusModal = function () {
+    pendingStatusTaskId = null;
+    renderMyTasks(); // revert the select to the saved status
+  };
+  window.submitTaskStatusModal = async function (ev) {
+    ev.preventDefault();
+    if (!pendingStatusTaskId) return;
+    var status = document.getElementById('taskStatusSelect').value;
+    var remarks = document.getElementById('taskStatusRemarks').value.trim();
+    var btn = document.getElementById('taskStatusSaveBtn');
+    if (btn) btn.disabled = true;
+    var okSave = await updateMyTaskStatus(pendingStatusTaskId, status, remarks);
+    if (btn) btn.disabled = false;
+    if (okSave) {
+      pendingStatusTaskId = null;
+      var inst = bootstrap.Modal.getInstance(document.getElementById('taskStatusModal'));
+      if (inst) inst.hide();
+    }
   };
 
   /* ================= boot ================= */
   document.addEventListener('DOMContentLoaded', function () {
     if (document.getElementById('tasksTableBody')) loadTasksPage();
+    if (document.getElementById('historyTableBody')) loadTaskHistoryPage();
     if (document.getElementById('attTeachersBody')) loadAttendanceTaskPage();
     if (document.getElementById('myTasksBody')) loadMyTasksPage();
+    var statusModal = document.getElementById('taskStatusModal');
+    if (statusModal) {
+      statusModal.addEventListener('hidden.bs.modal', function () {
+        if (pendingStatusTaskId !== null) { pendingStatusTaskId = null; renderMyTasks(); }
+      });
+    }
   });
 })();

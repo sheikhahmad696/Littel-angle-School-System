@@ -1,0 +1,431 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>The Little Angel School | Task History</title>
+
+<!-- Bootstrap 5 -->
+<link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet">
+
+<!-- Font Awesome 6 -->
+<link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.2/css/all.min.css" rel="stylesheet">
+
+<!-- Google Fonts -->
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+
+<!-- SweetAlert2 -->
+<script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
+
+<!-- Animate.css -->
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/animate.css/4.1.1/animate.min.css"/>
+
+<link href="/css/portal-base.css" rel="stylesheet">
+<link href="/css/portal-design.css" rel="stylesheet">
+
+
+</head>
+<body>
+<script src="/js/app.js"></script>
+<script>
+/* Real-data guard: require a signed-in session, and attach the JWT to every
+   API call made by this page (the original pages called /api without a token). */
+(function(){
+  if (!localStorage.getItem('auth_token')) { window.location.href = '/student/login.html'; return; }
+  var _fetch = window.fetch.bind(window);
+  window.fetch = function(u, o){
+    o = o || {};
+    o.headers = Object.assign({}, o.headers, { Authorization: 'Bearer ' + localStorage.getItem('auth_token') });
+    return _fetch(u, o).then(function(r){
+      if (r.status === 401) { localStorage.removeItem('auth_token'); localStorage.removeItem('current_user'); window.location.href = '/student/login.html'; }
+      return r;
+    });
+  };
+})();
+</script>
+
+
+<!-- Search Modal -->
+<div class="search-modal" id="searchModal">
+    <div class="search-container">
+        <div class="search-header">
+            <i class="fas fa-search"></i>
+            <input type="text" id="searchInput" placeholder="Search task history..." autocomplete="off">
+            <button class="btn btn-sm btn-secondary" onclick="closeSearch()" style="padding: 8px 15px;">Close</button>
+        </div>
+        <div class="search-results" id="searchResults">
+            <div class="no-results">
+                <i class="fas fa-search"></i>
+                <p>Type to start searching...</p>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Sidebar -->
+<div class="admin-sidebar" id="sidebar">
+    <div class="sidebar-header">
+        <div class="profile-upload">
+            <img src="https://ui-avatars.com/api/?name=LA&background=e31b23&color=fff&size=100&bold=true" alt="Admin" id="profileImage">
+            <input type="file" id="profileUpload" accept="image/*">
+            <label for="profileUpload" title="Change Profile Picture">
+                <i class="fas fa-camera"></i>
+            </label>
+        </div>
+        <h5 class="text-white mt-2 mb-1"><span data-user-name>Admin</span></h5>
+        <p class="text-white-50 mb-0 small">Super Administrator</p>
+        <p class="text-white-50 small mt-2">
+            <i class="fas fa-calendar me-1"></i> Signed in
+        </p>
+    </div>
+
+    <div class="sidebar-menu">
+        <a href="/admin/admin-dashboard.html" class="sidebar-menu-item">
+            <i class="fas fa-chart-pie"></i>
+            <span>Dashboard</span>
+        </a>
+
+        <!-- Students Dropdown with Icons -->
+        <div class="sidebar-menu-item nxl-hasmenu" onclick="toggleDropdown(event, this)">
+            <i class="fas fa-user-graduate"></i>
+            <span>Students</span>
+            <i class="fas fa-chevron-right nxl-arrow" style="margin-left: auto; font-size: 12px;"></i>
+        </div>
+        <ul class="nxl-submenu">
+            <li class="nxl-item"><a class="nxl-link" href="/admin/students.html"><i class="fas fa-cog me-2"></i>Student Management</a></li>
+            <!-- <li class="nxl-item"><a class="nxl-link" href="/admin/students.html"><i class="fas fa-list me-2"></i>All Students</a></li>
+            <li class="nxl-item"><a class="nxl-link" href="/admin/students.html"><i class="fas fa-user-plus me-2"></i>Add New Student</a></li>
+            <li class="nxl-item"><a class="nxl-link" href="/admin/attendance.html"><i class="fas fa-calendar-check me-2"></i>Attendance</a></li>
+            <li class="nxl-item"><a class="nxl-link" href="/admin/fees.html"><i class="fas fa-coins me-2"></i>Fees</a></li>
+            <li class="nxl-item"><a class="nxl-link" href="/admin/classes.html"><i class="fas fa-layer-group me-2"></i>Assign Class</a></li>
+            <li class="nxl-item"><a class="nxl-link" href="/admin/exams.html"><i class="fas fa-chart-line me-2"></i>Exam Results</a></li>
+            <li class="nxl-item"><a class="nxl-link" href="/admin/students.html"><i class="fas fa-id-card me-2"></i>Student Details</a></li> -->
+        </ul>
+
+        <!-- Teachers Dropdown with Icons -->
+        <div class="sidebar-menu-item nxl-hasmenu" onclick="toggleDropdown(event, this)">
+            <i class="fas fa-chalkboard-user"></i>
+            <span>Teachers</span>
+            <i class="fas fa-chevron-right nxl-arrow" style="margin-left: auto; font-size: 12px;"></i>
+        </div>
+        <ul class="nxl-submenu">
+            <li class="nxl-item"><a class="nxl-link" href="/admin/teachers.html"><i class="fas fa-cog me-2"></i>Teacher Management</a></li>
+            <!-- <li class="nxl-item"><a class="nxl-link" href="/admin/teachers.html"><i class="fas fa-list me-2"></i>All Teachers</a></li>
+            <li class="nxl-item"><a class="nxl-link" href="/admin/teachers.html"><i class="fas fa-user-plus me-2"></i>Add New Teacher</a></li>
+            <li class="nxl-item"><a class="nxl-link" href="/admin/classes.html"><i class="fas fa-layer-group me-2"></i>Assign Class</a></li>
+            <li class="nxl-item"><a class="nxl-link" href="/admin/subjects.html"><i class="fas fa-book-open me-2"></i>Assign Subject</a></li>
+            <li class="nxl-item"><a class="nxl-link" href="/admin/attendance.html"><i class="fas fa-calendar-check me-2"></i>Attendance</a></li>
+            <li class="nxl-item"><a class="nxl-link" href="/admin/payroll.html"><i class="fas fa-money-bill-wave me-2"></i>Salary</a></li>
+            <li class="nxl-item"><a class="nxl-link" href="/admin/payroll.html"><i class="fas fa-clock-rotate-left me-2"></i>Salary History</a></li>
+            <li class="nxl-item"><a class="nxl-link" href="/admin/attendance.html"><i class="fas fa-file-alt me-2"></i>Attendance Report</a></li>
+            <li class="nxl-item"><a class="nxl-link" href="/admin/teachers.html"><i class="fas fa-toggle-on me-2"></i>Status</a></li>
+            <li class="nxl-item"><a class="nxl-link" href="/admin/teachers.html"><i class="fas fa-id-card me-2"></i>Teacher Details</a></li> -->
+        </ul>
+
+        <!-- Coordinators Dropdown with Icons -->
+        <div class="sidebar-menu-item nxl-hasmenu" onclick="toggleDropdown(event, this)">
+            <i class="fas fa-user-tie"></i>
+            <span>Coordinators</span>
+            <i class="fas fa-chevron-right nxl-arrow" style="margin-left: auto; font-size: 12px;"></i>
+        </div>
+        <ul class="nxl-submenu">
+            <li class="nxl-item"><a class="nxl-link" href="/admin/coordinators.html"><i class="fas fa-cog me-2"></i>Coordinator Management</a></li>
+        </ul>
+
+        <!-- Subjects Dropdown with Icons -->
+        <div class="sidebar-menu-item nxl-hasmenu" onclick="toggleDropdown(event, this)">
+            <i class="fas fa-book"></i>
+            <span>Subjects</span>
+            <i class="fas fa-chevron-right nxl-arrow" style="margin-left: auto; font-size: 12px;"></i>
+        </div>
+        <ul class="nxl-submenu">
+            <li class="nxl-item"><a class="nxl-link" href="/admin/subjects.html"><i class="fas fa-cog me-2"></i>Subject Management</a></li>
+            <!-- <li class="nxl-item"><a class="nxl-link" href="/admin/subjects.html"><i class="fas fa-list me-2"></i>All Subjects</a></li>
+            <li class="nxl-item"><a class="nxl-link" href="/admin/subjects.html?add=1"><i class="fas fa-plus-circle me-2"></i>Add New Subject</a></li>
+            <li class="nxl-item"><a class="nxl-link" href="/admin/subjects.html?add=1"><i class="fas fa-layer-group me-2"></i>Assign to Class</a></li>
+            <li class="nxl-item"><a class="nxl-link" href="/admin/subjects.html?add=1"><i class="fas fa-chalkboard-user me-2"></i>Assign Teacher</a></li> -->
+        </ul>
+
+        <!-- Classes dropdown with Icons -->
+        <div class="sidebar-menu-item nxl-hasmenu " onclick="toggleDropdown(event, this)">
+            <i class="fas fa-layer-group"></i>
+            <span>Classes</span>
+            <i class="fas fa-chevron-right nxl-arrow" style="margin-left: auto; font-size: 12px;"></i>
+        </div>
+        <ul class="nxl-submenu">
+            <li class="nxl-item"><a class="nxl-link" href="/admin/classes.html"><i class="fas fa-cog me-2"></i>Class Management</a></li>
+            <li class="nxl-item"><a class="nxl-link" href="/admin/assign-classes.html"><i class="fas fa-user-tie me-2"></i>Assign Classes to Teacher</a></li>
+            <!-- <li class="nxl-item"><a class="nxl-link" href="/admin/classes.html"><i class="fas fa-list me-2"></i>All Classes</a></li>
+            <li class="nxl-item"><a class="nxl-link" href="/admin/classes.html?add=1"><i class="fas fa-plus-circle me-2"></i>Create Class</a></li>
+            <li class="nxl-item"><a class="nxl-link" href="/admin/classes.html"><i class="fas fa-user-tie me-2"></i>Assign Class Teacher</a></li>
+            <li class="nxl-item"><a class="nxl-link" href="/admin/subjects.html"><i class="fas fa-book-open me-2"></i>Assign Subjects</a></li>
+            <li class="nxl-item"><a class="nxl-link" href="/admin/classes.html"><i class="fas fa-users-between-lines me-2"></i>Set Max Students</a></li>
+            <li class="nxl-item"><a class="nxl-link" href="/admin/academic-year.html"><i class="fas fa-calendar-alt me-2"></i>Assign Academic Year</a></li> -->
+        </ul>
+
+        <!-- Exams dropdown with Icons -->
+        <!-- <div class="sidebar-menu-item nxl-hasmenu" onclick="toggleDropdown(event, this)">
+            <i class="fas fa-pen-to-square"></i>
+            <span>Exams</span>
+            <i class="fas fa-chevron-right nxl-arrow" style="margin-left: auto; font-size: 12px;"></i>
+        </div>
+        <ul class="nxl-submenu">
+            <li class="nxl-item"><a class="nxl-link" href="/admin/exams.html"><i class="fas fa-cog me-2"></i>Exam Management</a></li>
+            <li class="nxl-item"><a class="nxl-link" href="/admin/exams.html"><i class="fas fa-calendar-check me-2"></i>Exam Schedule</a></li>
+            <li class="nxl-item"><a class="nxl-link" href="/admin/exams.html"><i class="fas fa-upload me-2"></i>Upload Results</a></li>
+            <li class="nxl-item"><a class="nxl-link" href="/admin/exams.html"><i class="fas fa-tag me-2"></i>Exam Types</a></li>
+            <li class="nxl-item"><a class="nxl-link" href="/admin/exams.html"><i class="fas fa-user-shield me-2"></i>Assign Invigilator</a></li>
+            <li class="nxl-item"><a class="nxl-link" href="/admin/exams.html"><i class="fas fa-chart-bar me-2"></i>Result Analytics</a></li>
+        </ul> -->
+
+        <!-- Fee dropdown with Icons -->
+        <div class="sidebar-menu-item nxl-hasmenu" onclick="toggleDropdown(event, this)">
+            <i class="fas fa-coins"></i>
+            <span>Fee</span>
+            <i class="fas fa-chevron-right nxl-arrow" style="margin-left: auto; font-size: 12px;"></i>
+        </div>
+        <ul class="nxl-submenu">
+            <li class="nxl-item"><a class="nxl-link" href="/admin/fees.html"><i class="fas fa-cog me-2"></i>Fee Management</a></li>
+            <!-- <li class="nxl-item"><a class="nxl-link" href="/admin/fees.html"><i class="fas fa-table-list me-2"></i>Fee Structure</a></li>
+            <li class="nxl-item"><a class="nxl-link" href="/admin/fees.html"><i class="fas fa-exclamation-triangle me-2"></i>Apply Fine</a></li>
+            <li class="nxl-item"><a class="nxl-link" href="/admin/fees.html"><i class="fas fa-file-invoice me-2"></i>Generate Voucher</a></li>
+            <li class="nxl-item"><a class="nxl-link" href="/admin/fees.html"><i class="fas fa-chart-pie me-2"></i>Monthly Collection</a></li>
+            <li class="nxl-item"><a class="nxl-link" href="/admin/fees.html"><i class="fas fa-credit-card me-2"></i>Record Payment</a></li>
+            <li class="nxl-item"><a class="nxl-link" href="/admin/fees.html"><i class="fas fa-chart-line me-2"></i>Track Payments</a></li> -->
+        </ul>
+
+        <!-- Attendance dropdown with Icons -->
+        <div class="sidebar-menu-item nxl-hasmenu" onclick="toggleDropdown(event, this)">
+            <i class="fas fa-calendar-check"></i>
+            <span>Attendance</span>
+            <i class="fas fa-chevron-right nxl-arrow" style="margin-left: auto; font-size: 12px;"></i>
+        </div>
+        <ul class="nxl-submenu">
+            <li class="nxl-item"><a class="nxl-link" href="/admin/attendance.html"><i class="fas fa-cog me-2"></i>Attendance Management</a></li>
+            <!-- <li class="nxl-item"><a class="nxl-link" href="/admin/attendance.html"><i class="fas fa-file-alt me-2"></i>Attendance Report</a></li>
+            <li class="nxl-item"><a class="nxl-link" href="/admin/attendance.html"><i class="fas fa-chart-simple me-2"></i>Attendance Summary</a></li>
+            <li class="nxl-item"><a class="nxl-link" href="/admin/attendance.html"><i class="fas fa-database me-2"></i>Attendance Records</a></li>
+            <li class="nxl-item"><a class="nxl-link" href="/admin/attendance.html"><i class="fas fa-user-check me-2"></i>Student Attendance</a></li> -->
+        </ul>
+
+
+        <!-- Tasks Dropdown (Sofia, 2026-12-24): Task Management + Attendance Task -->
+        <div class="sidebar-menu-item nxl-hasmenu" onclick="toggleDropdown(event, this)">
+            <i class="fas fa-list-check"></i>
+            <span>Tasks</span>
+            <i class="fas fa-chevron-right nxl-arrow" style="margin-left: auto; font-size: 12px;"></i>
+        </div>
+        <ul class="nxl-submenu">
+            <li class="nxl-item"><a class="nxl-link" href="/admin/tasks.html"><i class="fas fa-list-check me-2"></i>Task Management</a></li>
+            <li class="nxl-item"><a class="nxl-link" href="/admin/attendance-task.html"><i class="fas fa-user-check me-2"></i>Attendance Task</a></li>
+            <li class="nxl-item"><a class="nxl-link" href="/admin/leave-requests.html"><i class="fas fa-calendar-alt me-2"></i>Leave Requests</a></li>
+            <li class="nxl-item"><a class="nxl-link active" href="/admin/task-history.html"><i class="fas fa-clock-rotate-left me-2"></i>Task History</a></li>
+        </ul>
+
+        <a href="#" data-logout onclick="logout();return false" class="sidebar-menu-item">
+            <i class="fas fa-right-from-bracket"></i>
+            <span>Logout</span>
+        </a>
+    </div>
+</div>
+
+<!-- Main Wrapper -->
+<div class="main-wrapper" id="mainWrapper">
+
+    <!-- Header -->
+    <div class="header">
+        <div class="header-left">
+            <div class="hamburger-menu" id="menuToggle" onclick="toggleSidebar()">
+                <i class="fas fa-bars"></i>
+            </div>
+            <h4 class="mb-0">Task History</h4>
+        </div>
+        
+        <div class="header-right">
+            <button class="dark-toggle" onclick="toggleDarkMode()">
+                <i class="fas fa-moon"></i>
+            </button>
+            
+            <div class="header-icon" onclick="openSearch(event)">
+                <i class="fas fa-search"></i>
+            </div>
+            
+            <div class="header-icon d-none d-sm-flex" onclick="toggleFullScreen()">
+                <i class="fas fa-expand"></i>
+            </div>
+            
+            <div class="header-icon" onclick="toggleNotifications(event)">
+                <i class="fas fa-bell"></i>
+                <span class="notification-badge" id="notificationCount">0</span>
+                
+                <div class="notifications-dropdown" id="notificationsDropdown">
+                    <div class="notifications-header">
+                        <h6>Notifications</h6>
+                        <span id="newNotifications">0 New</span>
+                    </div>
+                    <div class="notifications-list" id="notificationsList"><div class="notification-item"><div class="notification-content"><h6>No new notifications</h6><p>Nothing new yet.</p></div></div></div>
+                    <div class="notifications-footer">
+                        <a href="#" onclick="markAllAsRead(event)">Mark all as read <i class="fas fa-arrow-right ms-2"></i></a>
+                    </div>
+                </div>
+            </div>
+            
+            <div class="user-avatar-container" onclick="toggleProfileDropdown(event)">
+                <img src="https://ui-avatars.com/api/?name=LA&background=e31b23&color=fff&size=50&bold=true" alt="User" class="user-avatar" id="headerProfileImage">
+                
+                <div class="profile-dropdown" id="profileDropdown">
+                    <div class="dropdown-header">
+                        <h6 class="mb-1"><span data-user-name>Admin</span></h6>
+                        <small class="text-muted"><span data-user-email></span></small>
+                    </div>
+                    <a href="/student/login.html" class="dropdown-item"><i class="fas fa-lock"></i> Change Password</a>
+                    <div class="dropdown-divider"></div>
+                    <a href="#" data-logout onclick="logout();return false" class="dropdown-item"><i class="fas fa-sign-out-alt"></i> Logout</a>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Page Header -->
+    <div class="page-header">
+        <div>
+            <h5>Task History</h5>
+            <div class="breadcrumb">
+                <span class="breadcrumb-item"><a href="/admin/admin-dashboard.html">Home</a></span>
+                <span class="breadcrumb-item"><a href="/admin/tasks.html">Tasks</a></span>
+                <span class="breadcrumb-item active">Task History</span>
+            </div>
+        </div>
+        <div>
+            <a class="btn btn-secondary me-2" href="/admin/tasks.html">
+                <i class="fas fa-list-check me-2"></i>Task Management
+            </a>
+            <button class="btn btn-primary" onclick="exportTaskHistory()">
+                <i class="fas fa-download me-2"></i>Export
+            </button>
+        </div>
+    </div>
+
+    <div style="padding: 30px;">
+
+        <div class="lecture-stat-grid leave-stat-grid fadeInUp" style="animation-delay: 0.05s">
+            <div class="lecture-stat"><span class="lecture-stat-icon"><i class="fas fa-clock-rotate-left"></i></span><div><h3 id="statHistTotal">&mdash;</h3><p>Total Events</p></div></div>
+            <div class="lecture-stat"><span class="lecture-stat-icon"><i class="fas fa-circle-plus"></i></span><div><h3 id="statHistCreated">&mdash;</h3><p>Tasks Created</p></div></div>
+            <div class="lecture-stat"><span class="lecture-stat-icon"><i class="fas fa-user-check"></i></span><div><h3 id="statHistAssigned">&mdash;</h3><p>Assigned / Reassigned</p></div></div>
+            <div class="lecture-stat"><span class="lecture-stat-icon"><i class="fas fa-spinner"></i></span><div><h3 id="statHistStatus">&mdash;</h3><p>Status Updates</p></div></div>
+            <div class="lecture-stat"><span class="lecture-stat-icon"><i class="fas fa-circle-check"></i></span><div><h3 id="statHistCompleted">&mdash;</h3><p>Completed</p></div></div>
+        </div>
+
+        <div class="filter-section fadeInUp" style="animation-delay: 0.1s">
+            <div class="row g-3">
+                <div class="col-md-2">
+                    <label class="form-label fw600 mb-2">Event</label>
+                    <select class="form-select" id="histEventFilter" onchange="applyHistoryFilters()">
+                        <option value="">All Events</option>
+                        <option value="created">Created</option>
+                        <option value="assigned">Assigned</option>
+                        <option value="reassigned">Reassigned</option>
+                        <option value="updated">Updated</option>
+                        <option value="status_changed">Status Changed</option>
+                        <option value="remarks">Remarks</option>
+                        <option value="deleted">Deleted</option>
+                    </select>
+                </div>
+                <div class="col-md-2">
+                    <label class="form-label fw600 mb-2">Status</label>
+                    <select class="form-select" id="histStatusFilter" onchange="applyHistoryFilters()">
+                        <option value="">All Status</option>
+                        <option>Pending</option>
+                        <option>In Progress</option>
+                        <option>Completed</option>
+                    </select>
+                </div>
+                <div class="col-md-3">
+                    <label class="form-label fw600 mb-2">Assigned Teacher</label>
+                    <select class="form-select" id="histTeacherFilter" onchange="applyHistoryFilters()">
+                        <option value="">All Teachers</option>
+                    </select>
+                </div>
+                <div class="col-md-5">
+                    <label class="form-label fw600 mb-2">Search</label>
+                    <div class="input-group">
+                        <span class="input-group-text"><i class="fas fa-search text-muted"></i></span>
+                        <input type="text" class="form-control" id="histSearchBox" placeholder="Search task, teacher, created by, remarks..." onkeyup="applyHistoryFilters()">
+                    </div>
+                </div>
+                <div class="col-md-3">
+                    <label class="form-label fw600 mb-2">From Date</label>
+                    <input type="date" class="form-control" id="histFromDate" onchange="applyHistoryFilters()">
+                </div>
+                <div class="col-md-3">
+                    <label class="form-label fw600 mb-2">To Date</label>
+                    <input type="date" class="form-control" id="histToDate" onchange="applyHistoryFilters()">
+                </div>
+                <div class="col-md-6 d-flex align-items-end">
+                    <button type="button" class="btn btn-secondary" onclick="clearHistoryFilters()">
+                        <i class="fas fa-rotate-left me-2"></i>Clear Filters
+                    </button>
+                    <span class="text-muted small ms-3" id="histTaskFilterNote"></span>
+                </div>
+            </div>
+        </div>
+
+        <div class="table-container fadeInUp" style="animation-delay: 0.2s">
+            <div class="table-responsive">
+                <table class="table" id="historyTable">
+                    <thead>
+                        <tr><th>Date &amp; Time</th><th>Task</th><th>Event</th><th>Assigned Teacher</th><th>By</th><th>Status</th><th>Remarks</th><th>Actions</th></tr>
+                    </thead>
+                    <tbody id="historyTableBody"><tr><td colspan="8" class="text-center text-muted py-4"><span class="spinner-border spinner-border-sm me-2" role="status" aria-hidden="true"></span>Loading&hellip;</td></tr></tbody>
+                </table>
+            </div>
+        </div>
+
+        <div class="pagination-container fadeInUp" style="animation-delay: 0.3s">
+            <div class="d-flex justify-content-between align-items-center flex-wrap gap-3">
+                <div class="text-muted small" id="showingInfo">Loading&hellip;</div>
+                <nav aria-label="Page navigation"><ul class="pagination" id="pagination"></ul></nav>
+            </div>
+        </div>
+    </div>
+        <div class="footer">
+        <p class="mb-0">© 2026 The Little Angel School System</p>
+        <div class="d-flex gap-4">
+            <a href="">Help</a>
+            <a href="">Terms</a>
+            <a href="">Privacy</a>
+        </div>
+    </div>
+
+    <!-- Task Timeline Modal -->
+    <div class="modal fade class-detail-modal" id="taskHistoryDetailModal" tabindex="-1" aria-hidden="true">
+        <div class="modal-dialog">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h5 class="modal-title">Task History</h5>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+                </div>
+                <div class="modal-body" id="taskHistoryDetailBody"></div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Close</button>
+                    <a class="btn btn-primary" href="/admin/tasks.html"><i class="fas fa-list-check me-2"></i>Task Management</a>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/js/bootstrap.bundle.min.js"></script>
+<script>
+document.addEventListener('DOMContentLoaded', function () {
+    if (typeof requireAuth === 'function' && !requireAuth()) return;
+    if (typeof guardRole === 'function' && !guardRole(['admin'])) return;
+    fillUser();
+});
+</script>
+<script src="/js/tasks.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/gsap.min.js"></script>
+<script src="/js/portal-animations.js"></script>
+</body>
+</html>

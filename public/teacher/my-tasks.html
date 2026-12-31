@@ -176,6 +176,52 @@
             </div>
         </div>
     </div>
+    <!-- Update Status + Remarks Modal -->
+    <div class="modal fade" id="taskStatusModal" tabindex="-1" aria-hidden="true">
+        <div class="modal-dialog">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h5 class="modal-title">Update Task Status</h5>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close" onclick="cancelTaskStatusModal()"></button>
+                </div>
+                <form onsubmit="submitTaskStatusModal(event)">
+                    <div class="modal-body">
+                        <div class="form-section">
+                            <div class="form-section-header">
+                                <span class="form-section-badge">A</span>
+                                <span class="form-section-icon"><i class="fas fa-list-check"></i></span>
+                                <span class="form-section-heading">
+                                    <span class="form-section-title" id="taskStatusTaskName">Task</span>
+                                    <span class="form-section-subtitle">Set the status and add remarks for the office</span>
+                                </span>
+                            </div>
+                            <div class="form-section-body">
+                                <div class="row g-3">
+                                    <div class="col-12">
+                                        <label class="form-label">Status *</label>
+                                        <select class="form-select" id="taskStatusSelect" required>
+                                            <option>Pending</option>
+                                            <option>In Progress</option>
+                                            <option>Completed</option>
+                                        </select>
+                                    </div>
+                                    <div class="col-12">
+                                        <label class="form-label">Remarks</label>
+                                        <textarea class="form-control" id="taskStatusRemarks" rows="3" maxlength="1000" placeholder="e.g. Started today, papers are being prepared..."></textarea>
+                                        <div class="form-text">Optional — remarks are saved in Task History for admin/coordinator.</div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="modal-footer">
+                        <button type="button" class="btn btn-secondary" data-bs-dismiss="modal" onclick="cancelTaskStatusModal()">Cancel</button>
+                        <button type="submit" class="btn btn-primary" id="taskStatusSaveBtn"><i class="fas fa-save me-2"></i>Save Status</button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
 </div>
 <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/js/bootstrap.bundle.min.js"></script>
 <script>

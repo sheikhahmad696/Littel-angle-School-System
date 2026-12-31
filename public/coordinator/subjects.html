@@ -208,6 +208,7 @@
             <li class="nxl-item"><a class="nxl-link" href="/coordinator/tasks.html"><i class="fas fa-list-check me-2"></i>Task Management</a></li>
             <li class="nxl-item"><a class="nxl-link" href="/coordinator/attendance-task.html"><i class="fas fa-user-check me-2"></i>Attendance Task</a></li>
             <li class="nxl-item"><a class="nxl-link" href="/coordinator/leave-requests.html"><i class="fas fa-calendar-alt me-2"></i>Leave Requests</a></li>
+            <li class="nxl-item"><a class="nxl-link" href="/coordinator/task-history.html"><i class="fas fa-clock-rotate-left me-2"></i>Task History</a></li>
         </ul>
 
         <a href="#" data-logout onclick="logout();return false" class="sidebar-menu-item">
@@ -392,18 +393,14 @@
                                 <span class="form-section-icon"><i class="fas fa-layer-group"></i></span>
                                 <span class="form-section-heading">
                                     <span class="form-section-title">Assignment</span>
-                                    <span class="form-section-subtitle">Which class and teacher this subject belongs to</span>
+                                    <span class="form-section-subtitle">Which class this subject belongs to</span>
                                 </span>
                             </div>
                             <div class="form-section-body">
                                 <div class="row g-3">
-                                    <div class="col-md-6">
+                                    <div class="col-12">
                                         <label class="form-label">Class</label>
                                         <select class="form-select" id="f_class_id" onchange="if (this.value === '__retry') fillAssignmentDropdowns(editingSubjectId);"></select>
-                                    </div>
-                                    <div class="col-md-6">
-                                        <label class="form-label">Teacher</label>
-                                        <select class="form-select" id="f_teacher_id" onchange="if (this.value === '__retry') fillAssignmentDropdowns(editingSubjectId);"></select>
                                     </div>
                                     <div class="col-12">
                                         <label class="form-label">Notes</label>
@@ -457,9 +454,7 @@
 // ==================== SUBJECTS (real API — no demo data) ====================
 let allSubjects = [];
 let allClasses = [];
-let allTeachers = [];
 let classesState = 'idle'; // idle | loading | ready | error
-let teachersState = 'idle';
 let filteredSubjects = [];
 let currentPage = 1;
 const itemsPerPage = 10;
@@ -483,8 +478,7 @@ async function loadSubjects() {
     try {
         var results = await Promise.all([
             apiList('/subjects?limit=100'),
-            fetchClasses().catch(function () { return null; }),
-            fetchTeachers().catch(function () { return null; })
+            fetchClasses().catch(function () { return null; })
         ]);
         allSubjects = results[0] || [];
         fillClassFilter();
@@ -558,11 +552,14 @@ function displaySubjects() {
 }
 
 
-// Class/teacher dropdowns are fetched FRESH every time the modal opens.
+// Class dropdown is fetched FRESH every time the modal opens.
 // The old code read lists loaded once at page load (failures swallowed as
-// []), so a slow/failed fetch showed a permanent "No teachers/classes
+// []), so a slow/failed fetch showed a permanent "No classes
 // yet" even though records exist. Now: loading state while fetching,
 // retry option on failure, "No … yet" ONLY on a successful empty list.
+// No Teacher select here (Sofia, 2026-12-31): teachers are assigned to a
+// subject through Assign Classes to Teacher. teacher_id is not sent, so
+// the backend preserves any existing value on edit.
 async function fetchClasses() {
     classesState = 'loading';
     try {
@@ -571,17 +568,6 @@ async function fetchClasses() {
         return allClasses;
     } catch (e) {
         classesState = 'error';
-        throw e;
-    }
-}
-async function fetchTeachers() {
-    teachersState = 'loading';
-    try {
-        allTeachers = await apiList('/teachers?limit=100');
-        teachersState = 'ready';
-        return allTeachers;
-    } catch (e) {
-        teachersState = 'error';
         throw e;
     }
 }
@@ -599,35 +585,18 @@ function classOptions(selectedId) {
             + (c.grade_level ? ' (' + esc(c.grade_level) + ')' : '') + '</option>';
     }).join('');
 }
-function teacherOptions(selectedId) {
-    if (teachersState === 'loading' || teachersState === 'idle') {
-        return '<option value="" disabled selected>Loading teachers…</option>';
-    }
-    if (teachersState === 'error') {
-        return '<option value="" disabled selected>Could not load teachers</option>'
-            + '<option value="__retry">↻ Tap to retry loading teachers</option>';
-    }
-    if (!allTeachers.length) return '<option value="" disabled selected>No teachers yet — add a teacher first</option>';
-    return '<option value="">— No teacher assigned —</option>' + allTeachers.map(function (t) {
-        return '<option value="' + t.teacher_id + '"' + (String(t.teacher_id) === String(selectedId || '') ? ' selected' : '') + '>' + esc(t.name)
-            + (t.specialization ? ' (' + esc(t.specialization) + ')' : '') + '</option>';
-    }).join('');
-}
 async function fillAssignmentDropdowns(subjectId) {
     var s = subjectId ? allSubjects.find(function (x) { return x.subject_id === subjectId; }) : null;
     var classSel = document.getElementById('f_class_id');
-    var teacherSel = document.getElementById('f_teacher_id');
-    // Keep a selection already made in the other dropdown across a retry.
+    // Keep a selection already made across a retry.
     var keepClass = classSel && classSel.value && classSel.value !== '__retry' ? classSel.value : (s ? s.class_id : '');
-    var keepTeacher = teacherSel && teacherSel.value && teacherSel.value !== '__retry' ? teacherSel.value : (s ? s.teacher_id : '');
     if (classSel) classSel.innerHTML = '<option value="" disabled selected>Loading classes…</option>';
-    if (teacherSel) teacherSel.innerHTML = '<option value="" disabled selected>Loading teachers…</option>';
-    var results = await Promise.allSettled([fetchClasses(), fetchTeachers()]);
-    if (results.some(function (r) { return r.status === 'rejected'; })) {
-        toast('Could not load classes/teachers. Please retry.', true);
+    try {
+        await fetchClasses();
+    } catch (e) {
+        toast('Could not load classes. Please retry.', true);
     }
     if (classSel) classSel.innerHTML = classOptions(keepClass);
-    if (teacherSel) teacherSel.innerHTML = teacherOptions(keepTeacher);
     fillClassFilter();
 }
 
@@ -653,8 +622,7 @@ async function submitSubjectForm(ev) {
         subject_code: document.getElementById('f_subject_code').value.trim(),
         description: document.getElementById('f_description').value.trim(),
         notes: document.getElementById('f_notes').value.trim(),
-        class_id: (function (v) { return v && v !== '__retry' ? v : null; })(document.getElementById('f_class_id').value),
-        teacher_id: (function (v) { return v && v !== '__retry' ? v : null; })(document.getElementById('f_teacher_id').value)
+        class_id: (function (v) { return v && v !== '__retry' ? v : null; })(document.getElementById('f_class_id').value)
     };
     if (!body.subject_name || !body.subject_code) {
         err.textContent = 'Subject name and subject code are required.';
@@ -696,7 +664,7 @@ function viewSubject(id) {
         + detailSection('A', 'fa-book-open', 'Subject Information', 'Subject name, code and description',
             detailItem('Subject Name', s.subject_name) + detailItem('Subject Code', s.subject_code)
             + detailItem('Description', s.description, true))
-        + detailSection('B', 'fa-layer-group', 'Assignment', 'Which class and teacher this subject belongs to',
+        + detailSection('B', 'fa-layer-group', 'Assignment', 'Which class this subject belongs to',
             detailItem('Class', s.class_name ? 'Class ' + s.class_name : null)
             + detailItem('Teacher', s.teacher_name)
             + detailItem('Teacher Specialization', s.teacher_specialization)

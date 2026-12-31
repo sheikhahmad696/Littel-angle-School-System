@@ -210,6 +210,7 @@
             <li class="nxl-item"><a class="nxl-link" href="/coordinator/tasks.html"><i class="fas fa-list-check me-2"></i>Task Management</a></li>
             <li class="nxl-item"><a class="nxl-link" href="/coordinator/attendance-task.html"><i class="fas fa-user-check me-2"></i>Attendance Task</a></li>
             <li class="nxl-item"><a class="nxl-link" href="/coordinator/leave-requests.html"><i class="fas fa-calendar-alt me-2"></i>Leave Requests</a></li>
+            <li class="nxl-item"><a class="nxl-link" href="/coordinator/task-history.html"><i class="fas fa-clock-rotate-left me-2"></i>Task History</a></li>
         </ul>
 
         <a href="#" data-logout onclick="logout();return false" class="sidebar-menu-item">
@@ -422,7 +423,8 @@
                                     </div>
                                     <div class="col-md-12">
                                         <label class="form-label">Subject *</label>
-                                        <select class="form-select" id="f_subject" onchange="if (this.value === '__retry') fillSubjectDropdown('f_subject', '');" required></select>
+                                        <select class="form-select" id="f_subject" onchange="if (this.value === '__retry') fillSubjectDropdown('f_subject', '', document.getElementById('f_class').value);" required></select>
+                                        <div class="form-text">Only subjects created for the selected class are shown.</div>
                                     </div>
                                 </div>
                             </div>
@@ -676,7 +678,7 @@ async function fetchSubjects() {
     catch (e) { subjectsState = 'error'; throw e; }
 }
 
-function dropdownOptions(state, items, selectedId, noun, labelFn) {
+function dropdownOptions(state, items, selectedId, noun, labelFn, emptyLabel) {
     if (state === 'loading' || state === 'idle') {
         return '<option value="" disabled selected>Loading ' + noun + '…</option>';
     }
@@ -712,13 +714,39 @@ async function fillTeacherDropdown(selectId, selectedId) {
         return t.name + (t.specialization ? ' (' + t.specialization + ')' : '');
     });
 }
-async function fillSubjectDropdown(selectId, selectedId) {
+// Subjects for ONE class only (Sofia, 2026-12-31): a subject belongs to
+// the class chosen when it was created (subjects.class_id), so Mont 1
+// lectures list Mont 1 subjects only — never every class's subjects, and
+// never subjects with no class. The one exception is editing a legacy
+// assignment whose subject belongs to another class: that current
+// subject stays selectable (labelled) so opening Edit cannot silently
+// change it; picking a different class clears it.
+function subjectsForClass(classId, selectedId) {
+    var list = allSubjects.filter(function (s) {
+        return classId && String(s.class_id || '') === String(classId);
+    });
+    if (selectedId && !list.some(function (s) { return String(s.subject_id) === String(selectedId); })) {
+        var current = allSubjects.find(function (s) { return String(s.subject_id) === String(selectedId); });
+        if (current) list = list.concat([Object.assign({}, current, { _currentOtherClass: true })]);
+    }
+    return list;
+}
+async function fillSubjectDropdown(selectId, selectedId, classId) {
     var sel = document.getElementById(selectId);
+    if (classId === undefined) {
+        var classSel = document.getElementById('f_class');
+        classId = classSel ? classSel.value : '';
+    }
     sel.innerHTML = '<option value="" disabled selected>Loading subjects…</option>';
     try { await fetchSubjects(); } catch (e) { toast('Could not load subjects. Please retry.', true); }
-    sel.innerHTML = dropdownOptions(subjectsState, allSubjects, selectedId, 'subjects', function (s) {
-        return s.subject_name + (s.subject_code ? ' (' + s.subject_code + ')' : '');
-    });
+    var items = subjectsForClass(classId, selectedId);
+    var emptyLabel = !classId
+        ? 'Select a class first'
+        : 'No subjects for this class yet — create a subject for this class first';
+    sel.innerHTML = dropdownOptions(subjectsState, items, selectedId, 'subjects', function (s) {
+        return s.subject_name + (s.subject_code ? ' (' + s.subject_code + ')' : '')
+            + (s._currentOtherClass ? ' (current assignment)' : '');
+    }, emptyLabel);
 }
 
 // Lecture 2-8 options for the chosen class; taken lectures are disabled
@@ -744,8 +772,9 @@ function fillLectureOptions(classId, selectedLecture) {
     sel.innerHTML = html;
 }
 function onLectureClassChange(sel) {
-    if (sel.value === '__retry') { fillClassDropdown(''); return; }
+    if (sel.value === '__retry') { fillClassDropdown(''); fillSubjectDropdown('f_subject', '', ''); return; }
     fillLectureOptions(sel.value);
+    fillSubjectDropdown('f_subject', '', sel.value);
 }
 
 function openLectureModal(id, presetClassId, presetLecture) {
@@ -759,7 +788,7 @@ function openLectureModal(id, presetClassId, presetLecture) {
     var classId = a ? a.class_id : (presetClassId || '');
     var lectureNo = a ? a.lecture_no : (presetLecture || '');
     fillClassDropdown(classId).then(function () { fillLectureOptions(classId, lectureNo); });
-    fillSubjectDropdown('f_subject', a ? a.subject_id : '');
+    fillSubjectDropdown('f_subject', a ? a.subject_id : '', classId);
     fillTeacherDropdown('f_teacher', a ? a.teacher_id : '');
 }
 

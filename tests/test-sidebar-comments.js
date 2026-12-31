@@ -10,7 +10,7 @@ const path = require('path');
 const ADMIN_PAGES = [
   'academic-year', 'admin-dashboard', 'assign-classes', 'attendance',
   'classes', 'exams', 'fees', 'payroll', 'settings', 'students',
-  'subjects', 'teachers', 'coordinators', 'tasks', 'attendance-task', 'leave-requests',
+  'subjects', 'teachers', 'coordinators', 'tasks', 'attendance-task', 'leave-requests', 'task-history',
 ];
 
 // The only sidebar link labels allowed to be VISIBLE (not commented).
@@ -23,6 +23,8 @@ const ALLOWED_VISIBLE = new Set([
   'Task Management', 'Attendance Task',
   // Leave Requests in Tasks dropdown (Sofia, 2026-12-27) — intentionally visible:
   'Leave Requests',
+  // Task History in Tasks dropdown (Sofia, 2026-12-31) — intentionally visible:
+  'Task History',
   // settings.html only:
   'System Settings', 'Attendance Configuration', 'School Timings',
   'Late Threshold', 'Working Hours',
@@ -81,7 +83,7 @@ for (const page of ADMIN_PAGES) {
 // Management) with the same commented sub-items + visible Tasks dropdown.
 const COORDINATOR_PAGES = [
   'coordinator-dashboard', 'students', 'teachers', 'subjects', 'classes',
-  'assign-classes', 'fees', 'attendance', 'tasks', 'attendance-task', 'leave-requests',
+  'assign-classes', 'fees', 'attendance', 'tasks', 'attendance-task', 'leave-requests', 'task-history',
 ];
 for (const page of COORDINATOR_PAGES) {
   const file = path.join(__dirname, '..', 'public', 'coordinator', page + '.html');
@@ -97,8 +99,11 @@ for (const page of COORDINATOR_PAGES) {
   const badVisible = visible.filter(v => !ALLOWED_VISIBLE.has(v) || v === 'Coordinator Management');
   check('coordinator/' + page + ': no uncommented sub-items visible', badVisible.length === 0,
     'visible: ' + badVisible.join(', '));
+  // Frozen students page keeps its sidebar as Sofia left it (no Task
+  // History link added there); every other page carries the full dropdown.
   check('coordinator/' + page + ': Tasks dropdown visible',
-    visible.includes('Task Management') && visible.includes('Attendance Task'));
+    visible.includes('Task Management') && visible.includes('Attendance Task')
+    && (page === 'students' || visible.includes('Task History')));
   const missing = REQUIRED_COMMENTED.filter(r => !commented.includes(r));
   check('coordinator/' + page + ': commented code kept (not deleted)', missing.length === 0,
     'missing from comments: ' + missing.join(', '));
