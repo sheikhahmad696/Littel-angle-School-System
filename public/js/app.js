@@ -47,19 +47,17 @@ document.addEventListener('click', function (e) {
   if (t) { e.preventDefault(); logout(); }
 });
 
-/* ---------- Loading system (content area / modal bounds) ----------
+/* ---------- Loading system (full page, everywhere) ----------
    Semi-transparent navy overlay (never white) shown while any /api/
    request is in flight: data fetching, create, update and delete. It
-   covers ONLY the main content area — right of the sidebar, below the
-   top header bar — so sidebar and header stay visible; pages without
-   them (login) get a full-screen loader. When a modal is open it
-   instead covers exactly that modal dialog (header/body/footer,
-   matching border-radius), so it never cuts across the modal edge;
-   hides only after ALL in-flight API requests finish
-   AND a short quiet grace period passes with no new request, so
-   pages that load section-by-section with sequential calls keep one
-   continuous loader instead of flickering off/on between calls. The
-   toast after a save then shows on top of the page, not under it.
+   covers the COMPLETE page — entire viewport including sidebar, top
+   header bar and any open modal (Sofia, 2026-12-31) — with the same
+   design: brand line, red/white spinner and action text centered.
+   Hides only after ALL in-flight API requests finish AND a short
+   quiet grace period passes with no new request, so pages that load
+   section-by-section with sequential calls keep one continuous
+   loader instead of flickering off/on between calls. The toast /
+   success popup after a save then shows once the loader has hidden.
    Manual use: showLoader('...') / hideLoader(). */
 (function () {
   if (window.__lasLoaderInstalled) return;
@@ -79,104 +77,6 @@ document.addEventListener('click', function (e) {
   var textStack = [];           // entries: { text, manual }
   var overlay = null, textEl = null;
   var showTimer = null, hideTimer = null, safetyTimer = null, shownAt = 0;
-  var rafId = null, observersReady = false;
-  var requestModal = null;      // modal dialog the current work belongs to
-
-  /* Topmost visible Bootstrap modal dialog, if any. */
-  function topModalDialog() {
-    if (!document.querySelectorAll) return null;
-    var dialogs = document.querySelectorAll('.modal.show .modal-dialog');
-    for (var i = dialogs.length - 1; i >= 0; i--) {
-      var d = dialogs[i];
-      if (d && d.getBoundingClientRect) {
-        var r = d.getBoundingClientRect();
-        if (r.width > 0 && r.height > 0) return { el: d, rect: r };
-      }
-    }
-    return null;
-  }
-  function modalRadius(dialog) {
-    try {
-      var content = dialog.querySelector ? dialog.querySelector('.modal-content') : null;
-      var target = content || dialog;
-      if (typeof window.getComputedStyle === 'function') {
-        var radius = window.getComputedStyle(target).borderRadius;
-        if (radius && radius !== '0px') return radius;
-      }
-    } catch (e) { /* fall through to default */ }
-    return '18px';
-  }
-
-  /* Modal open: cover exactly the modal dialog. Otherwise cover only
-     the main content area: left edge at the sidebar's right edge, top
-     edge at the top header bar's bottom. Measured live from the
-     actual elements (no hardcoded widths), so collapsed sidebar,
-     mobile off-canvas drawer (closed = off-screen = left 0) and pages
-     without sidebar/header (login = full screen) all come out right. */
-  function positionLoader() {
-    if (!overlay) return;
-    var modal = topModalDialog();
-    if (modal) {
-      if (activeCount() > 0) requestModal = modal.el;
-      else if (hideTimer && requestModal && modal.el !== requestModal) {
-        // Work finished and a DIFFERENT modal (e.g. success popup)
-        // opened during the hide grace: don't cover it, hide now.
-        clearTimeout(hideTimer); hideTimer = null;
-        doHide();
-        return;
-      }
-      overlay.style.left = modal.rect.left + 'px';
-      overlay.style.top = modal.rect.top + 'px';
-      overlay.style.width = modal.rect.width + 'px';
-      overlay.style.height = modal.rect.height + 'px';
-      overlay.style.right = 'auto';
-      overlay.style.bottom = 'auto';
-      overlay.style.borderRadius = modalRadius(modal.el);
-      return;
-    }
-    var left = 0, top = 0;
-    var sb = document.querySelector('.admin-sidebar, .teacher-sidebar, .student-sidebar');
-    if (sb && sb.getBoundingClientRect) {
-      var r = sb.getBoundingClientRect();
-      if (r.width > 0 && r.right > 0) left = Math.min(r.right, window.innerWidth || r.right);
-    }
-    var hd = document.querySelector('.main-wrapper .header') || document.querySelector('.header');
-    if (hd && hd.getBoundingClientRect) {
-      var h = hd.getBoundingClientRect();
-      if (h.height > 0 && h.bottom > 0) top = Math.min(h.bottom, window.innerHeight || h.bottom);
-    }
-    overlay.style.left = left + 'px';
-    overlay.style.top = top + 'px';
-    overlay.style.width = 'auto';
-    overlay.style.height = 'auto';
-    overlay.style.right = '0';
-    overlay.style.bottom = '0';
-    overlay.style.borderRadius = '0px';
-  }
-  function isShown() { return !!(overlay && overlay.classList.contains('show')); }
-  function trackPosition() {
-    // Follow sidebar collapse/drawer transitions frame by frame while visible.
-    if (!isShown() || typeof window.requestAnimationFrame !== 'function') { rafId = null; return; }
-    positionLoader();
-    rafId = window.requestAnimationFrame(trackPosition);
-  }
-  function setupPositionWatchers() {
-    if (observersReady) return;
-    observersReady = true;
-    window.addEventListener('resize', function () { if (isShown()) positionLoader(); });
-    window.addEventListener('scroll', function () { if (isShown()) positionLoader(); }, { passive: true, capture: true });
-    if (typeof MutationObserver === 'function') {
-      var mo = new MutationObserver(function () { if (isShown()) positionLoader(); });
-      var sb = document.querySelector('.admin-sidebar, .teacher-sidebar, .student-sidebar');
-      var main = document.querySelector('.main-wrapper');
-      if (sb) mo.observe(sb, { attributes: true, attributeFilter: ['class'] });
-      if (main) mo.observe(main, { attributes: true, attributeFilter: ['class'] });
-      // Modal open/close is a class change somewhere in the body:
-      // watch the subtree so the loader follows the dialog promptly
-      // (the rAF loop while visible also tracks it frame by frame).
-      if (document.body) mo.observe(document.body, { attributes: true, subtree: true, attributeFilter: ['class'] });
-    }
-  }
 
   function ensureOverlay() {
     if (overlay) return overlay;
@@ -185,7 +85,7 @@ document.addEventListener('click', function (e) {
       var style = document.createElement('style');
       style.id = 'las-loader-style';
       style.textContent = [
-        '#las-loader{position:fixed;top:0;left:0;right:0;bottom:0;z-index:99999;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:18px;background:linear-gradient(160deg,rgba(7,13,31,.64) 0%,rgba(15,23,42,.60) 55%,rgba(30,41,59,.58) 100%);-webkit-backdrop-filter:blur(2px);backdrop-filter:blur(2px);opacity:0;pointer-events:none;overflow:hidden;border-radius:0;transition:opacity .25s ease,left .25s ease,top .25s ease,width .25s ease,height .25s ease,border-radius .25s ease;font-family:Inter,system-ui,sans-serif;text-align:center;padding:24px;box-sizing:border-box}',
+        '#las-loader{position:fixed;top:0;left:0;right:0;bottom:0;z-index:99999;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:18px;background:linear-gradient(160deg,rgba(7,13,31,.64) 0%,rgba(15,23,42,.60) 55%,rgba(30,41,59,.58) 100%);-webkit-backdrop-filter:blur(2px);backdrop-filter:blur(2px);opacity:0;pointer-events:none;overflow:hidden;border-radius:0;transition:opacity .25s ease;font-family:Inter,system-ui,sans-serif;text-align:center;padding:24px;box-sizing:border-box}',
         '#las-loader.show{opacity:1;pointer-events:all}',
         '#las-loader .las-loader-brand{color:#fff;font-family:"Plus Jakarta Sans",Inter,sans-serif;font-weight:800;font-size:15px;letter-spacing:.14em;text-transform:uppercase;opacity:.95;max-width:100%;text-shadow:0 1px 8px rgba(2,6,23,.65)}',
         '#las-loader .las-loader-brand span{color:#ff4d55}',
@@ -206,8 +106,6 @@ document.addEventListener('click', function (e) {
       '<div class="las-loader-text">Loading data...</div>';
     document.body.appendChild(overlay);
     textEl = overlay.querySelector('.las-loader-text');
-    setupPositionWatchers();
-    positionLoader();
     return overlay;
   }
   function currentText() { return textStack.length ? textStack[textStack.length - 1].text : 'Loading data...'; }
@@ -215,18 +113,13 @@ document.addEventListener('click', function (e) {
     var el = ensureOverlay();
     if (!el) { document.addEventListener('DOMContentLoaded', render, { once: true }); return; }
     if (textEl) textEl.textContent = currentText();
-    positionLoader();
     el.classList.add('show');
     el.setAttribute('aria-hidden', 'false');
     if (!shownAt) shownAt = Date.now();
-    if (rafId === null) trackPosition();
   }
   function doHide() {
     shownAt = 0;
-    requestModal = null;
     if (safetyTimer) { clearTimeout(safetyTimer); safetyTimer = null; }
-    if (rafId !== null && typeof window.cancelAnimationFrame === 'function') window.cancelAnimationFrame(rafId);
-    rafId = null;
     if (overlay) { overlay.classList.remove('show'); overlay.setAttribute('aria-hidden', 'true'); }
   }
   function scheduleShow() {

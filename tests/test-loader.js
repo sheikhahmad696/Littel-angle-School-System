@@ -17,21 +17,13 @@ check('semi-transparent navy rgba background, not white', app.includes('rgba(7,1
 check('css mirror semi-transparent navy', css.includes('#las-loader') && css.includes('rgba(15,23,42,.60)'));
 check('backdrop blur', app.includes('backdrop-filter:blur(2px)') && css.includes('backdrop-filter:blur(2px)'));
 check('text shadow readability', app.includes('text-shadow'));
-check('fixed, JS sets left/top (no loader inset 0)', app.includes('#las-loader{position:fixed;top:0;left:0;right:0;bottom:0') && css.includes('#las-loader{position:fixed;top:0;left:0;right:0;bottom:0') && !app.includes('#las-loader{position:fixed;inset:0'));
-check('measures sidebar rect', app.includes("'.admin-sidebar, .teacher-sidebar, .student-sidebar'") && app.includes('getBoundingClientRect'));
-check('measures header rect', app.includes("'.main-wrapper .header'"));
-check('position sets left/top px', app.includes("overlay.style.left = left + 'px'") && app.includes("overlay.style.top = top + 'px'"));
-check('resize recompute', app.includes("addEventListener('resize'"));
-check('scroll recompute', app.includes("addEventListener('scroll'"));
-check('MutationObserver class watch', app.includes('MutationObserver') && app.includes("attributeFilter: ['class']"));
-check('rAF tracks transitions while visible', app.includes('requestAnimationFrame(trackPosition)'));
-check('modal dialog selector topmost', app.includes("querySelectorAll('.modal.show .modal-dialog')"));
-check('modal bounds width/height set', app.includes("overlay.style.width = modal.rect.width + 'px'") && app.includes("overlay.style.height = modal.rect.height + 'px'"));
-check('modal radius from computed style', app.includes('getComputedStyle') && app.includes("querySelector('.modal-content')") && app.includes('overlay.style.borderRadius = modalRadius(modal.el)'));
-check('no-modal resets width/height/radius', app.includes("overlay.style.width = 'auto'") && app.includes("overlay.style.borderRadius = '0px'"));
-check('bounds transition smooth', app.includes('left .25s ease,top .25s ease,width .25s ease,height .25s ease,border-radius .25s ease') && css.includes('width .25s ease'));
-check('different modal in grace hides promptly', app.includes('modal.el !== requestModal'));
-check('modal class subtree observer', app.includes('subtree: true'));
+check('full viewport fixed 0/0/0/0', app.includes('#las-loader{position:fixed;top:0;left:0;right:0;bottom:0') && css.includes('#las-loader{position:fixed;top:0;left:0;right:0;bottom:0'));
+check('no content-area measuring (sidebar/header rect gone)', !app.includes("'.admin-sidebar, .teacher-sidebar, .student-sidebar'") && !app.includes("'.main-wrapper .header'") && !app.includes('positionLoader'));
+check('no modal-bounds sizing', !app.includes("querySelectorAll('.modal.show .modal-dialog')") && !app.includes('modalRadius') && !app.includes('requestModal'));
+check('no inline bounds set by JS', !app.includes('overlay.style.left') && !app.includes('overlay.style.top') && !app.includes('overlay.style.width') && !app.includes('overlay.style.borderRadius'));
+check('opacity-only transition', app.includes('transition:opacity .25s ease;') && css.includes('transition:opacity .25s ease;') && !app.includes('width .25s ease') && !css.includes('width .25s ease'));
+check('centered spinner/text', app.includes('align-items:center;justify-content:center'));
+check('hidden state does not block clicks', app.includes('opacity:0;pointer-events:none') && app.includes('#las-loader.show{opacity:1;pointer-events:all}'));
 check('above modals z-index', app.includes('z-index:99999'));
 check('spinner ring red/white', app.includes('border-top-color:#e31b23') && app.includes('las-loader-spin'));
 check('brand text', app.includes('The Little Angel'));
@@ -146,17 +138,14 @@ async function behaviour() {
   await sleep(200);
   check('shown during GET', !!(byId['las-loader'] && byId['las-loader'].classList.contains('show')));
   check('GET text', byId['las-loader']._textEl.textContent === 'Loading data...');
-  check('loader left = sidebar right (300px)', byId['las-loader'].style.left === '300px');
-  check('loader top = header bottom (90px)', byId['las-loader'].style.top === '90px');
-  check('loader right/bottom pinned', byId['las-loader'].style.right === '0' && byId['las-loader'].style.bottom === '0');
-  // Sidebar collapses to 90px + resize: loader follows
+  check('full page: no inline bounds (CSS 0/0/0/0 covers sidebar+header)', byId['las-loader'].style.left === undefined && byId['las-loader'].style.top === undefined && byId['las-loader'].style.width === undefined);
+  // Sidebar collapse / resize / mobile drawer: loader stays full page
   sidebarRect = { width: 90, right: 90, left: 0, height: 900, top: 0, bottom: 900 };
   (windowHandlers.resize || []).forEach((fn) => fn());
-  check('resize/collapse recompute left 90px', byId['las-loader'].style.left === '90px');
-  // Mobile drawer closed (off-canvas, right edge at 0): full width below header
+  check('collapse/resize: still full page, still shown', byId['las-loader'].classList.contains('show') && byId['las-loader'].style.left === undefined);
   sidebarRect = { width: 300, right: 0, left: -300, height: 900, top: 0, bottom: 900 };
   (windowHandlers.resize || []).forEach((fn) => fn());
-  check('mobile drawer closed left 0', byId['las-loader'].style.left === '0px' && byId['las-loader'].style.top === '90px');
+  check('mobile drawer closed: still full page', byId['las-loader'].classList.contains('show') && byId['las-loader'].style.top === undefined);
   sidebarRect = { width: 300, right: 300, left: 0, height: 900, top: 0, bottom: 900 };
   await p1;
   await sleep(700); // > 550ms hide grace
@@ -241,56 +230,47 @@ async function behaviour() {
   windowStub.showLoader('Please wait...');
   await sleep(200);
   check('manual show', byId['las-loader'].classList.contains('show') && byId['las-loader']._textEl.textContent === 'Please wait...');
-  check('login fallback full screen 0/0', byId['las-loader'].style.left === '0px' && byId['las-loader'].style.top === '0px');
+  check('login full screen same as everywhere', byId['las-loader'].style.left === undefined && byId['las-loader'].style.top === undefined);
   hasLayout = true;
   windowStub.hideLoader();
   await sleep(700); // > 550ms hide grace
   check('manual hide', !byId['las-loader'].classList.contains('show'));
 
-  // Modal open: loader = exact dialog rect + computed radius.
-  // Modal opens while loader active (content -> modal), closes while
-  // request finishing (modal -> content), success popup (different
-  // modal) during grace hides promptly instead of being covered.
+  // Modal open: loader covers COMPLETE page over the modal too
+  // (z-index 99999 above Bootstrap modal/backdrop), same full-page
+  // bounds before/during/after; success popup shows once the hide
+  // grace ends and the loader lifts.
   const dialog1 = makeDialog({ left: 270, top: 60, width: 960, height: 780, right: 1230, bottom: 840 }, '18px');
   const dialog2 = makeDialog({ left: 550, top: 300, width: 400, height: 260, right: 950, bottom: 560 }, '16px');
   fetchDelay = 900;
   const pModal = windowStub.fetch('/api/teachers'); // dropdown fetch, no modal yet
   await sleep(200);
-  check('modal seq: content bounds before modal', byId['las-loader'].style.left === '300px' && byId['las-loader'].style.top === '90px');
+  check('modal seq: full page before modal', byId['las-loader'].classList.contains('show') && byId['las-loader'].style.left === undefined);
   modalDialogs = [dialog1];       // modal opens while loader active
-  await sleep(60);                // rAF recompute
-  check('modal bounds left/top', byId['las-loader'].style.left === '270px' && byId['las-loader'].style.top === '60px');
-  check('modal bounds width/height', byId['las-loader'].style.width === '960px' && byId['las-loader'].style.height === '780px');
-  check('modal bounds right/bottom auto', byId['las-loader'].style.right === 'auto' && byId['las-loader'].style.bottom === 'auto');
-  check('modal radius matched', byId['las-loader'].style.borderRadius === '18px');
-  check('modal loader still shown', byId['las-loader'].classList.contains('show'));
-  // Stacked modal: topmost dialog wins
-  modalDialogs = [dialog1, dialog2];
   await sleep(60);
-  check('stacked modal topmost bounds', byId['las-loader'].style.left === '550px' && byId['las-loader'].style.width === '400px' && byId['las-loader'].style.borderRadius === '16px');
-  modalDialogs = [dialog1];
+  check('modal open: loader still full page over modal', byId['las-loader'].classList.contains('show') && byId['las-loader'].style.width === undefined && byId['las-loader'].style.borderRadius === undefined);
+  modalDialogs = [dialog1, dialog2]; // stacked modal
   await sleep(60);
-  // Modal closes while request still finishing: back to content area
+  check('stacked modal: still full page', byId['las-loader'].classList.contains('show') && byId['las-loader'].style.left === undefined);
   modalDialogs = [];
   await sleep(60);
-  check('modal close returns to content bounds', byId['las-loader'].style.left === '300px' && byId['las-loader'].style.top === '90px' && byId['las-loader'].style.right === '0' && byId['las-loader'].style.width === 'auto' && byId['las-loader'].style.borderRadius === '0px');
-  check('modal close no flicker hide', byId['las-loader'].classList.contains('show'));
+  check('modal close: no flicker hide, still full page', byId['las-loader'].classList.contains('show') && byId['las-loader'].style.top === undefined);
   await pModal;
   await sleep(700);
   check('modal seq hidden after finish', !byId['las-loader'].classList.contains('show'));
 
-  // Save inside modal, then success popup (different modal) opens
-  // during hide grace: loader hides promptly, popup not covered.
+  // Save inside modal, then success popup opens during hide grace:
+  // loader lifts after the grace, popup then fully visible/clickable.
   modalDialogs = [dialog1];
   fetchDelay = 300;
   const pSave = windowStub.fetch('/api/lecture-assignments', { method: 'POST' });
   await sleep(200);
-  check('save: Creating text in modal bounds', byId['las-loader']._textEl.textContent === 'Creating...' && byId['las-loader'].style.width === '960px');
-  await pSave;                    // count 0, grace starts, still over dialog1
-  check('save: grace still over form modal', byId['las-loader'].classList.contains('show'));
+  check('save: Creating text, full page over modal', byId['las-loader']._textEl.textContent === 'Creating...' && byId['las-loader'].style.width === undefined);
+  await pSave;                    // count 0, grace starts
+  check('save: grace keeps one continuous loader', byId['las-loader'].classList.contains('show'));
   modalDialogs = [dialog2];       // form closes, success popup opens
-  await sleep(60);                // rAF sees different modal
-  check('success popup not covered (prompt hide)', !byId['las-loader'].classList.contains('show'));
+  await sleep(700);               // grace ends
+  check('success popup uncovered after grace (loader hidden, no block)', !byId['las-loader'].classList.contains('show'));
   modalDialogs = [];
 }
 
