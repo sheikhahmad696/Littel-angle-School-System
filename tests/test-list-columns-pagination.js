@@ -21,9 +21,9 @@ for (const [file, cols] of [
   const html = read(file);
   ok(!html.includes('<th>Applied</th>'), file + ' has no Applied header');
   const thead = html.match(/<thead><tr>(.*?)<\/tr><\/thead>/s);
-  ok(!!thead && (thead[1].match(/<th>/g) || []).length === cols,
+  ok(!!thead && (thead[1].match(/<th[ >]/g) || []).length === cols,
     file + ' header has ' + cols + ' columns matching rows');
-  ok(thead && thead[1].includes('<th>Dates</th>') && thead[1].includes('<th>Actions</th>'),
+  ok(thead && thead[1].includes('<th>Dates</th>') && thead[1].includes('>Actions</th>'),
     file + ' keeps Dates + Actions columns');
 }
 
@@ -89,6 +89,41 @@ ok(paginateItems(rows, 99, 10).page === 3, 'page clamps to last page');
 ok(paginateItems([], 5, 10).page === 1 && paginateItems([], 5, 10).items.length === 0,
   'empty list stays page 1 with no rows');
 ok(clampListPage(0, 25, 10) === 1, 'page clamps to first page');
+
+// ---- 4) Leave Actions: one neat nowrap row, right-aligned, equal buttons ----
+const portalCss = read('public/css/portal-design.css');
+ok(portalCss.includes('.leave-actions { display: flex;') &&
+   portalCss.includes('flex-wrap: nowrap; justify-content: flex-end; width: max-content; margin-left: auto;'),
+  'leave actions one nowrap right-aligned row (Reject never wraps below)');
+ok(portalCss.includes('.leave-actions-cell { text-align: right; vertical-align: middle; white-space: nowrap; width: 1%; }'),
+  'actions cell right-aligned, column sized to buttons');
+ok(portalCss.includes('.leave-action-approve, .leave-action-reject, .leave-action-cancel { min-width: 104px; }'),
+  'Approve/Reject/Cancel equal width, same 38px height');
+ok(leaveJs.includes('<td class="leave-actions-cell">'), 'leave rows use actions cell class');
+for (const file of ['public/admin/leave-requests.html',
+                    'public/coordinator/leave-requests.html',
+                    'public/teacher/leave.html']) {
+  ok(read(file).includes('<th class="leave-actions-head">Actions</th>'),
+    file + ' Actions header right-aligned over buttons');
+}
+
+// ---- 5) Fees: no Voucher No column in list (challan keeps its number) ----
+for (const file of ['public/admin/fees.html', 'public/coordinator/fees.html']) {
+  const html = read(file);
+  ok(!html.includes('<th>Voucher No</th>'), file + ' no Voucher No header');
+  ok(!html.includes('badge bg-info'), file + ' no voucher-number badge cell');
+  ok(!html.includes("'Voucher No'"), file + ' export has no Voucher No column');
+  ok(html.includes('placeholder="Search by student name or ID..."'),
+    file + ' search placeholder has no challan no');
+  ok(!html.includes('colspan="9"') && html.includes('colspan="8"') &&
+     html.includes('setTableLoading(tb, 8,'), file + ' table colspan is 8');
+  const thead = html.match(/<thead>\s*<tr>(.*?)<\/tr>/s);
+  ok(!!thead && (thead[1].match(/<th>/g) || []).length === 8,
+    file + ' header has 8 columns');
+}
+ok(read('public/student/challan.html').includes('challan_no'),
+  'printable challan still shows its voucher number');
+
 
 console.log(`test-list-columns-pagination: ${passed} passed, ${failed} failed`);
 process.exit(failed ? 1 : 0);

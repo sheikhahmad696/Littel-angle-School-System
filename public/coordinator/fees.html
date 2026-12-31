@@ -383,7 +383,7 @@
                     <label class="form-label fw600 mb-2">Search Student</label>
                     <div class="input-group">
                         <span class="input-group-text"><i class="fas fa-search text-muted"></i></span>
-                        <input type="text" class="form-control" id="searchBox" placeholder="Search by student name, ID or challan no..." onkeyup="applyFeeFilters()">
+                        <input type="text" class="form-control" id="searchBox" placeholder="Search by student name or ID..." onkeyup="applyFeeFilters()">
                     </div>
                 </div>
             </div>
@@ -396,7 +396,6 @@
                     <thead>
                         <tr>
                             <th>Student</th>
-                            <th>Voucher No</th>
                             <th>Month</th>
                             <th>Tuition</th>
                             <th>Arrears</th>
@@ -406,7 +405,7 @@
                             <th>Actions</th>
                         </tr>
                     </thead>
-                    <tbody id="feesTableBody"><tr><td colspan="9" class="text-center text-muted py-4"><span class="spinner-border spinner-border-sm me-2" role="status" aria-hidden="true"></span>Loading&hellip;</td></tr></tbody>
+                    <tbody id="feesTableBody"><tr><td colspan="8" class="text-center text-muted py-4"><span class="spinner-border spinner-border-sm me-2" role="status" aria-hidden="true"></span>Loading&hellip;</td></tr></tbody>
                 </table>
             </div>
         </div>
@@ -660,12 +659,12 @@ async function loadFeeStats() {
 
 async function loadFees() {
   var tb = document.getElementById('feesTableBody');
-  setTableLoading(tb, 9, 'Loading fee vouchers…');
+  setTableLoading(tb, 8, 'Loading fee vouchers…');
   try {
     allFees = await apiList('/fees?limit=100');
   } catch (e) {
     allFees = [];
-    tb.innerHTML = '<tr><td colspan="9" class="text-center text-muted py-4">Could not load fee vouchers. '
+    tb.innerHTML = '<tr><td colspan="8" class="text-center text-muted py-4">Could not load fee vouchers. '
       + '<a href="#" onclick="loadFees();return false;">Tap to retry</a></td></tr>';
     document.getElementById('showingInfo').textContent = 'Showing 0 entries';
     document.getElementById('pagination').innerHTML = '';
@@ -684,7 +683,7 @@ function applyFeeFilters() {
     if (status && f.status !== status) return false;
     if (cls && (f.class_name || f.student_class) !== cls) return false;
     if (q) {
-      var hay = ((f.student_name || '') + ' ' + (f.student_id || '') + ' ' + (f.challan_no || '')).toLowerCase();
+      var hay = ((f.student_name || '') + ' ' + (f.student_id || '')).toLowerCase();
       if (hay.indexOf(q) === -1) return false;
     }
     return true;
@@ -696,7 +695,7 @@ function applyFeeFilters() {
 function renderFees() {
   var tb = document.getElementById('feesTableBody');
   if (!filteredFees.length) {
-    tb.innerHTML = '<tr><td colspan="9" class="text-center text-muted py-4">'
+    tb.innerHTML = '<tr><td colspan="8" class="text-center text-muted py-4">'
       + (allFees.length ? 'No fee vouchers match the current filters.'
         : 'No fee vouchers yet — click Add New to create your first voucher.')
       + '</td></tr>';
@@ -711,7 +710,6 @@ function renderFees() {
         + '<button type="button" class="btn btn-sm btn-outline-danger" title="Delete voucher" onclick="deleteFee(' + f.fee_id + ')"><i class="fas fa-trash"></i></button>'
         + '</span>';
       return '<tr><td>' + feeStudentCell(f) + '</td>'
-        + '<td><span class="badge bg-info">' + esc(f.challan_no || f.voucher_no || ('#' + f.fee_id)) + '</span></td>'
         + '<td style="white-space:nowrap;">' + esc(f.month || '') + ' ' + esc(f.year || '') + '</td>'
         + '<td style="white-space:nowrap;">' + money(f.tuition_fee || f.amount || 0) + '</td>'
         + '<td style="white-space:nowrap;">' + money(f.arrears || 0) + '</td>'
@@ -757,7 +755,7 @@ window.payFee = async function (id, amount) {
 };
 window.deleteFee = async function (id) {
   var f = allFees.filter(function (x) { return x.fee_id === id; })[0];
-  var label = f ? ('voucher ' + (f.challan_no || '#' + id) + ' for ' + (f.student_name || f.student_id)) : 'this voucher';
+  var label = f ? ('the voucher for ' + (f.student_name || f.student_id)) : 'this voucher';
   if (!(await showConfirmModal('Delete fee voucher', 'Delete ' + label + '? This cannot be undone.'))) return;
   try {
     await api('/fees/' + id, { method: 'DELETE' });
@@ -769,9 +767,9 @@ window.deleteFee = async function (id) {
 function exportFees() {
   if (!filteredFees.length) { toast('No fee vouchers to export.', true); return; }
   downloadCSV('fee-vouchers.csv',
-    ['Voucher No', 'Student', 'Student ID', 'Class', 'Month', 'Year', 'Tuition', 'Arrears', 'Total', 'Due Date', 'Status'],
+    ['Student', 'Student ID', 'Class', 'Month', 'Year', 'Tuition', 'Arrears', 'Total', 'Due Date', 'Status'],
     filteredFees.map(function (f) {
-      return [f.challan_no || f.voucher_no || '', f.student_name || '', f.student_id || '',
+      return [f.student_name || '', f.student_id || '',
         f.class_name || f.student_class || '', f.month || '', f.year || '',
         Number(f.tuition_fee || f.amount || 0), Number(f.arrears || 0),
         Number(f.total_amount || f.amount || 0),

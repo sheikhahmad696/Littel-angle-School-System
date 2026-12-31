@@ -1083,7 +1083,10 @@ body.dark-mode .leave-detail-box, body.dark-mode .leave-timeline {
 }
 
 /* Leave actions: uniform professional buttons (list + modal footers, all portals) */
-.leave-actions { display: inline-flex; align-items: center; gap: 8px; flex-wrap: wrap; justify-content: flex-end; }
+.leave-actions { display: flex; align-items: center; gap: 8px; flex-wrap: nowrap; justify-content: flex-end; width: max-content; margin-left: auto; }
+.leave-actions-head { text-align: right !important; white-space: nowrap; }
+.leave-actions-cell { text-align: right; vertical-align: middle; white-space: nowrap; width: 1%; }
+.leave-action-approve, .leave-action-reject, .leave-action-cancel { min-width: 104px; }
 .leave-action-btn {
   display: inline-flex; align-items: center; justify-content: center; gap: 7px;
   height: 38px; min-height: 38px; padding: 0 16px; border-radius: 12px; border: 1px solid transparent;
@@ -1119,6 +1122,7 @@ body.dark-mode .leave-modal-footer .leave-action-close { background: rgba(255,25
 body.dark-mode .leave-decision-summary { background: rgba(255,255,255,.04); border-color: rgba(255,255,255,.1); color: #e2e8f0 !important; }
 @media (max-width: 640px) {
   .leave-actions { gap: 6px; }
+  .leave-action-approve, .leave-action-reject, .leave-action-cancel { min-width: 88px; }
   .leave-action-btn { height: 36px; min-height: 36px; padding: 0 12px; border-radius: 11px; font-size: 12px; }
   .leave-action-view { width: 36px; padding: 0; }
   .leave-modal-footer { padding: 14px 16px; }

@@ -139,7 +139,7 @@
           + teacherCell
           + '<td>' + esc(rangeText(l)) + '<br><span class="las-entity-sub">' + esc(l.days || 1) + ' day' + ((l.days || 1) > 1 ? 's' : '') + '</span></td>'
           + '<td>' + statusPill(l) + note + '</td>'
-          + '<td class="text-nowrap">' + actions(l) + '</td></tr>';
+          + '<td class="leave-actions-cell">' + actions(l) + '</td></tr>';
       }).join('');
     }
     var info = document.getElementById('leaveShowingInfo');
