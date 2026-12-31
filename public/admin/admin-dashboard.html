@@ -472,7 +472,7 @@ body.dark-mode .dashboard-chart-header i {
                         <h5 class="mb-0 text-white">Upcoming Events</h5></div>
                         <button type="button" class="btn btn-light btn-sm" onclick="openCreateEvent()"><i class="fas fa-plus me-1"></i>Create Event</button>
                     </div>
-                    <div class="card-body" id="eventsList"><p class="text-muted py-3 mb-0">No upcoming events yet — create one with the Create Event button.</p></div>
+                    <div class="card-body" id="eventsList"><p class="text-muted py-3 mb-0">No upcoming events yet create one with the Create Event button.</p></div>
                     </div>
                 </div>
             </div>
@@ -569,9 +569,9 @@ body.dark-mode .dashboard-chart-header i {
     <div class="footer">
         <p class="mb-0">© 2026 The Little Angel School System</p>
         <div class="d-flex gap-4">
-            <a href="/school/index.html">Help</a>
-            <a href="/school/index.html">Terms</a>
-            <a href="/school/index.html">Privacy</a>
+            <a href="">Help</a>
+            <a href="">Terms</a>
+            <a href="">Privacy</a>
         </div>
     </div>
 
@@ -735,11 +735,8 @@ document.getElementById('profileUpload')?.addEventListener('change', function(e)
 });
 
 // ==================== EVENTS + MONTH-GRID CALENDAR ====================
-// Google-Calendar-style month grid in our red/pink design. All events are
-// real rows from /api/events (date-range query for the visible grid,
-// upcoming query for the side list) — no demo events.
-var allEvents = [];       // events overlapping the visible month grid
-var upcomingEvents = [];  // events from today onwards (side list)
+var allEvents = [];
+var upcomingEvents = [];
 var _today0 = new Date();
 var calMonth = _today0.getMonth();
 var calYear = _today0.getFullYear();
@@ -843,7 +840,7 @@ function renderUpcoming() {
     var today = localDateStr(new Date());
     var upcoming = sortEvents(upcomingEvents.filter(function (ev) { return eventEndStr(ev) >= today; })).slice(0, 8);
     if (!upcoming.length) {
-        listEl.innerHTML = '<p class="text-muted py-3 mb-0">No upcoming events yet — create one with the Create Event button, or click any date on the calendar.</p>';
+        listEl.innerHTML = '<p class="text-muted py-3 mb-0">No upcoming events yet create one with the Create Event button.</p>';
         return;
     }
     listEl.innerHTML = upcoming.map(function (ev) {
@@ -866,7 +863,7 @@ function updateTodayBox() {
     var todays = eventsOn(localDateStr(new Date()));
     countEl.textContent = String(todays.length);
     textEl.textContent = todays.length
-        ? (todays.length === 1 ? '1 event today: ' + todays[0].title : todays.length + ' events today — first: ' + todays[0].title)
+        ? (todays.length === 1 ? '1 event today: ' + todays[0].title : todays.length + ' events today first: ' + todays[0].title)
         : 'No events today';
 }
 
@@ -1015,11 +1012,7 @@ document.addEventListener('DOMContentLoaded', function() {
         document.body.classList.add('dark-mode');
         document.querySelector('.dark-toggle i').className = 'fas fa-sun';
     }
-
     renderCalendar();
-
-    // Charts — real aggregates from /api/reports/charts (empty state
-    // inside the card when there is no data yet, never made-up figures).
     loadDashboardCharts();
 });
 
@@ -1036,7 +1029,7 @@ async function loadDashboardCharts() {
         plotOptions: { bar: { borderRadius: 8, columnWidth: '60%' } },
         dataLabels: { enabled: false },
         tooltip: { y: { formatter: chartPKR } }
-    }, 'No fee collection yet — this chart will appear when vouchers are paid.');
+    }, 'No fee collection yet this chart will appear when vouchers are paid.');
     renderChart('#attendanceChart', {
         chart: { type: 'line', height: 250 },
         series: [{ name: 'Attendance %', data: d ? d.attendance_monthly_percent : [] }],
@@ -1046,7 +1039,7 @@ async function loadDashboardCharts() {
         stroke: { curve: 'smooth', width: 3 },
         markers: { size: 5, hover: { size: 7 } },
         tooltip: { y: { formatter: chartPercent } }
-    }, 'No attendance recorded yet — this chart will appear when attendance is marked.');
+    }, 'No attendance recorded yet this chart will appear when attendance is marked.');
     renderChart('#studentChart', {
         chart: { type: 'area', height: 250 },
         series: [{ name: 'Students', data: d ? d.student_growth : [] }],
@@ -1056,7 +1049,7 @@ async function loadDashboardCharts() {
         fill: { type: 'gradient', gradient: { shadeIntensity: 1, opacityFrom: 0.7, opacityTo: 0.3, stops: [0, 90, 100] } },
         dataLabels: { enabled: false },
         tooltip: { y: { formatter: function (v) { return Math.round(v) + ' student(s)'; } } }
-    }, 'No students yet — growth will appear when students are added.');
+    }, 'No students yet growth will appear when students are added.');
 }
 
 
@@ -1099,7 +1092,7 @@ window.onload = function () {
   var tb = document.querySelector('tbody');
   try {
     var recent = await apiList('/students/recent?limit=5');
-    if (!recent.length) { emptyRow(tb, 4, 'No students yet — add your first student and it will appear here.'); }
+    if (!recent.length) { emptyRow(tb, 4, 'No students yet add your first student and it will appear here.'); }
     else {
       tb.innerHTML = recent.map(function(s){
         return '<tr><td>'+esc(s.created_at ? new Date(s.created_at).toLocaleDateString() : '—')+'</td><td>New student: '+esc(s.name)+' ('+esc(s.class)+')</td><td>Admin</td><td><span class="badge-success">Completed</span></td></tr>';
@@ -1117,10 +1110,10 @@ window.onload = function () {
       return '<div class="d-flex justify-content-between align-items-center py-2 border-bottom"><span><strong>'
         + esc(x.exam_name) + '</strong> <span class="text-muted">' + esc(x.subject_name || '') + ' · ' + esc(x.class_name || '') + '</span></span>'
         + '<span class="badge bg-danger">' + fmtDate(x.exam_date) + '</span></div>';
-    }).join('') : '<p class="text-muted py-3 mb-0">No upcoming exams yet — exams will appear here when they are scheduled.</p>';
+    }).join('') : '<p class="text-muted py-3 mb-0">No upcoming exams yet exams will appear here when they are scheduled.</p>';
   } catch (e) {
     var exEl2 = document.getElementById('upcomingExamsList');
-    if (exEl2) exEl2.innerHTML = '<p class="text-muted py-3 mb-0">No upcoming exams yet — exams will appear here when they are scheduled.</p>';
+    if (exEl2) exEl2.innerHTML = '<p class="text-muted py-3 mb-0">No upcoming exams yet exams will appear here when they are scheduled.</p>';
   }
 })();
 

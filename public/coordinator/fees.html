@@ -532,10 +532,11 @@
 
     <!-- Footer -->
     <div class="footer">
-        <p class="mb-0">© 2026 The Little Angel School System | Fee Management</p>
+        <p class="mb-0">© 2026 The Little Angel School System</p>
         <div class="d-flex gap-4">
-            <a href="/school/index.html">Help</a>
-            <a href="/coordinator/attendance.html">Reports</a>
+            <a href="">Help</a>
+            <a href="">Terms</a>
+            <a href="">Privacy</a>
         </div>
     </div>
 
@@ -933,7 +934,7 @@ async function loadFeeCharts() {
     plotOptions: { bar: { borderRadius: 8, columnWidth: '60%' } },
     dataLabels: { enabled: false },
     tooltip: { y: { formatter: chartPKR } },
-  }, 'No fee collection yet — this chart will appear when vouchers are paid.');
+  }, 'No fee collection yet this chart will appear when vouchers are paid.');
   var st = d ? d.fee_status : null;
   renderChart('#statusChart', {
     chart: { type: 'pie', height: 300 },

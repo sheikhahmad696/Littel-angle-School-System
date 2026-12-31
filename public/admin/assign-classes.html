@@ -394,7 +394,14 @@
                 </nav>
             </div>
         </div>
-
+    </div>
+        <div class="footer">
+        <p class="mb-0">© 2026 The Little Angel School System</p>
+        <div class="d-flex gap-4">
+            <a href="">Help</a>
+            <a href="">Terms</a>
+            <a href="">Privacy</a>
+        </div>
     </div>
 
     <!-- Add / Edit Lecture Assignment Modal -->
@@ -415,7 +422,7 @@
                                 <span class="form-section-icon"><i class="fas fa-clock"></i></span>
                                 <span class="form-section-heading">
                                     <span class="form-section-title">Lecture Assignment</span>
-                                    <span class="form-section-subtitle">Class, lecture number and subject — Lecture 1 belongs to the Class Incharge</span>
+                                    <span class="form-section-subtitle">Class, lecture number and subject Lecture 1 belongs to the Class Incharge</span>
                                 </span>
                             </div>
                             <div class="form-section-body">
@@ -491,13 +498,12 @@
 <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/js/bootstrap.bundle.min.js"></script>
 <script>
 // ==================== ASSIGN CLASSES TO TEACHERS — LECTURE SYSTEM ====================
-// 8 lectures per class. Lecture 1 always belongs to the Class Incharge,
-// so assignments cover Lectures 2-8 only (enforced again on the server).
+
 let allAssignments = [];
 let allClasses = [];
 let allTeachers = [];
 let allSubjects = [];
-let classesState = 'idle';   // idle | loading | ready | error
+let classesState = 'idle';
 let teachersState = 'idle';
 let subjectsState = 'idle';
 let filteredAssignments = [];
@@ -614,11 +620,11 @@ function renderSchedule(classId) {
             slots += '<div class="lecture-slot lecture-slot-empty" onclick="openLectureModal(null, '
                 + cls.class_id + ', ' + n + ')" title="Assign Lecture ' + n + '">'
                 + '<span class="lecture-slot-no">Lecture ' + n + '</span>'
-                + '<span class="lecture-assign"><i class="fas fa-plus-circle me-1"></i>Empty — Assign</span></div>';
+                + '<span class="lecture-assign"><i class="fas fa-plus-circle me-1"></i>Empty Assign</span></div>';
         }
     }
     box.innerHTML = '<div class="lecture-schedule fadeInUp"><h6>Class ' + esc(cls.class_name)
-        + ' — Lecture Schedule</h6><div class="text-muted small">8 lectures a day. Lecture 1 is always the '
+        + 'Lecture Schedule</h6><div class="text-muted small">8 lectures a day. Lecture 1 is always the '
         + 'Class Incharge; click an empty slot to assign Lectures 2&ndash;8.</div>'
         + '<div class="lecture-grid">' + slots + '</div></div>';
 }
@@ -632,7 +638,7 @@ function displayAssignments() {
     if (!filteredAssignments.length) {
         tbody.innerHTML = '<tr><td colspan="5" class="text-center text-muted py-4">'
             + (allAssignments.length ? 'No lecture assignments match the current filters.'
-                : 'No lectures assigned yet — click Add New to assign Lectures to teachers.')
+                : 'No lectures assigned yet click Add New to assign Lectures to teachers.')
             + '</td></tr>';
         document.getElementById('pagination').innerHTML = '';
         updateShowingInfo();
@@ -694,7 +700,7 @@ function dropdownOptions(state, items, selectedId, noun, labelFn) {
             + '<option value="__retry">↻ Tap to retry loading ' + noun + '</option>';
     }
     if (!items.length) {
-        return '<option value="" disabled selected>No ' + noun + ' yet — add one first</option>';
+        return '<option value="" disabled selected>No ' + noun + ' yet add one first</option>';
     }
     return '<option value="">Select ' + ({ classes: 'class', teachers: 'teacher', subjects: 'subject' })[noun] + '</option>' + items.map(function (it) {
         // Explicit id per dropdown: subject rows also carry class_id/teacher_id,
@@ -742,12 +748,12 @@ function fillLectureOptions(classId, selectedLecture) {
         }
     });
     var html = '<option value="">Select lecture</option>'
-        + '<option value="1" disabled>Lecture 1 — Class Incharge (fixed)</option>';
+        + '<option value="1" disabled>Lecture 1 Class Incharge (fixed)</option>';
     for (var n = 2; n <= 8; n++) {
         var t = taken[n];
         html += '<option value="' + n + '"' + (t ? ' disabled' : '')
             + (String(n) === String(selectedLecture || '') ? ' selected' : '') + '>'
-            + 'Lecture ' + n + (t ? ' — already assigned (' + esc(t.subject_name) + ' · ' + esc(t.teacher_name) + ')' : '')
+            + 'Lecture ' + n + (t ? 'already assigned (' + esc(t.subject_name) + ' · ' + esc(t.teacher_name) + ')' : '')
             + '</option>';
     }
     sel.innerHTML = html;

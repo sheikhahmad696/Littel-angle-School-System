@@ -24,7 +24,7 @@
       + '<p class="text-muted mb-0" style="max-width:340px;">' + message + '</p></div>';
   }
 
-  // renderChart('#feeChart', apexOptions, 'No fee collection yet — …')
+  // renderChart('#feeChart', apexOptions, 'No fee collection yet …')
   // Returns true when a real chart was drawn, false for the empty state.
   window.renderChart = function (selector, options, emptyMessage) {
     var el = typeof selector === 'string' ? document.querySelector(selector) : selector;

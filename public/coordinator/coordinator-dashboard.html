@@ -560,9 +560,9 @@ body.dark-mode .dashboard-chart-header i {
     <div class="footer">
         <p class="mb-0">© 2026 The Little Angel School System</p>
         <div class="d-flex gap-4">
-            <a href="/school/index.html">Help</a>
-            <a href="/school/index.html">Terms</a>
-            <a href="/school/index.html">Privacy</a>
+            <a href="">Help</a>
+            <a href="">Terms</a>
+            <a href="">Privacy</a>
         </div>
     </div>
 
@@ -834,7 +834,7 @@ function renderUpcoming() {
     var today = localDateStr(new Date());
     var upcoming = sortEvents(upcomingEvents.filter(function (ev) { return eventEndStr(ev) >= today; })).slice(0, 8);
     if (!upcoming.length) {
-        listEl.innerHTML = '<p class="text-muted py-3 mb-0">No upcoming events yet — create one with the Create Event button, or click any date on the calendar.</p>';
+        listEl.innerHTML = '<p class="text-muted py-3 mb-0">No upcoming events yet — create one with the Create Event button.</p>';
         return;
     }
     listEl.innerHTML = upcoming.map(function (ev) {
@@ -1027,7 +1027,7 @@ async function loadDashboardCharts() {
         plotOptions: { bar: { borderRadius: 8, columnWidth: '60%' } },
         dataLabels: { enabled: false },
         tooltip: { y: { formatter: chartPKR } }
-    }, 'No fee collection yet — this chart will appear when vouchers are paid.');
+    }, 'No fee collection yet this chart will appear when vouchers are paid.');
     renderChart('#attendanceChart', {
         chart: { type: 'line', height: 250 },
         series: [{ name: 'Attendance %', data: d ? d.attendance_monthly_percent : [] }],

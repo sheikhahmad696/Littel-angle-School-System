@@ -1537,7 +1537,7 @@ async function loadList(){
   setTableLoading(tb, 9, 'Loading…');
   try{
     var list=await apiList('/academic-year?limit=100');
-    if(!list.length){ tb.innerHTML='<tr><td colspan="9" class="text-center text-muted py-4">No records yet — add a record and it will appear here.</td></tr>'; return; }
+    if(!list.length){ tb.innerHTML='<tr><td colspan="9" class="text-center text-muted py-4">No records yet add a record and it will appear here.</td></tr>'; return; }
     tb.innerHTML=list.map(function(r){
       var cells=[r.year_name, r.start_date, r.end_date, r.is_current, r.status].map(function(v){ return '<td>'+esc(v==null||v===''?'—':v)+'</td>'; }).join('');
       return '<tr>'+cells+'<td><button class="btn btn-sm btn-danger" onclick="delRecord('+r.academic_year_id+')">Delete</button></td></tr>';

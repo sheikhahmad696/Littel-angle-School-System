@@ -404,7 +404,6 @@
                         <h6>Weekly Attendance Trend</h6>
                         <div class="chart-legend">
                             <span class="badge" style="background: #e31b23; color: white;">Students</span>
-                            <span class="badge" style="background: #3b82f6; color: white;">Teachers</span>
                         </div>
                     </div>
                     <div id="weeklyTrendChart"></div>
@@ -477,10 +476,11 @@
 
     <!-- Footer -->
     <div class="footer">
-        <p class="mb-0">© 2026 The Little Angel School System | Attendance Management</p>
+        <p class="mb-0">© 2026 The Little Angel School System</p>
         <div class="d-flex gap-4">
-            <a href="/school/index.html">Help</a>
-            <a href="/admin/attendance.html">Reports</a>
+            <a href="">Help</a>
+            <a href="">Terms</a>
+            <a href="">Privacy</a>
         </div>
     </div>
 
@@ -495,16 +495,10 @@ document.addEventListener('DOMContentLoaded', function() {
         document.body.classList.add('dark-mode');
         document.querySelector('.dark-toggle i').className = 'fas fa-sun';
     }
-
-    
-    // Initialize Charts
     initCharts();
 });
 
 async function initCharts() {
-    // Real aggregates from /api/reports/charts — last 7 days present
-    // counts (students + teachers) and today's distribution. Empty
-    // state inside the card when nothing is marked yet.
     var d = null;
     try { var r = await api('/reports/charts'); d = r.data || r; } catch (e) { d = null; }
     window._reportsCharts = d;
@@ -513,7 +507,6 @@ async function initCharts() {
         chart: { type: 'line', height: 300 },
         series: [
             { name: 'Students present', data: weekly ? weekly.students_present : [] },
-            { name: 'Teachers present', data: weekly ? weekly.teachers_present : [] }
         ],
         colors: ['#e31b23', '#3b82f6'],
         xaxis: { categories: weekly ? weekly.labels : [] },
@@ -522,7 +515,7 @@ async function initCharts() {
         markers: { size: 5, hover: { size: 7 } },
         legend: { position: 'bottom' },
         tooltip: { y: { formatter: function (v) { return Math.round(v) + ' present'; } } }
-    }, 'No attendance marked in the last 7 days — the trend will appear when attendance is marked.');
+    }, 'No attendance marked in the last 7 days the trend will appear when attendance is marked.');
     var dist = d ? d.attendance_today : null;
     renderChart('#todayDistributionChart', {
         chart: { type: 'pie', height: 300 },
@@ -531,7 +524,7 @@ async function initCharts() {
         colors: ['#10b981', '#ef4444', '#f59e0b'],
         legend: { position: 'bottom', fontSize: '12px' },
         tooltip: { y: { formatter: function (v) { return v + ' person(s)'; } } }
-    }, 'No attendance marked today yet — mark attendance and the distribution will show here.');
+    }, 'No attendance marked today yet mark attendance and the distribution will show here.');
     // Students below 75% attendance (real, from the same aggregate).
     var tbodys = document.querySelectorAll('tbody');
     var lowTb = tbodys[2];
@@ -579,7 +572,7 @@ function exportSummary() {
     var rows = (window._todayAttendance || []).map(function (a) {
       return [a.ref_id || '', a.name || '', a.class_name || '', a.status || '', a.date || '', a.remarks || ''];
     });
-    if (!rows.length) { toast('No attendance recorded for today yet — nothing to export.', true); return; }
+    if (!rows.length) { toast('No attendance recorded for today yet nothing to export.', true); return; }
     downloadCSV('attendance-' + new Date().toISOString().slice(0, 10) + '.csv',
       ['Student ID', 'Name', 'Class', 'Status', 'Date', 'Remarks'], rows);
     toast('Attendance exported as CSV.');
@@ -602,7 +595,7 @@ function bulkAttendance() {
         cancelButtonColor: '#6b7280',
         confirmButtonText: 'Upload',
         preConfirm: () => {
-            Swal.fire({ icon: 'info', title: 'Not available yet', text: 'Bulk upload is not available yet — please mark attendance on this page.', confirmButtonColor: '#e31b23' });
+            Swal.fire({ icon: 'info', title: 'Not available yet', text: 'Bulk upload is not available yet please mark attendance on this page.', confirmButtonColor: '#e31b23' });
             return false;
         }
     });
@@ -625,26 +618,10 @@ function notifyParent(studentId) {
         confirmButtonText: 'Yes, send'
     }).then((result) => {
         if (result.isConfirmed) {
-            toast('Parent notifications are not set up yet — please contact the parent directly.');
+            toast('Parent notifications are not set up yet please contact the parent directly.');
         }
     });
 }
-
-// ==================== SEARCH FUNCTIONALITY ====================
-
-
-// ==================== NOTIFICATIONS ====================
-
-
-// ==================== PROFILE DROPDOWN ====================
-
-// ==================== DROPDOWN TOGGLE ====================
-
-// ==================== THEME TOGGLE ====================
-
-// ==================== SIDEBAR TOGGLE ====================
-
-// ==================== FULL SCREEN ====================
 
 // ==================== PROFILE PICTURE UPLOAD ====================
 document.getElementById('profileUpload')?.addEventListener('change', function(e) {

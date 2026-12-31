@@ -479,7 +479,7 @@
                         <span class="form-section-icon"><i class="fas fa-lock"></i></span>
                         <span class="form-section-heading">
                             <h6 class="form-section-title">Admin Use Only</h6>
-                            <small class="form-section-subtitle">Office use — login, salary &amp; notes</small>
+                            <small class="form-section-subtitle">Office use login, salary &amp; notes</small>
                         </span>
                     </div>
                     <div class="form-section-body">
@@ -915,7 +915,7 @@ window.viewTeacher = async function(id){
           teacherDetailItem('Emergency Contact Name', t.emergency_contact_name)
           + teacherDetailItem('Emergency Contact Number', t.emergency_contact)
           + teacherDetailItem('Emergency Contact Address', t.emergency_contact_address, true))
-      + teacherDetailSection('D', 'fa-lock', 'Admin Use Only', 'Office use — login, salary & notes',
+      + teacherDetailSection('D', 'fa-lock', 'Admin Use Only', 'Office use login, salary & notes',
           teacherDetailItem('Joining Date', fmtTeacherDate(t.joining_date))
           + teacherDetailItem('Salary', money(t.salary || 0))
           + teacherDetailItem('Status', teacherStatusLabel(st))

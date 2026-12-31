@@ -1730,7 +1730,16 @@ body.dark-mode .profile-dropdown .dropdown-item:hover {
         <span class="text-muted small" id="coordinatorShowing"></span>
         <nav><ul class="pagination mb-0" id="coordinatorPagination"></ul></nav>
     </div>
+    
 </div>
+    <div class="footer">
+        <p class="mb-0">© 2026 The Little Angel School System</p>
+        <div class="d-flex gap-4">
+            <a href="">Help</a>
+            <a href="">Terms</a>
+            <a href="">Privacy</a>
+        </div>
+    </div>
 
 <!-- Add / Edit Coordinator Modal -->
 <div class="modal fade" id="addCoordinatorModal" tabindex="-1">
@@ -1861,7 +1870,7 @@ body.dark-mode .profile-dropdown .dropdown-item:hover {
                         <span class="form-section-icon"><i class="fas fa-lock"></i></span>
                         <span class="form-section-heading">
                             <h6 class="form-section-title">Admin Use Only</h6>
-                            <small class="form-section-subtitle">Office use — login, salary &amp; notes</small>
+                            <small class="form-section-subtitle">Office use login, salary &amp; notes</small>
                         </span>
                     </div>
                     <div class="form-section-body">
@@ -2313,7 +2322,7 @@ window.viewCoordinator = async function(id){
           coordinatorDetailItem('Emergency Contact Name', t.emergency_contact_name)
           + coordinatorDetailItem('Emergency Contact Number', t.emergency_contact)
           + coordinatorDetailItem('Emergency Contact Address', t.emergency_contact_address, true))
-      + coordinatorDetailSection('D', 'fa-lock', 'Admin Use Only', 'Office use — login, salary & notes',
+      + coordinatorDetailSection('D', 'fa-lock', 'Admin Use Only', 'Office use login, salary & notes',
           coordinatorDetailItem('Department', t.department || 'General')
           + coordinatorDetailItem('Joining Date', fmtCoordinatorDate(t.joining_date))
           + coordinatorDetailItem('Salary', money(t.salary || 0))

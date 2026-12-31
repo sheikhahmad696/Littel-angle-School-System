@@ -1863,9 +1863,9 @@ body.dark-mode .admin-sidebar h5 {
     <div class="footer">
         <p class="mb-0">© 2026 The Little Angel School System</p>
         <div class="d-flex gap-4">
-            <a href="/school/index.html">Help</a>
-            <a href="/school/index.html">Terms</a>
-            <a href="/school/index.html">Privacy</a>
+            <a href="">Help</a>
+            <a href="">Terms</a>
+            <a href="">Privacy</a>
         </div>
     </div>
 
@@ -2026,7 +2026,7 @@ body.dark-mode .admin-sidebar h5 {
                         <span class="form-section-icon"><i class="fas fa-lock"></i></span>
                         <span class="form-section-heading">
                             <h6 class="form-section-title">Admin Use Only</h6>
-                            <small class="form-section-subtitle">Office use — fee, status &amp; notes</small>
+                            <small class="form-section-subtitle">Office use fee, status &amp; notes</small>
                         </span>
                     </div>
                     <div class="form-section-body">
@@ -2034,7 +2034,7 @@ body.dark-mode .admin-sidebar h5 {
                         <div class="col-md-6">
                             <label class="form-label">Tuition Fee (PKR) *</label>
                             <input type="number" class="form-control" id="feeTuition" min="0" step="0.01" value="" placeholder="e.g. 8500" required>
-                            <small class="text-muted">Monthly tuition — the fee challan is generated from this amount, every month on the 1st, due on the 10th.</small>
+                            <small class="text-muted">Monthly tuition the fee challan is generated from this amount, every month on the 1st, due on the 10th.</small>
                         </div>
                         <div class="col-md-6">
                             <label class="form-label">Status</label>
@@ -3071,7 +3071,7 @@ window.viewStudent = async function(id){
       + detailSection('A', 'fa-user-graduate', 'Personal Information', 'Student & family details', personal)
       + detailSection('B', 'fa-kit-medical', 'Emergency Information', 'Who to call in an emergency', emergency)
       + detailSection('C', 'fa-hand-holding-heart', 'Pickup Information', 'Who may collect the student', pickup)
-      + detailSection('D', 'fa-lock', 'Admin Use Only', 'Office use — status & notes', admin);
+      + detailSection('D', 'fa-lock', 'Admin Use Only', 'Office use status & notes', admin);
     document.getElementById('viewStudentFooter').innerHTML =
       '<button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Close</button>'
       + '<a class="btn btn-danger" target="_blank" href="/coordinator/student-card.html?id='

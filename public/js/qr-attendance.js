@@ -10,7 +10,7 @@
   mount.innerHTML =
     '<div class="table-container fadeInUp" style="margin-bottom:24px"><div style="padding:24px">'
     + '<h6 class="fw-bold mb-1"><i class="fas fa-qrcode me-2" style="color:var(--primary-red,#e31b23)"></i>Scan Student ID Card (QR Attendance)</h6>'
-    + '<p class="text-muted small mb-3">Point the camera at the QR code on the back of the student ID card — the student is marked present for today. Scanning the same card again is safe.</p>'
+    + '<p class="text-muted small mb-3">Point the camera at the QR code on the back of the student ID card the student is marked present for today. Scanning the same card again is safe.</p>'
     + '<div class="row g-3">'
     + '  <div class="col-md-5">'
     + '    <div id="qrReader" style="width:100%;max-width:340px;border-radius:12px;overflow:hidden;background:#0f172a;min-height:60px"></div>'
