@@ -305,13 +305,13 @@
             <div class="row g-3 align-items-end">
                 <div class="col-md-4">
                     <label class="form-label fw600 mb-2">Date</label>
-                    <input type="date" class="form-control" id="attDate" onchange="loadAttendanceTaskPage()">
+                    <input type="date" class="form-control" id="attDate" onchange="loadAttendanceTaskPage(true)">
                 </div>
                 <div class="col-md-8">
                     <label class="form-label fw600 mb-2">Search Teacher</label>
                     <div class="input-group">
                         <span class="input-group-text"><i class="fas fa-search text-muted"></i></span>
-                        <input type="text" class="form-control" id="attSearch" placeholder="Search teacher, specialization, email..." onkeyup="renderAttTeachers()">
+                        <input type="text" class="form-control" id="attSearch" placeholder="Search teacher, specialization, email..." onkeyup="renderAttTeachers(true)">
                     </div>
                 </div>
             </div>
@@ -327,6 +327,12 @@
                     <tbody id="attTeachersBody"><tr><td colspan="4" class="text-center text-muted py-4"><span class="spinner-border spinner-border-sm me-2" role="status" aria-hidden="true"></span>Loading&hellip;</td></tr></tbody>
                 </table>
             </div>
+            <div class="pagination-container" style="background:transparent;border:0;border-radius:0;padding:16px 24px 20px">
+                <div class="d-flex justify-content-between align-items-center flex-wrap gap-3">
+                    <div class="text-muted small" id="attTeachersShowing">Loading&hellip;</div>
+                    <nav aria-label="Teachers pages"><ul class="pagination" id="attTeachersPagination"></ul></nav>
+                </div>
+            </div>
         </div>
 
         <div class="table-container fadeInUp mt-4" style="animation-delay: 0.25s">
@@ -338,6 +344,12 @@
                     </thead>
                     <tbody id="attHistoryBody"><tr><td colspan="3" class="text-center text-muted py-4">Loading&hellip;</td></tr></tbody>
                 </table>
+            </div>
+            <div class="pagination-container" style="background:transparent;border:0;border-radius:0;padding:16px 24px 20px">
+                <div class="d-flex justify-content-between align-items-center flex-wrap gap-3">
+                    <div class="text-muted small" id="attHistoryShowing">Loading&hellip;</div>
+                    <nav aria-label="Assignment history pages"><ul class="pagination" id="attHistoryPagination"></ul></nav>
+                </div>
             </div>
         </div>
     </div>

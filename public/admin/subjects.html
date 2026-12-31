@@ -321,7 +321,7 @@
                     <label class="form-label fw600 mb-2">Search Subject</label>
                     <div class="input-group">
                         <span class="input-group-text"><i class="fas fa-search text-muted"></i></span>
-                        <input type="text" class="form-control" id="searchBox" placeholder="Search by subject name, code, teacher..." onkeyup="applyFilters()">
+                        <input type="text" class="form-control" id="searchBox" placeholder="Search by subject name, code, class..." onkeyup="applyFilters()">
                     </div>
                 </div>
             </div>
@@ -336,11 +336,10 @@
                             <th>Subject</th>
                             <th>Code</th>
                             <th>Class</th>
-                            <th>Teacher</th>
                             <th>Actions</th>
                         </tr>
                     </thead>
-                    <tbody id="subjectsTableBody"><tr><td colspan="5" class="text-center text-muted py-4"><span class="spinner-border spinner-border-sm me-2" role="status" aria-hidden="true"></span>Loading&hellip;</td></tr></tbody>
+                    <tbody id="subjectsTableBody"><tr><td colspan="4" class="text-center text-muted py-4"><span class="spinner-border spinner-border-sm me-2" role="status" aria-hidden="true"></span>Loading&hellip;</td></tr></tbody>
                 </table>
             </div>
         </div>
@@ -473,17 +472,9 @@ let detailSubjectId = null;
 function initials(name) {
     return String(name || '').split(/\s+/).filter(Boolean).map(function (n) { return n[0]; }).join('').toUpperCase().substring(0, 2) || 'S';
 }
-function teacherCell(name, photo) {
-    if (!name) return '<span class="text-muted">—</span>';
-    var avatar = photo
-        ? '<span class="las-entity-tile las-entity-tile-round"><img src="' + esc(photo) + '" alt=""></span>'
-        : '<span class="las-entity-tile las-entity-tile-round">' + esc(initials(name)) + '</span>';
-    return '<div class="las-entity-cell">' + avatar + '<span class="las-entity-name">' + esc(name) + '</span></div>';
-}
-
 async function loadSubjects() {
     var tb = document.getElementById('subjectsTableBody');
-    if (typeof setTableLoading === 'function') setTableLoading(tb, 5, 'Loading subjects…');
+    if (typeof setTableLoading === 'function') setTableLoading(tb, 4, 'Loading subjects…');
     try {
         var results = await Promise.all([
             apiList('/subjects?limit=100'),
@@ -495,7 +486,7 @@ async function loadSubjects() {
         // Sidebar "Add New Subject" links here with ?add=1 — open the modal.
         if (new URLSearchParams(location.search).get('add') === '1') openSubjectModal();
     } catch (e) {
-        if (tb) tb.innerHTML = '<tr><td colspan="5" class="text-center text-muted py-4">Could not load subjects.</td></tr>';
+        if (tb) tb.innerHTML = '<tr><td colspan="4" class="text-center text-muted py-4">Could not load subjects.</td></tr>';
     }
 }
 
@@ -520,7 +511,7 @@ function applyFilters() {
         if (classId && String(s.class_id || '') !== classId) return false;
         if (q && !((s.subject_name || '').toLowerCase().indexOf(q) !== -1 ||
                    (s.subject_code || '').toLowerCase().indexOf(q) !== -1 ||
-                   (s.teacher_name || '').toLowerCase().indexOf(q) !== -1)) return false;
+                   (s.class_name || '').toLowerCase().indexOf(q) !== -1)) return false;
         return true;
     });
     currentPage = 1;
@@ -534,7 +525,7 @@ function displaySubjects() {
     var tbody = document.getElementById('subjectsTableBody');
     if (!tbody) return;
     if (!filteredSubjects.length) {
-        tbody.innerHTML = '<tr><td colspan="5" class="text-center text-muted py-4">'
+        tbody.innerHTML = '<tr><td colspan="4" class="text-center text-muted py-4">'
             + (allSubjects.length ? 'No subjects match the current filters.' : 'No subjects yet — add your first subject.')
             + '</td></tr>';
         document.getElementById('pagination').innerHTML = '';
@@ -549,7 +540,6 @@ function displaySubjects() {
             + '<span class="las-entity-name">' + esc(s.subject_name) + '</span></div></td>'
             + '<td><span class="las-pill las-pill-code">' + esc(s.subject_code || '—') + '</span></td>'
             + '<td>' + (s.class_name ? '<span class="las-pill las-pill-class">Class ' + esc(s.class_name) + '</span>' : '<span class="text-muted">—</span>') + '</td>'
-            + '<td>' + teacherCell(s.teacher_name, s.teacher_photo) + '</td>'
             + '<td><div class="action-icons">'
             + '<a href="#" class="action-icon" onclick="viewSubject(' + s.subject_id + ');return false;" title="View"><i class="fas fa-eye"></i></a>'
             + '<a href="#" class="action-icon" onclick="openSubjectModal(' + s.subject_id + ');return false;" title="Edit"><i class="fas fa-edit"></i></a>'
@@ -664,8 +654,7 @@ function viewSubject(id) {
     if (!s) return;
     detailSubjectId = id;
     var chips = '<span class="detail-chip"><i class="fas fa-hashtag"></i>' + esc(s.subject_code || '—') + '</span>'
-        + (s.class_name ? '<span class="detail-chip"><i class="fas fa-layer-group"></i>Class ' + esc(s.class_name) + '</span>' : '')
-        + (s.teacher_name ? '<span class="detail-chip"><i class="fas fa-chalkboard-user"></i>' + esc(s.teacher_name) + '</span>' : '');
+        + (s.class_name ? '<span class="detail-chip"><i class="fas fa-layer-group"></i>Class ' + esc(s.class_name) + '</span>' : '');
     document.getElementById('subjectDetailBody').innerHTML =
         '<div class="detail-hero"><span class="detail-hero-photo detail-hero-initials">' + esc(initials(s.subject_name)) + '</span>'
         + '<div class="detail-hero-main"><h4 class="detail-hero-name">' + esc(s.subject_name) + '</h4>'
@@ -675,8 +664,6 @@ function viewSubject(id) {
             + detailItem('Description', s.description, true))
         + detailSection('B', 'fa-layer-group', 'Assignment', 'Which class this subject belongs to',
             detailItem('Class', s.class_name ? 'Class ' + s.class_name : null)
-            + detailItem('Teacher', s.teacher_name)
-            + detailItem('Teacher Specialization', s.teacher_specialization)
             + detailItem('Notes', s.notes, true));
     document.getElementById('subjectDetailEditBtn').onclick = function () {
         bootstrap.Modal.getInstance(document.getElementById('subjectDetailModal')).hide();
@@ -696,9 +683,9 @@ async function delSubject(id) {
 }
 
 function exportData() {
-    var rows = [['Subject', 'Code', 'Class', 'Teacher']].concat(
+    var rows = [['Subject', 'Code', 'Class']].concat(
         filteredSubjects.map(function (s) {
-            return [s.subject_name, s.subject_code, s.class_name || '', s.teacher_name || ''];
+            return [s.subject_name, s.subject_code, s.class_name || ''];
         }));
     var csv = rows.map(function (r) {
         return r.map(function (v) { return '"' + String(v == null ? '' : v).replace(/"/g, '""') + '"'; }).join(',');

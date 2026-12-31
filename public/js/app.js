@@ -490,6 +490,38 @@ function changeListPage(page, totalItems, render) {
   else currentPage = page;
   render();
 }
+/* Generic pagination for a page carrying more than one paginated table
+   (e.g. Attendance Task: teachers + assignment history). Same markup and
+   "Showing X to Y of Z entries" text as the single-list helpers above,
+   but each table keeps its own page state and change handler. */
+function clampListPage(page, totalItems, perPage) {
+  var totalPages = Math.max(1, Math.ceil(totalItems / perPage));
+  return Math.min(Math.max(1, page || 1), totalPages);
+}
+function paginateItems(list, page, perPage) {
+  var safePage = clampListPage(page, list.length, perPage);
+  return { page: safePage, items: list.slice((safePage - 1) * perPage, safePage * perPage) };
+}
+function renderPaginationControls(paginationId, infoId, totalItems, page, perPage, changeFn) {
+  var totalPages = Math.max(1, Math.ceil(totalItems / perPage));
+  var safePage = clampListPage(page, totalItems, perPage);
+  var ul = document.getElementById(paginationId);
+  if (ul) {
+    var html = '<li class="page-item' + (safePage <= 1 ? ' disabled' : '') + '"><a class="page-link" href="#" onclick="' + changeFn + '(\'prev\');return false;">Previous</a></li>';
+    for (var i = 1; i <= totalPages; i++) {
+      html += '<li class="page-item' + (i === safePage ? ' active' : '') + '"><a class="page-link" href="#" onclick="' + changeFn + '(' + i + ');return false;">' + i + '</a></li>';
+    }
+    html += '<li class="page-item' + (safePage >= totalPages ? ' disabled' : '') + '"><a class="page-link" href="#" onclick="' + changeFn + '(\'next\');return false;">Next</a></li>';
+    ul.innerHTML = html;
+  }
+  var info = document.getElementById(infoId);
+  if (info) {
+    info.textContent = totalItems
+      ? 'Showing ' + ((safePage - 1) * perPage + 1) + ' to ' + Math.min(safePage * perPage, totalItems) + ' of ' + totalItems + ' entries'
+      : 'Showing 0 entries';
+  }
+  return safePage;
+}
 // Shared header helpers — THE single canonical implementations (per-page
 // copies removed; assigned on DOMContentLoaded below so they always win,
 // like toggleSidebar/search/notifications).

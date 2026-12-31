@@ -480,20 +480,23 @@
 
   /* ================= Attendance Task (admin / coordinator) ================= */
   var attTeachers = [], currentAssignment = null, attHistory = [];
+  // Both Attendance Task tables paginate at 10 rows, like the other lists.
+  var ATT_PAGE_SIZE = 10, attTeacherPage = 1, attHistoryPage = 1, attFilteredCount = 0;
 
   function selectedAttDate() {
     var el = document.getElementById('attDate');
     return (el && el.value) || todayPKT();
   }
 
-  async function loadAttendanceTaskPage() {
+  async function loadAttendanceTaskPage(resetPages) {
+    if (resetPages) { attTeacherPage = 1; attHistoryPage = 1; }
     var dateEl = document.getElementById('attDate');
     if (dateEl && !dateEl.value) dateEl.value = todayPKT();
     try {
       var results = await Promise.all([
         fetchTeachers().catch(function () { return []; }),
         api('/attendance-assignments?date=' + selectedAttDate()).catch(function () { return null; }),
-        api('/attendance-assignments?limit=30').catch(function () { return null; })
+        api('/attendance-assignments?limit=100').catch(function () { return null; })
       ]);
       attTeachers = results[0] || [];
       currentAssignment = results[1] ? results[1].data : null;
@@ -528,19 +531,24 @@
     }
   }
 
-  function renderAttTeachers() {
+  function renderAttTeachers(resetPage) {
     var tbody = document.getElementById('attTeachersBody');
     if (!tbody) return;
+    if (resetPage) attTeacherPage = 1;
     var q = ((document.getElementById('attSearch') || {}).value || '').toLowerCase().trim();
     var list = attTeachers.filter(function (t) {
       return !q || ((t.name || '') + ' ' + (t.specialization || '') + ' ' + (t.email || '')).toLowerCase().indexOf(q) !== -1;
     });
+    attFilteredCount = list.length;
+    var paged = paginateItems(list, attTeacherPage, ATT_PAGE_SIZE);
+    attTeacherPage = renderPaginationControls('attTeachersPagination', 'attTeachersShowing',
+      list.length, paged.page, ATT_PAGE_SIZE, 'changeAttTeacherPage');
     if (!list.length) {
       tbody.innerHTML = '<tr><td colspan="4" class="text-center text-muted py-4">'
         + (attTeachers.length ? 'No teachers match the search.' : 'No teachers yet — create a teacher first.') + '</td></tr>';
       return;
     }
-    tbody.innerHTML = list.map(function (t) {
+    tbody.innerHTML = paged.items.map(function (t) {
       var assigned = currentAssignment && currentAssignment.teacher_id === t.teacher_id;
       var classes = (t.classes && t.classes.length) ? t.classes.join(', ') : '—';
       return '<tr' + (assigned ? ' style="background:#fff5f5"' : '') + '>'
@@ -557,6 +565,13 @@
     }).join('');
   }
   window.renderAttTeachers = renderAttTeachers;
+  window.changeAttTeacherPage = function (page) {
+    var totalPages = Math.max(1, Math.ceil(attFilteredCount / ATT_PAGE_SIZE));
+    if (page === 'prev') attTeacherPage = Math.max(1, attTeacherPage - 1);
+    else if (page === 'next') attTeacherPage = Math.min(totalPages, attTeacherPage + 1);
+    else attTeacherPage = page;
+    renderAttTeachers();
+  };
 
   window.assignAttendanceTeacher = async function (teacherId) {
     var date = selectedAttDate();
@@ -594,11 +609,14 @@
   function renderAttHistory() {
     var tbody = document.getElementById('attHistoryBody');
     if (!tbody) return;
+    var paged = paginateItems(attHistory, attHistoryPage, ATT_PAGE_SIZE);
+    attHistoryPage = renderPaginationControls('attHistoryPagination', 'attHistoryShowing',
+      attHistory.length, paged.page, ATT_PAGE_SIZE, 'changeAttHistoryPage');
     if (!attHistory.length) {
       tbody.innerHTML = '<tr><td colspan="3" class="text-center text-muted py-4">No attendance assignments yet.</td></tr>';
       return;
     }
-    tbody.innerHTML = attHistory.map(function (a) {
+    tbody.innerHTML = paged.items.map(function (a) {
       var d = String(a.assignment_date).slice(0, 10);
       return '<tr><td><a href="#" onclick="jumpAttDate(\'' + d + '\');return false;">' + esc(fmtDay(d)) + '</a>'
         + (d === todayPKT() ? ' <span class="las-pill" style="background:#ffe8e8;color:#b81717;border-color:#fecaca">Today</span>' : '') + '</td>'
@@ -607,10 +625,17 @@
         + '<td>' + esc(a.assigned_by_name || a.assigned_by_role || '—') + '</td></tr>';
     }).join('');
   }
+  window.changeAttHistoryPage = function (page) {
+    var totalPages = Math.max(1, Math.ceil(attHistory.length / ATT_PAGE_SIZE));
+    if (page === 'prev') attHistoryPage = Math.max(1, attHistoryPage - 1);
+    else if (page === 'next') attHistoryPage = Math.min(totalPages, attHistoryPage + 1);
+    else attHistoryPage = page;
+    renderAttHistory();
+  };
   window.jumpAttDate = function (d) {
     var el = document.getElementById('attDate');
     if (el) el.value = d;
-    loadAttendanceTaskPage();
+    loadAttendanceTaskPage(true);
   };
 
   /* ================= My Tasks (teacher) ================= */

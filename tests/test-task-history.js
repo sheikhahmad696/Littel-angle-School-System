@@ -105,8 +105,10 @@ function todayPKT() {
     check(`${portal} subject modal keeps Class select + class-only subtitle`,
       page.includes('id="f_class_id"') && page.includes('Which class this subject belongs to')
       && !page.includes('Which class and teacher'));
-    check(`${portal} subject list/details/export still show teacher (input-only removal)`,
-      page.includes('<th>Teacher</th>') && page.includes("detailItem('Teacher'"));
+    // Sofia 2026-12-31 later the same day: teacher column/details/export
+    // removed from the subjects UI too (backend value still preserved).
+    check(`${portal} subject list/details/export show no teacher`,
+      !page.includes('<th>Teacher</th>') && !page.includes("detailItem('Teacher'"));
   }
   r = await post(admin, '/api/classes', { class_name: 'Mont 1', grade_level: 'Mont 1' });
   const mont1 = r.body.data;
