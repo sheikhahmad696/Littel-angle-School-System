@@ -14,9 +14,6 @@ body{background:#0f172a;min-height:100vh;display:flex;align-items:center;justify
 .auth-wrapper{position:relative;z-index:1;width:100%;max-width:1050px;background:rgba(30,41,59,.85);backdrop-filter:blur(24px);border:1px solid rgba(255,255,255,.1);border-radius:24px;box-shadow:0 25px 60px rgba(0,0,0,.5);overflow:hidden}
 .brand-panel{background:linear-gradient(135deg,rgba(227,27,35,.14),rgba(15,23,42,.6));border-right:1px solid rgba(255,255,255,.08);padding:48px 42px;display:flex;flex-direction:column;justify-content:space-between}
 .form-panel{background:#fff;color:#0f172a;padding:48px 42px}
-.role-selector{display:flex;background:#f1f5f9;padding:5px;border-radius:14px;margin-bottom:24px;gap:4px}
-.role-btn{flex:1;padding:10px;border:0;background:transparent;color:#64748b;font-weight:600;border-radius:10px;cursor:pointer}
-.role-btn.active{background:#fff;color:#e31b23;box-shadow:0 4px 12px rgba(0,0,0,.08)}
 .btn-submit{width:100%;padding:14px;background:linear-gradient(135deg,#e31b23,#b01018);color:#fff;border:0;border-radius:10px;font-weight:700;box-shadow:0 10px 25px rgba(227,27,35,.35);cursor:pointer}
 .btn-submit:disabled{opacity:.7;cursor:not-allowed}
 .error-box{display:none;background:#fee2e2;color:#991b1b;border-radius:10px;padding:11px 14px;font-size:14px;margin-bottom:16px}
@@ -47,18 +44,12 @@ body{background:#0f172a;min-height:100vh;display:flex;align-items:center;justify
 <div class="col-lg-7 form-panel">
 <div id="loginView">
 <h3 style="font-size:28px;font-weight:800">Welcome Back!</h3>
-<p class="muted mb-4">Choose your user role and sign in to your portal.</p>
-<div class="role-selector">
-<!-- <button type="button" class="role-btn active" id="btnStudent" onclick="selectRole('student')"><i class="fas fa-user-graduate"></i> Student</button> -->
-<button type="button" class="role-btn" id="btnTeacher" onclick="selectRole('teacher')"><i class="fas fa-chalkboard-teacher"></i> Teacher</button>
-<button type="button" class="role-btn" id="btnCoordinator" onclick="selectRole('coordinator')"><i class="fas fa-user-tie"></i> Coordinator</button>
-<button type="button" class="role-btn" id="btnAdmin" onclick="selectRole('admin')"><i class="fas fa-user-shield"></i> Admin</button>
-</div>
+<p class="muted mb-4">Sign in to your portal.</p>
 <div class="error-box" id="errorBox"></div>
 <form id="authForm">
-<div class="mb-3"><label id="lblIdentifier">Roll Number / Username</label>
+<div class="mb-3"><label id="lblIdentifier">Email / Username / Roll Number</label>
 <div class="position-relative"><i class="fas fa-user" style="position:absolute;left:16px;top:15px;color:#94a3b8"></i>
-<input type="text" id="username" style="padding-left:44px" placeholder="e.g. your username or email" required autocomplete="username"></div></div>
+<input type="text" id="username" style="padding-left:44px" placeholder="e.g. your email, username or roll number" required autocomplete="username"></div></div>
 <div class="mb-3"><label>Password</label>
 <div class="position-relative"><i class="fas fa-lock" style="position:absolute;left:16px;top:15px;color:#94a3b8"></i>
 <input type="password" id="password" style="padding-left:44px;padding-right:44px" placeholder="Enter your password" required autocomplete="current-password">
@@ -90,20 +81,7 @@ body{background:#0f172a;min-height:100vh;display:flex;align-items:center;justify
 <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/gsap.min.js"></script>
 <script src="/js/app.js"></script>
 <script>
-let currentRole = 'student';
 let pendingRedirect = '/student/student-dashboard.html';
-function selectRole(role) {
-  currentRole = role;
-  document.getElementById('btnStudent').classList.toggle('active', role === 'student');
-  document.getElementById('btnTeacher').classList.toggle('active', role === 'teacher');
-  document.getElementById('btnCoordinator').classList.toggle('active', role === 'coordinator');
-  document.getElementById('btnAdmin').classList.toggle('active', role === 'admin');
-  const lbl = document.getElementById('lblIdentifier'), input = document.getElementById('username');
-  if (role === 'student') { lbl.textContent = 'Roll Number / Username'; input.placeholder = 'e.g. your username or email'; }
-  if (role === 'teacher') { lbl.textContent = 'Teacher ID / Email'; input.placeholder = 'e.g. your email'; }
-  if (role === 'coordinator') { lbl.textContent = 'Coordinator Email'; input.placeholder = 'e.g. your email'; }
-  if (role === 'admin') { lbl.textContent = 'Administrator ID'; input.placeholder = 'e.g. your email'; }
-}
 function togglePassword() {
   const pwd = document.getElementById('password'), icon = document.getElementById('pwdToggle');
   pwd.type = pwd.type === 'password' ? 'text' : 'password';
@@ -124,11 +102,12 @@ document.getElementById('authForm').addEventListener('submit', async (e) => {
   btn.disabled = true; btnText.innerHTML = '<span class="spinner-border spinner-border-sm me-2"></span> Authenticating...';
   try {
     // REAL login — POST /api/auth/login. No demo fallback.
-    const res = await fetch('/api/auth/login', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ username: document.getElementById('username').value.trim(), password: document.getElementById('password').value, role: currentRole }) });
+    const res = await fetch('/api/auth/login', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ username: document.getElementById('username').value.trim(), password: document.getElementById('password').value }) });
     const data = await res.json();
     if (!res.ok || !data.success) throw new Error(data.message || 'Invalid username or password.');
     saveSession(data.token, data.user);
-    pendingRedirect = data.redirectUrl || pendingRedirect;
+    const dashboards = { admin: '/admin/admin-dashboard.html', coordinator: '/coordinator/coordinator-dashboard.html', teacher: '/teacher/teacher-dashboard.html', student: '/student/student-dashboard.html' };
+    pendingRedirect = data.redirectUrl || dashboards[String(data.user.role || '').toLowerCase()] || pendingRedirect;
     if (data.user.must_change_password) {
       document.getElementById('loginView').style.display = 'none';
       document.getElementById('changePwView').style.display = 'block';
@@ -152,9 +131,6 @@ document.getElementById('changePwForm').addEventListener('submit', async (e) => 
   } catch (err) { box.textContent = err.message; box.classList.add('show'); }
 });
 (function () {
-  const params = new URLSearchParams(location.search);
-  const role = params.get('role');
-  if (role && ['student', 'teacher', 'coordinator', 'admin'].includes(role.toLowerCase())) selectRole(role.toLowerCase());
   try {
     const canvas = document.getElementById('bg');
     const renderer = new THREE.WebGLRenderer({ canvas, alpha: true });

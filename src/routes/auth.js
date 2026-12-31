@@ -14,7 +14,7 @@ function redirectFor(role) {
 
 // POST /api/auth/login — the ONLY login path. No demo fallback anywhere.
 router.post('/login', asyncHandler(async (req, res) => {
-  const { username, password, role } = req.body || {};
+  const { username, password } = req.body || {};
   if (!username || !password) return fail(res, 400, 'Please provide username and password.');
   const { rows } = await db.query(
     'SELECT * FROM users WHERE username = $1 OR email = $1', [String(username).trim()]
@@ -23,9 +23,8 @@ router.post('/login', asyncHandler(async (req, res) => {
   if (!user || !(await verifyPassword(password, user.password))) {
     return fail(res, 401, 'Invalid username or password.');
   }
-  if (role && user.role.toLowerCase() !== String(role).toLowerCase()) {
-    return fail(res, 403, `Access denied for role ${role}.`);
-  }
+  // Single login: the account itself decides the portal. Any legacy
+  // client-sent role is ignored; redirectUrl follows user.role.
   const loginAt = new Date();
   await db.query('UPDATE users SET last_login = $2 WHERE id = $1', [user.id, loginAt]);
   const token = signToken(user);
